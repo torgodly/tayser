@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\Identity\VerifyOtpChallenge;
+use App\Actions\Identity\VerifyAccountCode;
+use App\Exceptions\Identity\AccountLocked;
 use App\Exceptions\Identity\OtpExpired;
 use App\Exceptions\Identity\OtpInvalid;
 use App\Http\Auth\PendingPasswordReset;
 use App\Http\Controllers\Controller;
 use App\Http\Portals\PortalContext;
 use App\Http\Requests\Auth\OtpCodeRequest;
-use App\Models\OtpChallenge;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -34,7 +34,7 @@ class PasswordResetCodeController extends Controller
 
         return Inertia::render("{$portal->value}/auth/reset-code", [
             'phone' => $pending->maskedPhone(),
-            'resend_in' => $pending->challenge()?->secondsUntilResend(now()) ?? OtpChallenge::RESEND_AFTER_SECONDS,
+            'resend_in' => $pending->secondsUntilResend(),
         ]);
     }
 
@@ -55,7 +55,13 @@ class PasswordResetCodeController extends Controller
             throw $remaining > 0 ? new OtpInvalid($remaining) : new OtpExpired;
         }
 
-        VerifyOtpChallenge::run($challenge, $request->code());
+        try {
+            VerifyAccountCode::run($pending->user() ?? throw new OtpExpired, $challenge, $request->code());
+        } catch (AccountLocked $locked) {
+            PendingPasswordReset::forget($request->session());
+
+            return redirect()->route($portal->route('password.request'))->withErrors(['phone' => $locked->userMessage()]);
+        }
         $pending->markVerified($request->session());
 
         return redirect()->route($portal->route('password.reset'));

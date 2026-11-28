@@ -86,3 +86,49 @@ it('rate-limits sending codes', function (): void {
 
     $this->post(route('admin.password.request.store'), ['phone' => '0919999999'])->assertTooManyRequests();
 });
+
+it('shows every number the same resend countdown (M2)', function (): void {
+    $this->freezeSecond();
+    $member = staffMember(TayserRole::Content);
+    $countdown = function (string $phone): int {
+        $this->post(route('admin.password.request.store'), ['phone' => $phone]);
+        $this->travel(10)->seconds();
+        $seconds = 0;
+        $this->get(route('admin.password.code'))->assertInertia(function (Assert $page) use (&$seconds): Assert {
+            $seconds = $page->toArray()['props']['resend_in'];
+
+            return $page;
+        });
+        $this->travel(-10)->seconds();
+
+        return $seconds;
+    };
+
+    expect($countdown($member->phone->formatE164()))->toBe(35)
+        ->and($countdown('0919999999'))->toBe(35);
+});
+
+it('keeps the code already sent valid when the form is sent again (M3)', function (): void {
+    $member = staffMember(TayserRole::Content);
+    $this->post(route('admin.password.request.store'), ['phone' => $member->phone->formatE164()]);
+    $code = lastSmsCode($member->phone->formatE164());
+
+    $this->travel(10)->seconds();
+    $this->post(route('admin.password.request.store'), ['phone' => $member->phone->formatE164()]);
+
+    $this->post(route('admin.password.code.verify'), ['code' => $code])->assertRedirect(route('admin.password.reset'));
+    expect(sms()->sent())->toHaveCount(1);
+});
+
+it('counts wrong reset codes toward the account lock (M4)', function (): void {
+    $member = staffMember(TayserRole::Content);
+    $member->forceFill(['failed_sign_in_attempts' => 3])->save();
+    $this->post(route('admin.password.request.store'), ['phone' => $member->phone->formatE164()]);
+
+    $this->post(route('admin.password.code.verify'), ['code' => '000000'])->assertSessionHasErrors('code');
+    $this->post(route('admin.password.code.verify'), ['code' => '000000'])
+        ->assertRedirect(route('admin.password.request'))
+        ->assertSessionHasErrors('phone');
+
+    expect($member->refresh()->isLocked(now()))->toBeTrue();
+});

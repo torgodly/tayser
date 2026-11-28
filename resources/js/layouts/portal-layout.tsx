@@ -9,14 +9,20 @@ import { useIdleSignOut } from '@/hooks/use-idle-sign-out';
 type PortalLayoutProps = {
     title: string;
     logout: RouteFormDefinition<'post'>;
+    keepAliveUrl: string;
     children: ReactNode;
 };
 
 /** The signed-in shell of a portal (Phase 2 replaces it with the Figma shell) with the idle timeout. */
-export function PortalLayout({ title, logout, children }: PortalLayoutProps) {
+export function PortalLayout({
+    title,
+    logout,
+    keepAliveUrl,
+    children,
+}: PortalLayoutProps) {
     const { t } = useTranslation('auth');
     const { auth, portal } = usePage().props;
-    useIdleSignOut(portal?.idle_timeout_minutes ?? null);
+    useIdleSignOut(portal?.idle_timeout_minutes ?? null, keepAliveUrl);
 
     return (
         <>

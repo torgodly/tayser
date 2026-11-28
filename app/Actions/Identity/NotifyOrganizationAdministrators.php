@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Notification;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Notifies the active staff who can manage the user's organization (owner, bank manager,
- * general manager) about a security event on that user's account.
+ * Notifies the active administrators of the user's organization (owner, bank manager, general
+ * manager) about a security event on that user's account.
  */
 class NotifyOrganizationAdministrators
 {
@@ -24,7 +24,7 @@ class NotifyOrganizationAdministrators
         $administrators = $user->organization->users()
             ->where('status', UserStatus::Active)
             ->whereKeyNot($user->getKey())
-            ->holdingPermission($user->portal()->manageUsersPermission())
+            ->holdingStaffRole($user->portal()->administratorRoles())
             ->get();
 
         Notification::send($administrators, SecurityEventNotification::about($event, $user));

@@ -12,6 +12,7 @@ use App\Exceptions\Identity\CannotSuspendSelf;
 use App\Exceptions\Identity\LastAdministrator;
 use App\Models\AuditEntry;
 use App\Models\Branch;
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -75,5 +76,45 @@ describe('handle', function (): void {
             ->and(fn () => SuspendUser::run($managerA, $owner, 'x'))->toThrow(AuthorizationException::class)
             ->and(fn () => SuspendUser::run($owner, $stranger, 'x'))->toThrow(AuthorizationException::class)
             ->and(SuspendUser::run($managerA, $sellerA, 'x')->status)->toBe(UserStatus::Suspended);
+    });
+
+    it('never suspends the last bank manager, even when a system administrator acts (M8)', function (): void {
+        $manager = staffMember(BankRole::Manager);
+        $systemAdmin = staffMember(BankRole::SystemAdmin, $manager->organization);
+
+        expect(fn () => SuspendUser::run($systemAdmin, $manager, 'Coup'))->toThrow(LastAdministrator::class);
+
+        $secondManager = staffMember(BankRole::Manager, $manager->organization);
+        expect(SuspendUser::run($systemAdmin, $manager, 'Rotation')->status)->toBe(UserStatus::Suspended)
+            ->and(fn () => SuspendUser::run($systemAdmin, $secondManager, 'Coup'))->toThrow(LastAdministrator::class);
+    });
+
+    it('counts only owners as merchant administrators', function (): void {
+        $owner = staffMember(MerchantRole::Owner);
+        $branch = Branch::factory()->for($owner->organization)->create();
+        staffMember(MerchantRole::BranchManager, branch: $branch);
+        $coOwner = staffMember(MerchantRole::Owner, $owner->organization);
+
+        SuspendUser::run($owner, $coOwner, 'Sold their share');
+
+        expect(fn () => SuspendUser::run($coOwner->refresh(), $owner, 'x'))->toThrow(AuthorizationException::class);
+    });
+
+    it('retires the suspended user\'s open invitations and trusted browsers (H2)', function (): void {
+        $manager = staffMember(BankRole::Manager);
+        $invitation = Invitation::factory()->create([
+            'organization_type' => 'bank',
+            'organization_id' => $manager->organization_id,
+            'user_id' => User::factory()->invited()->memberOf($manager->organization)->create()->id,
+            'invited_by_id' => $manager->id,
+        ]);
+        $officer = staffMember(BankRole::CollectionOfficer, $manager->organization);
+        trustedDeviceToken($officer);
+
+        SuspendUser::run($manager, $invitation->user, 'Hire cancelled');
+        SuspendUser::run($manager, $officer, 'Left');
+
+        expect($invitation->refresh()->isUsable(now()))->toBeFalse()
+            ->and($officer->trustedDevices()->count())->toBe(0);
     });
 });

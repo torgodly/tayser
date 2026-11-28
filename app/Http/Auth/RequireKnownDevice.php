@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Auth;
 
-use App\Actions\Identity\RecognizeDevice;
 use App\Actions\Identity\StartDeviceChallenge;
+use App\Data\Identity\StaffCredentials;
 use App\Http\Portals\PortalContext;
-use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
@@ -27,18 +26,17 @@ final readonly class RequireKnownDevice
      */
     public function handle(Request $request, Closure $next): Response|Responsable
     {
-        $user = $request->attributes->get(AttemptStaffSignIn::USER_ATTRIBUTE);
+        $credentials = $request->attributes->get(AttemptStaffSignIn::CREDENTIALS_ATTRIBUTE);
 
-        if (! $user instanceof User) {
+        if (! $credentials instanceof StaffCredentials) {
             throw new LogicException('RequireKnownDevice must run after AttemptStaffSignIn.');
         }
+
+        $user = $credentials->user;
         $portal = PortalContext::of($request);
 
-        $token = $request->cookie(StaffSession::DEVICE_COOKIE);
-        $device = RecognizeDevice::run($user, is_string($token) ? $token : null);
-
-        if ($device !== null) {
-            $this->session->start($request, $user, $device);
+        if ($credentials->device !== null) {
+            $this->session->start($request, $user, $credentials->device);
 
             return $next($request);
         }

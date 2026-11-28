@@ -18,8 +18,9 @@ use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * The maker step: records a proposed change for a second person to decide (ADR 0003 §1).
- * At most one request per type and subject can be pending in an organization.
+ * The maker step: records a proposed change for a second person to decide (ADR 0003 §1), in the
+ * approver organization the type names. At most one request per type and subject can be pending
+ * in an organization.
  */
 class RequestApproval
 {
@@ -28,22 +29,23 @@ class RequestApproval
     public function handle(User $actor, ApprovalPayload $payload, string $reason, ?Model $subject = null): ApprovalRequest
     {
         $type = $payload->type();
-        Gate::forUser($actor)->authorize('create', [ApprovalRequest::class, $type]);
+        Gate::forUser($actor)->authorize('create', [ApprovalRequest::class, $type, $subject, $payload]);
 
         $handler = $type->handler();
-        $handler->validate($payload);
+        $handler->validate($payload, $subject);
 
         try {
             return DB::transaction(function () use ($actor, $payload, $reason, $subject, $handler): ApprovalRequest {
                 $request = new ApprovalRequest([
                     'type' => $payload->type(),
                     'payload' => $payload->toArray(),
-                    'current_values' => $handler->currentValues($payload),
+                    'current_values' => $handler->currentValues($payload, $subject),
                     'reason' => $reason,
                     'status' => ApprovalStatus::Pending,
                     'expires_at' => now()->addHours($payload->type()->lifetimeHours()),
                 ]);
                 $request->organization()->associate($actor->organization);
+                $request->approverOrganization()->associate($handler->approverOrganization($actor, $subject));
                 $request->subject()->associate($subject);
                 $request->requestedBy()->associate($actor)->save();
 

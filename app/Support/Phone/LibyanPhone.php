@@ -43,6 +43,16 @@ final class LibyanPhone
     }
 
     /**
+     * A stable key for counters and rate limits: the E.164 form for any notation of the same
+     * number, so `0912345678` and `+218912345678` share one counter; a hash of the trimmed input
+     * for anything that is not a Libyan mobile number.
+     */
+    public static function key(string $input): string
+    {
+        return self::parse($input)?->formatE164() ?? 'invalid:'.hash('sha256', trim($input));
+    }
+
+    /**
      * The national form with the middle digits hidden: `091 ••• 5678`.
      */
     public static function mask(PhoneNumber $phone): string

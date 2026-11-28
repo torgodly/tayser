@@ -19,9 +19,12 @@ return new class extends Migration
             $table->string('ip_address', 45)->nullable();
             $table->dateTimeTz('first_seen_at');
             $table->dateTimeTz('last_seen_at');
+            $table->dateTimeTz('expires_at');
+            $table->unsignedSmallInteger('failed_sign_in_attempts')->default(0);
             $table->timestampsTz();
 
             $table->unique(['user_id', 'fingerprint_hash']);
+            $table->index('expires_at');
         });
     }
 

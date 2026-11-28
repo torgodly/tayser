@@ -11,6 +11,7 @@ use App\Enums\Governance\AuditEvent;
 use App\Enums\Governance\CashPurchaseMode;
 use App\Enums\Identity\Permissions\AdminPermission;
 use App\Http\Portals\PortalContext;
+use App\Models\ApprovalRequest;
 use App\Models\User;
 use App\Settings\PlatformSettings;
 use Illuminate\Http\RedirectResponse;
@@ -42,12 +43,10 @@ class EmergencyStopCash
             $cancelled = $actor->organization->approvalRequests()
                 ->pending()
                 ->where('type', ApprovalType::CashSwitchChange)
-                ->update([
-                    'status' => ApprovalStatus::Cancelled,
-                    'decided_by_id' => $actor->id,
-                    'decided_at' => now(),
-                    'decision_note' => 'Superseded by the emergency cash stop.',
-                ]);
+                ->lockForUpdate()
+                ->get()
+                ->each(fn (ApprovalRequest $request) => $this->supersede($request, $actor, $reason))
+                ->count();
 
             RecordAuditEntry::run(new AuditRecord(
                 event: AuditEvent::CashEmergencyStopped,
@@ -58,6 +57,29 @@ class EmergencyStopCash
                 after: ['mode' => CashPurchaseMode::Off->value, 'cancelled_requests' => $cancelled],
             ));
         });
+    }
+
+    /**
+     * Cancels one pending cash proposal and audits it, like a withdrawal by the stopper.
+     */
+    private function supersede(ApprovalRequest $request, User $actor, string $reason): void
+    {
+        $request->fill([
+            'status' => ApprovalStatus::Cancelled,
+            'decided_at' => now(),
+            'decision_note' => 'Superseded by the emergency cash stop.',
+        ]);
+        $request->decidedBy()->associate($actor)->save();
+
+        RecordAuditEntry::run(new AuditRecord(
+            event: AuditEvent::ApprovalCancelled,
+            actor: $actor,
+            organization: $actor->organization,
+            subject: $request,
+            reason: $reason,
+            before: ['status' => ApprovalStatus::Pending->value],
+            after: ['status' => ApprovalStatus::Cancelled->value],
+        ));
     }
 
     /**

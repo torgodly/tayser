@@ -14,28 +14,31 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Fortify sign-in pipe 1: checks phone and password for the route's portal.
+ * Fortify sign-in pipe 1: checks phone and password for the route's portal, recognizing a trusted browser.
  */
 final class AttemptStaffSignIn
 {
-    public const string USER_ATTRIBUTE = 'staff_user';
+    public const string CREDENTIALS_ATTRIBUTE = 'staff_credentials';
 
     /**
      * @param  Closure(Request): (Response|Responsable)  $next
      */
     public function handle(Request $request, Closure $next): Response|Responsable
     {
+        $deviceToken = $request->cookie(StaffSession::DEVICE_COOKIE);
+
         try {
-            $user = AuthenticateStaff::run(
+            $credentials = AuthenticateStaff::run(
                 PortalContext::of($request),
                 $request->string('phone')->toString(),
                 $request->string('password')->toString(),
+                is_string($deviceToken) ? $deviceToken : null,
             );
         } catch (DomainRefusal $refusal) {
             throw ValidationException::withMessages([$refusal->field() => $refusal->userMessage()]);
         }
 
-        $request->attributes->set(self::USER_ATTRIBUTE, $user);
+        $request->attributes->set(self::CREDENTIALS_ATTRIBUTE, $credentials);
 
         return $next($request);
     }

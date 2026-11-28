@@ -13,6 +13,7 @@ return [
         'invalid' => '{0} Wrong code. Request a new code.|{1} Wrong code. 1 attempt left.|[2,*] Wrong code. :attempts attempts left.',
         'expired' => 'This code is no longer valid. Request a new code.',
         'resend_too_soon' => '{1} You can request a new code in 1 second.|[2,*] You can request a new code in :seconds seconds.',
+        'daily_limit' => 'Too many codes were sent to this number today. Try again tomorrow or contact your manager.',
     ],
     'invitation' => [
         'unavailable' => 'This invitation was already used or has expired. Ask your manager for a new one.',
@@ -27,6 +28,7 @@ return [
     ],
     'sms' => [
         'code' => 'Tayser code: :code. Valid for :minutes minutes. Never share it.',
+        'locked' => 'Tayser: your account was locked for :minutes minutes after repeated failed sign-in attempts. If this was not you, reset your password.',
         'invitation' => ':organization invited you to Tayser. Accept within :days days: :url',
     ],
 ];

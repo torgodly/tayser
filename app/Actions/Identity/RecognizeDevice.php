@@ -9,7 +9,8 @@ use App\Models\User;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Finds the user's trusted device for a device-cookie token and records that it was seen.
+ * Finds the user's unexpired trusted device for a device-cookie token. Read-only; a successful
+ * sign-in records that the device was seen (CompleteSignIn).
  */
 class RecognizeDevice
 {
@@ -21,9 +22,9 @@ class RecognizeDevice
             return null;
         }
 
-        $device = $user->trustedDevices()->where('fingerprint_hash', TrustedDevice::hashToken($token))->first();
-        $device?->forceFill(['last_seen_at' => now()])->save();
-
-        return $device;
+        return $user->trustedDevices()
+            ->where('fingerprint_hash', TrustedDevice::hashToken($token))
+            ->activeAt(now())
+            ->first();
     }
 }

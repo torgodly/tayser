@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\AuditEntry;
-use Spatie\Activitylog\Actions\CleanActivityLogAction;
+use App\Support\Audit\RefuseAuditLogCleaning;
 use Spatie\Activitylog\Actions\LogActivityAction;
 
 return [
@@ -17,7 +17,7 @@ return [
      * When the clean command is executed, all recording activities older than
      * the number of days specified here will be deleted.
      */
-    'clean_after_days' => 365,
+    'clean_after_days' => null, // Kept forever: the audit log is append-only (ADR 0005).
 
     /*
      * If no log name is passed to the activity() helper
@@ -70,6 +70,6 @@ return [
      */
     'actions' => [
         'log_activity' => LogActivityAction::class,
-        'clean_log' => CleanActivityLogAction::class,
+        'clean_log' => RefuseAuditLogCleaning::class,
     ],
 ];

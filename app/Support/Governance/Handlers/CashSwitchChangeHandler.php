@@ -13,32 +13,37 @@ use App\Models\User;
 use App\Settings\PlatformSettings;
 use App\Support\Governance\ApprovalHandler;
 use App\Support\Governance\ApprovalPayload;
-use BackedEnum;
+use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
 /**
  * Cash switch: proposed by operations, approved by the general manager (docs/spec/admin-web.md §1.2).
  */
-final readonly class CashSwitchChangeHandler implements ApprovalHandler
+final readonly class CashSwitchChangeHandler extends PlatformPolicyHandler implements ApprovalHandler
 {
     public function __construct(private PlatformSettings $settings) {}
 
-    public function requestPermission(): BackedEnum
+    public function payloadFrom(array $stored): ApprovalPayload
+    {
+        return CashSwitchChange::fromArray($stored);
+    }
+
+    protected function proposePermission(): AdminPermission
     {
         return AdminPermission::CashSwitchPropose;
     }
 
-    public function approvePermission(): BackedEnum
+    protected function approvePermission(): AdminPermission
     {
         return AdminPermission::CashSwitchApprove;
     }
 
-    public function currentValues(ApprovalPayload $payload): array
+    public function currentValues(ApprovalPayload $payload, ?Model $subject): array
     {
         return ['mode' => $this->settings->cash_purchase_mode->value];
     }
 
-    public function validate(ApprovalPayload $payload): void
+    public function validate(ApprovalPayload $payload, ?Model $subject): void
     {
         if ($this->change($payload)->mode === $this->settings->cash_purchase_mode) {
             throw new ProposalChangesNothing;

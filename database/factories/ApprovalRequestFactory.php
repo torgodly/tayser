@@ -28,6 +28,8 @@ class ApprovalRequestFactory extends Factory
         return [
             'organization_type' => 'tayser',
             'organization_id' => fn (): int => TayserOrganization::query()->first()->id ?? TayserOrganization::factory()->create()->id,
+            'approver_organization_type' => fn (array $attributes): string => $attributes['organization_type'],
+            'approver_organization_id' => fn (array $attributes): int => $attributes['organization_id'],
             'type' => ApprovalType::CashSwitchChange,
             'payload' => ['mode' => CashPurchaseMode::All->value],
             'current_values' => ['mode' => CashPurchaseMode::Off->value],

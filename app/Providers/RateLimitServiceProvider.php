@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Support\Phone\LibyanPhone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -39,12 +40,19 @@ class RateLimitServiceProvider extends ServiceProvider
         RateLimiter::for('invitations', fn (Request $request): Limit => Limit::perMinute(10)
             ->by('invitations:'.$request->ip()));
 
+        RateLimiter::for('keep-alive', fn (Request $request): Limit => Limit::perMinute(4)
+            ->by('keep-alive:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         RateLimiter::for('governance', fn (Request $request): Limit => Limit::perMinute(20)
             ->by('governance:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 
+    /**
+     * Every notation of one number shares a key (`0912…`, `+218912…`), so limits cannot be
+     * dodged, nor numbers told apart, by reformatting.
+     */
     private function phoneKey(Request $request): string
     {
-        return hash('sha256', $request->string('phone')->toString());
+        return LibyanPhone::key($request->string('phone')->toString());
     }
 }

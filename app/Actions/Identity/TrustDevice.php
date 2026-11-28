@@ -34,6 +34,7 @@ class TrustDevice
                 'ip_address' => $ipAddress,
                 'first_seen_at' => now(),
                 'last_seen_at' => now(),
+                'expires_at' => now()->addDays(TrustedDevice::LIFETIME_DAYS),
             ]);
 
             RecordAuditEntry::run(new AuditRecord(

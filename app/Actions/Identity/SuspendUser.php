@@ -16,8 +16,9 @@ use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Suspends a staff member and signs them out everywhere. The last active user who can manage
- * an organization's staff can never be suspended (docs/domain.md §8.7).
+ * Suspends a staff member: signs them out everywhere, forgets their trusted devices and retires
+ * their open invitations. The last active administrator of an organization (owner, bank manager,
+ * general manager) can never be suspended (docs/domain.md §8.7).
  */
 class SuspendUser
 {
@@ -34,7 +35,7 @@ class SuspendUser
         DB::transaction(function () use ($actor, $target, $reason): void {
             $administrators = $target->organization->users()
                 ->where('status', UserStatus::Active)
-                ->holdingPermission($target->portal()->manageUsersPermission())
+                ->holdingStaffRole($target->portal()->administratorRoles())
                 ->lockForUpdate()
                 ->pluck('id');
 
@@ -43,11 +44,12 @@ class SuspendUser
             }
 
             $before = $target->status;
-            $target->fill(['status' => UserStatus::Suspended]);
-            $target->forceFill(['suspended_at' => now(), 'suspension_reason' => $reason]);
+            $target->forceFill(['status' => UserStatus::Suspended, 'suspended_at' => now(), 'suspension_reason' => $reason]);
             $target->suspendedBy()->associate($actor)->save();
 
             EndUserSessions::run($target);
+            $target->trustedDevices()->delete();
+            $target->invitations()->whereNull('accepted_at')->where('expires_at', '>', now())->update(['expires_at' => now()]);
             $this->audit($actor, $target, $reason, $before);
         });
 

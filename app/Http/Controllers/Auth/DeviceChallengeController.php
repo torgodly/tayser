@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Identity\TrustDevice;
-use App\Actions\Identity\VerifyOtpChallenge;
+use App\Actions\Identity\VerifyAccountCode;
+use App\Exceptions\Identity\AccountLocked;
+use App\Exceptions\Identity\AccountUnavailable;
 use App\Http\Auth\PendingSignIn;
 use App\Http\Auth\Responses\SignedInResponse;
 use App\Http\Auth\StaffSession;
 use App\Http\Controllers\Controller;
 use App\Http\Portals\PortalContext;
 use App\Http\Requests\Auth\OtpCodeRequest;
+use App\Models\TrustedDevice;
 use App\Support\Phone\LibyanPhone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,14 +53,30 @@ class DeviceChallengeController extends Controller
             return redirect()->route($portal->route('login'));
         }
 
-        VerifyOtpChallenge::run($pending->challenge, $request->code());
+        try {
+            VerifyAccountCode::run($pending->user, $pending->challenge, $request->code());
+        } catch (AccountLocked $locked) {
+            PendingSignIn::forget($request->session());
+
+            return redirect()->route($portal->route('login'))->withErrors(['phone' => $locked->userMessage()]);
+        }
+
+        $user = $pending->user->refresh();
+
+        // The account may have been suspended or locked while the code was on its way.
+        if (! $user->isActive() || $user->isLocked(now())) {
+            PendingSignIn::forget($request->session());
+
+            return redirect()->route($portal->route('login'))->withErrors(['phone' => (new AccountUnavailable)->userMessage()]);
+        }
 
         $issued = TrustDevice::run($pending->user, (string) $request->userAgent(), $request->ip());
         $this->session->start($request, $pending->user, $issued->device);
 
-        return redirect()->to(SignedInResponse::destination($request))->withCookie(cookie()->forever(
+        return redirect()->to(SignedInResponse::destination($request))->withCookie(cookie(
             StaffSession::DEVICE_COOKIE,
             $issued->token,
+            TrustedDevice::LIFETIME_DAYS * 24 * 60,
             secure: (bool) config('session.secure'),
             sameSite: 'lax',
         ));

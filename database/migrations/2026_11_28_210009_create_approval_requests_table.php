@@ -16,6 +16,8 @@ return new class extends Migration
             $table->ulid('public_id')->unique();
             $table->string('organization_type', 16);
             $table->foreignId('organization_id')->constrained('organizations')->restrictOnDelete();
+            $table->string('approver_organization_type', 16);
+            $table->foreignId('approver_organization_id')->constrained('organizations')->restrictOnDelete();
             $table->string('type', 48);
             $table->nullableMorphs('subject');
             $table->json('payload');
@@ -30,6 +32,7 @@ return new class extends Migration
             $table->timestampsTz();
 
             $table->index(['organization_id', 'status', 'created_at']);
+            $table->index(['approver_organization_id', 'status', 'created_at']);
             $table->index(['status', 'expires_at']);
             $table->index('requested_by_id');
         });

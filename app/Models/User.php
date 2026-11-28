@@ -50,7 +50,7 @@ use Propaganistas\LaravelPhone\PhoneNumber;
  * @property Carbon|null $updated_at
  * @property-read Merchant|Bank|TayserOrganization $organization
  */
-#[Fillable(['name', 'phone', 'email', 'locale', 'password', 'status'])]
+#[Fillable(['name', 'phone', 'email', 'locale'])]
 #[Hidden(['id', 'password', 'remember_token', 'organization_id', 'branch_id', 'suspended_by_id'])]
 #[RouteKey('public_id')]
 class User extends Authenticatable implements HasLocalePreference

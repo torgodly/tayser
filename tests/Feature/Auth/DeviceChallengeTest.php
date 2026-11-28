@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Identity\BankRole;
 use App\Enums\Identity\SecurityEvent;
+use App\Enums\Identity\UserStatus;
 use App\Http\Auth\StaffSession;
 use App\Models\TrustedDevice;
 use App\Models\User;
@@ -102,4 +103,47 @@ it('rate-limits code attempts', function (): void {
     }
 
     $this->post(route('bank.login.verify.store'), ['code' => '000000'])->assertTooManyRequests();
+});
+
+it('counts wrong and used-up codes toward the account lock (M4, L3)', function (): void {
+    $officer = staffMember(BankRole::ActivationOfficer);
+    startBankSignIn($officer);
+
+    foreach (range(1, 4) as $attempt) {
+        $this->post(route('bank.login.verify.store'), ['code' => '000000'])->assertSessionHasErrors('code');
+    }
+
+    $this->post(route('bank.login.verify.store'), ['code' => '000000'])
+        ->assertRedirect(route('bank.login'))
+        ->assertSessionHasErrors(['phone' => trans_choice('identity.sign_in.locked', 15, ['minutes' => 15])]);
+
+    expect($officer->refresh()->isLocked(now()))->toBeTrue()
+        ->and(sms()->lastMessageTo($officer->phone->formatE164()))->toContain('locked');
+    $this->assertGuest();
+    $this->post(route('bank.login.store'), ['phone' => $officer->phone->formatE164(), 'password' => UserFactory::PASSWORD])
+        ->assertSessionHasErrors('phone');
+});
+
+it('re-checks the account after the code: a user suspended meanwhile is not signed in (L4)', function (): void {
+    $officer = staffMember(BankRole::ActivationOfficer);
+    startBankSignIn($officer);
+    $officer->forceFill(['status' => UserStatus::Suspended])->save();
+
+    $this->post(route('bank.login.verify.store'), ['code' => lastSmsCode($officer->phone->formatE164())])
+        ->assertRedirect(route('bank.login'))
+        ->assertSessionHasErrors(['phone' => __('identity.sign_in.unavailable')]);
+
+    $this->assertGuest();
+    expect(TrustedDevice::query()->whereBelongsTo($officer)->exists())->toBeFalse();
+});
+
+it('sets a device cookie that lasts as long as the trust, 90 days', function (): void {
+    $officer = staffMember(BankRole::ActivationOfficer);
+    startBankSignIn($officer);
+
+    $cookie = $this->post(route('bank.login.verify.store'), ['code' => lastSmsCode($officer->phone->formatE164())])
+        ->getCookie(StaffSession::DEVICE_COOKIE);
+
+    expect($cookie?->getExpiresTime())->toBe(now()->addDays(TrustedDevice::LIFETIME_DAYS)->getTimestamp())
+        ->and($cookie?->isHttpOnly())->toBeTrue();
 });

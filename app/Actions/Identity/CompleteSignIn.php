@@ -23,6 +23,7 @@ class CompleteSignIn
     {
         return DB::transaction(function () use ($user, $device): User {
             $user->forceFill(['last_login_at' => now()])->save();
+            $device->forceFill(['last_seen_at' => now()])->save();
 
             RecordAuditEntry::run(new AuditRecord(
                 event: AuditEvent::SignedIn,

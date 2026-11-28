@@ -45,4 +45,23 @@ enum MerchantRole: string implements StaffRole
             ],
         };
     }
+
+    /**
+     * Owners invite branch managers and sellers; branch managers invite sellers (MW-11.2).
+     *
+     * @return list<StaffRole>
+     */
+    public function invitableRoles(): array
+    {
+        return match ($this) {
+            self::Owner => [self::BranchManager, self::Seller],
+            self::BranchManager => [self::Seller],
+            self::Seller => [],
+        };
+    }
+
+    public function isAdministrator(): bool
+    {
+        return $this === self::Owner;
+    }
 }

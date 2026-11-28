@@ -57,4 +57,23 @@ enum TayserRole: string implements StaffRole
             self::Content => [P::DashboardView, P::CatalogManage, P::BannersManage],
         };
     }
+
+    /**
+     * The general manager builds the team (admin-web.md §1.1); a second general manager is never
+     * invited, so nobody can create their own checker.
+     *
+     * @return list<StaffRole>
+     */
+    public function invitableRoles(): array
+    {
+        return match ($this) {
+            self::GeneralManager => [self::Operations, self::Finance, self::RiskCompliance, self::Support, self::Content],
+            self::Operations, self::Finance, self::RiskCompliance, self::Support, self::Content => [],
+        };
+    }
+
+    public function isAdministrator(): bool
+    {
+        return $this === self::GeneralManager;
+    }
 }

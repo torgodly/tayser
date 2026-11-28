@@ -61,6 +61,15 @@ describe('rounding', function () use ($p): void {
         'odd basis points' => ['999.99', 1999, '1199.890'],
     ]);
 
+    it('refuses to split non-positive, off-grid or too-small totals (L1)', function (int $dirham, PlanDuration $duration): void {
+        Lyd::ofDirham($dirham)->installments($duration);
+    })->with([
+        '60 dirham over 12 months' => [60, PlanDuration::TwelveMonths],
+        '4500.005 over 3 months' => [4_500_005, PlanDuration::ThreeMonths],
+        'zero' => [0, PlanDuration::ThreeMonths],
+        'negative' => [-3_000, PlanDuration::ThreeMonths],
+    ])->throws(InvalidArgumentException::class);
+
     it('lets the last installment absorb the remainder', function (): void {
         $schedule = Lyd::of('1000.00')->installments(PlanDuration::ThreeMonths);
 
@@ -92,6 +101,14 @@ describe('values', function (): void {
     it('refuses amounts it cannot represent exactly', function (string $amount): void {
         Lyd::of($amount);
     })->with(['1.2345', 'abc', '', '1e3'])->throws(InvalidArgumentException::class);
+
+    it('accepts commas only as thousands separators (L2)', function (string $amount): void {
+        Lyd::of($amount);
+    })->with(['1,5', '1,50', '12,34.5', ',100', '1,000,00', '1000,000'])->throws(InvalidArgumentException::class);
+
+    it('reads grouped thousands correctly', function (string $amount, int $dirham): void {
+        expect(Lyd::of($amount)->dirham())->toBe($dirham);
+    })->with([['1,000', 1_000_000], ['12,345,678.9', 12_345_678_900], ['-1,000.5', -1_000_500], ['999', 999_000]]);
 
     it('refuses rates outside 0–100%', function (int $bps): void {
         Rate::ofBasisPoints($bps);

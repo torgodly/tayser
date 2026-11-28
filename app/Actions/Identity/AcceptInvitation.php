@@ -20,7 +20,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * Accepts an invitation once: the invited user sets a password, becomes active and gets the
- * invited role. Used or expired links are refused.
+ * invited role. Used or expired links, and invitees that are no longer `invited` (suspended,
+ * already active), are refused.
  */
 class AcceptInvitation
 {
@@ -31,13 +32,15 @@ class AcceptInvitation
         return DB::transaction(function () use ($invitation, $password): User {
             $locked = Invitation::query()->lockForUpdate()->findOrFail($invitation->id);
 
-            if (! $locked->isUsable(now())) {
+            $user = User::query()->lockForUpdate()->findOrFail($locked->user_id);
+
+            // A suspended (or already active) invitee is never re-activated by an old link.
+            if (! $locked->isUsable(now()) || $user->status !== UserStatus::Invited) {
                 throw new InvitationUnavailable;
             }
 
             $locked->forceFill(['accepted_at' => now()])->save();
 
-            $user = $locked->user;
             $user->forceFill(['password' => $password, 'status' => UserStatus::Active])->save();
 
             $role = collect($user->portal()->roles())->firstOrFail(fn ($role): bool => $role->roleName() === $locked->role);

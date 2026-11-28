@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use App\Actions\Identity\InviteUser;
+use App\Data\Identity\IssuedInvitation;
 use App\Data\Identity\StaffInvitation;
 use App\Enums\Governance\AuditEvent;
 use App\Enums\Identity\BankRole;
 use App\Enums\Identity\MerchantRole;
+use App\Enums\Identity\Portal;
 use App\Enums\Identity\TayserRole;
 use App\Enums\Identity\UserStatus;
 use App\Exceptions\Identity\InvitationNotAllowed;
@@ -21,6 +23,7 @@ $invitation = fn (MerchantRole|BankRole|TayserRole $role, ?Branch $branch = null
 
 describe('handle', function () use ($invitation): void {
     it('creates an invited user and a 7-day single-use link, and texts it', function () use ($invitation): void {
+        $this->freezeSecond();
         $owner = staffMember(MerchantRole::Owner);
         $branch = Branch::factory()->for($owner->organization)->create();
 
@@ -32,7 +35,7 @@ describe('handle', function () use ($invitation): void {
             ->and($invitee->belongsToOrganization($owner->organization))->toBeTrue()
             ->and($invitee->branch_id)->toBe($branch->id)
             ->and($issued->invitation->token_hash)->toBe(Invitation::hashToken($issued->token))
-            ->and($issued->invitation->expires_at->diffInDays(now(), true))->toEqualWithDelta(7, 0.01)
+            ->and($issued->invitation->expires_at->equalTo(now()->addDays(7)))->toBeTrue()
             ->and(sms()->lastMessageTo('+218921112233'))->toContain("/merchant/invitations/{$issued->token}")
             ->and(AuditEntry::query()->where('event', AuditEvent::UserInvited->value)->count())->toBe(1);
     });
@@ -82,5 +85,44 @@ describe('handle', function () use ($invitation): void {
 
         expect(fn () => InviteUser::run($seller, $invitation(MerchantRole::Seller, $seller->branch)))
             ->toThrow(AuthorizationException::class);
+    });
+
+    it('only lets each role invite the roles the specs give it (H1)', function (MerchantRole|BankRole|TayserRole $inviterRole, MerchantRole|BankRole|TayserRole $invited, bool $allowed) use ($invitation): void {
+        $inviter = staffMember($inviterRole);
+        $branch = $inviter->portal() === Portal::Merchant ? Branch::factory()->for($inviter->organization)->create() : null;
+
+        if ($inviterRole === MerchantRole::BranchManager) {
+            $inviter->branch()->associate($branch)->save();
+        }
+
+        $attempt = fn () => InviteUser::run($inviter, $invitation($invited, $invited === MerchantRole::Owner ? null : $branch));
+
+        $allowed ? expect($attempt())->toBeInstanceOf(IssuedInvitation::class)
+            : expect($attempt)->toThrow(InvitationNotAllowed::class, 'role_out_of_reach');
+    })->with([
+        'owner → branch manager' => [MerchantRole::Owner, MerchantRole::BranchManager, true],
+        'owner → seller' => [MerchantRole::Owner, MerchantRole::Seller, true],
+        'owner → owner' => [MerchantRole::Owner, MerchantRole::Owner, false],
+        'branch manager → seller' => [MerchantRole::BranchManager, MerchantRole::Seller, true],
+        'branch manager → branch manager' => [MerchantRole::BranchManager, MerchantRole::BranchManager, false],
+        'bank manager → activation officer' => [BankRole::Manager, BankRole::ActivationOfficer, true],
+        'bank manager → collection officer' => [BankRole::Manager, BankRole::CollectionOfficer, true],
+        'bank manager → manager' => [BankRole::Manager, BankRole::Manager, false],
+        'bank manager → system admin' => [BankRole::Manager, BankRole::SystemAdmin, false],
+        'system admin → manager (escalation)' => [BankRole::SystemAdmin, BankRole::Manager, false],
+        'system admin → activation officer' => [BankRole::SystemAdmin, BankRole::ActivationOfficer, false],
+        'general manager → operations' => [TayserRole::GeneralManager, TayserRole::Operations, true],
+        'general manager → general manager' => [TayserRole::GeneralManager, TayserRole::GeneralManager, false],
+    ]);
+
+    it('never grants a permission the inviter lacks, for any invitable role', function (): void {
+        foreach ([...MerchantRole::cases(), ...BankRole::cases(), ...TayserRole::cases()] as $role) {
+            foreach ($role->invitableRoles() as $invited) {
+                expect(array_diff(
+                    array_map(fn ($permission) => $permission->value, $invited->permissions()),
+                    array_map(fn ($permission) => $permission->value, $role->permissions()),
+                ))->toBe([], "{$role->roleName()} may invite {$invited->roleName()}");
+            }
+        }
     });
 });

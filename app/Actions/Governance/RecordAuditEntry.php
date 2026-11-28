@@ -6,6 +6,7 @@ namespace App\Actions\Governance;
 
 use App\Data\Governance\AuditRecord;
 use App\Models\AuditEntry;
+use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -21,9 +22,8 @@ class RecordAuditEntry
     {
         $logger = activity('audit')
             ->event($record->event->value)
+            ->tap(fn (Model $entry): Model => $entry->setAttribute('organization_id', $record->organization?->getKey()))
             ->withProperties([
-                'organization_type' => $record->organization?->getMorphClass(),
-                'organization_id' => $record->organization?->getKey(),
                 'reason' => $record->reason,
                 'before' => $record->before,
                 'after' => $record->after,

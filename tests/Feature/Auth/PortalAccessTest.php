@@ -79,3 +79,35 @@ it('returns to the remembered page after signing in again', function (): void {
         ->post(route('bank.login.store'), ['phone' => $officer->phone->formatE164(), 'password' => UserFactory::PASSWORD])
         ->assertRedirect(route('bank.dashboard').'?tab=batches');
 });
+
+it('ends every session of a user whose password changed, whatever the session driver (M9)', function (): void {
+    expect(config('session.driver'))->toBe('array');
+    $seller = staffMember(MerchantRole::Seller);
+    $this->actingAs($seller)->get(route('merchant.dashboard'))->assertOk();
+
+    $seller->forceFill(['password' => 'a-brand-new-password'])->save();
+
+    $this->get(route('merchant.dashboard'))->assertRedirect(route('merchant.login'));
+    $this->assertGuest();
+});
+
+it('keeps an active user signed in through keep-alives while they type (L8)', function (): void {
+    $this->actingAs(staffMember(BankRole::CollectionOfficer))->get(route('bank.dashboard'))->assertOk();
+
+    $this->travel(14)->minutes();
+    $this->post(route('bank.session.keep-alive'))->assertNoContent();
+    $this->travel(14)->minutes();
+
+    $this->get(route('bank.dashboard'))->assertOk();
+});
+
+it('throttles keep-alives and refuses them to guests', function (): void {
+    $this->post(route('bank.session.keep-alive'))->assertRedirect(route('bank.login'));
+
+    $this->actingAs(staffMember(BankRole::CollectionOfficer));
+    foreach (range(1, 4) as $ping) {
+        $this->post(route('bank.session.keep-alive'))->assertNoContent();
+    }
+
+    $this->post(route('bank.session.keep-alive'))->assertTooManyRequests();
+});

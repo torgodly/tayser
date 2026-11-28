@@ -7,6 +7,7 @@ use App\Actions\Governance\DecideApproval;
 use App\Actions\Governance\EmergencyStopCash;
 use App\Actions\Governance\ProposeCashSwitchChange;
 use App\Actions\Governance\ProposeDunningDurations;
+use App\Actions\Identity\KeepSessionAlive;
 use App\Actions\Identity\ShowDashboard;
 use App\Enums\Identity\Portal;
 use Illuminate\Support\Facades\Route;
@@ -22,8 +23,9 @@ $portal = Portal::Admin;
 Route::prefix('admin')->name('admin.')->middleware('portal.context:admin')->group(function () use ($portal): void {
     require __DIR__.'/auth.php';
 
-    Route::middleware(['auth', 'portal:admin', 'portal.idle'])->group(function (): void {
+    Route::middleware(['auth', 'auth.session', 'portal:admin', 'portal.idle'])->group(function (): void {
         Route::get('/', ShowDashboard::class)->name('dashboard');
+        Route::post('session/keep-alive', KeepSessionAlive::class)->middleware('throttle:keep-alive')->name('session.keep-alive');
 
         Route::middleware('throttle:governance')->group(function (): void {
             Route::post('approvals/cash-switch', ProposeCashSwitchChange::class)->name('approvals.cash-switch.store');

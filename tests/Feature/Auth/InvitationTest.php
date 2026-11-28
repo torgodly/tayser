@@ -2,15 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Actions\Identity\SyncPermissionCatalogue;
 use App\Enums\Identity\BankRole;
 use App\Enums\Identity\UserStatus;
 use App\Models\Bank;
 use App\Models\Invitation;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
-
-beforeEach(fn () => SyncPermissionCatalogue::run());
 
 function bankInvitation(string $token, array $attributes = []): Invitation
 {

@@ -18,7 +18,7 @@ export function ForgotPasswordForm({ routes }: { routes: PortalRoutes }) {
             {({ errors, processing }) => (
                 <>
                     <FieldGroup>
-                        <PhoneField error={errors.phone} />
+                        <PhoneField error={errors.phone ?? errors.code} />
                     </FieldGroup>
                     <SubmitButton processing={processing}>
                         {t('forgot.submit')}

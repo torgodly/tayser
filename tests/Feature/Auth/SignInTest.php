@@ -125,3 +125,19 @@ it('rate-limits sign-in attempts per number and address', function (): void {
 
     $this->post(route('merchant.login.store'), ['phone' => '0919999990', 'password' => 'x'])->assertTooManyRequests();
 });
+
+it('lets the owner in from a trusted browser while an attacker has locked the account (M5)', function (): void {
+    $manager = staffMember(TayserRole::GeneralManager);
+    $token = trustedDeviceToken($manager);
+
+    foreach (range(1, 5) as $attempt) {
+        $this->post(route('admin.login.store'), ['phone' => $manager->phone->formatE164(), 'password' => 'attacker-guess']);
+    }
+
+    $this->post(route('admin.login.store'), ['phone' => $manager->phone->formatE164(), 'password' => UserFactory::PASSWORD])
+        ->assertSessionHasErrors('phone');
+    $this->withCookie(StaffSession::DEVICE_COOKIE, $token)
+        ->post(route('admin.login.store'), ['phone' => $manager->phone->formatE164(), 'password' => UserFactory::PASSWORD])
+        ->assertRedirect(route('admin.dashboard'));
+    $this->assertAuthenticatedAs($manager);
+});

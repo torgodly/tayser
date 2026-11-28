@@ -80,12 +80,8 @@ describe('handle', function (): void {
         $request = cashProposal();
         $elsewhere = staffMember(TayserRole::GeneralManager, TayserOrganization::factory()->create());
 
-        try {
-            DecideApproval::run($elsewhere, $request, ApprovalDecision::Approve);
-            $this->fail('Expected a denial.');
-        } catch (AuthorizationException $denied) {
-            expect($denied->status())->toBe(404);
-        }
+        expect(fn () => DecideApproval::run($elsewhere, $request, ApprovalDecision::Approve))
+            ->toThrow(fn (AuthorizationException $denied) => expect($denied->status())->toBe(404));
     });
 
     it('decides a request only once, and never after it expired', function (): void {

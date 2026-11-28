@@ -40,13 +40,14 @@ final readonly class Lyd implements JsonSerializable
      */
     public static function of(string $amount): self
     {
-        $normalized = str_replace(',', '', trim($amount));
+        $trimmed = trim($amount);
 
-        if (preg_match('/^-?\d+(\.\d{1,3})?$/', $normalized) !== 1) {
+        // Commas only as thousands separators: `3,750.00` yes, `1,5` (a decimal comma) never.
+        if (preg_match('/^-?(\d{1,3}(,\d{3})+|\d+)(\.\d{1,3})?$/', $trimmed) !== 1) {
             throw new InvalidArgumentException("[{$amount}] is not a dinar amount.");
         }
 
-        return new self(Money::of($normalized, self::CURRENCY));
+        return new self(Money::of(str_replace(',', '', $trimmed), self::CURRENCY));
     }
 
     public static function zero(): self
@@ -138,17 +139,25 @@ final readonly class Lyd implements JsonSerializable
     /**
      * Splits this price into monthly installments rounded half-up to 2 decimals; the last
      * installment absorbs the difference, so the schedule always sums to the price (ADR 0002 §5).
+     * The price must be positive and on the 2-decimal grid (a customer price, see withMarkup()).
      *
      * @return list<self>
      */
     public function installments(PlanDuration $duration): array
     {
+        if (! $this->isGreaterThan(self::zero()) || $this->dirham() % 10 !== 0) {
+            throw new InvalidArgumentException("Only a positive customer price on the 2-decimal grid can be split, got {$this->toDecimalString()}.");
+        }
+
         $months = $duration->value;
         $regular = self::round($this->money->getAmount()->toBigRational()->dividedBy($months), self::PRICE_SCALE);
-        $schedule = array_fill(0, $months - 1, $regular);
-        $schedule[] = $this->minus($regular->multipliedBy($months - 1));
+        $last = $this->minus($regular->multipliedBy($months - 1));
 
-        return $schedule;
+        if (! $last->isGreaterThan(self::zero())) {
+            throw new InvalidArgumentException("{$this->toDecimalString()} is too small to split over {$months} months.");
+        }
+
+        return [...array_fill(0, $months - 1, $regular), $last];
     }
 
     /**

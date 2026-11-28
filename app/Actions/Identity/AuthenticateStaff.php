@@ -4,50 +4,48 @@ declare(strict_types=1);
 
 namespace App\Actions\Identity;
 
-use App\Actions\Governance\RecordAuditEntry;
-use App\Data\Governance\AuditRecord;
-use App\Enums\Governance\AuditEvent;
+use App\Data\Identity\StaffCredentials;
 use App\Enums\Identity\Portal;
-use App\Enums\Identity\SecurityEvent;
 use App\Exceptions\Identity\AccountLocked;
 use App\Exceptions\Identity\AccountUnavailable;
 use App\Exceptions\Identity\InvalidCredentials;
 use App\Exceptions\Identity\WrongPortal;
+use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Support\Phone\LibyanPhone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Checks a staff member's phone and password for one portal, with an account lockout after
- * 5 failures for 15 minutes (ADR 0003 §5). Unknown numbers get the same answers and timing,
- * so the form never reveals which numbers are registered.
+ * Checks a staff member's phone and password for one portal (ADR 0003 §5, ADR 0005 §2).
+ * From an unknown browser, 5 failures lock the account for 15 minutes. From a trusted browser
+ * the account lock does not apply (so nobody can lock the owner out of their own device); that
+ * browser's own failures revoke its trust instead. Unknown numbers get the same answers and
+ * the same password-hashing cost, so the form never reveals which numbers are registered.
  */
 class AuthenticateStaff
 {
     use AsAction;
 
-    public const int MAX_FAILURES = 5;
+    private static ?string $dummyHash = null;
 
-    public const int LOCK_MINUTES = 15;
-
-    /** A real bcrypt hash, so unknown numbers cost the same time as known ones. */
-    private const string DUMMY_HASH = '$2y$12$u7k7aIi0JdUZ6ri7SH9ds.kEl63AiIIGdJFMuguUmIQCzqgCtWzZu';
-
-    public function handle(Portal $portal, string $phone, string $password): User
+    public function handle(Portal $portal, string $phone, string $password, ?string $deviceToken = null): StaffCredentials
     {
         $number = LibyanPhone::parse($phone);
         $user = $number === null ? null : User::query()->where('phone', $number->formatE164())->first();
 
         if ($user === null) {
-            Hash::check($password, self::DUMMY_HASH);
+            Hash::check($password, self::dummyHash());
 
             $this->refuseUnknown($phone);
         }
 
-        $this->verifyPassword($user, $password);
+        $device = RecognizeDevice::run($user, $deviceToken);
+        $device === null ? $this->verifyPassword($user, $password) : $this->verifyOnTrustedDevice($user, $device, $password);
+        $user->refresh();
 
         if (! $user->isActive()) {
             throw new AccountUnavailable;
@@ -57,7 +55,21 @@ class AuthenticateStaff
             throw new WrongPortal;
         }
 
-        return $user;
+        return new StaffCredentials($user, $device);
+    }
+
+    /**
+     * A bcrypt hash of a random secret, made once with the configured cost, so a missing account
+     * or a not-yet-set password takes as long to refuse as a wrong one.
+     */
+    private static function dummyHash(): string
+    {
+        return self::$dummyHash ??= Hash::make(Str::random(40));
+    }
+
+    private function passwordMatches(User $user, string $password): bool
+    {
+        return Hash::check($password, $user->password ?? self::dummyHash()) && $user->password !== null;
     }
 
     /**
@@ -72,77 +84,73 @@ class AuthenticateStaff
                 return 'locked';
             }
 
-            if ($locked->password !== null && Hash::check($password, $locked->password)) {
+            if ($this->passwordMatches($locked, $password)) {
                 $locked->forceFill(['failed_sign_in_attempts' => 0, 'locked_until' => null])->save();
 
                 return 'ok';
             }
 
-            return $this->recordFailure($locked);
+            return RecordSignInFailure::run($locked) ? 'locked_now' : 'failed';
         });
 
         $user->refresh();
 
         match ($outcome) {
             'ok' => null,
-            'locked' => throw new AccountLocked($this->minutesLeft($user)),
-            'failed' => throw new InvalidCredentials(self::MAX_FAILURES - $user->failed_sign_in_attempts),
-            default => $this->lockedNow($user),
+            'locked' => throw new AccountLocked(max(1, (int) ceil(now()->diffInSeconds($user->locked_until, false) / 60))),
+            'locked_now' => throw new AccountLocked(RecordSignInFailure::LOCK_MINUTES),
+            default => throw new InvalidCredentials(RecordSignInFailure::MAX_FAILURES - $user->failed_sign_in_attempts),
         };
     }
 
-    private function recordFailure(User $user): string
+    /**
+     * A trusted browser bypasses the account lock. Its own 5th failure revokes its trust, and that
+     * attempt (like every later one) then counts against the account as from any unknown browser.
+     */
+    private function verifyOnTrustedDevice(User $user, TrustedDevice $device, string $password): void
     {
-        $failures = $user->failed_sign_in_attempts + 1;
+        $remaining = DB::transaction(function () use ($user, $device, $password): int {
+            $locked = TrustedDevice::query()->lockForUpdate()->findOrFail($device->id);
 
-        if ($failures < self::MAX_FAILURES) {
-            $user->forceFill(['failed_sign_in_attempts' => $failures])->save();
+            if ($this->passwordMatches($user, $password)) {
+                $locked->forceFill(['failed_sign_in_attempts' => 0])->save();
 
-            return 'failed';
-        }
+                return TrustedDevice::MAX_FAILURES;
+            }
 
-        $user->forceFill(['failed_sign_in_attempts' => 0, 'locked_until' => now()->addMinutes(self::LOCK_MINUTES)])->save();
+            $failures = $locked->failed_sign_in_attempts + 1;
+            $failures < TrustedDevice::MAX_FAILURES
+                ? $locked->forceFill(['failed_sign_in_attempts' => $failures])->save()
+                : RevokeTrustedDevice::run($locked);
 
-        RecordAuditEntry::run(new AuditRecord(
-            event: AuditEvent::AccountLocked,
-            actor: null,
-            organization: $user->organization,
-            subject: $user,
-            after: ['locked_until' => $user->locked_until?->toIso8601String()],
-        ));
+            return TrustedDevice::MAX_FAILURES - $failures;
+        });
 
-        return 'locked_now';
-    }
-
-    private function lockedNow(User $user): never
-    {
-        NotifyOrganizationAdministrators::run($user, SecurityEvent::AccountLocked);
-
-        throw new AccountLocked(self::LOCK_MINUTES);
+        match (true) {
+            $remaining === TrustedDevice::MAX_FAILURES => null,
+            $remaining > 0 => throw new InvalidCredentials($remaining),
+            default => $this->verifyPassword($user, $password),
+        };
     }
 
     /**
-     * Mirrors the lockout for numbers with no account, counted in the cache instead of the database.
+     * Mirrors the lockout for numbers with no account, counted in the cache under the same
+     * normalized key as the per-number rate limits.
      */
     private function refuseUnknown(string $phone): never
     {
-        $key = 'sign-in-failures:'.hash('sha256', $phone);
+        $key = 'sign-in-failures:'.LibyanPhone::key($phone);
 
-        if (RateLimiter::tooManyAttempts($key, self::MAX_FAILURES)) {
+        if (RateLimiter::tooManyAttempts($key, RecordSignInFailure::MAX_FAILURES)) {
             throw new AccountLocked(max(1, (int) ceil(RateLimiter::availableIn($key) / 60)));
         }
 
-        $failures = RateLimiter::hit($key, self::LOCK_MINUTES * 60);
+        $failures = RateLimiter::hit($key, RecordSignInFailure::LOCK_MINUTES * 60);
 
-        if ($failures >= self::MAX_FAILURES) {
-            throw new AccountLocked(self::LOCK_MINUTES);
+        if ($failures >= RecordSignInFailure::MAX_FAILURES) {
+            throw new AccountLocked(RecordSignInFailure::LOCK_MINUTES);
         }
 
-        throw new InvalidCredentials(self::MAX_FAILURES - $failures);
-    }
-
-    private function minutesLeft(User $user): int
-    {
-        return max(1, (int) ceil(now()->diffInSeconds($user->locked_until, false) / 60));
+        throw new InvalidCredentials(RecordSignInFailure::MAX_FAILURES - $failures);
     }
 }

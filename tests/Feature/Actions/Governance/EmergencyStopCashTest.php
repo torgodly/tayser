@@ -32,6 +32,10 @@ describe('handle', function (): void {
             ->and($entry->properties['before'])->toBe(['mode' => 'all'])
             ->and($entry->properties['after'])->toBe(['mode' => 'off', 'cancelled_requests' => 1])
             ->and($entry->causer?->is($manager))->toBeTrue();
+
+        $cancellation = AuditEntry::query()->where('event', AuditEvent::ApprovalCancelled->value)->sole();
+        expect($cancellation->subject?->is($reopen))->toBeTrue()
+            ->and($cancellation->properties['reason'])->toBe('Fraud wave on cash orders');
     });
 
     it('needs the emergency-stop permission', function (): void {

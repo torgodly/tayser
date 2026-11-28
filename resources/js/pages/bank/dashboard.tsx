@@ -11,7 +11,11 @@ export default function Dashboard(props: DashboardProps) {
     const { t } = useTranslation('auth');
 
     return (
-        <PortalLayout title={t('dashboard.title')} logout={bank.logout.form()}>
+        <PortalLayout
+            title={t('dashboard.title')}
+            logout={bank.logout.form()}
+            keepAliveUrl={bank.session.keepAlive.url()}
+        >
             <DashboardSummary {...props} />
         </PortalLayout>
     );

@@ -26,6 +26,8 @@ use Illuminate\Support\Carbon;
  * @property string $public_id
  * @property string $organization_type
  * @property int $organization_id
+ * @property string $approver_organization_type
+ * @property int $approver_organization_id
  * @property ApprovalType $type
  * @property string|null $subject_type
  * @property int|null $subject_id
@@ -41,6 +43,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Merchant|Bank|TayserOrganization $organization
+ * @property-read Merchant|Bank|TayserOrganization $approverOrganization
  */
 #[Fillable(['type', 'payload', 'current_values', 'reason', 'status', 'decided_at', 'decision_note', 'expires_at'])]
 #[RouteKey('public_id')]
@@ -83,6 +86,17 @@ class ApprovalRequest extends Model
     {
         /** @var MorphTo<Merchant|Bank|TayserOrganization, $this> */
         return $this->morphTo();
+    }
+
+    /**
+     * The organization whose staff decide the request (may differ from the requester's).
+     *
+     * @return MorphTo<Merchant|Bank|TayserOrganization, $this>
+     */
+    public function approverOrganization(): MorphTo
+    {
+        /** @var MorphTo<Merchant|Bank|TayserOrganization, $this> */
+        return $this->morphTo(__FUNCTION__, 'approver_organization_type', 'approver_organization_id');
     }
 
     /**

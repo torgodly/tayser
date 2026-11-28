@@ -88,7 +88,7 @@ class DemoSeeder extends Seeder
     private function staff(Merchant|Bank|TayserOrganization $organization, StaffRole $role, string $name, string $phone, string $password, ?Branch $branch = null): void
     {
         $user = User::query()->where('phone', $phone)->first() ?? new User(['phone' => $phone]);
-        $user->fill(['name' => $name, 'password' => $password, 'status' => UserStatus::Active, 'locale' => 'ar']);
+        $user->fill(['name' => $name, 'locale' => 'ar'])->forceFill(['password' => $password, 'status' => UserStatus::Active]);
         $user->organization()->associate($organization);
         $user->branch()->associate($branch)->save();
         $user->assignStaffRole($role);

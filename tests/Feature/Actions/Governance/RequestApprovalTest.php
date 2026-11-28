@@ -19,6 +19,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 
 describe('handle', function (): void {
     it('records a pending request with the proposal, the current values and the reason', function (): void {
+        $this->freezeSecond();
         $operations = staffMember(TayserRole::Operations);
 
         $request = RequestApproval::run($operations, new CashSwitchChange(CashPurchaseMode::All), 'Holiday season');
@@ -29,7 +30,8 @@ describe('handle', function (): void {
             ->and($request->current_values)->toBe(['mode' => 'off'])
             ->and($request->requested_by_id)->toBe($operations->id)
             ->and($request->organization->is($operations->organization))->toBeTrue()
-            ->and($request->expires_at->diffInDays(now(), true))->toEqualWithDelta(7, 0.01)
+            ->and($request->expires_at->equalTo(now()->addDays(7)))->toBeTrue()
+            ->and($request->approverOrganization->is($operations->organization))->toBeTrue()
             ->and(app(PlatformSettings::class)->cash_purchase_mode)->toBe(CashPurchaseMode::Off);
 
         $entry = AuditEntry::query()->where('event', AuditEvent::ApprovalRequested->value)->sole();

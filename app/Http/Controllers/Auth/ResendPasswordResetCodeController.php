@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Identity\RequestPasswordReset;
+use App\Enums\Identity\ResetCodeRequest;
 use App\Http\Auth\PendingPasswordReset;
 use App\Http\Controllers\Controller;
 use App\Http\Portals\PortalContext;
@@ -25,8 +26,8 @@ class ResendPasswordResetCodeController extends Controller
             return redirect()->route($portal->route('password.request'));
         }
 
-        $challenge = RequestPasswordReset::run($portal, $pending->phone()) ?? $pending->challenge();
-        PendingPasswordReset::start($request->session(), $portal, $pending->phone(), $challenge);
+        $dispatch = RequestPasswordReset::run($portal, $pending->phone(), ResetCodeRequest::Resend);
+        PendingPasswordReset::start($request->session(), $portal, $pending->phone(), $dispatch);
 
         return back()->with('status', 'code_resent');
     }

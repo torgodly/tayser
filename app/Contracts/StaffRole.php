@@ -24,4 +24,17 @@ interface StaffRole extends BackedEnum
      * @return list<BackedEnum>
      */
     public function permissions(): array;
+
+    /**
+     * The roles a holder of this role may invite (docs/spec/*-web.md §1). InviteUser also
+     * requires the invited role's permissions to be a subset of the inviter's.
+     *
+     * @return list<StaffRole>
+     */
+    public function invitableRoles(): array;
+
+    /**
+     * Whether this role administers its organization; the last active one can never be suspended.
+     */
+    public function isAdministrator(): bool;
 }

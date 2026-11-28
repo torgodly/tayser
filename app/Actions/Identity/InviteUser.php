@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Identity;
 
 use App\Actions\Governance\RecordAuditEntry;
+use App\Contracts\StaffRole;
 use App\Data\Governance\AuditRecord;
 use App\Data\Identity\IssuedInvitation;
 use App\Data\Identity\StaffInvitation;
@@ -16,6 +17,7 @@ use App\Exceptions\Identity\InvitationNotAllowed;
 use App\Models\Invitation;
 use App\Models\User;
 use App\Support\Sms\SmsGateway;
+use BackedEnum;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -73,13 +75,11 @@ class InviteUser
 
     private function ensureWithinReach(User $inviter, StaffInvitation $data): void
     {
-        $portal = $inviter->portal();
-
-        if ($data->role->portal() !== $portal || ($inviter->branch_id !== null && $data->role === MerchantRole::Owner)) {
+        if (! $this->mayGrant($inviter->staffRole(), $data->role)) {
             throw InvitationNotAllowed::roleOutOfReach();
         }
 
-        $needsBranch = $portal === Portal::Merchant && $data->role !== MerchantRole::Owner;
+        $needsBranch = $inviter->portal() === Portal::Merchant && $data->role !== MerchantRole::Owner;
 
         if ($needsBranch && $data->branch === null) {
             throw InvitationNotAllowed::branchRequired();
@@ -95,6 +95,22 @@ class InviteUser
     }
 
     /**
+     * The inviter's role must list the role as invitable, and may never hand out a permission
+     * it does not hold itself (no escalation past maker-checker).
+     */
+    private function mayGrant(?StaffRole $inviterRole, StaffRole $invited): bool
+    {
+        if ($inviterRole === null || ! in_array($invited, $inviterRole->invitableRoles(), true)) {
+            return false;
+        }
+
+        return array_diff(
+            array_map(fn (BackedEnum $permission): string|int => $permission->value, $invited->permissions()),
+            array_map(fn (BackedEnum $permission): string|int => $permission->value, $inviterRole->permissions()),
+        ) === [];
+    }
+
+    /**
      * The invited user: new, or the same still-invited user when an invitation is re-sent.
      */
     private function invitee(User $inviter, StaffInvitation $data): User
@@ -105,7 +121,7 @@ class InviteUser
             throw InvitationNotAllowed::phoneTaken();
         }
 
-        $invitee = $existing ?? new User(['phone' => $data->phone, 'status' => UserStatus::Invited]);
+        $invitee = $existing ?? (new User(['phone' => $data->phone]))->forceFill(['status' => UserStatus::Invited]);
         $invitee->fill(['name' => $data->name, 'locale' => $inviter->locale]);
         $invitee->organization()->associate($inviter->organization);
         $invitee->branch()->associate($data->branch)->save();

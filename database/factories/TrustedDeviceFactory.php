@@ -26,7 +26,13 @@ class TrustedDeviceFactory extends Factory
             'ip_address' => fake()->ipv4(),
             'first_seen_at' => now()->subWeek(),
             'last_seen_at' => now()->subDay(),
+            'expires_at' => now()->addDays(TrustedDevice::LIFETIME_DAYS - 7),
         ];
+    }
+
+    public function expired(): static
+    {
+        return $this->state(['expires_at' => now()->subMinute()]);
     }
 
     public function withToken(string $token): static

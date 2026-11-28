@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Auth;
 
+use App\Data\Identity\ResetCodeDispatch;
 use App\Enums\Identity\Portal;
 use App\Models\OtpChallenge;
 use App\Models\User;
@@ -22,16 +23,17 @@ final class PendingPasswordReset
     public const int VERIFIED_FOR_MINUTES = 10;
 
     /**
-     * @param  array{portal: string, phone: string, challenge: int|null, attempts: int, verified_at: int|null}  $state
+     * @param  array{portal: string, phone: string, challenge: int|null, resend_at: int, attempts: int, verified_at: int|null}  $state
      */
     private function __construct(private array $state) {}
 
-    public static function start(Session $session, Portal $portal, string $phone, ?OtpChallenge $challenge): void
+    public static function start(Session $session, Portal $portal, string $phone, ResetCodeDispatch $dispatch): void
     {
         $session->put(self::KEY, [
             'portal' => $portal->value,
             'phone' => $phone,
-            'challenge' => $challenge?->id,
+            'challenge' => $dispatch->challenge?->id,
+            'resend_at' => $dispatch->resendAvailableAt->getTimestamp(),
             'attempts' => 0,
             'verified_at' => null,
         ]);
@@ -49,6 +51,7 @@ final class PendingPasswordReset
             'portal' => $portal->value,
             'phone' => is_string($state['phone'] ?? null) ? $state['phone'] : '',
             'challenge' => is_int($state['challenge'] ?? null) ? $state['challenge'] : null,
+            'resend_at' => is_int($state['resend_at'] ?? null) ? $state['resend_at'] : 0,
             'attempts' => is_int($state['attempts'] ?? null) ? $state['attempts'] : 0,
             'verified_at' => is_int($state['verified_at'] ?? null) ? $state['verified_at'] : null,
         ]);
@@ -67,6 +70,14 @@ final class PendingPasswordReset
         $challenge = $this->challenge();
 
         return $challenge === null ? null : User::query()->where('phone', $challenge->phone->formatE164())->first();
+    }
+
+    /**
+     * Seconds until a new code may be requested; the same clock for every number.
+     */
+    public function secondsUntilResend(): int
+    {
+        return max(0, $this->state['resend_at'] - now()->getTimestamp());
     }
 
     public function maskedPhone(): string

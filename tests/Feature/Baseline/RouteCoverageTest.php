@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RouteDefinition;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -92,4 +96,28 @@ it('adds a tighter limiter to every sign-in, code and invitation submission', fu
         ->and($sensitive->reject(fn (RouteDefinition $route): bool => collect($route->gatherMiddleware())
             ->contains(fn (mixed $middleware): bool => is_string($middleware) && str_starts_with($middleware, 'throttle:')))->values()->all())
         ->toBe([]);
+});
+
+it('configures the documented limits', function (string $limiter, array $expected): void {
+    $request = Request::create('/', 'POST', ['phone' => '0912345678']);
+    $request->setLaravelSession(app('session.store'));
+    $limits = Arr::wrap(RateLimiter::limiter($limiter)($request));
+
+    expect(array_map(fn (Limit $limit): array => [$limit->maxAttempts, $limit->decaySeconds], $limits))->toBe($expected);
+})->with([
+    'web' => ['web', [[300, 60]]],
+    'login' => ['login', [[10, 60], [30, 60]]],
+    'otp-verify' => ['otp-verify', [[10, 60], [30, 60]]],
+    'otp-send' => ['otp-send', [[3, 60], [10, 3600], [10, 3600]]],
+    'invitations' => ['invitations', [[10, 60]]],
+    'keep-alive' => ['keep-alive', [[4, 60]]],
+    'governance' => ['governance', [[20, 60]]],
+]);
+
+it('keys per-number limits on the normalized number (M1)', function (): void {
+    $limiter = RateLimiter::limiter('login');
+    $key = fn (string $phone): string => Arr::wrap($limiter(Request::create('/', 'POST', ['phone' => $phone])))[0]->key;
+
+    expect($key('0912345678'))->toBe($key('+218 91 234 5678'))
+        ->and($key('091-234-5678'))->toBe($key('218912345678'));
 });

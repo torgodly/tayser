@@ -12,6 +12,7 @@ enum AuditEvent: string
     case SignedIn = 'identity.signed_in';
     case AccountLocked = 'identity.account_locked';
     case DeviceTrusted = 'identity.device_trusted';
+    case DeviceTrustRevoked = 'identity.device_trust_revoked';
     case PasswordReset = 'identity.password_reset';
     case UserInvited = 'identity.user_invited';
     case InvitationAccepted = 'identity.invitation_accepted';

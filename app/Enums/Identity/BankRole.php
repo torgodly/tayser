@@ -34,12 +34,12 @@ enum BankRole: string implements StaffRole
     public function permissions(): array
     {
         return match ($this) {
-            self::Manager => [
-                P::DashboardView, P::ActivationsReopen, P::CustomersView, P::CustomersReveal, P::LimitsDecide,
-                P::LimitsDecideAboveOfficer, P::MerchantAccountsConfirm, P::AccountingView,
-                P::AccountingApproveAdjustment, P::ReportsView, P::ConversationsUse, P::UsersManage,
-                P::PolicyPropose, P::AuditView,
-            ],
+            // Whole-branch authority: every officer permission plus the second approvals, so the
+            // manager can invite officers without granting more than they hold (ADR 0005).
+            self::Manager => array_values(array_filter(
+                P::cases(),
+                fn (P $permission): bool => ! in_array($permission, [P::PolicyApprove, P::IntegrationManage], true),
+            )),
             self::ActivationOfficer => [
                 P::DashboardView, P::ActivationsReview, P::CustomersView, P::CustomersReveal, P::CustomersSuspend,
                 P::SalaryUpdatesApprove, P::LimitsDecide, P::RiskManage, P::ConversationsUse,
@@ -54,5 +54,24 @@ enum BankRole: string implements StaffRole
                 P::AuditView,
             ],
         };
+    }
+
+    /**
+     * The invite drawer offers activation and collection officers only (bank-web.md §1.1); the system
+     * administrator holds none of their permissions, so the subset rule leaves it nobody to invite.
+     *
+     * @return list<StaffRole>
+     */
+    public function invitableRoles(): array
+    {
+        return match ($this) {
+            self::Manager => [self::ActivationOfficer, self::CollectionOfficer],
+            self::ActivationOfficer, self::CollectionOfficer, self::SystemAdmin => [],
+        };
+    }
+
+    public function isAdministrator(): bool
+    {
+        return $this === self::Manager;
     }
 }

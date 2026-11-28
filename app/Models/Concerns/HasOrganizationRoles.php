@@ -98,17 +98,35 @@ trait HasOrganizationRoles
      */
     public function scopeHoldingPermission(Builder $query, BackedEnum $permission): void
     {
-        $tables = (array) config('permission.table_names');
+        $query->whereExists(fn (QueryBuilder $assignment): QueryBuilder => $this->ownAssignments($assignment)
+            ->join(Config::roleHasPermissionsTable().' as role_grant', 'role_grant.role_id', '=', 'assignment.role_id')
+            ->join(Config::permissionsTable().' as granted', 'granted.id', '=', 'role_grant.permission_id')
+            ->where('granted.name', $permission->value));
+    }
 
-        $query->whereExists(fn (QueryBuilder $assignment): QueryBuilder => $assignment
-            ->selectRaw('1')
-            ->from($tables['model_has_roles'].' as assignment')
-            ->join($tables['role_has_permissions'].' as role_grant', 'role_grant.role_id', '=', 'assignment.role_id')
-            ->join($tables['permissions'].' as granted', 'granted.id', '=', 'role_grant.permission_id')
+    /**
+     * Users that hold one of the staff roles in their own organization.
+     *
+     * @param  Builder<static>  $query
+     * @param  list<StaffRole>  $roles
+     */
+    public function scopeHoldingStaffRole(Builder $query, array $roles): void
+    {
+        $query->whereExists(fn (QueryBuilder $assignment): QueryBuilder => $this->ownAssignments($assignment)
+            ->join(Config::rolesTable().' as held', 'held.id', '=', 'assignment.role_id')
+            ->whereIn('held.name', array_map(fn (StaffRole $role): string => $role->roleName(), $roles)));
+    }
+
+    /**
+     * Role assignments of the outer query's user, inside that user's own organization.
+     */
+    private function ownAssignments(QueryBuilder $assignment): QueryBuilder
+    {
+        return $assignment->selectRaw('1')
+            ->from(Config::modelHasRolesTable().' as assignment')
             ->whereColumn('assignment.model_id', $this->qualifyColumn('id'))
             ->where('assignment.model_type', $this->getMorphClass())
-            ->whereColumn('assignment.team_id', $this->qualifyColumn('organization_id'))
-            ->where('granted.name', $permission->value));
+            ->whereColumn('assignment.'.Config::teamForeignKey(), $this->qualifyColumn('organization_id'));
     }
 
     /**

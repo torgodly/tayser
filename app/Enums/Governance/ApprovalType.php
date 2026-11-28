@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Enums\Governance;
 
-use App\Data\Governance\CashSwitchChange;
-use App\Data\Governance\DunningDurationsChange;
 use App\Support\Governance\ApprovalHandler;
 use App\Support\Governance\ApprovalPayload;
 use App\Support\Governance\Handlers\CashSwitchChangeHandler;
@@ -35,10 +33,7 @@ enum ApprovalType: string
      */
     public function payloadFrom(array $stored): ApprovalPayload
     {
-        return match ($this) {
-            self::CashSwitchChange => CashSwitchChange::fromArray($stored),
-            self::DunningDurationsChange => DunningDurationsChange::fromArray($stored),
-        };
+        return $this->handler()->payloadFrom($stored);
     }
 
     /**

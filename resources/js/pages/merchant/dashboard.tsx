@@ -14,6 +14,7 @@ export default function Dashboard(props: DashboardProps) {
         <PortalLayout
             title={t('dashboard.title')}
             logout={merchant.logout.form()}
+            keepAliveUrl={merchant.session.keepAlive.url()}
         >
             <DashboardSummary {...props} />
         </PortalLayout>

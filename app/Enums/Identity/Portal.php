@@ -74,6 +74,16 @@ enum Portal: string
     }
 
     /**
+     * The roles that administer an organization of this portal: owner, bank manager, general manager.
+     *
+     * @return list<StaffRole>
+     */
+    public function administratorRoles(): array
+    {
+        return array_values(array_filter($this->roles(), fn (StaffRole $role): bool => $role->isAdministrator()));
+    }
+
+    /**
      * @return list<StaffRole>
      */
     public function roles(): array

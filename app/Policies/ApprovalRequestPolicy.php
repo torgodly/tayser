@@ -4,30 +4,36 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\Governance\ApprovalAbility;
 use App\Enums\Governance\ApprovalType;
 use App\Models\ApprovalRequest;
 use App\Models\User;
+use App\Support\Governance\ApprovalPayload;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Model;
 
 /**
- * Maker-checker permissions: proposing needs the type's request permission, deciding needs
- * its approve permission, and only the requester may withdraw. Requests of another
- * organization do not exist for the actor (404).
+ * Maker-checker access. Who may propose or decide is the type handler's decision (it can look at
+ * the subject and at amounts in the payload); this policy adds what holds for every type: the
+ * actor is active, deciders belong to the approver organization, only the requester withdraws,
+ * and a request outside the actor's organizations does not exist for them (404).
  */
 class ApprovalRequestPolicy
 {
-    public function create(User $actor, ApprovalType $type): bool
+    public function create(User $actor, ApprovalType $type, ?Model $subject, ApprovalPayload $payload): bool
     {
-        return $actor->isActive() && $actor->hasPermissionTo($type->handler()->requestPermission());
+        return $actor->isActive() && $type->handler()->authorize(ApprovalAbility::Request, $actor, $subject, $payload);
     }
 
     public function decide(User $actor, ApprovalRequest $request): Response
     {
-        if (! $actor->belongsToOrganization($request->organization)) {
-            return Response::denyAsNotFound();
+        if (! $actor->belongsToOrganization($request->approverOrganization)) {
+            return $actor->belongsToOrganization($request->organization) ? Response::deny() : Response::denyAsNotFound();
         }
 
-        return $actor->isActive() && $actor->hasPermissionTo($request->type->handler()->approvePermission())
+        $handler = $request->type->handler();
+
+        return $actor->isActive() && $handler->authorize(ApprovalAbility::Decide, $actor, $request->subject, $request->proposedChange())
             ? Response::allow()
             : Response::deny();
     }
