@@ -29,7 +29,7 @@ Status: accepted, 2026-11-28.
 5. **Authentication** with Fortify, password-based for staff.
    - Sign-in from a new device requires a one-time code (6 digits by SMS, valid 5 minutes, 3 attempts, resend after 45 s).
    - Lockout: 5 failures lock the account for 15 minutes.
-   - Session idle timeout: 30 minutes. Work in progress is kept, and the user returns to the same page after signing in again.
+   - Session idle timeout per portal: merchant 30 minutes, bank 15 minutes, admin 15 minutes. Work in progress is kept, and the user returns to the same page after signing in again.
    - Password reset by phone code. Staff join by invitation only (7-day expiry). The last admin of an organization cannot be disabled.
 6. **Tayser never decides financing.** Policies deny Tayser users any approve or reject on customers or limits; they can monitor and escalate. Freezing a fraud suspect is the only immediate Tayser action on a customer.
 7. **Security baseline** per `secure-coding`: security headers middleware, a route-coverage test asserting every route has auth and policy, rate limits on sign-in and code endpoints, and files served only through authorized routes.
