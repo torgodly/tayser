@@ -6,6 +6,8 @@ namespace App\Enums\Governance;
 
 use App\Support\Governance\ApprovalHandler;
 use App\Support\Governance\ApprovalPayload;
+use App\Support\Governance\Handlers\ActivationReopenHandler;
+use App\Support\Governance\Handlers\BankLimitPolicyChangeHandler;
 use App\Support\Governance\Handlers\CashSwitchChangeHandler;
 use App\Support\Governance\Handlers\DunningDurationsChangeHandler;
 
@@ -17,12 +19,16 @@ enum ApprovalType: string
 {
     case CashSwitchChange = 'cash_switch_change';
     case DunningDurationsChange = 'dunning_durations_change';
+    case BankLimitPolicyChange = 'bank_limit_policy_change';
+    case ActivationReopen = 'activation_reopen';
 
     public function handler(): ApprovalHandler
     {
         return app(match ($this) {
             self::CashSwitchChange => CashSwitchChangeHandler::class,
             self::DunningDurationsChange => DunningDurationsChangeHandler::class,
+            self::BankLimitPolicyChange => BankLimitPolicyChangeHandler::class,
+            self::ActivationReopen => ActivationReopenHandler::class,
         });
     }
 

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -79,5 +80,31 @@ class Bank extends Model implements Organization
     public function displayName(): string
     {
         return $this->name;
+    }
+
+    /**
+     * @return HasMany<Customer, $this>
+     */
+    public function customers(): HasMany
+    {
+        return $this->hasMany(Customer::class);
+    }
+
+    /**
+     * The bank's own customer file that activation requests are matched against.
+     *
+     * @return HasMany<BankCustomerRecord, $this>
+     */
+    public function customerRecords(): HasMany
+    {
+        return $this->hasMany(BankCustomerRecord::class);
+    }
+
+    /**
+     * @return HasMany<ActivationRequest, $this>
+     */
+    public function activationRequests(): HasMany
+    {
+        return $this->hasMany(ActivationRequest::class);
     }
 }

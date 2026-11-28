@@ -4,19 +4,33 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\Activation\BankCustomerDirectory;
+use App\Contracts\Customers\CommittedObligations;
+use App\Contracts\Customers\CustomerCapacity;
+use App\Contracts\Customers\DeductionActivity;
+use App\Models\ActivationRequest;
 use App\Models\ApprovalRequest;
 use App\Models\AuditEntry;
 use App\Models\Bank;
+use App\Models\BankCustomerRecord;
 use App\Models\Branch;
+use App\Models\CapacityHold;
+use App\Models\Customer;
+use App\Models\DocumentRequest;
 use App\Models\Invitation;
 use App\Models\Merchant;
 use App\Models\Organization;
 use App\Models\OtpChallenge;
+use App\Models\SalaryUpdate;
 use App\Models\SensitiveReveal;
 use App\Models\TayserOrganization;
 use App\Models\TrustedDevice;
 use App\Models\User;
+use App\Support\Activation\StoredBankCustomerDirectory;
 use App\Support\Audit\AuditContext;
+use App\Support\Customers\CustomerCapacityLedger;
+use App\Support\Customers\NoCommittedObligations;
+use App\Support\Customers\NoDeductionActivity;
 use App\Support\Sms\ArraySmsGateway;
 use App\Support\Sms\LogSmsGateway;
 use App\Support\Sms\SmsGateway;
@@ -46,6 +60,13 @@ class AppServiceProvider extends ServiceProvider
             'array' => new ArraySmsGateway,
             default => throw new InvalidArgumentException('Unsupported SMS driver ['.(string) config('services.sms.driver').'].'),
         });
+
+        // Customers: the capacity contract other domains call, and stand-ins the Plans and
+        // Deductions domains replace with their own bindings.
+        $this->app->bind(CustomerCapacity::class, CustomerCapacityLedger::class);
+        $this->app->bindIf(CommittedObligations::class, NoCommittedObligations::class);
+        $this->app->bindIf(DeductionActivity::class, NoDeductionActivity::class);
+        $this->app->bind(BankCustomerDirectory::class, StoredBankCustomerDirectory::class);
     }
 
     /**
@@ -82,6 +103,12 @@ class AppServiceProvider extends ServiceProvider
             'approval_request' => ApprovalRequest::class,
             'sensitive_reveal' => SensitiveReveal::class,
             'audit_entry' => AuditEntry::class,
+            'customer' => Customer::class,
+            'bank_customer_record' => BankCustomerRecord::class,
+            'activation_request' => ActivationRequest::class,
+            'document_request' => DocumentRequest::class,
+            'salary_update' => SalaryUpdate::class,
+            'capacity_hold' => CapacityHold::class,
         ]);
     }
 

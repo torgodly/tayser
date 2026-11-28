@@ -21,7 +21,8 @@ use RuntimeException;
 
 /**
  * Local demo data: Tayser with one user per role, مصرف الجمهورية with one user per role, and two
- * merchants with branches and staff. Every account signs in with DEMO_PASSWORD (.env).
+ * merchants with branches and staff, plus demo customers at every activation step
+ * (CustomerDemoSeeder). Every account signs in with DEMO_PASSWORD (.env).
  */
 class DemoSeeder extends Seeder
 {
@@ -39,6 +40,7 @@ class DemoSeeder extends Seeder
         $this->seedTayser($password);
         $this->seedBank($password);
         $this->seedMerchants($password);
+        $this->call(CustomerDemoSeeder::class);
 
         $this->command?->info("Demo accounts (password: {$password}). The first sign-in on a browser asks for an SMS code: see storage/logs/sms.log.");
         $this->command?->table(['Portal', 'Organization', 'Role', 'Name', 'Phone'], $this->credentials);
