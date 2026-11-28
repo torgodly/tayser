@@ -4,7 +4,7 @@ import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { fontsource } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -13,8 +13,8 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('IBM Plex Sans Arabic', {
-                    weights: [400, 500, 600],
+                fontsource('IBM Plex Sans Arabic', {
+                    weights: [400, 500, 700],
                 }),
             ],
         }),
@@ -39,6 +39,9 @@ export default defineConfig({
                 '**/vendor/**',
             ],
         },
+    },
+    test: {
+        include: ['resources/js/**/*.test.{ts,tsx}'],
     },
     lint: {
         ignorePatterns: [
