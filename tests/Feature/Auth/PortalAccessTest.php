@@ -11,6 +11,11 @@ use App\Models\Branch;
 use Database\Factories\UserFactory;
 use Inertia\Testing\AssertableInertia as Assert;
 
+beforeEach(function (): void {
+    // Idle timeouts are measured to the second; a wall-clock tick between requests made these flaky.
+    $this->freezeSecond();
+});
+
 it('sends guests to the portal\'s own sign-in page', function (string $portal): void {
     $this->get(route("{$portal}.dashboard"))->assertRedirect(route("{$portal}.login"));
 })->with(['merchant', 'bank', 'admin']);
