@@ -2,9 +2,16 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+|--------------------------------------------------------------------------
+| Scheduler (ADR 0001 §8)
+|--------------------------------------------------------------------------
+|
+| Deadlines run as idempotent scheduled actions. Later phases add order auto-reject,
+| document timeouts, deduction days, transfers, invoicing and dunning here.
+|
+*/
+
+Schedule::command('governance:expire-approvals')->hourly()->withoutOverlapping()->onOneServer();

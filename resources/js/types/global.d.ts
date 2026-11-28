@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { PortalInfo } from '@/types/portal';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -11,10 +12,11 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
-            sidebarOpen: boolean;
             locale: string;
             dir: 'ltr' | 'rtl';
             translations: import('i18next').ResourceLanguage;
+            portal: PortalInfo | null;
+            flash: { status: string | null };
             [key: string]: unknown;
         };
     }

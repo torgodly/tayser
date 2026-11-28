@@ -1,0 +1,21 @@
+{
+    "merchant": {
+        "owner": "Owner",
+        "branch_manager": "Branch manager",
+        "seller": "Seller"
+    },
+    "bank": {
+        "manager": "Branch manager",
+        "activation_officer": "Activation officer",
+        "collection_officer": "Collection officer",
+        "system_admin": "System administrator"
+    },
+    "tayser": {
+        "general_manager": "General manager",
+        "operations": "Operations",
+        "finance": "Finance",
+        "risk_compliance": "Risk and compliance",
+        "support": "Support",
+        "content": "Content"
+    }
+}

@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\Organizations\BranchAcceptanceMode;
+use App\Enums\Organizations\BranchStatus;
+use App\Models\Concerns\HasPublicId;
+use Database\Factories\BranchFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * A merchant's physical store; branch staff only see their own branch.
+ *
+ * @property int $id
+ * @property string $public_id
+ * @property int $merchant_id
+ * @property string $name
+ * @property string|null $address
+ * @property BranchAcceptanceMode $acceptance_mode
+ * @property int $response_hours
+ * @property BranchStatus $status
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
+#[Fillable(['name', 'address', 'acceptance_mode', 'response_hours', 'status'])]
+#[RouteKey('public_id')]
+class Branch extends Model
+{
+    /** @use HasFactory<BranchFactory> */
+    use HasFactory, HasPublicId;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'address' => null,
+        'acceptance_mode' => 'manual',
+        'response_hours' => 24,
+        'status' => 'setting_up',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'acceptance_mode' => BranchAcceptanceMode::class,
+            'status' => BranchStatus::class,
+            'response_hours' => 'integer',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Merchant, $this>
+     */
+    public function merchant(): BelongsTo
+    {
+        return $this->belongsTo(Merchant::class);
+    }
+
+    /**
+     * @return HasMany<User, $this>
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    /**
+     * @return HasMany<Invitation, $this>
+     */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
+    }
+}

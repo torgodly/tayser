@@ -71,6 +71,30 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Display Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Times are stored and computed in UTC (above) and shown to people, and
+    | business deadlines are reckoned, in this zone (ADR 0001 §8).
+    |
+    */
+
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Africa/Tripoli'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Demo Password
+    |--------------------------------------------------------------------------
+    |
+    | The password of every seeded demo account. Local development only: the
+    | demo seeder refuses to run in production or without this value.
+    |
+    */
+
+    'demo_password' => env('DEMO_PASSWORD'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

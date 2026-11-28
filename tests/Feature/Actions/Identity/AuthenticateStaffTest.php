@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Actions\Identity\AuthenticateStaff;
+use App\Enums\Governance\AuditEvent;
+use App\Enums\Identity\BankRole;
+use App\Enums\Identity\MerchantRole;
+use App\Enums\Identity\Portal;
+use App\Enums\Identity\SecurityEvent;
+use App\Exceptions\Identity\AccountLocked;
+use App\Exceptions\Identity\AccountUnavailable;
+use App\Exceptions\Identity\InvalidCredentials;
+use App\Exceptions\Identity\WrongPortal;
+use App\Models\AuditEntry;
+use App\Models\User;
+use App\Notifications\Identity\SecurityEventNotification;
+use Database\Factories\UserFactory;
+use Illuminate\Support\Facades\Notification;
+
+describe('handle', function (): void {
+    it('returns the user for the right phone and password, in any Libyan notation', function (string $typed): void {
+        $user = staffMember(MerchantRole::Seller);
+        $user->forceFill(['phone' => '+218912345678'])->save();
+
+        expect(AuthenticateStaff::run(Portal::Merchant, $typed, UserFactory::PASSWORD)->is($user))->toBeTrue();
+    })->with(['0912345678', '091-234-5678', '+218912345678', '218912345678']);
+
+    it('counts down the remaining attempts on a wrong password', function (): void {
+        $user = staffMember(MerchantRole::Seller);
+
+        try {
+            AuthenticateStaff::run(Portal::Merchant, $user->phone->formatE164(), 'wrong-password');
+        } catch (InvalidCredentials $refusal) {
+            expect($refusal->remainingAttempts)->toBe(4)
+                ->and($refusal->userMessage())->toContain('4 attempts left');
+        }
+
+        expect($user->refresh()->failed_sign_in_attempts)->toBe(1);
+    });
+
+    it('locks the account for 15 minutes on the 5th failure, audits it and tells the administrators', function (): void {
+        Notification::fake();
+        $owner = staffMember(MerchantRole::Owner);
+        $seller = staffMember(MerchantRole::Seller, $owner->organization);
+
+        foreach (range(1, 4) as $attempt) {
+            expect(fn () => AuthenticateStaff::run(Portal::Merchant, $seller->phone->formatE164(), 'nope'))
+                ->toThrow(InvalidCredentials::class);
+        }
+
+        expect(fn () => AuthenticateStaff::run(Portal::Merchant, $seller->phone->formatE164(), 'nope'))
+            ->toThrow(AccountLocked::class);
+
+        $seller->refresh();
+        expect($seller->locked_until?->diffInMinutes(now(), true))->toEqualWithDelta(15, 0.1)
+            ->and(AuditEntry::query()->where('event', AuditEvent::AccountLocked->value)->whereMorphedTo('subject', $seller)->exists())->toBeTrue();
+
+        Notification::assertSentTo($owner, SecurityEventNotification::class, fn ($notification): bool => $notification->event === SecurityEvent::AccountLocked);
+        Notification::assertNotSentTo($seller, SecurityEventNotification::class);
+    });
+
+    it('refuses even the right password while locked, then accepts it after 15 minutes', function (): void {
+        $user = User::factory()->withRole(MerchantRole::Seller)->locked()->create();
+
+        expect(fn () => AuthenticateStaff::run(Portal::Merchant, $user->phone->formatE164(), UserFactory::PASSWORD))
+            ->toThrow(AccountLocked::class);
+
+        $this->travel(16)->minutes();
+
+        expect(AuthenticateStaff::run(Portal::Merchant, $user->phone->formatE164(), UserFactory::PASSWORD)->is($user))->toBeTrue();
+    });
+
+    it('resets the failure count after a successful sign-in', function (): void {
+        $user = staffMember(MerchantRole::Seller);
+        $user->forceFill(['failed_sign_in_attempts' => 3])->save();
+
+        AuthenticateStaff::run(Portal::Merchant, $user->phone->formatE164(), UserFactory::PASSWORD);
+
+        expect($user->refresh()->failed_sign_in_attempts)->toBe(0);
+    });
+
+    it('answers unknown numbers exactly like known ones, lockout included', function (): void {
+        foreach (range(1, 4) as $attempt) {
+            try {
+                AuthenticateStaff::run(Portal::Merchant, '0919999999', 'whatever');
+            } catch (InvalidCredentials $refusal) {
+                expect($refusal->remainingAttempts)->toBe(5 - $attempt);
+            }
+        }
+
+        expect(fn () => AuthenticateStaff::run(Portal::Merchant, '0919999999', 'whatever'))->toThrow(AccountLocked::class)
+            ->and(fn () => AuthenticateStaff::run(Portal::Merchant, 'not-a-phone', 'whatever'))->toThrow(InvalidCredentials::class);
+    });
+
+    it('refuses suspended and still-invited accounts only after the password is right', function (): void {
+        $suspended = User::factory()->withRole(MerchantRole::Seller)->suspended()->create();
+        $invited = User::factory()->withRole(MerchantRole::Seller)->invited()->create();
+
+        expect(fn () => AuthenticateStaff::run(Portal::Merchant, $suspended->phone->formatE164(), UserFactory::PASSWORD))->toThrow(AccountUnavailable::class)
+            ->and(fn () => AuthenticateStaff::run(Portal::Merchant, $suspended->phone->formatE164(), 'wrong'))->toThrow(InvalidCredentials::class)
+            ->and(fn () => AuthenticateStaff::run(Portal::Merchant, $invited->phone->formatE164(), ''))->toThrow(InvalidCredentials::class);
+    });
+
+    it('refuses staff of another portal', function (): void {
+        $banker = staffMember(BankRole::Manager);
+
+        expect(fn () => AuthenticateStaff::run(Portal::Merchant, $banker->phone->formatE164(), UserFactory::PASSWORD))
+            ->toThrow(WrongPortal::class)
+            ->and(AuthenticateStaff::run(Portal::Bank, $banker->phone->formatE164(), UserFactory::PASSWORD)->is($banker))->toBeTrue();
+    });
+});

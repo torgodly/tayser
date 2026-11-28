@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Auth;
+
+use App\Actions\Identity\VerifyOtpChallenge;
+use App\Exceptions\Identity\OtpExpired;
+use App\Exceptions\Identity\OtpInvalid;
+use App\Http\Auth\PendingPasswordReset;
+use App\Http\Controllers\Controller;
+use App\Http\Portals\PortalContext;
+use App\Http\Requests\Auth\OtpCodeRequest;
+use App\Models\OtpChallenge;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * The reset code step: show the code page and confirm the code. Every number gets the same
+ * pages and messages, registered or not.
+ */
+class PasswordResetCodeController extends Controller
+{
+    public function show(Request $request): Response|RedirectResponse
+    {
+        $portal = PortalContext::of($request);
+        $pending = PendingPasswordReset::find($request->session(), $portal);
+
+        if ($pending === null) {
+            return redirect()->route($portal->route('password.request'));
+        }
+
+        return Inertia::render("{$portal->value}/auth/reset-code", [
+            'phone' => $pending->maskedPhone(),
+            'resend_in' => $pending->challenge()?->secondsUntilResend(now()) ?? OtpChallenge::RESEND_AFTER_SECONDS,
+        ]);
+    }
+
+    public function store(OtpCodeRequest $request): RedirectResponse
+    {
+        $portal = PortalContext::of($request);
+        $pending = PendingPasswordReset::find($request->session(), $portal);
+
+        if ($pending === null) {
+            return redirect()->route($portal->route('password.request'));
+        }
+
+        $challenge = $pending->challenge();
+
+        if ($challenge === null) {
+            $remaining = $pending->recordFailedAttempt($request->session());
+
+            throw $remaining > 0 ? new OtpInvalid($remaining) : new OtpExpired;
+        }
+
+        VerifyOtpChallenge::run($challenge, $request->code());
+        $pending->markVerified($request->session());
+
+        return redirect()->route($portal->route('password.reset'));
+    }
+}

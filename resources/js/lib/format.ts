@@ -13,21 +13,23 @@ export function formatNumber(
     }).format(value);
 }
 
-/** Integer minor units to a currency string; fraction digits come from the currency (LYD has 3). */
-export function formatMoney(
-    minorUnits: number,
-    currency: string,
-    locale: string,
-): string {
-    const formatter = new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency,
-        numberingSystem: NUMBERING_SYSTEM,
-    });
-    const fractionDigits =
-        formatter.resolvedOptions().maximumFractionDigits ?? 2;
+/** Dirham per dinar: amounts arrive as integer dirham (ADR 0002). */
+const DIRHAM_PER_DINAR = 1000;
 
-    return formatter.format(minorUnits / 10 ** fractionDigits);
+/** Currency suffix per locale, as drawn in the design ("4,500.00 د.ل"). */
+const CURRENCY_SUFFIX: Record<string, string> = { ar: 'د.ل', en: 'LYD' };
+
+/** Integer dirham to the designed money string: 2 decimals, Latin digits, suffix. */
+export function formatMoney(dirham: number, locale: string): string {
+    const amount = new Intl.NumberFormat(locale, {
+        numberingSystem: NUMBERING_SYSTEM,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        roundingMode: 'halfExpand',
+    }).format(dirham / DIRHAM_PER_DINAR);
+    const language = locale.split('-')[0] ?? locale;
+
+    return `${amount} ${CURRENCY_SUFFIX[language] ?? CURRENCY_SUFFIX.en}`;
 }
 
 /** Formats an ISO date string for display in the given locale. */

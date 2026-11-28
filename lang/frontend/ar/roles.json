@@ -1,0 +1,21 @@
+{
+    "merchant": {
+        "owner": "المالك",
+        "branch_manager": "مدير الفرع",
+        "seller": "البائع"
+    },
+    "bank": {
+        "manager": "مدير الفرع",
+        "activation_officer": "موظف التفعيل",
+        "collection_officer": "موظف التحصيل",
+        "system_admin": "مدير النظام"
+    },
+    "tayser": {
+        "general_manager": "المدير العام",
+        "operations": "العمليات",
+        "finance": "المالية",
+        "risk_compliance": "المخاطر والامتثال",
+        "support": "الدعم",
+        "content": "المحتوى"
+    }
+}

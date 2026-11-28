@@ -37,4 +37,9 @@ return [
         ],
     ],
 
+    'sms' => [
+        // `log` (local development only; refused in production) or `array` (tests).
+        'driver' => env('SMS_DRIVER', 'log'),
+    ],
+
 ];

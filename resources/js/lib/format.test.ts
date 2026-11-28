@@ -8,9 +8,11 @@ describe('format', () => {
         expect(formatNumber(1234.5, 'ar')).not.toMatch(/[٠-٩]/);
     });
 
-    it('converts minor units with the currency fraction digits', () => {
-        expect(formatMoney(1999, 'USD', 'en')).toBe('$19.99');
-        expect(formatMoney(12345, 'LYD', 'en')).toContain('12.345');
+    it('formats dirham as dinar with 2 decimals and the locale suffix', () => {
+        expect(formatMoney(4_500_000, 'ar')).toBe('4,500.00 د.ل');
+        expect(formatMoney(4_500_000, 'en')).toBe('4,500.00 LYD');
+        expect(formatMoney(62_505, 'en')).toBe('62.51 LYD');
+        expect(formatMoney(0, 'ar')).toBe('0.00 د.ل');
     });
 
     it('formats dates in the given time zone', () => {

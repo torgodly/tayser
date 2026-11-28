@@ -2,7 +2,18 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Contracts\StaffRole;
+use App\Models\Branch;
+use App\Models\Contracts\Organization;
+use App\Models\TrustedDevice;
+use App\Models\User;
+use App\Support\Sms\ArraySmsGateway;
+use App\Support\Sms\SmsGateway;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -10,43 +21,63 @@ use Tests\TestCase;
 | Test Case
 |--------------------------------------------------------------------------
 |
-| The closure you provide to your test functions is always bound to a specific PHPUnit test
-| case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
-| need to change it using the "pest()" function to bind different classes or traits.
+| Feature tests share one deterministic setup: a lazily refreshed database, no stray
+| outbound HTTP, no real sleeping, and an in-memory SMS gateway (SMS_DRIVER=array).
 |
 */
 
 pest()->extend(TestCase::class)
-    ->use(RefreshDatabase::class)
+    ->use(LazilyRefreshDatabase::class)
+    ->beforeEach(function (): void {
+        Http::preventStrayRequests();
+        Sleep::fake(syncWithCarbon: true);
+    })
     ->in('Feature');
-
-/*
-|--------------------------------------------------------------------------
-| Expectations
-|--------------------------------------------------------------------------
-|
-| When you're writing tests, you often need to check that values meet certain conditions. The
-| "expect()" function gives you access to a set of "expectations" methods that you can use
-| to assert different things. Of course, you may extend the Expectation API at any time.
-|
-*/
-
-expect()->extend('toBeOne', function () {
-    return $this->toBe(1);
-});
 
 /*
 |--------------------------------------------------------------------------
 | Functions
 |--------------------------------------------------------------------------
-|
-| While Pest is very powerful out-of-the-box, you may have some testing code specific to your
-| project that you don't want to repeat in every file. Here you can also expose helpers as
-| global functions to help you to reduce the number of lines of code in your test files.
-|
 */
 
-function something()
+/**
+ * The in-memory SMS gateway bound for tests.
+ */
+function sms(): ArraySmsGateway
 {
-    // ..
+    $gateway = app(SmsGateway::class);
+    assert($gateway instanceof ArraySmsGateway);
+
+    return $gateway;
+}
+
+/**
+ * The 6-digit code in the last SMS sent to a phone number.
+ */
+function lastSmsCode(string $e164): string
+{
+    preg_match('/\b(\d{6})\b/', (string) sms()->lastMessageTo($e164), $matches);
+
+    return $matches[1] ?? throw new RuntimeException("No code was texted to {$e164}.");
+}
+
+/**
+ * An active staff member holding the role, in the given organization (or a new one of the role's portal).
+ */
+function staffMember(StaffRole $role, (Organization&Model)|null $organization = null, ?Branch $branch = null): User
+{
+    $factory = User::factory()->withRole($role, $organization ?? $branch?->merchant);
+
+    return ($branch === null ? $factory : $factory->inBranch($branch))->create();
+}
+
+/**
+ * Trusts a browser for the user and returns the plain device-cookie token.
+ */
+function trustedDeviceToken(User $user): string
+{
+    $token = Str::random(64);
+    TrustedDevice::factory()->for($user)->withToken($token)->create();
+
+    return $token;
 }

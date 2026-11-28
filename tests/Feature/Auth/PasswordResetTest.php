@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Identity\TayserRole;
+use App\Http\Auth\PendingPasswordReset;
+use Database\Factories\UserFactory;
+use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia as Assert;
+
+it('resets a password by phone code and lets the user sign in with it', function (): void {
+    $finance = staffMember(TayserRole::Finance);
+    $finance->forceFill(['phone' => '+218911234567'])->save();
+
+    $this->get(route('admin.password.request'))->assertInertia(fn (Assert $page): Assert => $page->component('admin/auth/forgot-password'));
+    $this->post(route('admin.password.request.store'), ['phone' => '0911234567'])->assertRedirect(route('admin.password.code'));
+    $this->get(route('admin.password.code'))->assertInertia(fn (Assert $page): Assert => $page
+        ->component('admin/auth/reset-code')
+        ->where('phone', '091 ••• 4567'));
+
+    $this->post(route('admin.password.code.verify'), ['code' => lastSmsCode('+218911234567')])->assertRedirect(route('admin.password.reset'));
+    $this->get(route('admin.password.reset'))->assertInertia(fn (Assert $page): Assert => $page->component('admin/auth/reset-password'));
+    $this->post(route('admin.password.update'), ['password' => 'a-fresh-password', 'password_confirmation' => 'a-fresh-password'])
+        ->assertRedirect(route('admin.login'))
+        ->assertSessionHas('status', 'password_reset');
+
+    expect(Hash::check('a-fresh-password', (string) $finance->refresh()->password))->toBeTrue()
+        ->and(Hash::check(UserFactory::PASSWORD, (string) $finance->password))->toBeFalse();
+});
+
+it('looks the same for an unknown number, and never reaches the new-password step', function (): void {
+    $this->post(route('admin.password.request.store'), ['phone' => '0919999999'])->assertRedirect(route('admin.password.code'));
+    $this->get(route('admin.password.code'))->assertInertia(fn (Assert $page): Assert => $page
+        ->component('admin/auth/reset-code')
+        ->where('phone', '091 ••• 9999')
+        ->where('resend_in', 45));
+
+    $this->post(route('admin.password.code.verify'), ['code' => '123456'])
+        ->assertSessionHasErrors(['code' => trans_choice('identity.otp.invalid', 2, ['attempts' => 2])]);
+    $this->post(route('admin.password.code.verify'), ['code' => '123456']);
+    $this->post(route('admin.password.code.verify'), ['code' => '123456'])->assertSessionHasErrors(['code' => __('identity.otp.expired')]);
+
+    $this->get(route('admin.password.reset'))->assertRedirect(route('admin.password.request'));
+    expect(sms()->sent())->toBe([]);
+});
+
+it('refuses the new-password step without a confirmed code, or after 10 minutes', function (): void {
+    $member = staffMember(TayserRole::Content);
+
+    $this->get(route('admin.password.reset'))->assertRedirect(route('admin.password.request'));
+    $this->post(route('admin.password.update'), ['password' => 'a-fresh-password', 'password_confirmation' => 'a-fresh-password'])
+        ->assertRedirect(route('admin.password.request'));
+
+    $this->post(route('admin.password.request.store'), ['phone' => $member->phone->formatE164()]);
+    $this->post(route('admin.password.code.verify'), ['code' => lastSmsCode($member->phone->formatE164())]);
+    $this->travel(PendingPasswordReset::VERIFIED_FOR_MINUTES + 1)->minutes();
+
+    $this->get(route('admin.password.reset'))->assertRedirect(route('admin.password.request'));
+});
+
+it('validates the number and the new password', function (): void {
+    $member = staffMember(TayserRole::Content);
+
+    $this->post(route('admin.password.request.store'), ['phone' => '12345'])->assertSessionHasErrors('phone');
+
+    $this->post(route('admin.password.request.store'), ['phone' => $member->phone->formatE164()]);
+    $this->post(route('admin.password.code.verify'), ['code' => lastSmsCode($member->phone->formatE164())]);
+    $this->post(route('admin.password.update'), ['password' => 'short', 'password_confirmation' => 'short'])->assertSessionHasErrors('password');
+    $this->post(route('admin.password.update'), ['password' => 'a-fresh-password', 'password_confirmation' => 'different-one'])->assertSessionHasErrors('password');
+});
+
+it('resends a reset code after 45 seconds', function (): void {
+    $member = staffMember(TayserRole::Content);
+    $this->post(route('admin.password.request.store'), ['phone' => $member->phone->formatE164()]);
+
+    $this->travel(46)->seconds();
+    $this->post(route('admin.password.code.resend'))->assertSessionHas('status', 'code_resent');
+
+    expect(sms()->sent())->toHaveCount(2);
+});
+
+it('rate-limits sending codes', function (): void {
+    foreach (range(1, 3) as $attempt) {
+        $this->post(route('admin.password.request.store'), ['phone' => '0919999999']);
+    }
+
+    $this->post(route('admin.password.request.store'), ['phone' => '0919999999'])->assertTooManyRequests();
+});

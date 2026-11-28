@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Identity\BankRole;
+use App\Enums\Identity\MerchantRole;
+use App\Enums\Identity\Portal;
+use App\Enums\Identity\TayserRole;
+use App\Models\Bank;
+use App\Models\Branch;
+use App\Models\Merchant;
+use App\Models\TayserOrganization;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Hash;
+
+beforeEach(fn () => config(['app.demo_password' => 'demo-password-2026']));
+
+it('seeds Tayser, مصرف الجمهورية and two merchants with a user per role', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    $riyada = Merchant::query()->where('trade_name', 'الريادة للإلكترونيات')->sole();
+    $staffRoles = fn (string $type): array => User::query()->where('organization_type', $type)->with('roles')->get()
+        ->map(fn (User $user): ?string => $user->staffRole()?->roleName())->unique()->sort()->values()->all();
+
+    expect(TayserOrganization::query()->count())->toBe(1)
+        ->and(Bank::query()->where('name', 'مصرف الجمهورية')->exists())->toBeTrue()
+        ->and(Merchant::query()->count())->toBe(2)
+        ->and($riyada->rate_bps)->toBe(2000)
+        ->and(Branch::query()->count())->toBe(3)
+        ->and($staffRoles('tayser'))->toBe(collect(TayserRole::cases())->map->roleName()->sort()->values()->all())
+        ->and($staffRoles('bank'))->toBe(collect(BankRole::cases())->map->roleName()->sort()->values()->all())
+        ->and($staffRoles('merchant'))->toBe(collect(MerchantRole::cases())->map->roleName()->sort()->values()->all())
+        ->and(Hash::check('demo-password-2026', (string) User::query()->firstOrFail()->password))->toBeTrue();
+});
+
+it('is idempotent', function (): void {
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+
+    expect(User::query()->count())->toBe(6 + 4 + 2 * 1 + 3 * 2)
+        ->and(User::query()->where('organization_type', Portal::Admin->organizationType()->value)->count())->toBe(6);
+});
+
+it('refuses to seed demo accounts without a strong demo password', function (): void {
+    config(['app.demo_password' => 'short']);
+
+    $this->seed(DemoSeeder::class);
+})->throws(RuntimeException::class);
