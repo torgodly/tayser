@@ -1,0 +1,38 @@
+{
+    "agents": [
+        "cursor",
+        "junie",
+        "claude_code"
+    ],
+    "cloud": true,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "deploying-to-cloud",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "wayfinder-development",
+        "inertia-react-development",
+        "tailwindcss-development",
+        "backend-architecture",
+        "database-design",
+        "design-implementation",
+        "design-system-kit",
+        "feature-workflow",
+        "frontend-architecture",
+        "laravel-actions",
+        "laravel-api",
+        "laravel-database",
+        "laravel-pest-testing",
+        "package-first",
+        "performance-ux",
+        "react-components",
+        "react-performance",
+        "react-testing",
+        "secure-coding",
+        "testing-strategy"
+    ]
+}

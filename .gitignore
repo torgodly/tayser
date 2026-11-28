@@ -28,7 +28,6 @@ yarn-error.log
 /.zed
 /.agents
 /.amp
-/.claude
 /.codex
 /.cursor
 /.factory
@@ -37,8 +36,11 @@ yarn-error.log
 /.kiro
 /.pi
 /.mcp.json
-/AGENTS.md
 /CLAUDE.md
-/boost.json
 /opencode.json
 /opencode.jsonc
+
+# Claude Code: commit shared skills, keep personal settings local
+/.claude/*
+!/.claude/skills/
+/.claude/settings.local.json
