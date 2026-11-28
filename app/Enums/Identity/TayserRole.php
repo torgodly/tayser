@@ -41,7 +41,7 @@ enum TayserRole: string implements StaffRole
                 P::DashboardView, P::CustomersView, P::CustomersReveal, P::CustomersFlagLiftPropose, P::MerchantsView,
                 P::MerchantsOnboard, P::MerchantsVerifyOwnership, P::MerchantsRatePropose,
                 P::MerchantsSuspensionPropose, P::BanksView, P::BanksManualModePropose, P::OrdersView,
-                P::ArbitrationDecide, P::CashSwitchPropose, P::ApprovalsView,
+                P::ArbitrationDecide, P::CashSwitchPropose, P::ApprovalsView, P::CatalogModerate,
             ],
             self::Finance => [
                 P::DashboardView, P::MerchantsView, P::FinanceManage, P::LedgerExport, P::LedgerAdjust, P::DunningPropose,
@@ -54,7 +54,7 @@ enum TayserRole: string implements StaffRole
             self::Support => [
                 P::DashboardView, P::CustomersView, P::CustomersReveal, P::TicketsManage, P::ArbitrationDecide,
             ],
-            self::Content => [P::DashboardView, P::CatalogManage, P::BannersManage],
+            self::Content => [P::DashboardView, P::CatalogManage, P::CatalogModerate, P::BannersManage],
         };
     }
 

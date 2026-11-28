@@ -82,4 +82,20 @@ class Branch extends Model
     {
         return $this->hasMany(Invitation::class);
     }
+
+    /**
+     * @return HasMany<BranchStock, $this>
+     */
+    public function stocks(): HasMany
+    {
+        return $this->hasMany(BranchStock::class);
+    }
+
+    /**
+     * @return HasMany<ProductImport, $this>
+     */
+    public function productImports(): HasMany
+    {
+        return $this->hasMany(ProductImport::class);
+    }
 }

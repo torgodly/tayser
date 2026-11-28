@@ -4,17 +4,23 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Governance\CashPurchaseMode;
 use App\Enums\Organizations\MerchantStatus;
+use App\Enums\Plans\PlanDuration;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\IsOrganization;
 use App\Models\Contracts\Organization;
+use App\Support\Money\Lyd;
+use App\Support\Money\Rate;
 use Database\Factories\MerchantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * A store selling on installments. `rate_bps` is Tayser's percentage p (ADR 0002).
@@ -28,12 +34,15 @@ use Illuminate\Support\Carbon;
  * @property MerchantStatus $status
  * @property string|null $suspension_reason
  * @property Carbon|null $installment_selling_suspended_at
+ * @property Collection<int, PlanDuration>|null $offered_plan_months
+ * @property int|null $min_installment_amount
+ * @property int|null $max_installment_amount
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
 #[Fillable([
     'legal_name', 'trade_name', 'rate_bps', 'is_cash_enabled', 'status', 'suspension_reason',
-    'installment_selling_suspended_at',
+    'installment_selling_suspended_at', 'offered_plan_months', 'min_installment_amount', 'max_installment_amount',
 ])]
 #[RouteKey('public_id')]
 class Merchant extends Model implements Organization
@@ -49,6 +58,9 @@ class Merchant extends Model implements Organization
         'status' => 'pending_activation',
         'suspension_reason' => null,
         'installment_selling_suspended_at' => null,
+        'offered_plan_months' => null,
+        'min_installment_amount' => null,
+        'max_installment_amount' => null,
     ];
 
     /**
@@ -61,6 +73,9 @@ class Merchant extends Model implements Organization
             'is_cash_enabled' => 'boolean',
             'status' => MerchantStatus::class,
             'installment_selling_suspended_at' => 'datetime',
+            'offered_plan_months' => AsEnumCollection::of(PlanDuration::class),
+            'min_installment_amount' => 'integer',
+            'max_installment_amount' => 'integer',
         ];
     }
 
@@ -85,5 +100,76 @@ class Merchant extends Model implements Organization
     public function shareAccruals(): HasMany
     {
         return $this->hasMany(ShareAccrual::class);
+    }
+
+    /**
+     * @return HasMany<Product, $this>
+     */
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    /**
+     * @return HasMany<Bundle, $this>
+     */
+    public function bundles(): HasMany
+    {
+        return $this->hasMany(Bundle::class);
+    }
+
+    /**
+     * @return HasMany<ProductImport, $this>
+     */
+    public function productImports(): HasMany
+    {
+        return $this->hasMany(ProductImport::class);
+    }
+
+    public function rate(): Rate
+    {
+        return Rate::ofBasisPoints($this->rate_bps);
+    }
+
+    /**
+     * The plan lengths this merchant offers; all of 3/6/12 until it chooses (R2.5).
+     *
+     * @return list<PlanDuration>
+     */
+    public function offeredPlanDurations(): array
+    {
+        return $this->offered_plan_months === null ? PlanDuration::cases() : array_values($this->offered_plan_months->all());
+    }
+
+    public function minInstallment(): ?Lyd
+    {
+        return $this->min_installment_amount === null ? null : Lyd::ofDirham($this->min_installment_amount);
+    }
+
+    public function maxInstallment(): ?Lyd
+    {
+        return $this->max_installment_amount === null ? null : Lyd::ofDirham($this->max_installment_amount);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === MerchantStatus::Active;
+    }
+
+    /**
+     * Whether customers may buy from this merchant in cash under the global switch (R6.2).
+     */
+    public function acceptsCash(CashPurchaseMode $mode): bool
+    {
+        return match ($mode) {
+            CashPurchaseMode::Off => false,
+            CashPurchaseMode::All => true,
+            CashPurchaseMode::SelectedMerchants => $this->is_cash_enabled,
+        };
+    }
+
+    public function sellsOnInstallments(): bool
+    {
+        return $this->installment_selling_suspended_at === null;
     }
 }

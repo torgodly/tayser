@@ -29,6 +29,7 @@ enum AdminPermission: string
     case OrdersView = 'admin.orders.view';
     case ArbitrationDecide = 'admin.arbitration.decide';
     case CatalogManage = 'admin.catalog.manage';
+    case CatalogModerate = 'admin.catalog.moderate';
     case BannersManage = 'admin.banners.manage';
     case FinanceManage = 'admin.finance.manage';
     case LedgerExport = 'admin.ledger.export';

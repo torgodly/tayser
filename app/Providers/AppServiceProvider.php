@@ -4,19 +4,26 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Actions\Catalog\RefreshBundlesOfProduct;
 use App\Contracts\Activation\BankCustomerDirectory;
 use App\Contracts\Customers\CommittedObligations;
 use App\Contracts\Customers\CustomerCapacity;
 use App\Contracts\Customers\DeductionActivity;
 use App\Contracts\TayserShare\ShareCharges;
 use App\Contracts\TayserShare\SharePayments;
+use App\Events\Catalog\ProductRestocked;
+use App\Events\Catalog\ProductSoldOut;
 use App\Models\ActivationRequest;
 use App\Models\ApprovalRequest;
 use App\Models\AuditEntry;
 use App\Models\Bank;
 use App\Models\BankCustomerRecord;
+use App\Models\Banner;
 use App\Models\Branch;
+use App\Models\BranchStock;
+use App\Models\Bundle;
 use App\Models\CapacityHold;
+use App\Models\Category;
 use App\Models\Customer;
 use App\Models\DocumentRequest;
 use App\Models\Invitation;
@@ -27,9 +34,15 @@ use App\Models\LedgerAdjustment;
 use App\Models\Merchant;
 use App\Models\Organization;
 use App\Models\OtpChallenge;
+use App\Models\Product;
+use App\Models\ProductImport;
+use App\Models\ProductQuestion;
+use App\Models\ProductReport;
+use App\Models\ProductVariant;
 use App\Models\SalaryUpdate;
 use App\Models\SensitiveReveal;
 use App\Models\ShareAccrual;
+use App\Models\StockMovement;
 use App\Models\TayserOrganization;
 use App\Models\TrustedDevice;
 use App\Models\User;
@@ -50,6 +63,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use InvalidArgumentException;
@@ -89,6 +103,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureModels();
         $this->configureDefaults();
         $this->configureAudit();
+        $this->configureCatalog();
 
         if ($this->app->runningInConsole()) {
             Actions::registerCommands();
@@ -126,7 +141,26 @@ class AppServiceProvider extends ServiceProvider
             'document_request' => DocumentRequest::class,
             'salary_update' => SalaryUpdate::class,
             'capacity_hold' => CapacityHold::class,
+            'category' => Category::class,
+            'product' => Product::class,
+            'product_variant' => ProductVariant::class,
+            'branch_stock' => BranchStock::class,
+            'stock_movement' => StockMovement::class,
+            'bundle' => Bundle::class,
+            'product_import' => ProductImport::class,
+            'product_question' => ProductQuestion::class,
+            'product_report' => ProductReport::class,
+            'banner' => Banner::class,
         ]);
+    }
+
+    /**
+     * Bundles follow their products' stock (MW-2.4): a sold-out item stops them, a restock resumes them.
+     */
+    protected function configureCatalog(): void
+    {
+        Event::listen(ProductSoldOut::class, RefreshBundlesOfProduct::class);
+        Event::listen(ProductRestocked::class, RefreshBundlesOfProduct::class);
     }
 
     /**

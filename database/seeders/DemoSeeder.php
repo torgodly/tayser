@@ -42,6 +42,7 @@ class DemoSeeder extends Seeder
         $this->seedMerchants($password);
         $this->call(LedgerDemoSeeder::class);
         $this->call(CustomerDemoSeeder::class);
+        $this->call(CatalogDemoSeeder::class);
 
         $this->command?->info("Demo accounts (password: {$password}). The first sign-in on a browser asks for an SMS code: see storage/logs/sms.log.");
         $this->command?->table(['Portal', 'Organization', 'Role', 'Name', 'Phone'], $this->credentials);
