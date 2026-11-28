@@ -19,8 +19,8 @@ Tayser V2 has three web portals: Merchant, Bank and Tayser Admin. Mobile apps fo
 3. **Roles and permissions** use spatie/laravel-permission in **teams mode**. The team is the organization, so roles are scoped per organization. Code checks permissions and never role names.
    - Seeded roles:
      - Merchant: owner, branch_manager, seller.
-     - Bank: activation_officer, collection_officer, risk_officer, accountant, manager, admin.
-     - Tayser: operations, risk, finance, support, general_manager, admin.
+     - Bank: manager, activation_officer, collection_officer, system_admin (see `docs/spec/bank-web.md` §1).
+     - Tayser: general_manager, operations, finance, risk_compliance, support, content (see `docs/spec/admin-web.md` §1).
    - Branch scoping for merchant staff is enforced in policies and query scopes.
 4. **HTTP mode (a):** routes point at actions (`asController()`, `rules()`, `authorize()`). No Precognition. Pages: `asController()` returns `Inertia::render()` and `handle()` returns data.
 5. **Database:**
