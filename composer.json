@@ -10,11 +10,20 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "brick/money": "*",
         "inertiajs/inertia-laravel": "^3.0",
+        "laravel/fortify": "*",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
-        "lorisleiva/laravel-actions": "^2.13"
+        "lorisleiva/laravel-actions": "^2.13",
+        "maatwebsite/excel": "*",
+        "propaganistas/laravel-phone": "*",
+        "spatie/laravel-activitylog": "*",
+        "spatie/laravel-medialibrary": "*",
+        "spatie/laravel-model-states": "*",
+        "spatie/laravel-permission": "*",
+        "spatie/laravel-settings": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
