@@ -26,4 +26,22 @@ enum AuditEvent: string
     case DunningDurationsChanged = 'governance.dunning_durations_changed';
     case CashEmergencyStopped = 'governance.cash_emergency_stopped';
     case SensitiveFieldRevealed = 'governance.sensitive_field_revealed';
+    case CategoryCreated = 'catalog.category_created';
+    case CategoryUpdated = 'catalog.category_updated';
+    case CategorySaleModeChanged = 'catalog.category_sale_mode_changed';
+    case ProductCreated = 'catalog.product_created';
+    case ProductUpdated = 'catalog.product_updated';
+    case ProductPricesChanged = 'catalog.product_prices_changed';
+    case ProductPublished = 'catalog.product_published';
+    case ProductArchived = 'catalog.product_archived';
+    case ProductHidden = 'catalog.product_hidden';
+    case ProductUnhidden = 'catalog.product_unhidden';
+    case StockAdjusted = 'catalog.stock_adjusted';
+    case BundleSaved = 'catalog.bundle_saved';
+    case BundleStatusChanged = 'catalog.bundle_status_changed';
+    case ProductsImported = 'catalog.products_imported';
+    case ProductQuestionHidden = 'catalog.product_question_hidden';
+    case ProductReportDismissed = 'catalog.product_report_dismissed';
+    case BannerSaved = 'catalog.banner_saved';
+    case BannerStatusChanged = 'catalog.banner_status_changed';
 }
