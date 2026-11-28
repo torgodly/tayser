@@ -1,0 +1,17 @@
+{
+    "primitives": { "packages": ["@base-ui/react", "radix-ui", "react-aria-components", "@headlessui/react"] },
+    "dates": { "packages": ["date-fns", "dayjs", "moment", "luxon"] },
+    "icons": { "packages": ["lucide-react", "react-icons", "@heroicons/react", "@phosphor-icons/react"] },
+    "toasts": { "packages": ["sonner", "react-hot-toast", "react-toastify"] },
+    "charts": { "packages": ["recharts", "@nivo/core", "@visx/shape", "echarts-for-react", "chart.js"] },
+    "client-state": { "packages": ["zustand", "redux", "@reduxjs/toolkit", "jotai", "recoil", "mobx"] },
+    "variants": { "packages": ["class-variance-authority", "tailwind-variants"] },
+    "class-merge": { "packages": ["cn", "clsx", "classnames"] },
+    "drag-and-drop": { "packages": ["@dnd-kit/react", "@dnd-kit/core", "@atlaskit/pragmatic-drag-and-drop", "react-beautiful-dnd"] },
+    "http-client (Inertia has one)": { "max": 0, "packages": ["axios"] },
+    "router (Inertia routes)": { "max": 0, "packages": ["react-router", "react-router-dom", "@tanstack/react-router"] },
+    "forms (Inertia forms first)": { "packages": ["react-hook-form", "formik", "@tanstack/react-form"] },
+    "component-workbench": { "packages": ["storybook", "@ladle/react", "react-cosmos", "histoire"] },
+    "token-build": { "packages": ["style-dictionary", "@terrazzo/cli", "theo"] },
+    "utility-belt": { "max": 0, "packages": ["lodash", "underscore"] }
+}

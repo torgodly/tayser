@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Lorisleiva\Actions\Concerns\AsAction;
+
+/**
+ * Describe the business operation in one line.
+ */
+class {{ class }}
+{
+    use AsAction;
+
+    public function handle(): void
+    {
+        //
+    }
+}

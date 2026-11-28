@@ -1,0 +1,4 @@
+{
+    "git-hooks": { "packages": ["lefthook", "husky", "simple-git-hooks"] },
+    "e2e-runner": { "packages": ["@playwright/test", "cypress"] }
+}

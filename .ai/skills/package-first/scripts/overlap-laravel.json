@@ -1,0 +1,15 @@
+{
+    "audit-log": { "packages": ["spatie/laravel-activitylog", "owen-it/laravel-auditing"] },
+    "pdf": { "packages": ["spatie/laravel-pdf", "barryvdh/laravel-dompdf"] },
+    "spreadsheets": { "packages": ["maatwebsite/excel", "spatie/simple-excel"] },
+    "money": { "packages": ["brick/money", "moneyphp/money"] },
+    "tenancy": { "packages": ["spatie/laravel-multitenancy", "stancl/tenancy"] },
+    "search-engine": { "packages": ["meilisearch/meilisearch-php", "typesense/typesense-php"] },
+    "apm": { "packages": ["laravel/nightwatch", "laravel/pulse"] },
+    "dev-profiler": { "packages": ["laravel/telescope", "fruitcake/laravel-debugbar", "barryvdh/laravel-debugbar"] },
+    "ai-sdk": { "packages": ["laravel/ai", "prism-php/prism"] },
+    "api-docs": { "packages": ["dedoc/scramble", "knuckleswtf/scribe"] },
+    "image": { "packages": ["spatie/laravel-medialibrary", "intervention/image"] },
+    "enums (use native PHP enums)": { "max": 0, "packages": ["spatie/laravel-enum", "bensampo/laravel-enum"] },
+    "routes-in-js (use Wayfinder)": { "max": 0, "packages": ["tightenco/ziggy"] }
+}
