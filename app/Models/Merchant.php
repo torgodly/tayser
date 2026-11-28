@@ -76,4 +76,14 @@ class Merchant extends Model implements Organization
     {
         return $this->hasMany(Branch::class);
     }
+
+    /**
+     * Tayser's share earned on this merchant's transferred installments and cash sales.
+     *
+     * @return HasMany<ShareAccrual, $this>
+     */
+    public function shareAccruals(): HasMany
+    {
+        return $this->hasMany(ShareAccrual::class);
+    }
 }

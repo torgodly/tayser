@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\TayserShare\ShareCharges;
+use App\Contracts\TayserShare\SharePayments;
 use App\Models\ApprovalRequest;
 use App\Models\AuditEntry;
 use App\Models\Bank;
 use App\Models\Branch;
 use App\Models\Invitation;
+use App\Models\JournalEntry;
+use App\Models\JournalLine;
+use App\Models\LedgerAccount;
+use App\Models\LedgerAdjustment;
 use App\Models\Merchant;
 use App\Models\Organization;
 use App\Models\OtpChallenge;
 use App\Models\SensitiveReveal;
+use App\Models\ShareAccrual;
 use App\Models\TayserOrganization;
 use App\Models\TrustedDevice;
 use App\Models\User;
@@ -20,6 +27,8 @@ use App\Support\Audit\AuditContext;
 use App\Support\Sms\ArraySmsGateway;
 use App\Support\Sms\LogSmsGateway;
 use App\Support\Sms\SmsGateway;
+use App\Support\TayserShare\AccruedShareCharges;
+use App\Support\TayserShare\LedgerSharePayments;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
@@ -46,6 +55,10 @@ class AppServiceProvider extends ServiceProvider
             'array' => new ArraySmsGateway,
             default => throw new InvalidArgumentException('Unsupported SMS driver ['.(string) config('services.sms.driver').'].'),
         });
+
+        // Tayser-share statement sources: accruals and ledger payments until invoices and payments land.
+        $this->app->bind(ShareCharges::class, AccruedShareCharges::class);
+        $this->app->bind(SharePayments::class, LedgerSharePayments::class);
     }
 
     /**
@@ -82,6 +95,11 @@ class AppServiceProvider extends ServiceProvider
             'approval_request' => ApprovalRequest::class,
             'sensitive_reveal' => SensitiveReveal::class,
             'audit_entry' => AuditEntry::class,
+            'ledger_account' => LedgerAccount::class,
+            'ledger_adjustment' => LedgerAdjustment::class,
+            'journal_entry' => JournalEntry::class,
+            'journal_line' => JournalLine::class,
+            'share_accrual' => ShareAccrual::class,
         ]);
     }
 

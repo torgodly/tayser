@@ -44,7 +44,7 @@ enum TayserRole: string implements StaffRole
                 P::ArbitrationDecide, P::CashSwitchPropose, P::ApprovalsView,
             ],
             self::Finance => [
-                P::DashboardView, P::MerchantsView, P::FinanceManage, P::LedgerExport, P::DunningPropose,
+                P::DashboardView, P::MerchantsView, P::FinanceManage, P::LedgerExport, P::LedgerAdjust, P::DunningPropose,
                 P::PoliciesPropose, P::ReportsView, P::ApprovalsView,
             ],
             self::RiskCompliance => [

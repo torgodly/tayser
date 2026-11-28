@@ -8,6 +8,7 @@ use App\Support\Governance\ApprovalHandler;
 use App\Support\Governance\ApprovalPayload;
 use App\Support\Governance\Handlers\CashSwitchChangeHandler;
 use App\Support\Governance\Handlers\DunningDurationsChangeHandler;
+use App\Support\Governance\Handlers\LedgerAdjustmentHandler;
 
 /**
  * Changes that need a second person's approval (ADR 0003 §1). Phase 0 ships the two
@@ -17,12 +18,14 @@ enum ApprovalType: string
 {
     case CashSwitchChange = 'cash_switch_change';
     case DunningDurationsChange = 'dunning_durations_change';
+    case LedgerAdjustment = 'ledger_adjustment';
 
     public function handler(): ApprovalHandler
     {
         return app(match ($this) {
             self::CashSwitchChange => CashSwitchChangeHandler::class,
             self::DunningDurationsChange => DunningDurationsChangeHandler::class,
+            self::LedgerAdjustment => LedgerAdjustmentHandler::class,
         });
     }
 

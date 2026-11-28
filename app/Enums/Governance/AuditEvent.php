@@ -26,4 +26,7 @@ enum AuditEvent: string
     case DunningDurationsChanged = 'governance.dunning_durations_changed';
     case CashEmergencyStopped = 'governance.cash_emergency_stopped';
     case SensitiveFieldRevealed = 'governance.sensitive_field_revealed';
+    case LedgerAdjustmentPosted = 'ledger.adjustment_posted';
+    case JournalEntryReversed = 'ledger.journal_entry_reversed';
+    case LedgerExported = 'ledger.exported';
 }

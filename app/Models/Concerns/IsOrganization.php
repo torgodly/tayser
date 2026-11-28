@@ -8,6 +8,9 @@ use App\Enums\Identity\Portal;
 use App\Enums\Organizations\OrganizationType;
 use App\Models\ApprovalRequest;
 use App\Models\Invitation;
+use App\Models\JournalEntry;
+use App\Models\LedgerAccount;
+use App\Models\LedgerAdjustment;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -76,5 +79,33 @@ trait IsOrganization
     public function approvalRequests(): MorphMany
     {
         return $this->morphMany(ApprovalRequest::class, 'organization');
+    }
+
+    /**
+     * The chart of accounts of this organization's book.
+     *
+     * @return MorphMany<LedgerAccount, $this>
+     */
+    public function ledgerAccounts(): MorphMany
+    {
+        return $this->morphMany(LedgerAccount::class, 'book');
+    }
+
+    /**
+     * Manual adjustments proposed in this organization's book.
+     *
+     * @return MorphMany<LedgerAdjustment, $this>
+     */
+    public function ledgerAdjustments(): MorphMany
+    {
+        return $this->morphMany(LedgerAdjustment::class, 'book');
+    }
+
+    /**
+     * @return MorphMany<JournalEntry, $this>
+     */
+    public function journalEntries(): MorphMany
+    {
+        return $this->morphMany(JournalEntry::class, 'book');
     }
 }

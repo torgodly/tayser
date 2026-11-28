@@ -126,6 +126,15 @@ final readonly class Lyd implements JsonSerializable
     }
 
     /**
+     * This amount rounded half-up to 2 decimals: how an invoice line made of full-precision
+     * shares is rounded once (ADR 0002 §6).
+     */
+    public function roundedToLine(): self
+    {
+        return self::round($this->money->getAmount(), self::PRICE_SCALE);
+    }
+
+    /**
      * A percentage of this amount rounded down to the dirham, so a limit never exceeds its policy
      * (e.g. 33% of the salary).
      */
