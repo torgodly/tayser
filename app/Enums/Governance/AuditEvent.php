@@ -29,4 +29,23 @@ enum AuditEvent: string
     case LedgerAdjustmentPosted = 'ledger.adjustment_posted';
     case JournalEntryReversed = 'ledger.journal_entry_reversed';
     case LedgerExported = 'ledger.exported';
+    case ActivationSubmitted = 'activation.submitted';
+    case ActivationAssigned = 'activation.assigned';
+    case ActivationDocumentRequested = 'activation.document_requested';
+    case ActivationDocumentUploaded = 'activation.document_uploaded';
+    case ActivationDocumentExtended = 'activation.document_extended';
+    case ActivationDocumentExpired = 'activation.document_expired';
+    case ActivationApprovedOnBankSalary = 'activation.approved_on_bank_salary';
+    case ActivationSalaryCorrected = 'activation.salary_corrected';
+    case ActivationActivated = 'activation.activated';
+    case ActivationRejected = 'activation.rejected';
+    case ActivationReopened = 'activation.reopened';
+    case ActivationEscalated = 'activation.escalated';
+    case CustomerSuspended = 'customers.suspended';
+    case CustomerReinstated = 'customers.reinstated';
+    case CustomerAvailableRecalculated = 'customers.available_recalculated';
+    case SalaryUpdateRequested = 'customers.salary_update_requested';
+    case SalaryUpdateConfirmed = 'customers.salary_update_confirmed';
+    case SalaryUpdateRejected = 'customers.salary_update_rejected';
+    case BankLimitPolicyChanged = 'organizations.bank_limit_policy_changed';
 }

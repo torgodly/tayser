@@ -12,6 +12,7 @@ enum BankPermission: string
     case DashboardView = 'bank.dashboard.view';
     case ActivationsReview = 'bank.activations.review';
     case ActivationsReopen = 'bank.activations.reopen';
+    case ActivationsAssign = 'bank.activations.assign';
     case CustomersView = 'bank.customers.view';
     case CustomersReveal = 'bank.customers.reveal';
     case CustomersSuspend = 'bank.customers.suspend';

@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\Identity\Portal;
 use App\Enums\Identity\UserStatus;
 use App\Enums\Organizations\OrganizationType;
+use App\Models\Concerns\HasActivationWork;
 use App\Models\Concerns\HasOrganizationRoles;
 use App\Models\Concerns\HasPublicId;
 use Carbon\CarbonInterface;
@@ -56,7 +57,7 @@ use Propaganistas\LaravelPhone\PhoneNumber;
 class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasOrganizationRoles, HasPublicId, Notifiable;
+    use HasActivationWork, HasFactory, HasOrganizationRoles, HasPublicId, Notifiable;
 
     /**
      * Column defaults, so a model fresh from create() has every attribute strict mode may read.
