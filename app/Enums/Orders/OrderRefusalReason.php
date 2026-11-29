@@ -14,6 +14,8 @@ enum OrderRefusalReason: string
     case QuantityInvalid = 'quantity_invalid';
     case ProductUnavailable = 'product_unavailable';
     case StoreUnavailable = 'store_unavailable';
+    case StoreSuspended = 'store_suspended';
+    case InstallmentSellingSuspended = 'installment_selling_suspended';
     case OneBranchPerStore = 'one_branch_per_store';
     case CartChanged = 'cart_changed';
     case CashNotAvailable = 'cash_not_available';

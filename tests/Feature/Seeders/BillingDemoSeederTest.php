@@ -6,6 +6,7 @@ use App\Actions\TayserShare\BuildMerchantShareStatement;
 use App\Enums\Identity\TayserRole;
 use App\Models\Merchant;
 use App\Models\MerchantPayment;
+use App\Models\ShareAccrual;
 use App\Models\TayserInvoice;
 use App\Models\User;
 use App\States\Billing\Issued;
@@ -21,7 +22,7 @@ beforeEach(function (): void {
     Notification::fake();
 });
 
-it('seeds الريادة\'s October of rules.md §5, an overdue store and November as upcoming, idempotently', function (): void {
+it('seeds الريادة\'s October of rules.md §5 from real transfers and cash sales, an overdue store and November as upcoming, idempotently', function (): void {
     $clock = Carbon::getTestNow();
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
@@ -37,15 +38,22 @@ it('seeds الريادة\'s October of rules.md §5, an overdue store and Novemb
         ->and($october->reference)->toBe('INV-TS-2026-10-0001')
         ->and($october->issued_on->toDateString())->toBe('2026-11-01')
         ->and($october->status)->toBeInstanceOf(Issued::class)
+        ->and($october->installment_base_amount)->toBe(46_800_000)
+        ->and($october->installment_share_amount)->toBe(7_800_000)
+        ->and($october->cash_base_amount)->toBe(19_800_000)
+        ->and($october->cash_share_amount)->toBe(1_800_000)
+        ->and($october->accruals()->pluck('source_type')->unique()->sort()->values()->all())->toBe(['installment', 'order']) // genuine sources only
+        ->and(ShareAccrual::query()->where('source_type', 'branch')->exists())->toBeFalse()
         ->and($october->total()->format())->toBe('9,600.00 د.ل')
         ->and($october->paid()->format())->toBe('6,000.00 د.ل')
         ->and($october->remaining()->format())->toBe('3,600.00 د.ل')
-        ->and($upcoming === null || $upcoming->status instanceof Upcoming)->toBeTrue()
+        ->and($upcoming?->status)->toBeInstanceOf(Upcoming::class)
+        ->and($upcoming?->installment_share_amount)->toBe(7_800_000) // the October deductions, transferred on 1 November
         ->and($statement->due()->format())->toBe('9,600.00 د.ل')
         ->and($statement->remaining()->format())->toBe('3,600.00 د.ل')
         ->and($september->reference)->toBe('INV-TS-2026-09-0001')
         ->and($september->status)->toBeInstanceOf(Overdue::class)
-        ->and($september->total()->format())->toBe('1,240.00 د.ل')
+        ->and($september->total()->format())->toBe('1,200.00 د.ل')
         ->and($september->reminder_count)->toBe(1)
         ->and(TayserInvoice::query()->where('created_at', '>', now())->exists())->toBeFalse()
         ->and(MerchantPayment::query()->where('created_at', '>', now())->exists())->toBeFalse()

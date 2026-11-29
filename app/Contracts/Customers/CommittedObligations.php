@@ -9,7 +9,7 @@ use App\Support\Money\Lyd;
 
 /**
  * The monthly installments a customer already owes on active Tayser plans. The Plans domain
- * implements it; until then nothing is committed (NoCommittedObligations).
+ * implements it (ActivePlanObligations).
  */
 interface CommittedObligations
 {

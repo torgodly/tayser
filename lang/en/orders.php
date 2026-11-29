@@ -8,6 +8,8 @@ return [
         'quantity_invalid' => 'Each item can be ordered 1 to :max times.',
         'product_unavailable' => ':product is no longer available.',
         'store_unavailable' => ':store is not taking orders right now.',
+        'store_suspended' => ':store is suspended by Tayser and is not taking orders.',
+        'installment_selling_suspended' => ':store cannot sell on installments until it settles Tayser\'s share. You can buy in cash if it is offered.',
         'one_branch_per_store' => 'Pick one branch of :store for all its items.',
         'cart_changed' => 'A price or the stock changed since you added it. Review your cart.',
         'cash_not_available' => 'Cash is not available for :product.',
@@ -51,6 +53,8 @@ return [
         'customer_suspended' => 'The customer\'s bank suspended installment purchases on their account.',
         'bank_unreachable' => 'The bank did not answer while pinning the plan. The deadline is paused; try again.',
         'not_on_sale' => 'An item or the store is no longer on sale. Reject the order.',
+        'store_suspended' => 'Tayser suspended the store, so the order cannot be accepted. Reject the order.',
+        'installment_selling_suspended' => 'Installment selling is suspended at the store until Tayser\'s share is settled. Reject the order, or pay and resume it.',
     ],
     'sale_advice' => [
         'within_limit' => 'Sent to the customer\'s app. They choose a plan and confirm with their code.',
@@ -129,6 +133,8 @@ return [
             'customer_suspended' => 'Customer suspended',
             'bank_unreachable' => 'Bank not responding',
             'not_on_sale' => 'No longer on sale',
+            'store_suspended' => 'Store suspended',
+            'installment_selling_suspended' => 'Installment selling suspended',
         ],
         'order_notice' => [
             'new_order' => 'New order: answer before the deadline',

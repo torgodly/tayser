@@ -59,6 +59,8 @@ class DeleteBranch
             && ! $branch->productImports()->exists()
             && ! $branch->orders()->exists()
             && ! $branch->saleSessions()->exists()
+            && ! $branch->drivers()->exists()
+            && ! $branch->cashCollections()->exists()
             && ! $this->openOrders->hasOpenOrders($branch);
     }
 }

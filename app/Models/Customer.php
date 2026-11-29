@@ -8,6 +8,7 @@ use App\Enums\Customers\CustomerSuspensionReason;
 use App\Enums\Governance\SensitiveField;
 use App\Enums\Identity\Portal;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\HasPurchases;
 use App\Models\Contracts\HasSensitiveFields;
 use App\Models\Contracts\Shopper;
 use App\States\Customers\CustomerStatus;
@@ -66,7 +67,7 @@ use Spatie\ModelStates\HasStates;
 class Customer extends Model implements HasSensitiveFields, Shopper
 {
     /** @use HasFactory<CustomerFactory> */
-    use HasFactory, HasPublicId, HasStates;
+    use HasFactory, HasPublicId, HasPurchases, HasStates;
 
     /**
      * @var array<string, mixed>
@@ -149,54 +150,6 @@ class Customer extends Model implements HasSensitiveFields, Shopper
     }
 
     /**
-     * @return HasMany<CapacityHold, $this>
-     */
-    public function capacityHolds(): HasMany
-    {
-        return $this->hasMany(CapacityHold::class);
-    }
-
-    /**
-     * @return HasMany<Order, $this>
-     */
-    public function orders(): HasMany
-    {
-        return $this->hasMany(Order::class);
-    }
-
-    /**
-     * @return HasMany<Checkout, $this>
-     */
-    public function checkouts(): HasMany
-    {
-        return $this->hasMany(Checkout::class);
-    }
-
-    /**
-     * @return HasMany<SaleSession, $this>
-     */
-    public function saleSessions(): HasMany
-    {
-        return $this->hasMany(SaleSession::class);
-    }
-
-    /**
-     * @return HasMany<InstallmentPlan, $this>
-     */
-    public function installmentPlans(): HasMany
-    {
-        return $this->hasMany(InstallmentPlan::class);
-    }
-
-    /**
-     * @return HasMany<RiskFlag, $this>
-     */
-    public function riskFlags(): HasMany
-    {
-        return $this->hasMany(RiskFlag::class);
-    }
-
-    /**
      * @return BelongsTo<User, $this>
      */
     public function activatedBy(): BelongsTo
@@ -236,11 +189,21 @@ class Customer extends Model implements HasSensitiveFields, Shopper
     }
 
     /**
-     * Whether the customer may start a new installment purchase right now.
+     * Whether the customer may start a new installment purchase right now: active, not blocked
+     * (three failures) and still paid at the bank that deducts (no salary moved away).
      */
     public function canPurchase(): bool
     {
-        return $this->status->canPurchase() && $this->purchase_blocked_reason === null;
+        return $this->status->canPurchase() && $this->installmentBlockReason() === null;
+    }
+
+    /**
+     * Why an active customer may not buy on installments: the purchase block (`three_failures`)
+     * or `salary_transferred` (the salary moved to another bank, MW-6.2); null when nothing blocks.
+     */
+    public function installmentBlockReason(): ?string
+    {
+        return $this->purchase_blocked_reason ?? ($this->salary_transferred_at === null ? null : 'salary_transferred');
     }
 
     /**
@@ -254,24 +217,6 @@ class Customer extends Model implements HasSensitiveFields, Shopper
             Portal::Admin => true,
             Portal::Merchant => false,
         };
-    }
-
-    /**
-     * Limit increases asked for this customer (MW8, B-4).
-     *
-     * @return HasMany<LimitIncreaseRequest, $this>
-     */
-    public function limitIncreaseRequests(): HasMany
-    {
-        return $this->hasMany(LimitIncreaseRequest::class);
-    }
-
-    /**
-     * @return HasMany<OrderRating, $this>
-     */
-    public function orderRatings(): HasMany
-    {
-        return $this->hasMany(OrderRating::class);
     }
 
     /**

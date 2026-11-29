@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Enums\Governance\ApprovalStatus;
 use App\Enums\Risk\RiskFlagStatus;
 use App\Enums\Risk\RiskFlagType;
 use App\Models\Concerns\HasPublicId;
@@ -22,7 +21,8 @@ use Illuminate\Support\Carbon;
 /**
  * A customer flag (docs/domain.md §2, A-2.1, A-8.0). Minimal until the Risk domain: the Deductions
  * domain raises `three_failures`, which blocks new installment purchases; operations ask to lift it
- * and risk approves (GS7-04). `lift_requested` is derived from the pending approval.
+ * and risk approves (GS7-04). Asking stores `lift_requested`; a rejected or withdrawn request sets
+ * it back to `active` (the approval engine's hooks), and the flag blocks purchases until `lifted`.
  *
  * @property int $id
  * @property string $public_id
@@ -96,11 +96,13 @@ class RiskFlag extends Model
     }
 
     /**
+     * Flags not lifted yet (active, or waiting for the lift approval): they keep blocking.
+     *
      * @param  Builder<self>  $query
      */
-    public function scopeActive(Builder $query): void
+    public function scopeRaised(Builder $query): void
     {
-        $query->where('status', RiskFlagStatus::Active);
+        $query->where('status', '!=', RiskFlagStatus::Lifted);
     }
 
     public function isActive(): bool
@@ -108,15 +110,16 @@ class RiskFlag extends Model
         return $this->status === RiskFlagStatus::Active;
     }
 
+    public function isLiftRequested(): bool
+    {
+        return $this->status === RiskFlagStatus::LiftRequested;
+    }
+
     /**
-     * What the portals show: `lift_requested` while a lift approval waits (A-2.1 «بانتظار الموافقة الثانية»).
+     * What the portals show (A-2.1 «بانتظار الموافقة الثانية» while a lift approval waits).
      */
     public function displayStatus(): RiskFlagStatus
     {
-        if ($this->isActive() && $this->approvalRequests()->where('status', ApprovalStatus::Pending)->exists()) {
-            return RiskFlagStatus::LiftRequested;
-        }
-
         return $this->status;
     }
 }

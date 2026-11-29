@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Fulfilment;
 
+use App\Actions\Ledger\PostLedgerEvent;
 use App\Enums\Fulfilment\CashCollectionStatus;
 use App\Enums\Fulfilment\CashSettlementMethod;
 use App\Enums\Fulfilment\FulfilmentRefusalReason;
@@ -13,6 +14,9 @@ use App\Models\CashCollection;
 use App\Models\DriverCashSettlement;
 use App\Models\User;
 use App\Support\Fulfilment\FulfilmentAudit;
+use App\Support\Ledger\LedgerPostings;
+use App\Support\Money\Lyd;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -20,8 +24,9 @@ use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * Settles a cash difference recorded against a driver (MW-4.4 «تسوية فرق الكاش»): handed over
- * later, or deducted by agreement. Recorded once, append-only, and audited with the actor's
- * name («يُسجَّل في السجل باسمك»).
+ * later, or deducted by agreement. Recorded once, append-only, posted to the store's book in the
+ * same transaction (LedgerPostings::driverCashSettled) and audited with the actor's name
+ * («يُسجَّل في السجل باسمك»).
  */
 class SettleDriverCashDifference
 {
@@ -53,6 +58,9 @@ class SettleDriverCashDifference
                     'note' => $note,
                     'settled_by_id' => $actor->id,
                 ])->save();
+                PostLedgerEvent::run(LedgerPostings::driverCashSettled(
+                    $locked->merchant, $settlement, $locked->driver, Lyd::ofDirham($settlement->amount), $method === CashSettlementMethod::HandedOver, CarbonImmutable::now(),
+                ));
 
                 FulfilmentAudit::record(AuditEvent::DriverCashSettled, $actor, $locked->merchant, $locked, [], [
                     'driver' => $locked->driver->public_id, 'amount' => $settlement->amount, 'method' => $method->value,

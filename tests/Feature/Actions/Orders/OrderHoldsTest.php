@@ -139,12 +139,12 @@ it('skips an order that moved on between the selection and its lock, and counts 
         ->and($waiting->refresh()->status)->toBeInstanceOf(OnHold::class);
 });
 
-it('holds an order whose product or store is no longer on sale at acceptance, and keeps it held until it is again (L7)', function (Closure $stopSelling, Closure $resell): void {
+it('holds an order whose product or store is no longer on sale at acceptance, and keeps it held until it is again (L7)', function (Closure $stopSelling, Closure $resell, OrderHoldReason $reason = OrderHoldReason::NotOnSale): void {
     $order = Orders::place($this->customer, $this->branch, $this->phone);
     $stopSelling($this->phone->product, $this->branch->merchant);
 
     expect(fn () => AcceptOrder::run($this->owner, $order))->toThrow(OrderRefusal::class, 'order_on_hold')
-        ->and($order->refresh()->hold_reason)->toBe(OrderHoldReason::NotOnSale)
+        ->and($order->refresh()->hold_reason)->toBe($reason)
         ->and(fn () => ResumeHeldOrder::run($this->owner, $order))->toThrow(OrderRefusal::class, 'hold_not_cleared');
 
     $resell($this->phone->product, $this->branch->merchant);
@@ -161,10 +161,12 @@ it('holds an order whose product or store is no longer on sale at acceptance, an
     'store suspended' => [
         fn (Product $product, Merchant $merchant) => $merchant->forceFill(['status' => MerchantStatus::Suspended])->save(),
         fn (Product $product, Merchant $merchant) => $merchant->forceFill(['status' => MerchantStatus::Active])->save(),
+        OrderHoldReason::StoreSuspended, // Tayser suspended the store (onboarding)
     ],
     'installment selling suspended' => [
         fn (Product $product, Merchant $merchant) => $merchant->forceFill(['installment_selling_suspended_at' => now()])->save(),
         fn (Product $product, Merchant $merchant) => $merchant->forceFill(['installment_selling_suspended_at' => null])->save(),
+        OrderHoldReason::InstallmentSellingSuspended, // unpaid Tayser share (billing)
     ],
 ]);
 

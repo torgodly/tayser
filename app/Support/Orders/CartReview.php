@@ -12,6 +12,7 @@ use App\Data\Orders\PlannedOrder;
 use App\Enums\Orders\OrderRefusalReason;
 use App\Enums\Orders\PaymentType;
 use App\Enums\Organizations\BranchStatus;
+use App\Enums\Organizations\MerchantStatus;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\BranchStock;
 use App\Models\Product;
@@ -116,17 +117,16 @@ final class CartReview
     private function ensureSellable(CartLine $line, Collection $visible, PaymentType $paymentType): void
     {
         $product = $line->variant->product;
-
-        if (! $visible->contains($product->id)) {
-            throw new OrderRefusal(OrderRefusalReason::ProductUnavailable, ['product' => $product->name]);
-        }
-
         $merchant = $product->merchant;
-        $sellsNow = $merchant->isActive() && ($paymentType === PaymentType::Cash || $merchant->sellsOnInstallments());
+        $store = ['store' => $merchant->displayName()];
 
-        if (! $sellsNow || $line->branch->merchant_id !== $merchant->id || $line->branch->status !== BranchStatus::Active) {
-            throw new OrderRefusal(OrderRefusalReason::StoreUnavailable, ['store' => $merchant->displayName()]);
-        }
+        match (true) {
+            $merchant->status === MerchantStatus::Suspended => throw new OrderRefusal(OrderRefusalReason::StoreSuspended, $store),
+            ! $merchant->isActive(), $line->branch->merchant_id !== $merchant->id, $line->branch->status !== BranchStatus::Active => throw new OrderRefusal(OrderRefusalReason::StoreUnavailable, $store),
+            $paymentType === PaymentType::Installment && ! $merchant->sellsOnInstallments() => throw new OrderRefusal(OrderRefusalReason::InstallmentSellingSuspended, $store),
+            ! $visible->contains($product->id) => throw new OrderRefusal(OrderRefusalReason::ProductUnavailable, ['product' => $product->name]),
+            default => null,
+        };
     }
 
     private function price(CartLine $line, PaymentType $paymentType): PlannedLine

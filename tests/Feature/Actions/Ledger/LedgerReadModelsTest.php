@@ -129,7 +129,7 @@ describe('trial balance', function (): void {
         $trialBalance = BuildTrialBalance::run($this->owner, $this->merchant, ($this->at)('2026-12-01'));
         $rows = collect($trialBalance->rows)->keyBy(fn (TrialBalanceRow $row): string => $row->account->code->value);
 
-        expect($trialBalance->rows)->toHaveCount(14)
+        expect($trialBalance->rows)->toHaveCount(15) // with 1115 receivable from drivers
             ->and($trialBalance->isBalanced())->toBeTrue()
             ->and($trialBalance->totalDebit()->format())->toBe('1,700.00 د.ل')
             ->and($rows['1111']->debitBalance()->format())->toBe('1,400.00 د.ل')

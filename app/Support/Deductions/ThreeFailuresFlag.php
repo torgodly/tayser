@@ -33,7 +33,7 @@ final class ThreeFailuresFlag
     {
         $locked = Customer::query()->with('bank')->lockForUpdate()->findOrFail($customer->id);
 
-        if ($locked->riskFlags()->active()->where('type', RiskFlagType::ThreeFailures)->exists()) {
+        if ($locked->riskFlags()->raised()->where('type', RiskFlagType::ThreeFailures)->exists()) {
             return null;
         }
 

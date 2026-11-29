@@ -132,4 +132,14 @@ class Branch extends Model
     {
         return $this->hasMany(Driver::class);
     }
+
+    /**
+     * The cash of cash orders delivered from this branch (Fulfilment).
+     *
+     * @return HasMany<CashCollection, $this>
+     */
+    public function cashCollections(): HasMany
+    {
+        return $this->hasMany(CashCollection::class);
+    }
 }

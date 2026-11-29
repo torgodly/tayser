@@ -21,6 +21,7 @@ enum LedgerAccountCode: string
     case OverdueCustomerReceivables = '1112';
     case ReceivableFromBank = '1113';
     case CashWithDrivers = '1114';
+    case ReceivableFromDrivers = '1115';
     case UnearnedSales = '2111';
     case AccruedTayserShare = '2112';
     case TayserSharePayable = '2113';

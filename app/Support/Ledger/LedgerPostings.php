@@ -19,6 +19,7 @@ use App\Models\Bank;
 use App\Models\Merchant;
 use App\Models\ShareAccrual;
 use App\Models\TayserOrganization;
+use App\Support\Money\Lyd;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
@@ -222,6 +223,25 @@ final class LedgerPostings
             Line::signed(A::DriverCashDifferences, $cash->expected->minus($cash->received), $driver),
             Line::credit(A::CashWithDrivers, $cash->expected, $driver),
         ]))];
+    }
+
+    /**
+     * A driver's cash difference settled (MW-4.4): handed over later, the cash reaches the till
+     * (Dr cash on hand); deducted by agreement, it becomes a receivable from the driver, recovered
+     * from the driver's pay outside Tayser. Either way driver cash differences (5112) is cleared
+     * for that driver. A surplus (negative difference) mirrors it: returned to the driver from the
+     * till, or owed to the driver.
+     *
+     * @return list<JournalEntryData>
+     */
+    public static function driverCashSettled(Merchant $merchant, Model $settlement, Model $driver, Lyd $difference, bool $handedOver, CarbonImmutable $at): array
+    {
+        $recovered = $handedOver ? Line::signed(A::MerchantCashOnHand, $difference) : Line::signed(A::ReceivableFromDrivers, $difference, $driver);
+
+        return [self::entry($merchant, E::DriverCashSettled, $settlement, $at, [
+            $recovered,
+            Line::signed(A::DriverCashDifferences, Lyd::zero()->minus($difference), $driver),
+        ])];
     }
 
     /**

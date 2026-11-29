@@ -100,7 +100,7 @@ it('moves an installment that fails twice to the end of the plan, with no fees (
         ->and($replacement->original_due_month->format('Y-m'))->toBe('2026-10')
         ->and($replacement->recoversArrears())->toBeTrue()
         ->and($this->plan->refresh()->ends_on->toDateString())->toBe('2027-10-25')
-        ->and($this->plan->installments()->sum('amount'))->toBe(4_875_000)
+        ->and((int) $this->plan->installments()->sum('amount'))->toBe(4_875_000) // PostgreSQL sums numeric as a string
         ->and(sms()->lastMessageTo($this->customer->phone->formatE164()))->toContain('2027-10-25')
         ->and(JournalEntry::query()->whereMorphedTo('source', $moved)->where('event_type', LedgerEventType::DeductionFailed)->count())->toBe(2);
 });

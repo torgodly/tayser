@@ -77,7 +77,7 @@ class HoldCustomerCapacity
             throw new CustomerActionRefused(CustomerRefusalReason::NotActive);
         }
 
-        if ($customer->purchase_blocked_reason !== null) {
+        if ($customer->installmentBlockReason() !== null) {
             throw new CustomerActionRefused(CustomerRefusalReason::PurchaseBlocked);
         }
 

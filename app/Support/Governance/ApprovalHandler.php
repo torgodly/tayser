@@ -64,4 +64,9 @@ interface ApprovalHandler
      * The same when the requester withdraws the request; runs inside the cancellation's transaction.
      */
     public function onCancelled(ApprovalRequest $request, User $requester): void;
+
+    /**
+     * The same when the request expires unanswered; runs inside the expiry's transaction.
+     */
+    public function onExpired(ApprovalRequest $request): void;
 }

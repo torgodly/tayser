@@ -391,3 +391,43 @@ Status: accepted, 2026-11-28 (Phase 1). Each domain slice records the choices it
     - November: four failures on the 25th (one partial), one paid at the branch (RC-7781), two collected on the 28th and one moved to the end. November stays open for the close demo.
     - The clock is moved to fixed 2026 dates while seeding. `OrderDemoSeederTest` now ignores the plan orders.
 21. **Deferred.** Pages and routes; cancelling a plan (returns); queued background matching of results files; the bank-mode switch approval; per-customer deduction days; the B-6.1 stop button; repayment history in the bank's limit-increase drawer (it can now read `ShowInstallmentPlan`).
+
+## Phase 1 integration (seams between the slices)
+
+1. **Models.** `Merchant` was over 300 lines: its relationships moved into per-domain concerns, like `HasFulfilment`: `HasCatalog`, `HasSales`, `HasShareBilling` and `HasTransferAccounts`. `Customer`'s buying relationships moved into `HasPurchases` (orders, checkouts, sale sessions, plans, holds, risk flags, limit requests, ratings).
+2. **Demo history on one fixed clock** (`ReplaysOnFixedClock`). A replay runs only once the seeding clock is past its last step (`CollectionDemoSeeder::LAST_STEP`, 28 November 2026), and the clock is put back afterwards. The collection demo used to skip itself because the fulfilment demo's delivered pickup created a plan for الريادة (its guard was "the store has a plan"). It is now guarded by "the bank has a deduction batch".
+3. **The demos invoice genuine sources only** (amends Billing §15–16 and Plans §20). There are no branch stand-ins any more.
+    - **Collection.** 40 customers buy an «آيفون 15» on 6 × 1,170.00 through real checkout, acceptance and pickup handover, in early September. فرع قرجي received the 40 units on 31 August, so the catalogue's sold-out iPhone stays at 0. The merchant price became 5,850.00.
+    - **Transfers.** September and October are collected in full and paid on 1 October (JMH-ST-20417) and on 1 November (JMH-ST-20931): 46,800.00 each.
+    - **Why 1,170.00.** Each share is 195.00 exactly. The old 45 × 1,040.00 gave shares of 173.333 dirham, which sum to 7,799.985. Under ADR 0002 §6 (each share rounded to the dirham, the invoice line rounded once) that is 7,799.99, not the rules' 7,800.00.
+    - **The October invoice** INV-TS-2026-10-0001 bills the transfers received in October (46,800.00 → 7,800.00) and five cash «سامسونج A55» pickups at فرع الظهرة on 5 October, after a 5-unit restock on 3 October (19,800.00 → 1,800.00). It totals 9,600.00; finance paid 6,000.00, leaving 3,600.00.
+    - **The November transfer** of the October deductions is the upcoming November invoice.
+    - **دار الأناقة's overdue September invoice** is now 1,200.00 (it was 1,240.00). It comes from eight watches (a new catalogue product, 2,000.00 cash) sold for cash on 15 September.
+4. **`Installment` implements `CollectedInstallment`.** `orderItemPath()` is `plan.order.items`. `collectedOrderItem()` is the order's only accepted line. An installment of an order with several accepted lines is untraced in the profit and loss: it spans them all.
+5. **Risk flag lift** (amends Plans §11). `lift_requested` is stored by `ProposeRiskFlagLift` in the request's transaction (the flag row is locked first). The engine's hooks set it back to `active` on rejection, cancellation and, through the new `ApprovalHandler::onExpired` (called by `ExpireApprovals` inside its transaction), expiry. Every other handler ignores expiry. The limit-increase recommendation's own expiry job already closes its approval. The partial unique index is now "one raised (not lifted) flag per customer and type". A raised flag keeps blocking purchases until it is lifted.
+6. **Driver cash settlement ledger** (amends Fulfilment §7). `LedgerPostings::driverCashSettled` (event `driver_cash_settled`) clears 5112 driver cash differences for the driver:
+    - **Handed over:** Dr 1101 cash on hand.
+    - **Deducted by agreement:** Dr the new **1115 receivable from drivers**, with the driver as counterparty. It is recovered from the driver's pay outside Tayser, and the merchant book does not hold payroll.
+    - **A surplus** mirrors these entries.
+    - `SettleDriverCashDifference` posts it in its transaction.
+7. **Suspended customer → limit requests** (closes Limit increases §16). The `CancelLimitIncreasesOfSuspendedCustomer` listener on `CustomerSuspended` withdraws every open request, at any step, with no 30-day block. The new transitions at_bank and awaiting_bank_manager → withdrawn allow this. A pending manager recommendation is cancelled without running its cancel hook.
+8. **Distinct refusal reasons.**
+    - **Store.** `CartReview` (checkout and the in-store sale) refuses a store Tayser suspended with `store_suspended`, before looking at product visibility. It refuses installments at a store under the dunning suspension with `installment_selling_suspended`; cash still sells there.
+    - **Acceptance.** It holds with the matching new hold reasons (`not_on_sale` stays for products).
+    - **Customer.** Installments are refused with `customer_blocked` and `blocked_reason` set to `frozen`, `suspended`, `three_failures` or `salary_transferred`. `Customer::canPurchase()` now also requires no salary moved away (`installmentBlockReason()`), so capacity, holds and the in-store link all agree.
+9. **Branches.** `BranchOpenOrders` is bound to `BranchOpenWork`: open orders and sales (which cover open deliveries), plus cash of delivered orders still with a driver. Active installment plans do not block closing, because they belong to the store. `DeleteBranch` also refuses a branch with drivers or cash collections (it used to fail on the foreign key).
+10. **SQLite schema fix.** Adding `account_change_requests.otp_challenge_id` rebuilt the table on SQLite, and the "one open account change per merchant" index lost its `WHERE` clause. A store whose onboarding account was confirmed could then never request a change. This was found by the GS9 journey; migration `700001` recreates the partial index.
+11. **Journeys.** `tests/Feature/Journeys` drives GS2, GS3/5/6/7/8/14, GS4 and GS1/GS9 through actions and scheduled commands only, and asserts that every book's trial balance nets to zero and that the intermediate accounts are cleared.
+
+### Integration stand-ins
+
+These are bound on purpose until the external systems exist. Every other cross-domain contract is bound to its real implementation; the `No*` stand-ins for committed obligations and deduction activity were deleted.
+
+| Contract                  | Stand-in                                                                                                   | Replaced by                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `BankGateway` (API banks) | `SimulatedApiBankGateway` (scriptable singleton)                                                           | a live bank API driver in `BankGateways`                               |
+| `BankPlanPinning`         | `NoBankPlanPinning` (the capacity hold protects the amount)                                                | the bank's plan-pinning API                                            |
+| `AutoDebitGateway`        | `FakeAutoDebitGateway` (`singletonIf`)                                                                     | a live auto-debit driver: timeout, idempotency key = invoice reference |
+| `DocumentReader` (OCR)    | `ManualEntryDocumentReader` (`bindIf`, proposes nothing)                                                   | an OCR provider (ADR 0001 §9)                                          |
+| `SmsGateway`              | `LogSmsGateway` / `ArraySmsGateway` (`services.sms.driver`)                                                | an SMS provider driver                                                 |
+| Bank customer file sync   | `StoredBankCustomerDirectory` over `bank_customer_records` (decorated by `NetOfTayserDeductionsDirectory`) | API sync or the manual import                                          |
