@@ -41,6 +41,7 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
             items: { orders: 3, conversations: 2, limit_requests: 1 },
         },
         shell: {
+            notifications: null,
             context: {
                 organization: 'الريادة للإلكترونيات',
                 branch: 'فرع قرجي',
@@ -98,6 +99,7 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
             },
         },
         shell: {
+            notifications: null,
             context: { organization: 'مصرف الجمهورية', branch: 'فرع طرابلس' },
             navigation: {
                 current: { group: 'customers', item: 'activations' },
@@ -151,6 +153,7 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
             items: { tasks: 14, tickets: 6 },
         },
         shell: {
+            notifications: null,
             context: { organization: 'تيسير', branch: 'فريق العمليات' },
             navigation: {
                 current: { group: 'home', item: 'dashboard' },

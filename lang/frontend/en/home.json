@@ -1,0 +1,102 @@
+{
+    "greeting_morning": "Good morning, {{name}}",
+    "greeting_evening": "Good evening, {{name}}",
+    "context": "{{organization}} · {{branch}} · {{date}}",
+    "context_store": "{{organization}} · {{date}}",
+    "all_branches": "All branches",
+    "choose_branch": "Choose branch",
+    "month_report": "Monthly report",
+    "new_sale": "New sale",
+    "kpis": {
+        "label": "Today's indicators",
+        "sales": "Installment sales",
+        "sales_sub": "In dinars · {{month}}",
+        "sales_tail": "vs {{month}}",
+        "new": "New orders",
+        "new_sub": "Awaiting your reply",
+        "new_tail": "since yesterday",
+        "ready": "Ready to hand over",
+        "ready_sub": "Pickup and delivery",
+        "ready_tail": "today",
+        "installments": "This month's installments",
+        "installments_sub": "The bank collects them on the 25th"
+    },
+    "tasks": {
+        "title": "Needs action",
+        "count_zero": "No tasks",
+        "count_one": "1 task",
+        "count_other": "{{count}} tasks",
+        "empty": "Nothing needs action right now.",
+        "open": "Open",
+        "awaiting_reply": {
+            "title_one": "1 order awaits your reply",
+            "title_other": "{{count}} orders await your reply",
+            "description": "{{references}} · 24 hours to answer from arrival."
+        },
+        "installments_retrying": {
+            "title_one": "1 installment not collected",
+            "title_other": "{{count}} installments not collected",
+            "description": "Second attempt this month."
+        },
+        "running_low": {
+            "title_one": "1 product running low",
+            "title_other": "{{count}} products running low",
+            "description": "Check the stock before orders stop."
+        }
+    },
+    "chart": {
+        "title": "Installment sales",
+        "sub": "Last 12 months · in dinars",
+        "link": "Reports",
+        "label": "Monthly installment sales for the last 12 months"
+    },
+    "top": {
+        "title": "Most ordered",
+        "others": "Other products",
+        "empty": "No accepted orders this month yet."
+    },
+    "orders": {
+        "title": "Today's orders",
+        "sub_zero": "No orders",
+        "sub_one": "1 order",
+        "sub_other": "{{count}} orders",
+        "link": "All orders",
+        "order": "Order",
+        "product": "Product",
+        "price": "Your price",
+        "status": "Status",
+        "actions": "Actions",
+        "view": "View order {{reference}}",
+        "empty_title": "No orders today yet",
+        "empty_description": "Today's app and in-store orders appear here as they arrive.",
+        "statuses": {
+            "new": "Awaiting your reply",
+            "ready": "Ready for pickup"
+        }
+    },
+    "store": {
+        "pending_title": "Your store is pending activation",
+        "pending_description": "Tayser Shop is reviewing the commercial register and documents. You can prepare products now; customers see them once the store is active.",
+        "pending_context": "Store pending activation · no orders until it is active",
+        "suspended_title": "Your store is temporarily suspended",
+        "suspended_description": "Open orders and installments continue, and no new orders arrive until the suspension is lifted. Contact support to learn what is needed.",
+        "suspended_reason": "Reason: {{reason}}",
+        "support": "Contact support"
+    },
+    "first_day": {
+        "title": "Start here",
+        "hero_title": "You are ready to sell on installments",
+        "hero_description": "Complete 3 steps so customers find you in the app.",
+        "section": "Start here",
+        "products": "Add your products",
+        "products_sub": "One by one or import an Excel file",
+        "team": "Invite your team",
+        "team_sub": "A seller or manager for each branch",
+        "store": "Complete the store profile",
+        "store_sub": "Customers see it with your products",
+        "sale": "Try an in-store sale",
+        "sale_sub": "Two minutes to learn the flow"
+    },
+    "error": "This part could not load. Refresh the page.",
+    "loading": "Loading the home page"
+}

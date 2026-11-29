@@ -1,0 +1,66 @@
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Icon } from '@/components/ui/icon';
+
+type ResultDialogProps = {
+    title: string;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    children: ReactNode;
+    /** Full-width xl buttons, the primary first. */
+    actions?: ReactNode;
+};
+
+/**
+ * The outcome window of MW-1.2 / MW-1.4 (e.g. 4132:41943): 520 wide, radius 20, p24, gap 16; a Heading/MD title
+ * with the close at the inline end, the content (ResultPanel, SummaryList, a form) and stacked actions (gap 10,
+ * pt12, pb34).
+ */
+export function ResultDialog({
+    title,
+    open,
+    onOpenChange,
+    children,
+    actions,
+}: ResultDialogProps) {
+    const { t } = useTranslation('ui');
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent
+                showCloseButton={false}
+                className="max-w-130 gap-4 overflow-y-auto rounded-2xl p-6"
+            >
+                <div className="flex items-center justify-between gap-3">
+                    <DialogTitle className="text-xl">{title}</DialogTitle>
+                    <DialogClose
+                        render={
+                            <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={t('close')}
+                            />
+                        }
+                    >
+                        <Icon icon={Cancel01Icon} size={18} />
+                    </DialogClose>
+                </div>
+                {children}
+                {actions !== undefined && (
+                    <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+                        {actions}
+                    </div>
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}

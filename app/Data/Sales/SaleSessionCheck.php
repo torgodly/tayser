@@ -24,6 +24,21 @@ final readonly class SaleSessionCheck
         public bool $canRequestLimitIncrease = false,
     ) {}
 
+    /**
+     * The figures the seller's panel keeps after the check (MW-1.2): never the customer's available amount.
+     *
+     * @return array{plan_months: int|null, monthly_amount: int|null, difference_amount: int|null, can_request_limit_increase: bool}
+     */
+    public function figures(): array
+    {
+        return [
+            'plan_months' => $this->months?->value,
+            'monthly_amount' => $this->monthly?->dirham(),
+            'difference_amount' => $this->difference?->dirham(),
+            'can_request_limit_increase' => $this->canRequestLimitIncrease,
+        ];
+    }
+
     public function sentToCustomer(): bool
     {
         return $this->outcome === SaleSessionOutcome::WithinLimit;

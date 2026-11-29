@@ -9,12 +9,15 @@ use App\Enums\Orders\OrderMessage;
 use App\Enums\Orders\OrderRefusalReason;
 use App\Enums\Sales\SaleSessionOutcome;
 use App\Exceptions\Orders\OrderRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\SaleSession;
 use App\Models\User;
 use App\States\Sales\SaleSessionStatus\AwaitingCustomer;
 use App\States\Sales\SaleSessionStatus\Cancelled;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -46,5 +49,12 @@ class CancelSaleSession
 
             return $locked;
         });
+    }
+
+    public function asController(ActionRequest $request, SaleSession $saleSession): RedirectResponse
+    {
+        $this->handle(PortalContext::staff($request), $saleSession);
+
+        return to_route('merchant.sales.new')->with('status', 'sale_cancelled');
     }
 }

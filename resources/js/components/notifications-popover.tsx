@@ -1,5 +1,5 @@
 import { Notification03Icon } from '@hugeicons/core-free-icons';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
 import {
@@ -32,6 +32,12 @@ type NotificationsPopoverProps = {
     days: NotificationDay[];
     empty: { title: string; description: string };
     side?: 'bottom' | 'inline-end';
+    /** Called when the panel opens or closes (the caller loads the feed on open). */
+    onOpenChange?: (open: boolean) => void;
+    /** Shown instead of the list while loading or after an error (a skeleton, an error with retry). */
+    status?: ReactNode;
+    /** A link under the list («عرض كل الإشعارات»). */
+    footer?: ReactNode;
 };
 
 /**
@@ -45,11 +51,14 @@ export function NotificationsPopover({
     days,
     empty,
     side = 'bottom',
+    onOpenChange,
+    status,
+    footer,
 }: NotificationsPopoverProps) {
     const hasItems = days.some((day) => day.items.length > 0);
 
     return (
-        <Popover>
+        <Popover onOpenChange={onOpenChange}>
             <PopoverTrigger render={trigger} />
             <PopoverContent
                 side={side}
@@ -66,7 +75,9 @@ export function NotificationsPopover({
                         </p>
                     )}
                 </div>
-                {hasItems ? (
+                {status !== undefined && status !== null ? (
+                    status
+                ) : hasItems ? (
                     days.map((day) => (
                         <section
                             key={day.label}
@@ -88,6 +99,7 @@ export function NotificationsPopover({
                         description={empty.description}
                     />
                 )}
+                {footer}
             </PopoverContent>
         </Popover>
     );

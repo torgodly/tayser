@@ -1,0 +1,152 @@
+{
+    "title": "New sale",
+    "description": "{{branch}} · today's open in-store sales",
+    "start": "Start a new sale",
+    "branch": "Selling branch",
+    "customer_fallback": "the customer",
+    "kpis": {
+        "today": "Today's sales",
+        "confirmed": "Confirmed by the customer",
+        "confirmed_sub": "Today",
+        "awaiting": "Awaiting the customer",
+        "awaiting_sub": "Request sent",
+        "expired": "Expired",
+        "expired_sub": "30 minutes to confirm"
+    },
+    "table": {
+        "search": "Search by sale number or customer phone…",
+        "summary": "{{open}} open · {{today}} today",
+        "session": "Sale",
+        "customer": "Customer",
+        "amount": "Amount",
+        "started": "Started",
+        "status": "Status",
+        "actions": "Actions",
+        "items_one": "1 product",
+        "items_other": "{{count}} products",
+        "not_linked": "Not linked yet",
+        "open": "Open sale {{reference}}",
+        "empty_title": "No in-store sales today yet",
+        "empty_description": "Start a new sale: add the products, then link the customer with a QR code or their phone number.",
+        "no_results_title": "No sale matches this search",
+        "no_results_description": "Try the sale number or the last digits of the customer's phone."
+    },
+    "cart": {
+        "title": "New sale",
+        "search": "Search by name or scan the barcode",
+        "results": "Search results",
+        "no_results": "No installment-eligible product with this name in the branch stock.",
+        "heading_one": "Cart · 1 product",
+        "heading_other": "Cart · {{count}} products",
+        "eligible": "Eligible for installments · stock {{count}}",
+        "add": "Add {{name}}",
+        "remove": "Remove {{name}}",
+        "increase": "Increase {{name}}",
+        "decrease": "Decrease {{name}}",
+        "quantity": "Quantity",
+        "products": "Products",
+        "plan": "The customer picks the plan",
+        "plan_value": "In their app",
+        "total": "Total",
+        "continue": "Continue to the customer",
+        "empty_title": "The cart is empty",
+        "empty_description": "Search for the product by name or scan its barcode to add it. You can add more than one product to an order.",
+        "search_error": "Search is unavailable right now. Try again."
+    },
+    "link": {
+        "title": "Link the customer",
+        "method": "Linking method",
+        "qr": "QR code",
+        "phone": "Phone number",
+        "qr_title": "Ask the customer to scan the code in the Tayser Shop app",
+        "qr_caption": "Cart {{reference}} · {{amount}} · valid {{minutes}} minutes",
+        "qr_alt": "QR code to link the cart, code {{code}}",
+        "qr_loading": "Preparing the code",
+        "print": "Print the code",
+        "new_code": "New code",
+        "qr_expired": "The code expired. Ask for a new one.",
+        "phone_label": "Customer phone number",
+        "phone_title": "The customer gets a link request in the Tayser Shop app",
+        "phone_caption": "They confirm cart {{reference}} · {{amount}} on their phone · the request is valid 30 minutes",
+        "country_code": "+218",
+        "send": "Send link request"
+    },
+    "rows": {
+        "order": "Order",
+        "customer": "Customer",
+        "amount": "Amount",
+        "status": "Status",
+        "activation": "Activation",
+        "cart": "Cart"
+    },
+    "waiting": {
+        "title": "Awaiting the customer",
+        "within_limit": "Within the customer's limit ✓ · {{monthly}} a month.",
+        "heading": "Waiting for {{name}} to confirm",
+        "description": "They pick the installment plan and confirm it with a code in their app. We let you know as soon as they confirm; you can carry on working.",
+        "countdown": "Time left: {{time}}",
+        "countdown_done": "Time is up; updating the status now."
+    },
+    "over_limit": {
+        "title": "Over the customer's limit",
+        "alert": "The installment is {{difference}} a month above the customer's limit. Suggest a longer plan or a cheaper product, or request a limit increase from their bank.",
+        "alert_plain": "The installment is above the customer's limit. Suggest a longer plan or a cheaper product, or request a limit increase from their bank.",
+        "heading": "The order was not sent to {{name}}",
+        "description": "Nothing is reserved. Change the cart to a cheaper product, or request a limit increase and send the order again.",
+        "limit_increase": "Request a limit increase"
+    },
+    "confirmed": {
+        "title": "Customer confirmed",
+        "heading": "{{name}} confirmed the order",
+        "description": "The order passed the limit check and is accepted. Hand it over now with the pickup code; installments start after the handover.",
+        "alert_title": "Do not hand over before entering the pickup code",
+        "alert_description": "The app asks the customer for the pickup code before handover.",
+        "details": "Order details"
+    },
+    "pending": {
+        "title": "Customer account pending activation",
+        "description": "The customer registered with Tayser Shop but their bank has not activated the account yet. Ask them to complete activation, then link them again; the cart is kept here.",
+        "activation": "Awaiting the bank",
+        "cart_saved": "{{reference}} · saved"
+    },
+    "not_registered": {
+        "title": "Customer not registered",
+        "heading": "This number is not registered with Tayser Shop",
+        "description": "{{phone}} is not a registered customer. We texted them the app link; once they register and their bank activates the account, you can complete the sale.",
+        "resend": "Send the sign-up link",
+        "other_number": "Enter another number"
+    },
+    "refused": {
+        "title": "Cannot sell to this customer",
+        "customer_rejected": "The bank declined the customer's activation, so they cannot buy on installments.",
+        "customer_blocked": "The customer's purchases are suspended, so they cannot buy on installments now."
+    },
+    "expired": {
+        "title": "Time is up",
+        "heading": "The confirmation timed out",
+        "description": "{{name}} did not confirm within 30 minutes, so we cancelled the order and returned the product to stock. Send it again if the customer is still with you.",
+        "resend": "Send the order again"
+    },
+    "rejected": {
+        "title": "Declined by the customer",
+        "heading": "{{name}} declined the order",
+        "description": "The customer declined in their app, and nothing was reserved. Change the cart and send a new order, or start another sale.",
+        "status": "Declined by the customer",
+        "edit_cart": "Change the cart"
+    },
+    "bank": {
+        "title": "Limit check unavailable",
+        "heading": "Could not check the customer's limit",
+        "description": "The bank system is not responding. The order was not sent and nothing is reserved; the cart is saved. Try again in a few minutes.",
+        "retry": "Try again",
+        "back": "Save the cart and go back"
+    },
+    "cancel": {
+        "title": "Cancel {{name}}'s order?",
+        "description": "We tell the customer in their app, and the product is not reserved. This cannot be undone.",
+        "confirm": "Cancel the order",
+        "back": "Go back"
+    },
+    "new_sale": "New sale",
+    "cancel_order": "Cancel the order"
+}

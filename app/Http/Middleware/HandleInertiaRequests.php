@@ -12,6 +12,7 @@ use App\Enums\Locale;
 use App\Http\Portals\PortalContext;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Middleware;
 use Spatie\Permission\Models\Permission;
@@ -72,7 +73,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return array{navigation: array<string, mixed>, context: array{organization: string, branch: string|null}}|null
+     * @return array{navigation: array<string, mixed>, context: array{organization: string, branch: string|null}, notifications: array{feed_url: string, page_url: string}|null}|null
      */
     private function shell(Request $request): ?array
     {
@@ -88,6 +89,11 @@ class HandleInertiaRequests extends Middleware
         return [
             'navigation' => BuildNavigation::run($user, $portal, $request->route()?->getName()),
             'context' => ['organization' => $user->organization->displayName(), 'branch' => $user->branch?->name],
+            // The bell's feed and the notifications page, once the portal has them (MW-1.3).
+            'notifications' => Route::has("{$portal->value}.notifications.feed") ? [
+                'feed_url' => route("{$portal->value}.notifications.feed", [], false),
+                'page_url' => route("{$portal->value}.notifications.index", [], false),
+            ] : null,
         ];
     }
 

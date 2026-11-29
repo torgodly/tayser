@@ -28,6 +28,7 @@ it('shares the shell with explicit fields only', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page
             ->has('shell', fn (Assert $shell): Assert => $shell
                 ->where('context', ['organization' => $branch->merchant->trade_name, 'branch' => 'فرع قرجي'])
+                ->where('notifications', ['feed_url' => '/merchant/notifications/feed', 'page_url' => '/merchant/notifications'])
                 ->has('navigation', fn (Assert $navigation): Assert => $navigation
                     ->where('current', ['group' => 'home', 'item' => 'dashboard'])
                     ->has('groups.0', fn (Assert $group): Assert => $group
