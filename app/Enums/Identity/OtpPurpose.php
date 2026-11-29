@@ -16,4 +16,5 @@ enum OtpPurpose: string
     case MerchantAgreement = 'merchant_agreement';
     case AccountChange = 'account_change';
     case OrderConfirmation = 'order_confirmation';
+    case AutoDebitMandate = 'auto_debit_mandate';
 }

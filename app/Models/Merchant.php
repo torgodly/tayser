@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Billing\AutoDebitMandateStatus;
 use App\Enums\Governance\CashPurchaseMode;
 use App\Enums\Organizations\MerchantStatus;
 use App\Enums\Plans\PlanDuration;
@@ -120,6 +121,44 @@ class Merchant extends Model implements Organization
     public function shareAccruals(): HasMany
     {
         return $this->hasMany(ShareAccrual::class);
+    }
+
+    /**
+     * Tayser's monthly share invoices (MW-7.0).
+     *
+     * @return HasMany<TayserInvoice, $this>
+     */
+    public function tayserInvoices(): HasMany
+    {
+        return $this->hasMany(TayserInvoice::class);
+    }
+
+    /**
+     * Payments of Tayser's share, verified or waiting (MW-7.3).
+     *
+     * @return HasMany<MerchantPayment, $this>
+     */
+    public function merchantPayments(): HasMany
+    {
+        return $this->hasMany(MerchantPayment::class);
+    }
+
+    /**
+     * @return HasMany<AutoDebitMandate, $this>
+     */
+    public function autoDebitMandates(): HasMany
+    {
+        return $this->hasMany(AutoDebitMandate::class);
+    }
+
+    /**
+     * The mandate the auto-debit runs on (at most one active).
+     *
+     * @return HasOne<AutoDebitMandate, $this>
+     */
+    public function activeAutoDebitMandate(): HasOne
+    {
+        return $this->hasOne(AutoDebitMandate::class)->where('status', AutoDebitMandateStatus::Active);
     }
 
     /**

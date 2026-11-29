@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Actions\Catalog\RefreshBundlesOfProduct;
 use App\Actions\Orders\HoldOrdersOfSuspendedCustomer;
 use App\Contracts\Activation\BankCustomerDirectory;
+use App\Contracts\Billing\AutoDebitGateway;
 use App\Contracts\Customers\CommittedObligations;
 use App\Contracts\Customers\CustomerCapacity;
 use App\Contracts\Customers\DeductionActivity;
@@ -24,6 +25,7 @@ use App\Models\AccountChangeRequest;
 use App\Models\ActivationRequest;
 use App\Models\ApprovalRequest;
 use App\Models\AuditEntry;
+use App\Models\AutoDebitMandate;
 use App\Models\Bank;
 use App\Models\BankCustomerRecord;
 use App\Models\Banner;
@@ -35,6 +37,7 @@ use App\Models\Category;
 use App\Models\Checkout;
 use App\Models\Customer;
 use App\Models\DocumentRequest;
+use App\Models\FinanceExport;
 use App\Models\Invitation;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
@@ -43,6 +46,7 @@ use App\Models\LedgerAdjustment;
 use App\Models\LimitIncreaseRequest;
 use App\Models\Merchant;
 use App\Models\MerchantApplication;
+use App\Models\MerchantPayment;
 use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\OrderItem;
@@ -58,12 +62,15 @@ use App\Models\SaleSession;
 use App\Models\SensitiveReveal;
 use App\Models\ShareAccrual;
 use App\Models\StockMovement;
+use App\Models\TayserInvoice;
 use App\Models\TayserOrganization;
 use App\Models\TransferAccount;
 use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Support\Activation\StoredBankCustomerDirectory;
 use App\Support\Audit\AuditContext;
+use App\Support\Billing\FakeAutoDebitGateway;
+use App\Support\Billing\InvoicedShareCharges;
 use App\Support\Customers\CustomerCapacityLedger;
 use App\Support\Customers\NoCommittedObligations;
 use App\Support\Customers\NoDeductionActivity;
@@ -74,7 +81,6 @@ use App\Support\Organizations\ManualEntryDocumentReader;
 use App\Support\Sms\ArraySmsGateway;
 use App\Support\Sms\LogSmsGateway;
 use App\Support\Sms\SmsGateway;
-use App\Support\TayserShare\AccruedShareCharges;
 use App\Support\TayserShare\LedgerSharePayments;
 use App\Support\Transfers\AccountChangeTransfersPause;
 use Carbon\CarbonImmutable;
@@ -105,9 +111,11 @@ class AppServiceProvider extends ServiceProvider
             default => throw new InvalidArgumentException('Unsupported SMS driver ['.(string) config('services.sms.driver').'].'),
         });
 
-        // Tayser-share statement sources: accruals and ledger payments until invoices and payments land.
-        $this->app->bind(ShareCharges::class, AccruedShareCharges::class);
+        // Tayser-share statement sources: issued invoices (and accruals not billed yet), and the
+        // payments applied to Tayser's book. The auto-debit bank stands in until an integration exists.
+        $this->app->bind(ShareCharges::class, InvoicedShareCharges::class);
         $this->app->bind(SharePayments::class, LedgerSharePayments::class);
+        $this->app->singletonIf(AutoDebitGateway::class, FakeAutoDebitGateway::class);
         // Customers: the capacity contract other domains call, and stand-ins the Plans and
         // Deductions domains replace with their own bindings.
         $this->app->bind(CustomerCapacity::class, CustomerCapacityLedger::class);
@@ -131,6 +139,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureModels();
         $this->configureLimitIncreases();
+        $this->configureBilling();
         $this->configureDefaults();
         $this->configureAudit();
         $this->configureCatalog();
@@ -147,6 +156,19 @@ class AppServiceProvider extends ServiceProvider
     protected function configureLimitIncreases(): void
     {
         Relation::morphMap(['limit_increase_request' => LimitIncreaseRequest::class]);
+    }
+
+    /**
+     * Morph aliases of the share-billing domain, merged into the enforced map (ADR 0006).
+     */
+    protected function configureBilling(): void
+    {
+        Relation::morphMap([
+            'tayser_invoice' => TayserInvoice::class,
+            'merchant_payment' => MerchantPayment::class,
+            'auto_debit_mandate' => AutoDebitMandate::class,
+            'finance_export' => FinanceExport::class,
+        ]);
     }
 
     /**

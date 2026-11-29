@@ -10,6 +10,7 @@ use App\Support\Governance\Handlers\ActivationReopenHandler;
 use App\Support\Governance\Handlers\BankLimitPolicyChangeHandler;
 use App\Support\Governance\Handlers\CashSwitchChangeHandler;
 use App\Support\Governance\Handlers\DunningDurationsChangeHandler;
+use App\Support\Governance\Handlers\InstallmentSellingSuspensionHandler;
 use App\Support\Governance\Handlers\LedgerAdjustmentHandler;
 use App\Support\Governance\Handlers\LimitIncreaseRecommendationHandler;
 use App\Support\Governance\Handlers\MerchantRateChangeHandler;
@@ -29,6 +30,7 @@ enum ApprovalType: string
     case LimitIncreaseRecommendation = 'limit_increase_recommendation';
     case MerchantRateChange = 'merchant_rate_change';
     case MerchantSuspension = 'merchant_suspension';
+    case InstallmentSellingSuspension = 'installment_selling_suspension';
 
     public function handler(): ApprovalHandler
     {
@@ -41,6 +43,7 @@ enum ApprovalType: string
             self::LimitIncreaseRecommendation => LimitIncreaseRecommendationHandler::class,
             self::MerchantRateChange => MerchantRateChangeHandler::class,
             self::MerchantSuspension => MerchantSuspensionHandler::class,
+            self::InstallmentSellingSuspension => InstallmentSellingSuspensionHandler::class,
         });
     }
 

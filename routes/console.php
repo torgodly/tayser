@@ -25,3 +25,6 @@ Schedule::command('orders:remind-deadlines')->everyFiveMinutes()->withoutOverlap
 Schedule::command('orders:continue-lapsed-partials')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('orders:place-awaiting-activation')->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::command('sales:expire-sessions')->everyMinute()->withoutOverlapping()->onOneServer();
+Schedule::command('billing:issue-invoices')->dailyAt('00:20')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
+Schedule::command('billing:run-dunning')->dailyAt('08:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
+Schedule::command('billing:collect-auto-debits')->dailyAt('09:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();

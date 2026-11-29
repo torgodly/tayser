@@ -186,3 +186,75 @@ Status: accepted, 2026-11-28 (Phase 1). Each domain slice records the choices it
 13. **Privacy and access.** `OrderPresenter` allow-lists fields: merchants see «سالم و.» (`Customer::shopperDisplayName()`, first name + initial of the family name without «ال») and `091 ••• 5678`; the seller (no `orders.view_financials`) loses net and share; Tayser sees full name, `rate_bps` and share per installment. Policies: merchant `orders.view` (branch-bound staff at their branch, else 404), `orders.respond` to decide, `sales.create` for sessions; Tayser `admin.orders.view` monitors only (every decision denies); banks get 404. No new permissions.
 14. **Contracts for later waves.** `MarkOrderDelivered::run(Order, ?User)` (Fulfilment calls it after verifying the pickup code; ready/with_driver → delivered, commits stock, posts delivery, dispatches `OrderDelivered` after commit for Plans to create the plan and release the line holds, and TayserShare to accrue cash share). `BankPlanPinning` (bank integration). `LimitIncreaseOffers`. `Order` and `SaleSession` implement `LimitIncreaseSource` (morph aliases `order`, `sale_session`; reference `TS-#####` or `SS-xxxxxx`).
 15. **Deferred.** Bundles as order lines (source `bundle` exists but checkout takes variants only); recording over-limit checkout attempts as auto-rejected orders for A-5.0's "مرفوضة تلقائياً (فوق المتاح)" KPI (today the KPI counts `no_reply` auto-rejects); per-merchant pickup/delivery capability flags; HTTP routes and pages.
+
+## Tayser share invoices, merchant payments, dunning and auto-debit (Billing)
+
+1. **Invoice state machine** (spatie, `App\States\Billing\InvoiceStatus`): upcoming → issued → overdue → paid, and issued → paid. "Partly paid" (A-7.0 «جزئية») is not a state: it is an open invoice with `paid_amount > 0`. `upcoming` is persisted: the daily run keeps the running month's invoice numbered and its lines refreshed as a projection. It bills and posts nothing, and an upcoming row whose accruals were all reversed is deleted again.
+2. **Issuing** (`IssueTayserInvoice`; scheduled `billing:issue-invoices` daily at 00:20 Tripoli, idempotent, catches up missed days).
+    - An invoice for month M bills every accrual that is neither reversed nor billed yet with `accrued_on` before the end of M. The link is the `tayser_invoice_accruals` pivot (unique per accrual), because accruals are append-only. A late accrual dated in an invoiced month is billed by the next invoice, never twice.
+    - Each line (installments, cash) is rounded once. `accrued_amount` keeps the full-precision sum, and `LedgerPostings::invoiceIssued` posts the residue to the rounding accounts. `rate_bps` is stored only when every billed accrual has the same rate.
+    - A month with nothing to bill issues nothing. A zero total (all shares round to 0.00) is issued and paid at once.
+    - References are `INV-TS-YYYY-MM-####`, numbered per month across stores (unique `(period_start, sequence)`), under the merchant row lock.
+3. **Dates** (`BillingCalendar`, Tripoli days, `PlatformSettings` durations).
+    - `issued_on` is the day it was issued (normally the 1st).
+    - `due_on` is month end + `dunning_reminder_days` (7 December for November). It is fixed at issuance, so a settings change applies to later invoices.
+    - The reminder goes out the day after `due_on`, when the invoice becomes overdue.
+    - A suspension is suggested from month end + `dunning_suspend_days` (30 December), read from the current settings.
+4. **Statement sources.**
+    - `ShareCharges` is rebound to `InvoicedShareCharges`. A month with a billed invoice charges exactly its lines. Accruals not billed yet are added to their own Tripoli month, rounded per line as before, so the statement and the invoices always agree. `BuildMerchantShareStatement` and its tests are unchanged.
+    - `SharePayments` keeps `LedgerSharePayments`. A payment counts from the moment it is applied, which is when «merchant payment recorded» is posted to Tayser's book. The ledger stays the single source, and the existing statement tests hold.
+5. **Payments** (`merchant_payments`; spatie `PaymentStatus`: pending_verification → verified | not_found; not_found → pending_verification when a receipt is added, or → verified).
+    - Finance records a payment it received (`RecordMerchantPayment`). It is verified at once and, with an invoice, applied immediately.
+    - The owner reports one («دفعت», `ReportMerchantPayment`, which needs an open invoice). It is pending, with `verify_by` one business day later (Friday and Saturday skipped).
+    - Finance then verifies it (`VerifyMerchantPayment`, which applies it), or marks it not found with a note (`MarkMerchantPaymentNotFound`, the owner is texted). The owner's receipt (`AddPaymentReceipt`) sends it back to verification with a new answer date.
+    - A reference is required except for cash. Dates cannot be in the future. `auto_debit` is never entered by hand.
+    - Receipts use medialibrary on the private `local` disk (JPEG, PNG, WebP or PDF, up to 10 MB).
+6. **Applying and allocation.**
+    - Applying a payment posts «merchant payment recorded»: cash leaves the merchant's till, other methods its bank account.
+    - Then `PaymentAllocator` spends every applied payment's free amount on the open invoices, oldest month first and oldest payment first (the statement's FIFO, ADR 0006 §6). It writes append-only `merchant_payment_allocations`. The invoice a payment names identifies it but does not jump the queue.
+    - What no invoice needs stays as credit (`amount − allocated_amount`) and is spent on the next invoice when it is issued.
+7. **Payment without an invoice number (GS8-05).** Finance records it with no invoice. It is verified but **unapplied**: nothing is posted and the statement does not count it until finance matches it (`MatchUnappliedPayment`). Matching applies it in finance's name (A-7.2 «الربط يُسجّل في الدفتر باسمك»). `ListUnappliedPayments` suggests the open invoice whose remainder equals the amount, else the oldest open invoice.
+8. **Dunning** (`billing:run-dunning`, daily 08:10 Tripoli, idempotent).
+    - Issued invoices past `due_on` become overdue, and the owner is reminded by SMS and a database notification, counted in `reminder_count` and `last_reminded_at`. Finance may also remind by hand (`SendInvoiceReminder`).
+    - Overdue invoices that reach the suspension date are flagged once (`suspension_suggested_at`), and Tayser finance is notified.
+    - The suspension itself is a maker-checker approval of the new type `installment_selling_suspension` (subject: the merchant; payload: the overdue invoice). It is proposed with `admin.finance.manage` and approved with the new `admin.finance.approve_installment_suspension` (general manager).
+    - Validity (still selling on installments, invoice overdue past the date) is checked when proposing and again when applying, so a store that paid meanwhile is not suspended.
+9. **Suspension mode.**
+    - The dunning suspension sets `merchants.installment_selling_suspended_at`, the column Catalog and Orders already honour. The store keeps selling for cash and stays active. The onboarding `merchant_suspension` is left untouched.
+    - **Lifting is automatic.** When a payment leaves the store with no overdue invoice, `RestoreInstallmentSelling` clears the column in the same transaction, audits it and texts the owner.
+    - Only this domain sets the column today. If another cause appears, it needs its own marker.
+10. **Auto-debit** (`auto_debit_mandates`, at most one active per store).
+    - The owner asks for a code (`RequestAutoDebitCode`, new OTP purpose `auto_debit_mandate`) and confirms it (`EnableAutoDebit`). The mandate names the bank of the store's active transfer account, and is refused without one.
+    - An invoice issued under a mandate gets `auto_debit_on` = issue day + 5, and the owner's SMS names that date (MW-7.2 «قبل الخصم بـ 5 أيام»). Invoices already open when it is enabled are scheduled 5 days from that day.
+    - `billing:collect-auto-debits` (daily 09:10 Tripoli) debits each due invoice **at most once**. The attempt is marked in its own transaction before the gateway is called, outside any transaction.
+    - A taken debit becomes a verified `auto_debit` payment (the bank's reference, an `idempotency_key` per invoice), applied at once. A declined debit is texted to the owner and not retried.
+    - `StopAutoDebit` keeps the mandate as history and unschedules debits not yet attempted.
+    - The bank call is the `AutoDebitGateway` contract, bound (`singletonIf`) to `FakeAutoDebitGateway`, which takes every debit unless told to decline. A real driver must time out and use the invoice reference as its idempotency key.
+11. **Profit and loss (MW-7.4)** reads the non-reversed accruals of a period.
+    - A delivered cash order (source `order`) is spread over its accepted lines: the share in proportion, with the last line taking the remainder; cost = cost price × quantity.
+    - An installment counts against its order line through the new `App\Models\Contracts\CollectedInstallment` contract, with the line's cost in proportion to the amount collected. **The Plans domain's installment model must implement it** (`orderItemPath()` for eager loading, and `collectedOrderItem()`).
+    - Other sources go to an untraced line. A sold product without a cost price makes the report approximate.
+    - Only the store's own finance staff see it, because it holds cost prices; Tayser finance is refused.
+12. **Accounting assistant (MW-7.5, R8.5)**, rule-based (`BuildAccountingAssistant`).
+    - Reconciliation: the viewer's book against the invoices (owed = billed totals − applied payments) and against the unbilled accruals. In the store's view only (Tayser never reads a store's book), the month's bank transfers into the store's account against the month's collected installment bases.
+    - Late items: overdue invoices for both sides; for Tayser also reported payments past `verify_by` and unapplied payments.
+    - A month-close checklist: invoice issued (or nothing to bill), payments verified, payments matched, invoice settled, books reconciled.
+    - «Explain this figure» (`ExplainShareFigure`) maps due, invoiced, paid and outstanding to a `LedgerFigure` in the viewer's book and returns `TraceLedgerFigure`'s lines.
+    - A share reversed after it was invoiced shows up as an unbilled mismatch (see 15).
+13. **Exports (MW-7.6, A-7.3)** are Excel only (no PDF package).
+    - The files: invoices, payments, or the ledger lines of the share account in the actor's own book. For the store that is its payable to Tayser (through `ExportAccountStatement`); for Tayser its receivable from merchants, across stores.
+    - Each export is stored on the private disk, recorded in `finance_exports` (organization, requester, type, period, file) and audited as `ledger.exported`.
+    - A share link (`ShareFinanceExport`) is a random token, stored as its HMAC hash and valid 7 days. `OpenSharedFinanceExport` refuses expired and unknown tokens the same way.
+    - Stores export with `merchant.finance.export`. Tayser exports with `admin.ledger.export`, for one store or all.
+14. **Access.**
+    - New permissions: `merchant.finance.pay` (owner only: report a payment, add a receipt, manage the auto-debit) and `admin.finance.approve_installment_suspension` (general manager).
+    - Reads: the store's `merchant.finance.view` (owner) and Tayser's `admin.finance.manage` (finance, general manager). The cross-store queues (`manageReceivables`) are Tayser-only.
+    - Another store or a bank gets 404. The other side of a store-only or Tayser-only step gets 403.
+    - Lock order: merchant row → invoices → payments. Every billing write takes the merchant row first, which serialises a store's billing.
+15. **Deferred.**
+    - Crediting a share reversed after its invoice was issued: the invoice keeps it, and the next invoice should carry a credit line.
+    - PDF invoices and exports.
+    - The bank-side view and posting of auto-debits: the debit is a payment in Tayser's and the store's books only.
+    - A live bank auto-debit driver.
+    - HTTP routes and pages.
+    - Demo accruals use the stores' branches as stand-in sources until Plans, Transfers and Fulfilment seed real installments and deliveries.
