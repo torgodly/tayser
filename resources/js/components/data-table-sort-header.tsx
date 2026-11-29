@@ -12,6 +12,7 @@ type DataTableSortHeaderProps = {
     sortable: boolean;
     sorted: false | 'asc' | 'desc';
     onSort: ((event: unknown) => void) | undefined;
+    className?: string;
     children: ReactNode;
 };
 
@@ -27,14 +28,18 @@ export function DataTableSortHeader({
     sortable,
     sorted,
     onSort,
+    className,
     children,
 }: DataTableSortHeaderProps) {
     if (!sortable || onSort === undefined) {
-        return <TableHead>{children}</TableHead>;
+        return <TableHead className={className}>{children}</TableHead>;
     }
 
     return (
-        <TableHead aria-sort={sorted === false ? 'none' : ariaSort[sorted]}>
+        <TableHead
+            className={className}
+            aria-sort={sorted === false ? 'none' : ariaSort[sorted]}
+        >
             <button
                 type="button"
                 onClick={onSort}

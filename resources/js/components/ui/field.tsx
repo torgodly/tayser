@@ -1,5 +1,8 @@
+import * as React from "react"
+import { Field as FieldPrimitive } from "@base-ui/react/field"
 import { AlertCircleIcon, HelpCircleIcon } from "@hugeicons/core-free-icons"
 import { cva, type VariantProps } from "class-variance-authority"
+import { useTranslation } from "react-i18next"
 
 import { Icon } from "@/components/ui/icon"
 import { Label } from "@/components/ui/label"
@@ -55,26 +58,47 @@ const fieldVariants = cva("group/field flex w-full gap-1.5", {
     orientation: {
       vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
       horizontal:
-        "flex-row items-start gap-3 *:data-[slot=field-label]:flex-auto",
+        "flex-row items-start gap-2.5 *:data-[slot=field-label]:flex-auto",
     },
   },
   defaultVariants: { orientation: "vertical" },
 })
 
-/** One form control with its label, helper and error (Figma Input anatomy: label, field, helper; gap 6). */
+const FieldRequiredContext = React.createContext(false)
+
+/** Whether the surrounding Field is required; kit controls set `aria-required` from it. */
+function useFieldRequired(): boolean {
+  return React.useContext(FieldRequiredContext)
+}
+
+type FieldProps = Omit<FieldPrimitive.Root.Props, "className"> &
+  VariantProps<typeof fieldVariants> & {
+    className?: string
+    /** Marks the control `aria-required` and the label with a star plus a spoken "required". */
+    required?: boolean
+  }
+
+/**
+ * One form control with its label, helper and error (Figma Input anatomy: label, field, helper; gap 6).
+ * Built on Base UI Field: the label, `FieldDescription` and `FieldError` are linked to the control
+ * (`aria-labelledby`, `aria-describedby`), and `invalid` sets `aria-invalid`.
+ */
 function Field({
   className,
   orientation = "vertical",
+  required = false,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
+}: FieldProps) {
   return (
-    <div
-      role="group"
-      data-slot="field"
-      data-orientation={orientation}
-      className={cn(fieldVariants({ orientation }), className)}
-      {...props}
-    />
+    <FieldRequiredContext value={required}>
+      <FieldPrimitive.Root
+        role="group"
+        data-slot="field"
+        data-orientation={orientation}
+        className={cn(fieldVariants({ orientation }), className)}
+        {...props}
+      />
+    </FieldRequiredContext>
   )
 }
 
@@ -82,39 +106,48 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-content"
-      className={cn("flex flex-1 flex-col", className)}
+      className={cn("flex flex-1 flex-col gap-0.5", className)}
       {...props}
     />
   )
 }
 
-/** The field label; `required` adds the Text/Danger star and `help` a 14 px help icon. */
+/** The field label; `required` (or a required Field) adds the Text/Danger star and a spoken "required", `help` a 14 px help icon. */
 function FieldLabel({
   className,
-  required = false,
+  required,
   help = false,
   children,
   ...props
-}: React.ComponentProps<typeof Label> & { required?: boolean; help?: boolean }) {
+}: FieldPrimitive.Label.Props & { required?: boolean; help?: boolean }) {
+  const { t } = useTranslation("ui")
+  const fieldRequired = useFieldRequired()
+  const isRequired = required ?? fieldRequired
+
   return (
-    <Label
+    <FieldPrimitive.Label
       data-slot="field-label"
+      render={<Label />}
       className={cn(
-        "w-fit group-has-[[data-size=lg]]/field:text-sm group-data-[orientation=horizontal]/field:text-sm group-data-[orientation=horizontal]/field:text-foreground group-data-[disabled=true]/field:group-data-[orientation=horizontal]/field:text-disabled-foreground",
+        "w-fit group-has-[[data-size=lg]]/field:text-sm group-data-[orientation=horizontal]/field:text-sm group-data-[orientation=horizontal]/field:text-foreground group-data-disabled/field:text-disabled-foreground group-has-[[data-slot=input-group-control][data-disabled],[data-slot=input][data-disabled],[data-slot=textarea][data-disabled],[data-slot=select-trigger][data-disabled],[data-slot=checkbox][data-disabled],[data-slot=switch][data-disabled],[data-slot=radio-group-item][data-disabled]]/field:text-disabled-foreground",
         className
       )}
       {...props}
     >
       {children}
-      {required && (
-        <span aria-hidden="true" className="text-destructive-subtle-foreground">
-          *
-        </span>
+      {isRequired && (
+        <>
+          <span aria-hidden="true" className="text-xs text-destructive-subtle-foreground">
+            *
+          </span>
+          {" "}
+          <span className="sr-only">{t("required")}</span>
+        </>
       )}
       {help && (
         <Icon icon={HelpCircleIcon} size={14} className="text-icon-tertiary" />
       )}
-    </Label>
+    </FieldPrimitive.Label>
   )
 }
 
@@ -123,7 +156,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-label"
       className={cn(
-        "flex w-fit items-center gap-2 text-sm font-medium text-foreground group-data-[disabled=true]/field:text-disabled-foreground",
+        "flex w-fit items-center gap-2 text-sm font-medium text-foreground group-data-disabled/field:text-disabled-foreground",
         className
       )}
       {...props}
@@ -131,13 +164,13 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** Helper text below the field: Body/SM/Regular, Text/Tertiary. */
-function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
+/** Helper text below the field: Body/SM/Regular, Text/Tertiary (also when disabled); linked to the control by `aria-describedby`. */
+function FieldDescription({ className, ...props }: FieldPrimitive.Description.Props) {
   return (
-    <p
+    <FieldPrimitive.Description
       data-slot="field-description"
       className={cn(
-        "text-start text-xs font-normal text-muted-foreground group-data-[disabled=true]/field:text-disabled-foreground [&>a]:font-bold [&>a]:text-brand-subtle-foreground",
+        "text-start text-xs font-normal text-muted-foreground [&>a]:font-bold [&>a]:text-brand-subtle-foreground",
         className
       )}
       {...props}
@@ -153,20 +186,27 @@ function FieldSeparator({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** The error under a field: Text/Danger saying how to fix it, with a 14 px alert-circle (Input) or without (`icon={false}`, Select). */
+/**
+ * The error under a field: Text/Danger saying how to fix it, with a 14 px alert-circle (Input) or without (`icon={false}`, Select).
+ * It is linked to the control by `aria-describedby`; it is announced (`role="alert"`) only when it appears after the first render.
+ */
 function FieldError({
   className,
   children,
   icon = true,
   ...props
-}: React.ComponentProps<"div"> & { icon?: boolean }) {
-  if (children === undefined || children === null || children === "") {
+}: Omit<FieldPrimitive.Error.Props, "match"> & { icon?: boolean }) {
+  const hasMessage = children !== undefined && children !== null && children !== ""
+  const [shownOnMount] = React.useState(hasMessage)
+
+  if (!hasMessage) {
     return null
   }
 
   return (
-    <div
-      role="alert"
+    <FieldPrimitive.Error
+      match
+      role={shownOnMount ? undefined : "alert"}
       data-slot="field-error"
       className={cn(
         "flex items-center gap-1 text-xs font-normal text-destructive-subtle-foreground",
@@ -178,7 +218,7 @@ function FieldError({
         <Icon icon={AlertCircleIcon} size={14} className="text-icon-destructive" />
       )}
       <span>{children}</span>
-    </div>
+    </FieldPrimitive.Error>
   )
 }
 
@@ -193,4 +233,5 @@ export {
   FieldSet,
   FieldContent,
   FieldTitle,
+  useFieldRequired,
 }

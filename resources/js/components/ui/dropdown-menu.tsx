@@ -66,7 +66,7 @@ function DropdownMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Pro
   )
 }
 
-/** A Menu Item (Leading None/Icon); `destructive` uses Text/Danger and Icon/Danger. */
+/** A Menu Item (Leading None/Icon, 18 px); `destructive` uses Text/Danger and Icon/Danger. */
 function DropdownMenuItem({
   className,
   variant = "default",
@@ -78,7 +78,7 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         menuItem,
-        "data-[variant=destructive]:text-destructive-subtle-foreground data-[variant=destructive]:[&_svg]:text-icon-destructive",
+        "data-[variant=destructive]:text-destructive-subtle-foreground data-[variant=destructive]:[&_svg]:text-icon-destructive!",
         className
       )}
       {...props}
@@ -138,7 +138,7 @@ function DropdownMenuCheckboxItem({
       className={cn(menuItem, "group/checkbox-item", className)}
       {...props}
     >
-      <span className={cn(checkboxBoxVariants(), "group-data-checked/checkbox-item:border-transparent group-data-checked/checkbox-item:bg-primary group-data-disabled/checkbox-item:border-border-subtle group-data-disabled/checkbox-item:bg-disabled")}>
+      <span className={cn(checkboxBoxVariants(), "group-data-checked/checkbox-item:inset-ring-transparent group-data-checked/checkbox-item:bg-primary group-data-disabled/checkbox-item:inset-ring-border-subtle group-data-disabled/checkbox-item:bg-disabled")}>
         <MenuPrimitive.CheckboxItemIndicator className="flex text-primary-foreground">
           <Icon icon={Tick02Icon} size={14} className="text-primary-foreground" />
         </MenuPrimitive.CheckboxItemIndicator>
@@ -176,19 +176,19 @@ function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn("-mx-1.5 my-1 h-px bg-border-subtle", className)}
+      className={cn("my-1 h-px bg-border-subtle", className)}
       {...props}
     />
   )
 }
 
-/** The Multi-select menu footer: Border/Subtle above, pt 6, pb 2, px 4; clear and apply text actions. */
+/** The Multi-select menu footer (after a `DropdownMenuSeparator`): pt 6, pb 2, px 4; clear and apply text actions. */
 function DropdownMenuFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dropdown-menu-footer"
       className={cn(
-        "-mx-1.5 mt-0.5 flex items-center justify-between gap-3 border-t border-border-subtle px-2.5 pt-1.5 pb-0.5",
+        "flex items-center justify-between gap-3 px-1 pt-1.5 pb-0.5",
         className
       )}
       {...props}

@@ -26,13 +26,15 @@
     },
     "table": {
         "select_all": "Select all rows",
-        "select_row": "Select row"
+        "select_row": "Select {{name}}"
     },
     "upload": {
         "or_drag": "or drag it here",
-        "cancel": "Cancel upload",
-        "remove": "Delete file",
-        "retry": "Retry upload"
+        "type_error": "This file type isn't supported.",
+        "size_error": "The file is larger than {{size}} MB.",
+        "cancel_item": "Cancel uploading {{name}}",
+        "remove_item": "Delete {{name}}",
+        "retry_item": "Upload {{name}} again"
     },
     "status": {
         "paid": "Paid",
@@ -55,5 +57,13 @@
         "expired": "Deadline missed",
         "failed": "Failed",
         "draft": "Draft"
-    }
+    },
+    "required": "required",
+    "count": "{{current}} / {{max}}",
+    "count_spoken": "{{current}} of {{max}} characters",
+    "remove_item": "Remove {{name}}",
+    "avatar": {
+        "online": "Online"
+    },
+    "notifications": "Notifications (Alt+T)"
 }

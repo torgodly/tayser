@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon, type IconProps } from '@/components/ui/icon';
-import { formatNumber } from '@/lib/format';
+import { formatPercent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 type FileItemProps = {
@@ -23,7 +23,7 @@ type FileItemProps = {
     className?: string;
 };
 
-/** The Figma File Item (Uploading / Done / Error): file tile, name, progress or status line, and one action (cancel, delete, retry). */
+/** The Figma File Item (Uploading / Done / Error): file tile, name, progress or status line, and one action (cancel, delete, retry) named after the file, with a 24 px hit area. */
 export function FileItem({
     name,
     state,
@@ -40,11 +40,19 @@ export function FileItem({
     const action = {
         uploading: {
             icon: Cancel01Icon,
-            label: t('upload.cancel'),
+            label: t('upload.cancel_item', { name }),
             run: onCancel,
         },
-        done: { icon: Delete02Icon, label: t('upload.remove'), run: onRemove },
-        error: { icon: ReloadIcon, label: t('upload.retry'), run: onRetry },
+        done: {
+            icon: Delete02Icon,
+            label: t('upload.remove_item', { name }),
+            run: onRemove,
+        },
+        error: {
+            icon: ReloadIcon,
+            label: t('upload.retry_item', { name }),
+            run: onRetry,
+        },
     }[state];
 
     return (
@@ -85,9 +93,7 @@ export function FileItem({
                             />
                         </div>
                         <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                            {formatNumber(progress / 100, i18n.language, {
-                                style: 'percent',
-                            })}
+                            {formatPercent(progress, i18n.language)}
                         </span>
                     </div>
                 ) : (
@@ -107,7 +113,7 @@ export function FileItem({
                     aria-label={action.label}
                     onClick={action.run}
                     className={cn(
-                        'flex rounded-xs text-icon-tertiary outline-none hover:text-icon focus-visible:shadow-focus',
+                        'relative flex rounded-xs text-icon-tertiary outline-none after:absolute after:-inset-0.75 hover:text-icon focus-visible:shadow-focus',
                         isError && 'text-icon-destructive',
                     )}
                 >

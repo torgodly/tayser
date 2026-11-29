@@ -1,5 +1,6 @@
 import {
     createSortedRowModel,
+    metaHelper,
     rowSelectionFeature,
     rowSortingFeature,
     sortFn_alphanumeric,
@@ -13,6 +14,8 @@ import {
 } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils';
+
 import { DataTableSortHeader } from '@/components/data-table-sort-header';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -24,8 +27,12 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
-/** The table features every DataTable registers: client sorting and row selection. */
+/** Per-column display options: `align: 'end'` for amounts and other numbers (Number/SM at the inline end). */
+export type DataTableColumnMeta = { align?: 'start' | 'end' };
+
+/** The table features every DataTable registers: client sorting, row selection and the column meta above. */
 export const dataTableFeatures = tableFeatures({
+    columnMeta: metaHelper<DataTableColumnMeta>(),
     rowSortingFeature,
     rowSelectionFeature,
     sortedRowModel: createSortedRowModel(),
@@ -48,15 +55,22 @@ type DataTableProps<TData extends RowData> = {
     data: TData[];
     columns: DataTableColumns<TData>;
     getRowId: (row: TData) => string;
+    /** Names each row's checkbox ("تحديد الطلب TS-10482"); defaults to the row id. */
+    getRowLabel?: (row: TData) => string;
     selectable?: boolean;
     caption?: string;
 };
 
-/** A sortable, selectable table (TanStack Table v9) on the kit Table primitive; use the plain Table for fixed server-paginated lists. */
+/** Global DS Data Table density (2108:381): header h52, cells h64. */
+const headDensity = 'h-13';
+const cellDensity = 'h-16';
+
+/** A sortable, selectable table (TanStack Table v9) on the kit Table primitive at the Global DS density; use the plain Table for fixed server-paginated lists. */
 export function DataTable<TData extends RowData>({
     data,
     columns,
     getRowId,
+    getRowLabel = getRowId,
     selectable = false,
     caption,
 }: DataTableProps<TData>) {
@@ -76,7 +90,7 @@ export function DataTable<TData extends RowData>({
                 {table.getHeaderGroups().map((group) => (
                     <TableRow key={group.id}>
                         {selectable && (
-                            <TableHead>
+                            <TableHead className={headDensity}>
                                 <Checkbox
                                     aria-label={t('table.select_all')}
                                     checked={table.getIsAllRowsSelected()}
@@ -90,6 +104,11 @@ export function DataTable<TData extends RowData>({
                         {group.headers.map((header) => (
                             <DataTableSortHeader
                                 key={header.id}
+                                className={cn(
+                                    headDensity,
+                                    header.column.columnDef.meta?.align ===
+                                        'end' && 'text-end',
+                                )}
                                 sortable={header.column.getCanSort()}
                                 sorted={header.column.getIsSorted()}
                                 onSort={header.column.getToggleSortingHandler()}
@@ -111,9 +130,11 @@ export function DataTable<TData extends RowData>({
                         }
                     >
                         {selectable && (
-                            <TableCell>
+                            <TableCell className={cellDensity}>
                                 <Checkbox
-                                    aria-label={t('table.select_row')}
+                                    aria-label={t('table.select_row', {
+                                        name: getRowLabel(row.original),
+                                    })}
                                     checked={row.getIsSelected()}
                                     onCheckedChange={(checked) =>
                                         row.toggleSelected(checked)
@@ -122,7 +143,15 @@ export function DataTable<TData extends RowData>({
                             </TableCell>
                         )}
                         {row.getAllCells().map((cell) => (
-                            <TableCell key={cell.id}>
+                            <TableCell
+                                key={cell.id}
+                                className={cn(
+                                    cellDensity,
+                                    cell.column.columnDef.meta?.align ===
+                                        'end' &&
+                                        'text-end font-medium tabular-nums',
+                                )}
+                            >
                                 <table.FlexRender cell={cell} />
                             </TableCell>
                         ))}

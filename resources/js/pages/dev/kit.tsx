@@ -36,16 +36,13 @@ export default function KitPreview() {
     useEffect(() => {
         const root = document.documentElement;
         const initialDirection = root.dir;
-        const initialLang = root.lang;
         const initiallyDark = root.classList.contains('dark');
+        // Only the direction changes: the sample copy stays in the page language, so `lang` stays too.
         root.dir = direction;
-        // Tailwind's rtl:/ltr: variants also read :lang(), so the language follows the preview direction.
-        root.lang = direction === 'rtl' ? 'ar' : 'en';
         root.classList.toggle('dark', theme === 'dark');
 
         return () => {
             root.dir = initialDirection;
-            root.lang = initialLang;
             root.classList.toggle('dark', initiallyDark);
         };
     }, [theme, direction]);

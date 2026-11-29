@@ -1,10 +1,10 @@
 import { ArrowDown01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
+import { Calendar, CalendarFooter } from '@/components/ui/calendar';
 import { Icon } from '@/components/ui/icon';
 import { fieldSurface } from '@/components/ui/input';
 import {
@@ -21,7 +21,31 @@ type DateRangePickerProps = {
     placeholder: string;
     disabled?: boolean;
     className?: string;
+    /** For `<FieldLabel htmlFor>` or `<label for>`; the trigger is a button, so a label can name it. */
+    id?: string;
+    'aria-labelledby'?: string;
+    'aria-describedby'?: string;
+    'aria-invalid'?: boolean;
 };
+
+/** Focus the selected start day, else today, else the first day, when the calendar opens. */
+function initialDay(popup: HTMLElement | null): HTMLElement | true {
+    const candidates = [
+        '[aria-selected=true] button',
+        '[data-today=true] button',
+        '[data-day] button',
+    ];
+
+    for (const selector of candidates) {
+        const day = popup?.querySelector<HTMLElement>(selector);
+
+        if (day) {
+            return day;
+        }
+    }
+
+    return true;
+}
 
 function rangeLabel(range: DateRange | undefined, locale: string) {
     if (range?.from === undefined) {
@@ -35,15 +59,17 @@ function rangeLabel(range: DateRange | undefined, locale: string) {
     return `${formatDate(range.from.toISOString(), locale, dayMonth)} – ${formatDate(end.toISOString(), locale, full)}`;
 }
 
-/** The Figma Date Range Field: a 36 px field (calendar-03, value, chevron) opening the Calendar with Clear / Apply. */
+/** The Figma Date Range Field: a 36 px labelable field (calendar-03, value, chevron) opening the Calendar, focused on the selected day, with Apply / Clear. */
 export function DateRangePicker({
     value,
     onChange,
     placeholder,
     disabled = false,
     className,
+    ...labelling
 }: DateRangePickerProps) {
     const { t, i18n } = useTranslation('ui');
+    const popupRef = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     const [draft, setDraft] = useState<DateRange | undefined>(value);
     const label = rangeLabel(value, i18n.language);
@@ -57,6 +83,7 @@ export function DateRangePicker({
             }}
         >
             <PopoverTrigger
+                {...labelling}
                 disabled={disabled}
                 className={cn(
                     fieldSurface,
@@ -83,14 +110,19 @@ export function DateRangePicker({
                     className="text-icon-secondary"
                 />
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto gap-2">
+            <PopoverContent
+                ref={popupRef}
+                align="start"
+                className="w-auto gap-2"
+                initialFocus={() => initialDay(popupRef.current)}
+            >
                 <Calendar
                     mode="range"
                     selected={draft}
                     onSelect={setDraft}
                     defaultMonth={draft?.from}
                 />
-                <div className="flex items-center gap-2 pt-2">
+                <CalendarFooter>
                     <Button
                         size="sm"
                         onClick={() => {
@@ -107,7 +139,7 @@ export function DateRangePicker({
                     >
                         {t('date_picker.clear')}
                     </Button>
-                </div>
+                </CalendarFooter>
             </PopoverContent>
         </Popover>
     );

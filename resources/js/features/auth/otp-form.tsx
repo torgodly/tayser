@@ -30,7 +30,7 @@ export function OtpForm({
             <Form {...verify} resetOnError className="flex flex-col gap-6">
                 {({ errors, processing }) => (
                     <>
-                        <Field data-invalid={errors.code !== undefined}>
+                        <Field invalid={errors.code !== undefined}>
                             <FieldLabel htmlFor="code">
                                 {t('fields.code')}
                             </FieldLabel>
@@ -43,7 +43,6 @@ export function OtpForm({
                                 pattern="[0-9]{6}"
                                 maxLength={6}
                                 required
-                                aria-invalid={errors.code !== undefined}
                             />
                             {errors.code !== undefined && (
                                 <FieldError>{errors.code}</FieldError>

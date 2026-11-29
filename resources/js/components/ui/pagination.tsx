@@ -8,7 +8,10 @@ import { buttonVariants } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
-/** The Figma Pagination (Numbers / Simple): page numbers between outline Previous / Next buttons. */
+/**
+ * The Figma Pagination (Numbers / Simple): page numbers between outline Previous / Next buttons.
+ * Below the sm breakpoint the steps become icon-only and the row wraps, so it reflows at 320 px.
+ */
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   const { t } = useTranslation("ui")
 
@@ -16,7 +19,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
     <nav
       aria-label={t("pagination.label")}
       data-slot="pagination"
-      className={cn("flex items-center", className)}
+      className={cn("flex max-w-full flex-wrap items-center gap-y-2", className)}
       {...props}
     />
   )
@@ -26,7 +29,7 @@ function PaginationContent({ className, ...props }: React.ComponentProps<"ul">) 
   return (
     <ul
       data-slot="pagination-content"
-      className={cn("flex items-center gap-1", className)}
+      className={cn("flex flex-wrap items-center gap-1", className)}
       {...props}
     />
   )
@@ -71,11 +74,15 @@ function PaginationStep({
     defaultTagName: "a",
     props: mergeProps<"a">(
       {
-        className: cn(buttonVariants({ variant: "outline" }), "aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground", className),
+        className: cn(
+          buttonVariants({ variant: "outline" }),
+          "aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground max-sm:size-9 max-sm:px-0",
+          className
+        ),
         children: (
           <>
             {direction === "previous" && icon}
-            {children ?? t(`pagination.${direction}`)}
+            <span className="max-sm:sr-only">{children ?? t(`pagination.${direction}`)}</span>
             {direction === "next" && icon}
           </>
         ),

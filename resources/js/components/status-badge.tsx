@@ -73,6 +73,15 @@ const statusBadgeVariants = cva(
     },
 );
 
+/** Each status icon uses its Icon/<tone> token (2112:116), not the text colour. */
+const statusIconColors = {
+    draft: 'text-icon-secondary',
+    in_progress: 'text-icon-info',
+    in_review: 'text-icon-warning',
+    completed: 'text-icon-success',
+    blocked: 'text-icon-destructive',
+} as const;
+
 type StatusBadgeProps = {
     status: DomainStatus;
     type?: 'label' | 'icon';
@@ -99,7 +108,11 @@ export function StatusBadge({
                 className,
             )}
         >
-            <Icon icon={statusIcons[canonical]} size="sm" />
+            <Icon
+                icon={statusIcons[canonical]}
+                size="sm"
+                className={statusIconColors[canonical]}
+            />
             {type === 'label' ? (
                 label
             ) : (

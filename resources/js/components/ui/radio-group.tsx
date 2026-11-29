@@ -15,7 +15,7 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
 }
 
 const radioVariants = cva(
-  "group/radio peer relative inline-flex shrink-0 items-center justify-center rounded-full border-[1.5px] border-border-strong bg-field transition-[background-color,border-color,box-shadow] duration-150 ease-standard outline-none after:absolute after:-inset-2 hover:border-border-brand focus-visible:shadow-focus not-data-disabled:data-checked:border-transparent not-data-disabled:data-checked:bg-primary not-data-disabled:data-checked:hover:bg-primary-hover data-disabled:pointer-events-none data-disabled:border-border-subtle data-disabled:bg-disabled",
+  "group/radio peer relative inline-flex shrink-0 items-center justify-center rounded-full bg-field inset-ring-[1.5px] inset-ring-border-strong transition-[background-color,box-shadow] duration-150 ease-standard outline-none after:absolute after:-inset-2 hover:inset-ring-border-brand focus-visible:shadow-focus not-data-disabled:data-checked:inset-ring-transparent not-data-disabled:data-checked:bg-primary not-data-disabled:data-checked:hover:bg-primary-hover data-disabled:pointer-events-none data-disabled:inset-ring-border-subtle data-disabled:bg-disabled",
   {
     variants: {
       size: {
@@ -27,7 +27,7 @@ const radioVariants = cva(
   }
 )
 
-/** The Figma .Radio Dot: md 20 / lg 24; On = Background/Brand with a white dot (8 / 10 px). */
+/** The Figma .Radio Dot: md 20 / lg 24, 1.5 px Border/Strong (an inset ring, as Chromium floors 1.5 px borders); On = Background/Brand with a white dot (8 / 10 px). */
 function RadioGroupItem({
   className,
   size,

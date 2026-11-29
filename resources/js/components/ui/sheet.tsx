@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 
-import { DialogCloseButton, DialogOverlay } from "@/components/ui/dialog"
+import { DialogCloseButton, DialogOverlay, useModalPopup } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
@@ -22,15 +22,22 @@ function SheetContent({
   children,
   side = "inline-end",
   showCloseButton = true,
+  modal = true,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "inline-start" | "inline-end"
   showCloseButton?: boolean
+  /** Match the Sheet root's `modal`; a modal sheet makes the rest of the page inert. */
+  modal?: boolean
 }) {
+  const popupRef = useModalPopup(modal)
+
   return (
     <SheetPrimitive.Portal>
       <DialogOverlay />
       <SheetPrimitive.Popup
+        ref={popupRef}
+        aria-modal={modal || undefined}
         data-slot="sheet-content"
         data-side={side}
         className={cn(

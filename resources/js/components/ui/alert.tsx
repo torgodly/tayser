@@ -42,10 +42,24 @@ type AlertProps = React.ComponentProps<"div"> &
   VariantProps<typeof alertVariants> & {
     icon?: IconProps["icon"]
     onClose?: () => void
+    /** An urgent message shown in response to an action (a failed payment): announced assertively (`role="alert"`). */
+    urgent?: boolean
   }
 
-/** The Figma Alert: Info/Success/Warning/Danger, single line or with description and actions, optionally closable. */
-function Alert({ className, tone, layout, icon, onClose, children, ...props }: AlertProps) {
+/**
+ * The Figma Alert: Info/Success/Warning/Danger, single line or with description and actions, optionally closable.
+ * It is a polite `status` region; only an `urgent` alert interrupts the screen reader.
+ */
+function Alert({
+  className,
+  tone,
+  layout,
+  icon,
+  onClose,
+  urgent = false,
+  children,
+  ...props
+}: AlertProps) {
   const { t } = useTranslation("ui")
 
   return (
@@ -53,7 +67,7 @@ function Alert({ className, tone, layout, icon, onClose, children, ...props }: A
       data-slot="alert"
       data-tone={tone ?? "info"}
       data-layout={layout ?? "default"}
-      role="alert"
+      role={urgent ? "alert" : "status"}
       className={cn(alertVariants({ tone, layout }), className)}
       {...props}
     >
@@ -64,7 +78,7 @@ function Alert({ className, tone, layout, icon, onClose, children, ...props }: A
           type="button"
           aria-label={t("close")}
           onClick={onClose}
-          className="flex rounded-xs text-icon-tertiary outline-none hover:text-icon focus-visible:shadow-focus"
+          className="relative flex rounded-xs text-icon-tertiary outline-none after:absolute after:-inset-1 hover:text-icon focus-visible:shadow-focus"
         >
           <Icon icon={Cancel01Icon} size="sm" />
         </button>

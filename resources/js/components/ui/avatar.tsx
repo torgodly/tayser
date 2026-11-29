@@ -2,6 +2,7 @@ import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
 import { UserIcon } from "@hugeicons/core-free-icons"
 import { cva, type VariantProps } from "class-variance-authority"
+import { useTranslation } from "react-i18next"
 
 import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
@@ -39,8 +40,10 @@ type AvatarProps = AvatarPrimitive.Root.Props &
     online?: boolean
   }
 
-/** The Figma Avatar: person (round initials), icon, or merchant (rounded square) at xs 24 … xl 64; `online` adds the green status dot. */
+/** The Figma Avatar: person (round initials), icon, or merchant (rounded square) at xs 24 … xl 64; `online` adds the green status dot and a spoken "online". */
 function Avatar({ className, type, size, online = false, children, ...props }: AvatarProps) {
+  const { t } = useTranslation("ui")
+
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -50,10 +53,14 @@ function Avatar({ className, type, size, online = false, children, ...props }: A
     >
       {type === "icon" ? <Icon icon={UserIcon} /> : children}
       {online && (
-        <span
-          data-slot="avatar-status"
-          className="absolute -end-px bottom-0 size-[max(8px,22%)] rounded-full border-[1.5px] border-surface bg-success"
-        />
+        <>
+          <span
+            data-slot="avatar-status"
+            aria-hidden="true"
+            className="absolute -end-px bottom-0 size-[max(8px,22%)] rounded-full bg-success inset-ring-[1.5px] inset-ring-surface group-data-[size=md]/avatar:size-[9px]"
+          />
+          <span className="sr-only">{t("avatar.online")}</span>
+        </>
       )}
     </AvatarPrimitive.Root>
   )

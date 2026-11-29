@@ -147,7 +147,7 @@ Segments = 2 | 3 | 4; Size = md (300w) | lg (358w), h40. Track Component/Segment
 
 ## Progress · Loading · Empty — page 317:4
 
-- Spinner `317:69`: Tone = Brand | Neutral | Inverse; Size = sm 16 | md 24 | lg 32 (loading-03 icon rotated). → existing spinner.tsx.
+- Spinner `317:69`: Tone = Brand | Neutral | Inverse; Size = sm 16 | md 24 | lg 32 (a Border/Default track ring with an Icon/<tone> arc, rotating; loading-03 is only the Button loading icon). → existing spinner.tsx.
 - Progress Bar `317:41`: Tone = Brand | Warning | Danger; Size = md (h8) | sm (h4); Value 25|60|100; 240 wide sample, full radius, track Background/Muted.
 - Steps `317:188` (+ `.Step` `317:101`): Current = 1..4; h32, gap12, connectors flex-1 h2 (done = Background/Brand, else Border/Default). Step: gap8, dot 28 circle: Done = Background/Brand + tick-02 14px white, label Body/MD/Medium Text/Primary; Current = Surface + 2px Border/Brand, number Body/SM/Bold Text/Brand, label Body/MD/Bold; Upcoming = Background/Muted, number Text/Tertiary, label Text/Tertiary. "الخطوة الأولى على اليمين" (RTL start). Example steps: البيانات الشخصية → صورة الهوية → الدخل → التوقيع.
 - Step Item · Shell `483:52`: State = Done | Current | Upcoming | Attention | Waiting; 248w, px12 py10, gap12, radius 12, bg Component/Shell/Nav-Active (#fff) + border Component/Shell/Card-Border #dddfe1 (current); title Body/MD/Bold + meta Body/SM/Regular (Text/Brand "بانتظار تأكيدك"); 28px number badge radius 14 (current: Brand-Subtle bg + 1.5px Background/Brand border). Used in wizard side rail.

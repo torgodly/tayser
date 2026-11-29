@@ -1,5 +1,8 @@
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
 import { cva, type VariantProps } from "class-variance-authority"
+import { useTranslation } from "react-i18next"
+
+import { formatPercent } from "@/lib/format"
 
 import { cn } from "@/lib/utils"
 
@@ -36,9 +39,14 @@ type ProgressProps = ProgressPrimitive.Root.Props &
 
 /** The Figma Progress Bar: Brand (normal progress), Warning or Danger (limit usage); md 8 px or sm 4 px; fills from the inline start. */
 function Progress({ className, children, size, tone, ...props }: ProgressProps) {
+  const { i18n } = useTranslation()
+
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
+      getAriaValueText={(formatted, value) =>
+        value === null ? formatted : formatPercent(value, i18n.language)
+      }
       className={cn("flex w-full flex-col gap-2", className)}
       {...props}
     >

@@ -42,6 +42,7 @@ import {
 
 const cities = ['tripoli', 'benghazi', 'misrata', 'zawiya', 'sabha'] as const;
 const states = ['placeholder', 'filled', 'disabled', 'error'] as const;
+const sizes = ['default', 'lg'] as const;
 
 function SelectSection() {
     const { t } = useTranslation('kit');
@@ -56,55 +57,57 @@ function SelectSection() {
             title={t('sections.select')}
             figmaNode="314:417"
         >
-            <PreviewRow label="select">
-                {states.map((state) => (
-                    <Field
-                        key={state}
-                        className="w-70"
-                        data-disabled={state === 'disabled' || undefined}
-                    >
-                        <FieldLabel>{t('sample.city')}</FieldLabel>
-                        <Select
-                            items={items}
-                            defaultValue={
-                                state === 'placeholder' || state === 'disabled'
-                                    ? null
-                                    : 'tripoli'
-                            }
+            {sizes.map((size) => (
+                <PreviewRow key={size} label={`select · ${size}`}>
+                    {states.map((state) => (
+                        <Field
+                            key={state}
+                            className="w-70"
                             disabled={state === 'disabled'}
+                            invalid={state === 'error'}
                         >
-                            <SelectTrigger
-                                aria-invalid={state === 'error' || undefined}
-                                aria-label={t('sample.city')}
+                            <FieldLabel>{t('sample.city')}</FieldLabel>
+                            <Select
+                                items={items}
+                                defaultValue={
+                                    state === 'placeholder' ||
+                                    state === 'disabled'
+                                        ? null
+                                        : 'tripoli'
+                                }
                             >
-                                <Icon icon={Location01Icon} />
-                                <SelectValue
-                                    placeholder={t('sample.city_placeholder')}
-                                />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {items.map((item) => (
-                                    <SelectItem
-                                        key={item.value}
-                                        value={item.value}
-                                    >
-                                        {item.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        {state === 'error' ? (
-                            <FieldError icon={false}>
-                                {t('sample.city_placeholder')}
-                            </FieldError>
-                        ) : (
-                            <FieldDescription>
-                                {t('sample.city_helper')}
-                            </FieldDescription>
-                        )}
-                    </Field>
-                ))}
-            </PreviewRow>
+                                <SelectTrigger size={size}>
+                                    <Icon icon={Location01Icon} />
+                                    <SelectValue
+                                        placeholder={t(
+                                            'sample.city_placeholder',
+                                        )}
+                                    />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {items.map((item) => (
+                                        <SelectItem
+                                            key={item.value}
+                                            value={item.value}
+                                        >
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {state === 'error' ? (
+                                <FieldError icon={false}>
+                                    {t('sample.city_placeholder')}
+                                </FieldError>
+                            ) : (
+                                <FieldDescription>
+                                    {t('sample.city_helper')}
+                                </FieldDescription>
+                            )}
+                        </Field>
+                    ))}
+                </PreviewRow>
+            ))}
         </PreviewSection>
     );
 }
@@ -189,6 +192,7 @@ function MenuSection() {
                         <DropdownMenuCheckboxItem disabled>
                             {t('sample.menu.void')}
                         </DropdownMenuCheckboxItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuFooter>
                             <AlertAction>{t('sample.menu.apply')}</AlertAction>
                             <AlertAction variant="secondary">

@@ -41,22 +41,16 @@ export function InputsPreview() {
                             <Field
                                 key={state}
                                 className="w-80"
-                                data-disabled={
-                                    state === 'disabled' || undefined
-                                }
+                                required
+                                disabled={state === 'disabled'}
+                                invalid={state === 'error'}
                             >
-                                <FieldLabel
-                                    htmlFor={`name-${size}-${state}`}
-                                    required
-                                >
-                                    {t('sample.full_name')}
-                                </FieldLabel>
+                                <FieldLabel>{t('sample.full_name')}</FieldLabel>
                                 <InputGroup size={size}>
                                     <InputGroupAddon>
                                         <Icon icon={UserIcon} />
                                     </InputGroupAddon>
                                     <InputGroupInput
-                                        id={`name-${size}-${state}`}
                                         placeholder={t(
                                             'sample.full_name_placeholder',
                                         )}
@@ -65,10 +59,6 @@ export function InputsPreview() {
                                             state === 'error'
                                                 ? t('sample.full_name_value')
                                                 : undefined
-                                        }
-                                        disabled={state === 'disabled'}
-                                        aria-invalid={
-                                            state === 'error' || undefined
                                         }
                                     />
                                 </InputGroup>
@@ -106,20 +96,22 @@ export function InputsPreview() {
             >
                 <PreviewRow label="textarea">
                     {states.map((state) => (
-                        <Field key={state} className="w-80">
-                            <FieldLabel htmlFor={`notes-${state}`}>
-                                {t('sample.notes')}
-                            </FieldLabel>
+                        <Field
+                            key={state}
+                            className="w-80"
+                            disabled={state === 'disabled'}
+                            invalid={state === 'error'}
+                        >
+                            <FieldLabel>{t('sample.notes')}</FieldLabel>
                             <Textarea
-                                id={`notes-${state}`}
+                                showCount
+                                maxLength={200}
                                 placeholder={t('sample.notes_placeholder')}
                                 defaultValue={
                                     state === 'filled'
                                         ? t('sample.alert_description')
                                         : undefined
                                 }
-                                disabled={state === 'disabled'}
-                                aria-invalid={state === 'error' || undefined}
                             />
                             {state === 'error' ? (
                                 <FieldError>
