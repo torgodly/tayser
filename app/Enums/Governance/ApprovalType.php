@@ -11,6 +11,8 @@ use App\Support\Governance\Handlers\BankLimitPolicyChangeHandler;
 use App\Support\Governance\Handlers\CashSwitchChangeHandler;
 use App\Support\Governance\Handlers\DunningDurationsChangeHandler;
 use App\Support\Governance\Handlers\LedgerAdjustmentHandler;
+use App\Support\Governance\Handlers\MerchantRateChangeHandler;
+use App\Support\Governance\Handlers\MerchantSuspensionHandler;
 
 /**
  * Changes that need a second person's approval (ADR 0003 §1). Phase 0 ships the two
@@ -23,6 +25,8 @@ enum ApprovalType: string
     case LedgerAdjustment = 'ledger_adjustment';
     case BankLimitPolicyChange = 'bank_limit_policy_change';
     case ActivationReopen = 'activation_reopen';
+    case MerchantRateChange = 'merchant_rate_change';
+    case MerchantSuspension = 'merchant_suspension';
 
     public function handler(): ApprovalHandler
     {
@@ -32,6 +36,8 @@ enum ApprovalType: string
             self::LedgerAdjustment => LedgerAdjustmentHandler::class,
             self::BankLimitPolicyChange => BankLimitPolicyChangeHandler::class,
             self::ActivationReopen => ActivationReopenHandler::class,
+            self::MerchantRateChange => MerchantRateChangeHandler::class,
+            self::MerchantSuspension => MerchantSuspensionHandler::class,
         });
     }
 

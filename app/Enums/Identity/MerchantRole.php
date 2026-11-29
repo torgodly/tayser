@@ -38,6 +38,7 @@ enum MerchantRole: string implements StaffRole
                 P::DashboardView, P::SalesCreate, P::OrdersView, P::OrdersRespond, P::OrdersViewFinancials,
                 P::FulfilmentHandover, P::ProductsView, P::ProductsManage, P::StockManage, P::DriversManage,
                 P::ReplacementsManage, P::LimitRequestsCreate, P::ConversationsUse, P::TicketsManage, P::UsersManage,
+                P::BranchesManage,
             ],
             self::Seller => [
                 P::DashboardView, P::SalesCreate, P::OrdersView, P::FulfilmentHandover, P::ProductsView,

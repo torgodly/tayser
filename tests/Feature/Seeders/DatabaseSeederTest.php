@@ -22,13 +22,13 @@ it('seeds Tayser, مصرف الجمهورية and two merchants with a user per 
 
     $riyada = Merchant::query()->where('trade_name', 'الريادة للإلكترونيات')->sole();
     $staffRoles = fn (string $type): array => User::query()->where('organization_type', $type)->with('roles')->get()
-        ->map(fn (User $user): ?string => $user->staffRole()?->roleName())->unique()->sort()->values()->all();
+        ->map(fn (User $user): ?string => $user->staffRole()?->roleName())->filter()->unique()->sort()->values()->all(); // invited users get their role on acceptance
 
     expect(TayserOrganization::query()->count())->toBe(1)
         ->and(Bank::query()->where('name', 'مصرف الجمهورية')->exists())->toBeTrue()
-        ->and(Merchant::query()->count())->toBe(2)
+        ->and(Merchant::query()->count())->toBe(3) // the two demo stores and صيدلية الشفاء, approved in OnboardingDemoSeeder
         ->and($riyada->rate_bps)->toBe(2000)
-        ->and(Branch::query()->count())->toBe(3)
+        ->and(Branch::query()->count())->toBe(4) // plus the approved store's branch, still being set up
         ->and($staffRoles('tayser'))->toBe(collect(TayserRole::cases())->map->roleName()->sort()->values()->all())
         ->and($staffRoles('bank'))->toBe(collect(BankRole::cases())->map->roleName()->sort()->values()->all())
         ->and($staffRoles('merchant'))->toBe(collect(MerchantRole::cases())->map->roleName()->sort()->values()->all())
@@ -39,7 +39,7 @@ it('is idempotent', function (): void {
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
-    expect(User::query()->count())->toBe(6 + 4 + 2 * 1 + 3 * 2)
+    expect(User::query()->count())->toBe(6 + 4 + 2 * 1 + 3 * 2 + 1) // + the approved store's invited owner
         ->and(User::query()->where('organization_type', Portal::Admin->organizationType()->value)->count())->toBe(6);
 });
 

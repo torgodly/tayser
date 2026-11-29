@@ -28,6 +28,7 @@ enum MerchantPermission: string
     case ConversationsUse = 'merchant.conversations.use';
     case TicketsManage = 'merchant.tickets.manage';
     case BranchesViewAll = 'merchant.branches.view_all';
+    case BranchesManage = 'merchant.branches.manage';
     case UsersManage = 'merchant.users.manage';
     case StoreProfileManage = 'merchant.store_profile.manage';
     case TransferAccountManage = 'merchant.transfer_account.manage';

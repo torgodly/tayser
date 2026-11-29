@@ -9,10 +9,14 @@ use App\Contracts\Activation\BankCustomerDirectory;
 use App\Contracts\Customers\CommittedObligations;
 use App\Contracts\Customers\CustomerCapacity;
 use App\Contracts\Customers\DeductionActivity;
+use App\Contracts\Organizations\BranchOpenOrders;
+use App\Contracts\Organizations\DocumentReader;
 use App\Contracts\TayserShare\ShareCharges;
 use App\Contracts\TayserShare\SharePayments;
+use App\Contracts\Transfers\MerchantTransfersPaused;
 use App\Events\Catalog\ProductRestocked;
 use App\Events\Catalog\ProductSoldOut;
+use App\Models\AccountChangeRequest;
 use App\Models\ActivationRequest;
 use App\Models\ApprovalRequest;
 use App\Models\AuditEntry;
@@ -32,6 +36,7 @@ use App\Models\JournalLine;
 use App\Models\LedgerAccount;
 use App\Models\LedgerAdjustment;
 use App\Models\Merchant;
+use App\Models\MerchantApplication;
 use App\Models\Organization;
 use App\Models\OtpChallenge;
 use App\Models\Product;
@@ -44,6 +49,7 @@ use App\Models\SensitiveReveal;
 use App\Models\ShareAccrual;
 use App\Models\StockMovement;
 use App\Models\TayserOrganization;
+use App\Models\TransferAccount;
 use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Support\Activation\StoredBankCustomerDirectory;
@@ -51,11 +57,14 @@ use App\Support\Audit\AuditContext;
 use App\Support\Customers\CustomerCapacityLedger;
 use App\Support\Customers\NoCommittedObligations;
 use App\Support\Customers\NoDeductionActivity;
+use App\Support\Organizations\ManualEntryDocumentReader;
+use App\Support\Organizations\NoBranchOpenOrders;
 use App\Support\Sms\ArraySmsGateway;
 use App\Support\Sms\LogSmsGateway;
 use App\Support\Sms\SmsGateway;
 use App\Support\TayserShare\AccruedShareCharges;
 use App\Support\TayserShare\LedgerSharePayments;
+use App\Support\Transfers\AccountChangeTransfersPause;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
@@ -93,6 +102,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bindIf(CommittedObligations::class, NoCommittedObligations::class);
         $this->app->bindIf(DeductionActivity::class, NoDeductionActivity::class);
         $this->app->bind(BankCustomerDirectory::class, StoredBankCustomerDirectory::class);
+        // Organizations and Transfers: the OCR stand-in until a provider is chosen (ADR 0001 §9),
+        // open orders per branch until the Orders domain binds its own, and the transfer pause.
+        $this->app->bindIf(DocumentReader::class, ManualEntryDocumentReader::class);
+        $this->app->bindIf(BranchOpenOrders::class, NoBranchOpenOrders::class);
+        $this->app->bind(MerchantTransfersPaused::class, AccountChangeTransfersPause::class);
     }
 
     /**
@@ -150,8 +164,24 @@ class AppServiceProvider extends ServiceProvider
             'product_import' => ProductImport::class,
             'product_question' => ProductQuestion::class,
             'product_report' => ProductReport::class,
-            'banner' => Banner::class,
+            ...$this->contentAndOnboardingMorphs(),
         ]);
+    }
+
+    /**
+     * Morph aliases of banners and of the onboarding and transfer-account records (kept apart so
+     * configureModels() stays short).
+     *
+     * @return array<string, class-string<Model>>
+     */
+    protected function contentAndOnboardingMorphs(): array
+    {
+        return [
+            'banner' => Banner::class,
+            'merchant_application' => MerchantApplication::class,
+            'transfer_account' => TransferAccount::class,
+            'account_change_request' => AccountChangeRequest::class,
+        ];
     }
 
     /**

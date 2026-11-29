@@ -11,4 +11,9 @@ enum BranchAcceptanceMode: string
 {
     case Manual = 'manual';
     case Auto = 'auto';
+
+    public function label(?string $locale = null): string
+    {
+        return __('organizations.enums.branch_acceptance_mode.'.$this->value, [], $locale);
+    }
 }

@@ -17,3 +17,4 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('governance:expire-approvals')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('activation:expire-documents')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('activation:escalate-overdue')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('onboarding:expire-drafts')->dailyAt('03:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
