@@ -24,6 +24,7 @@ enum MerchantPermission: string
     case InstallmentsView = 'merchant.installments.view';
     case FinanceView = 'merchant.finance.view';
     case FinanceExport = 'merchant.finance.export';
+    case FinancePay = 'merchant.finance.pay';
     case ReportsView = 'merchant.reports.view';
     case ConversationsUse = 'merchant.conversations.use';
     case TicketsManage = 'merchant.tickets.manage';

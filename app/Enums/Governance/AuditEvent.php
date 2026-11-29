@@ -106,4 +106,18 @@ enum AuditEvent: string
     case DeliveryFailed = 'fulfilment.delivery_failed';
     case CashHandoverConfirmed = 'fulfilment.cash_handover_confirmed';
     case DriverCashSettled = 'fulfilment.driver_cash_settled';
+    case ShareInvoiceIssued = 'billing.invoice_issued';
+    case ShareInvoiceReminderSent = 'billing.invoice_reminder_sent';
+    case MerchantPaymentRecorded = 'billing.payment_recorded';
+    case MerchantPaymentReported = 'billing.payment_reported';
+    case MerchantPaymentVerified = 'billing.payment_verified';
+    case MerchantPaymentNotFound = 'billing.payment_not_found';
+    case MerchantPaymentMatched = 'billing.payment_matched';
+    case MerchantPaymentReceiptAdded = 'billing.payment_receipt_added';
+    case AutoDebitEnabled = 'billing.auto_debit_enabled';
+    case AutoDebitStopped = 'billing.auto_debit_stopped';
+    case AutoDebitCollected = 'billing.auto_debit_collected';
+    case InstallmentSellingSuspended = 'billing.installment_selling_suspended';
+    case InstallmentSellingRestored = 'billing.installment_selling_restored';
+    case FinanceExportShared = 'billing.export_shared';
 }

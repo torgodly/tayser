@@ -25,6 +25,7 @@ use RuntimeException;
  * (CustomerDemoSeeder), limit increases in every status (LimitIncreaseDemoSeeder), store applications in every state
  * (OnboardingDemoSeeder), orders in every state (OrderDemoSeeder) and drivers with deliveries in every
  * state (FulfilmentDemoSeeder). Every account signs in with DEMO_PASSWORD (.env).
+ * (OnboardingDemoSeeder), orders in every state (OrderDemoSeeder) and Tayser share invoices and payments (BillingDemoSeeder). Every account signs in with DEMO_PASSWORD (.env).
  */
 class DemoSeeder extends Seeder
 {
@@ -49,6 +50,7 @@ class DemoSeeder extends Seeder
         $this->call(OnboardingDemoSeeder::class);
         $this->call(OrderDemoSeeder::class);
         $this->call(FulfilmentDemoSeeder::class);
+        $this->call(BillingDemoSeeder::class);
 
         $this->command?->info("Demo accounts (password: {$password}). The first sign-in on a browser asks for an SMS code: see storage/logs/sms.log.");
         $this->command?->table(['Portal', 'Organization', 'Role', 'Name', 'Phone'], $this->credentials);

@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -99,6 +100,24 @@ class ShareAccrual extends Model
     public function reversal(): HasOne
     {
         return $this->hasOne(ShareAccrualReversal::class);
+    }
+
+    /**
+     * The share invoice that billed this accrual (at most one).
+     *
+     * @return BelongsToMany<TayserInvoice, $this>
+     */
+    public function invoices(): BelongsToMany
+    {
+        return $this->belongsToMany(TayserInvoice::class, 'tayser_invoice_accruals')->withPivot('created_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeNotInvoiced(Builder $query): void
+    {
+        $query->whereDoesntHave('invoices');
     }
 
     /**
