@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { HandoverDialog } from '@/features/handover/handover-dialog';
 import { PortalHeaderExtras } from '@/layouts/portal-header-extras';
 import { PortalLayout } from '@/layouts/portal-layout';
 import merchant from '@/routes/merchant';
@@ -16,6 +17,7 @@ export function MerchantLayout({ children }: { children: ReactNode }) {
                 <PortalHeaderExtras
                     needsActionItem="orders"
                     handoverItem="delivery"
+                    handover={<HandoverDialog />}
                 />
             }
         >

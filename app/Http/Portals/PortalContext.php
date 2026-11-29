@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Portals;
 
 use App\Enums\Identity\Portal;
+use App\Models\Merchant;
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request as HttpRequest;
@@ -36,6 +37,19 @@ final class PortalContext
         $user = $request->user();
 
         return $user instanceof User ? $user : throw new AuthenticationException;
+    }
+
+    /**
+     * The signed-in merchant staff member and their store (merchant portal routes).
+     *
+     * @return array{0: User, 1: Merchant}
+     */
+    public static function merchantStaff(HttpRequest $request): array
+    {
+        $user = self::staff($request);
+        $merchant = $user->organization;
+
+        return $merchant instanceof Merchant ? [$user, $merchant] : throw new AuthenticationException;
     }
 
     public static function find(Request $request): ?Portal

@@ -1,0 +1,107 @@
+{
+    "title": "Notifications",
+    "description_unread": "{{count}} unread",
+    "description_none": "All notifications are read",
+    "mark_all_read": "Mark all as read",
+    "view_all": "View all notifications",
+    "unread": "Unread",
+    "open": "Open: {{title}}",
+    "empty_title": "No notifications yet",
+    "empty_description": "New orders, customer confirmations, installments and transfers, and product alerts arrive here, grouped by day.",
+    "error": "Could not load notifications. Try again.",
+    "retry": "Try again",
+    "days": {
+        "today": "Today",
+        "yesterday": "Yesterday"
+    },
+    "kinds": {
+        "orders": {
+            "new_order": "New order from {{customer}}",
+            "deadline_near": "2 hours left to answer {{customer}}",
+            "auto_rejected": "{{customer}}'s order was rejected automatically",
+            "customer_cancelled": "{{customer}} cancelled their order",
+            "customer_continued": "{{customer}} continued their order",
+            "order_on_hold": "{{customer}}'s order is on hold",
+            "sale_confirmed": "{{customer}} confirmed the sale",
+            "sale_rejected": "{{customer}} declined the sale",
+            "sale_expired": "The sale confirmation timed out"
+        },
+        "fulfilment": {
+            "customer_chose_alternative": "{{customer}} chose a delivery alternative",
+            "choice_lapsed": "{{customer}}'s choice window ended",
+            "pickup_window_lapsed": "{{customer}} has not picked up yet",
+            "cash_discrepancy": "Driver cash difference",
+            "driver_sms_failed": "The driver's text could not be sent"
+        },
+        "catalog": {
+            "product_hidden": "Tayser Shop hid a product",
+            "product_unhidden": "A product is visible again",
+            "category_sale_mode_changed": "A category's way of selling changed",
+            "bundle_auto_stopped": "A bundle stopped automatically",
+            "bundle_resumed": "A bundle is on sale again",
+            "import_finished": "The product import finished"
+        },
+        "limit_increase": {
+            "arrived_at_bank": "The limit request reached the bank",
+            "needs_manager": "The limit request awaits the manager",
+            "bank_overdue": "The bank is late on a limit request",
+            "customer_declined": "The customer did not accept the limit increase",
+            "approved": "The bank approved the limit increase",
+            "partially_approved": "The bank partly approved the limit increase",
+            "rejected": "The bank rejected the limit increase",
+            "expired": "The limit request expired"
+        },
+        "billing": {
+            "invoice_issued": "A Tayser Shop invoice was issued",
+            "invoice_reminder": "Tayser Shop invoice reminder",
+            "payment_recorded": "Your payment was recorded",
+            "payment_not_found": "Your payment was not found",
+            "payment_to_verify": "A payment awaits verification",
+            "payment_to_match": "A payment awaits matching",
+            "suspension_suggested": "Suspending installment selling was proposed",
+            "installment_selling_suspended": "Installment selling is suspended",
+            "installment_selling_restored": "Installment selling is back",
+            "auto_debit_enabled": "Automatic payment is on",
+            "auto_debit_stopped": "Automatic payment is off",
+            "auto_debit_failed": "Automatic payment failed"
+        },
+        "onboarding": {
+            "application_submitted": "The application was submitted",
+            "application_resubmitted": "The application was resubmitted",
+            "ownership_review_needed": "Account ownership review needed",
+            "beneficiary_confirmation_needed": "Beneficiary name confirmation needed",
+            "account_change_confirmed": "The transfer account changed",
+            "account_change_rejected": "The transfer account change was rejected",
+            "merchant_suspended": "Your store is suspended",
+            "merchant_reinstated": "Your store is back",
+            "rate_changed": "The Tayser Shop rate changed"
+        },
+        "collections": {
+            "deductions_failed": "Installments could not be collected",
+            "batch_awaiting_results": "A deduction batch awaits results",
+            "integration_down": "The bank system is not responding",
+            "month_closed": "The deduction month closed",
+            "customer_flagged": "A customer was flagged",
+            "transfer_paused": "The transfer is paused",
+            "transfer_received": "The bank transferred this month's installments"
+        },
+        "security": {
+            "new_device_sign_in": "Sign-in from a new device",
+            "account_locked": "An account was locked",
+            "password_reset": "A password changed"
+        },
+        "customers": {
+            "suspended": "A customer's purchases were suspended"
+        },
+        "activation": {
+            "assigned": "New activation request",
+            "document_uploaded": "A document was uploaded",
+            "document_expired": "A document deadline passed",
+            "overdue": "An activation request is late",
+            "customer_responded": "The customer responded"
+        },
+        "general": {
+            "general": "New alert"
+        }
+    }
+}

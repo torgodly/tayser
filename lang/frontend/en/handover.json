@@ -1,0 +1,59 @@
+{
+    "title": "Pickup code",
+    "done_title": "Handed over",
+    "entry": {
+        "description": "The customer finds it in the app under «Pickup code».",
+        "label": "Pickup code",
+        "hint": "Type the digits or scan them with the barcode reader.",
+        "verify": "Verify",
+        "network_error": "Could not connect. Check the internet and try again."
+    },
+    "preview": {
+        "title": "The code is correct",
+        "description": "The pickup code is for {{customer}}'s order, and the order is ready. Check the product and hand it over.",
+        "cash_description": "The pickup code is for {{customer}}'s order, paid in cash. Take the amount and check the product before handing it over.",
+        "cash_received": "I received {{amount}} in cash from the customer",
+        "complete": "Complete handover"
+    },
+    "wrong": {
+        "title": "The code does not match",
+        "description_other": "Make sure the customer opened the right order and the code has not changed. {{count}} attempts left before handover stops for 15 minutes.",
+        "description_two": "Make sure the customer opened the right order and the code has not changed. 2 attempts left before handover stops for 15 minutes.",
+        "description_one": "Make sure the customer opened the right order and the code has not changed. 1 attempt left before handover stops for 15 minutes.",
+        "rescan": "Scan again",
+        "manual": "Enter manually"
+    },
+    "locked": {
+        "title": "The order is locked for {{minutes}} minutes",
+        "description": "A wrong code was entered 3 times, so handover is locked to protect the product. If the customer is with you, contact support to confirm.",
+        "support": "Contact support",
+        "orders": "Back to orders"
+    },
+    "other_branch": {
+        "title": "Order of another branch",
+        "description": "The code is correct, but the order belongs to {{branch}}. Hand it over from its branch; moving a ready order between branches is not available yet.",
+        "ok": "OK"
+    },
+    "not_handoverable": {
+        "title": "Handover not possible",
+        "ok": "OK"
+    },
+    "done": {
+        "description": "You handed the order to {{customer}} and their installments started. The bank transfers each installment to you every month after collecting it.",
+        "cash_description": "You handed the order to {{customer}} and received the amount in cash.",
+        "ok": "Done",
+        "details": "Order details"
+    },
+    "rows": {
+        "order": "Order",
+        "product": "Product",
+        "status": "Status",
+        "branch": "Branch",
+        "cash": "Cash amount",
+        "payment": "Payment"
+    },
+    "payment": {
+        "installment": "Installments · {{months}} months",
+        "cash": "Cash"
+    }
+}

@@ -51,3 +51,43 @@ export function formatDate(
         ...options,
     }).format(new Date(value));
 }
+
+/** Whole dinars of an integer dirham amount, for chart values (axes and bars). */
+export function toWholeDinars(dirham: number): number {
+    return Math.round(dirham / DIRHAM_PER_DINAR);
+}
+
+/** "TS-10493 وTS-10494": a short list joined the locale's way. */
+export function formatList(values: string[], locale: string): string {
+    return new Intl.ListFormat(locale, {
+        style: 'long',
+        type: 'conjunction',
+    }).format(values);
+}
+
+/**
+ * Integer dirham split for KPI values that mute the decimals ("412,300" + ".00", KPI Card · Shell): no currency
+ * suffix, the card's sub line names it.
+ */
+export function formatAmountParts(
+    dirham: number,
+    locale: string,
+): { whole: string; decimals: string } {
+    const format = new Intl.NumberFormat(locale, {
+        numberingSystem: NUMBERING_SYSTEM,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        roundingMode: 'halfExpand',
+    });
+    const parts = format.formatToParts(dirham / DIRHAM_PER_DINAR);
+    const decimalAt = parts.findIndex((part) => part.type === 'decimal');
+    const join = (from: number, to?: number) =>
+        parts
+            .slice(from, to)
+            .map((part) => part.value)
+            .join('');
+
+    return decimalAt === -1
+        ? { whole: join(0), decimals: '' }
+        : { whole: join(0, decimalAt), decimals: join(decimalAt) };
+}

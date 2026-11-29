@@ -29,6 +29,8 @@ export type ShellNavigation = {
 export type Shell = {
     navigation: ShellNavigation;
     context: { organization: string; branch: string | null };
+    /** The bell's feed (JSON) and the notifications page, once the portal has them (MW-1.3). */
+    notifications: { feed_url: string; page_url: string } | null;
 };
 
 /** The deferred shell counters (`shell_counts`): unread notifications, "تحتاج إجراء", and nav count pills. */

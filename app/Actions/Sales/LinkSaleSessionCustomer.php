@@ -10,15 +10,18 @@ use App\Enums\Orders\OrderMessage;
 use App\Enums\Orders\OrderRefusalReason;
 use App\Enums\Sales\SaleSessionOutcome;
 use App\Exceptions\Orders\OrderRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Customer;
 use App\Models\SaleSession;
 use App\Models\User;
 use App\States\Sales\SaleSessionStatus\Cart;
 use App\Support\Phone\LibyanPhone;
 use App\Support\Sales\SaleLinking;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -61,5 +64,24 @@ class LinkSaleSessionCustomer
 
             return $check;
         });
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function rules(): array
+    {
+        return ['phone' => ['required', 'string', 'max:20']];
+    }
+
+    /**
+     * Keeps the check's figures (the plan, its monthly installment or the difference over the limit) for the panel.
+     */
+    public function asController(ActionRequest $request, SaleSession $saleSession): RedirectResponse
+    {
+        $check = $this->handle(PortalContext::staff($request), $saleSession, $request->string('phone')->toString());
+        $request->session()->put(ShowInStoreSales::CHECKS.'.'.$saleSession->public_id, $check->figures());
+
+        return back();
     }
 }

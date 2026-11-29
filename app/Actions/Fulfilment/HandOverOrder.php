@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Actions\Fulfilment;
 
+use App\Exceptions\Fulfilment\FulfilmentRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Branch;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\PickupCode;
 use App\Models\User;
 use App\Support\Fulfilment\CodeEntry;
+use App\Support\Fulfilment\FulfilmentPresenter;
 use App\Support\Fulfilment\Handover;
+use App\Support\Fulfilment\HandoverDesk;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -34,5 +40,30 @@ class HandOverOrder
 
             return Handover::complete($locked, $actor);
         });
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function rules(): array
+    {
+        return ['code' => ['required', 'string', 'max:12']];
+    }
+
+    /**
+     * «إتمام التسليم» in the global window (MW-1.4 «تم التسليم»): the delivered order as JSON, or the refusal.
+     */
+    public function asController(ActionRequest $request): JsonResponse
+    {
+        [$actor, $merchant] = PortalContext::merchantStaff($request);
+        $code = $request->string('code')->toString();
+
+        try {
+            $order = $this->handle($actor, HandoverDesk::branchFor($actor, $merchant, $code), $code);
+        } catch (FulfilmentRefusal $refusal) {
+            return HandoverDesk::refusal($refusal);
+        }
+
+        return response()->json(['order' => FulfilmentPresenter::preview($order->loadMissing(['customer', 'branch', 'items']))]);
     }
 }

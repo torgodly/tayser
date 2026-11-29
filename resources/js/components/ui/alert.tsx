@@ -151,4 +151,4 @@ function AlertAction({
   )
 }
 
-export { Alert, AlertTitle, AlertDescription, AlertActions, AlertAction, alertVariants }
+export { Alert, AlertTitle, AlertDescription, AlertActions, AlertAction, alertActionVariants, alertVariants }

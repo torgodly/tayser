@@ -6,12 +6,15 @@ namespace App\Actions\Sales;
 
 use App\Enums\Orders\OrderRefusalReason;
 use App\Exceptions\Orders\OrderRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\SaleSession;
 use App\Models\User;
 use App\States\Sales\SaleSessionStatus\Cart;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -44,5 +47,19 @@ class IssueSaleSessionLinkCode
         });
 
         return $code;
+    }
+
+    /**
+     * Keeps the code in the seller's session for the QR on the sale's panel until it expires (it is stored hashed).
+     */
+    public function asController(ActionRequest $request, SaleSession $saleSession): RedirectResponse
+    {
+        $code = $this->handle(PortalContext::staff($request), $saleSession);
+        $request->session()->put(ShowInStoreSales::LINK_CODES.'.'.$saleSession->public_id, [
+            'code' => $code,
+            'expires_at' => now()->addMinutes(SaleSession::LINK_CODE_MINUTES)->toIso8601String(),
+        ]);
+
+        return back();
     }
 }

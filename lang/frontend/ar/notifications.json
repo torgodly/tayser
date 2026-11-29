@@ -1,0 +1,107 @@
+{
+    "title": "الإشعارات",
+    "description_unread": "{{count}} غير مقروءة",
+    "description_none": "كل الإشعارات مقروءة",
+    "mark_all_read": "تحديد الكل كمقروء",
+    "view_all": "عرض كل الإشعارات",
+    "unread": "غير مقروء",
+    "open": "افتح: {{title}}",
+    "empty_title": "لا إشعارات بعد",
+    "empty_description": "تصلك هنا الطلبات الجديدة، وتأكيدات الزبائن، والأقساط والتحويلات، وتنبيهات المنتجات، مجمّعة حسب اليوم.",
+    "error": "تعذّر تحميل الإشعارات. حاول مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "days": {
+        "today": "اليوم",
+        "yesterday": "أمس"
+    },
+    "kinds": {
+        "orders": {
+            "new_order": "طلب جديد من {{customer}}",
+            "deadline_near": "ساعتان على مهلة طلب {{customer}}",
+            "auto_rejected": "رُفض طلب {{customer}} تلقائياً",
+            "customer_cancelled": "ألغى {{customer}} طلبه",
+            "customer_continued": "واصل {{customer}} طلبه",
+            "order_on_hold": "طلب {{customer}} معلّق",
+            "sale_confirmed": "أكّد {{customer}} البيع",
+            "sale_rejected": "رفض {{customer}} البيع",
+            "sale_expired": "انتهت مهلة تأكيد البيع"
+        },
+        "fulfilment": {
+            "customer_chose_alternative": "اختار {{customer}} بديل التوصيل",
+            "choice_lapsed": "انتهت مهلة اختيار {{customer}}",
+            "pickup_window_lapsed": "لم يستلم {{customer}} طلبه بعد",
+            "cash_discrepancy": "فرق في كاش السائق",
+            "driver_sms_failed": "تعذّر إرسال رسالة السائق"
+        },
+        "catalog": {
+            "product_hidden": "أخفت تيسير شوب منتجاً",
+            "product_unhidden": "عاد منتج للظهور",
+            "category_sale_mode_changed": "تغيّرت طريقة البيع لفئة",
+            "bundle_auto_stopped": "توقفت باقة تلقائياً",
+            "bundle_resumed": "عادت باقة للبيع",
+            "import_finished": "انتهى استيراد المنتجات"
+        },
+        "limit_increase": {
+            "arrived_at_bank": "وصل طلب رفع الحد إلى المصرف",
+            "needs_manager": "طلب رفع الحد بانتظار المدير",
+            "bank_overdue": "تأخّر المصرف في طلب رفع الحد",
+            "customer_declined": "لم يوافق الزبون على رفع الحد",
+            "approved": "وافق المصرف على رفع الحد",
+            "partially_approved": "وافق المصرف جزئياً على رفع الحد",
+            "rejected": "رفض المصرف رفع الحد",
+            "expired": "انتهت مهلة طلب رفع الحد"
+        },
+        "billing": {
+            "invoice_issued": "صدرت فاتورة تيسير شوب",
+            "invoice_reminder": "تذكير بفاتورة تيسير شوب",
+            "payment_recorded": "سُجّلت دفعتك",
+            "payment_not_found": "لم نجد دفعتك",
+            "payment_to_verify": "دفعة بانتظار التحقق",
+            "payment_to_match": "دفعة بانتظار المطابقة",
+            "suspension_suggested": "اقتُرح إيقاف البيع بالتقسيط",
+            "installment_selling_suspended": "أُوقف البيع بالتقسيط",
+            "installment_selling_restored": "عاد البيع بالتقسيط",
+            "auto_debit_enabled": "فُعّل السداد التلقائي",
+            "auto_debit_stopped": "أُوقف السداد التلقائي",
+            "auto_debit_failed": "تعذّر السداد التلقائي"
+        },
+        "onboarding": {
+            "application_submitted": "قُدّم طلب الانضمام",
+            "application_resubmitted": "أُعيد تقديم طلب الانضمام",
+            "ownership_review_needed": "مراجعة ملكية الحساب مطلوبة",
+            "beneficiary_confirmation_needed": "تأكيد اسم المستفيد مطلوب",
+            "account_change_confirmed": "تغيّر حساب التحويل",
+            "account_change_rejected": "رُفض تغيير حساب التحويل",
+            "merchant_suspended": "متجرك موقوف مؤقتاً",
+            "merchant_reinstated": "عاد متجرك للعمل",
+            "rate_changed": "تغيّرت نسبة تيسير شوب"
+        },
+        "collections": {
+            "deductions_failed": "تعذّر خصم أقساط",
+            "batch_awaiting_results": "دفعة خصم بانتظار النتائج",
+            "integration_down": "نظام المصرف لا يستجيب",
+            "month_closed": "أُقفل شهر الخصم",
+            "customer_flagged": "تنبيه على زبون",
+            "transfer_paused": "أُوقف التحويل مؤقتاً",
+            "transfer_received": "حوّل المصرف أقساط الشهر"
+        },
+        "security": {
+            "new_device_sign_in": "دخول من جهاز جديد",
+            "account_locked": "قُفل حساب",
+            "password_reset": "تغيّرت كلمة مرور"
+        },
+        "customers": {
+            "suspended": "أُوقف شراء زبون"
+        },
+        "activation": {
+            "assigned": "طلب تفعيل جديد",
+            "document_uploaded": "رُفع مستند",
+            "document_expired": "انتهت مهلة مستند",
+            "overdue": "طلب تفعيل متأخر",
+            "customer_responded": "ردّ الزبون"
+        },
+        "general": {
+            "general": "تنبيه جديد"
+        }
+    }
+}

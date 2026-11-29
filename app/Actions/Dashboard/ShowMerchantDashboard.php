@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Dashboard;
+
+use App\Actions\Catalog\CountMerchantProducts;
+use App\Actions\Orders\CountMerchantOrders;
+use App\Actions\Orders\ListMerchantOrders;
+use App\Actions\Orders\SummarizeMerchantSales;
+use App\Actions\Plans\ListMerchantInstallments;
+use App\Data\Catalog\ProductFilter;
+use App\Data\Orders\OrderListFilter;
+use App\Enums\Identity\Permissions\MerchantPermission as Can;
+use App\Http\Portals\PortalContext;
+use App\Models\Branch;
+use App\Models\Merchant;
+use App\Models\Order;
+use App\Models\User;
+use App\States\Orders\OrderStatus\NewOrder;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+use Lorisleiva\Actions\ActionRequest;
+use Lorisleiva\Actions\Concerns\AsAction;
+
+/**
+ * The merchant home (MW-1.0): the greeting and store state at once, then (deferred) the KPI cards, «يحتاج إجراء»,
+ * today's orders and, for staff who see money, the 12-month sales chart and the top products. The owner may show
+ * one branch or all; branch-bound staff see their branch. Sellers see no money (MW-1.0 «البائع»).
+ */
+class ShowMerchantDashboard
+{
+    use AsAction;
+
+    public const int TODAY_ORDERS = 5;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function handle(User $user, Merchant $merchant, ?Branch $branch = null): array
+    {
+        $user->loadMissing('branch');
+
+        return [
+            'greeting' => [
+                'name' => Str::before(trim($user->name), ' '),
+                'organization' => $merchant->displayName(),
+                'branch' => ($branch ?? $user->branch)?->name,
+                'today' => CarbonImmutable::now(OrderListFilter::TIMEZONE)->toDateString(),
+            ],
+            'store' => ['status' => $merchant->status->value, 'suspension_reason' => $merchant->suspension_reason],
+            'is_first_day' => $merchant->isActive() && Order::query()->whereBelongsTo($merchant)->doesntExist(),
+            'branches' => $this->branches($user, $merchant),
+            'selected_branch' => $branch?->public_id,
+            'can' => [
+                'financials' => $user->hasPermissionTo(Can::OrdersViewFinancials),
+                'installments' => $user->hasPermissionTo(Can::InstallmentsView),
+                'sell' => $user->hasPermissionTo(Can::SalesCreate),
+                'orders' => $user->hasPermissionTo(Can::OrdersView),
+            ],
+        ];
+    }
+
+    /**
+     * The KPI cards: orders waiting and ready, this month's installments and sales.
+     *
+     * @return array<string, mixed>
+     */
+    private function kpis(User $user, Merchant $merchant, ?Branch $branch): array
+    {
+        $orders = CountMerchantOrders::run($user, $merchant, $branch);
+        $installments = $user->hasPermissionTo(Can::InstallmentsView)
+            ? ListMerchantInstallments::run($user, $merchant, CarbonImmutable::now(OrderListFilter::TIMEZONE), null, 1)->summary['expected']
+            : null;
+
+        return [
+            'new' => $orders['new'],
+            'ready' => $orders['ready'],
+            'ready_today' => Order::query()->visibleTo($user)->when($branch !== null, fn ($scoped) => $scoped->whereBelongsTo($branch))
+                ->where('ready_at', '>=', CarbonImmutable::now(OrderListFilter::TIMEZONE)->startOfDay()->utc())->count(),
+            'installments' => $installments,
+        ];
+    }
+
+    /**
+     * «يحتاج إجراء»: orders waiting for an answer (with their deadline), installments in their second attempt, and
+     * products running low. Each task only for staff who may open its page.
+     *
+     * @return list<array{key: string, count: int, references: list<string>, respond_by: string|null}>
+     */
+    private function tasks(User $user, Merchant $merchant, ?Branch $branch): array
+    {
+        $tasks = [];
+
+        if ($user->hasPermissionTo(Can::OrdersView)) {
+            $waiting = Order::query()->visibleTo($user)->when($branch !== null, fn ($scoped) => $scoped->whereBelongsTo($branch))
+                ->whereState('status', NewOrder::class)->orderBy('respond_by');
+            $first = (clone $waiting)->limit(2)->get(['reference', 'respond_by']);
+            $tasks[] = ['key' => 'awaiting_reply', 'count' => $waiting->count(), 'references' => array_values(array_filter($first->pluck('reference')->all(), is_string(...))), 'respond_by' => $first->first()?->respond_by->toIso8601String()];
+        }
+
+        if ($user->hasPermissionTo(Can::InstallmentsView)) {
+            $retrying = ListMerchantInstallments::run($user, $merchant, CarbonImmutable::now(OrderListFilter::TIMEZONE), null, 1)->summary['second_attempt'];
+            $tasks[] = ['key' => 'installments_retrying', 'count' => is_int($retrying['count'] ?? null) ? $retrying['count'] : 0, 'references' => [], 'respond_by' => null];
+        }
+
+        if ($user->hasPermissionTo(Can::ProductsView)) {
+            $low = CountMerchantProducts::run($user, $merchant)[ProductFilter::RUNNING_LOW];
+            $tasks[] = ['key' => 'running_low', 'count' => $low, 'references' => [], 'respond_by' => null];
+        }
+
+        return array_values(array_filter($tasks, fn (array $task): bool => $task['count'] > 0));
+    }
+
+    /**
+     * Today's orders (Tripoli day), newest first: reference, first product, customer, the store's price for staff
+     * who see money, and status.
+     *
+     * @return array{total: int, rows: list<array<string, mixed>>}
+     */
+    private function todayOrders(User $user, Merchant $merchant, ?Branch $branch): array
+    {
+        $page = ListMerchantOrders::run($user, $merchant, new OrderListFilter(
+            branch: $branch,
+            from: CarbonImmutable::now(OrderListFilter::TIMEZONE)->startOfDay(),
+            perPage: self::TODAY_ORDERS,
+        ));
+        $orders = $page->getCollection()->load('items');
+        $financials = $user->hasPermissionTo(Can::OrdersViewFinancials);
+
+        return [
+            'total' => $page->total(),
+            'rows' => array_values($orders->map(fn (Order $order): array => [
+                'public_id' => $order->public_id,
+                'reference' => $order->reference,
+                'product' => $order->items->first()?->name,
+                'customer' => $order->customer->shopperDisplayName(),
+                'amount' => $financials ? $order->merchant_total_amount : null,
+                'status' => $order->status->getValue(),
+            ])->all()),
+        ];
+    }
+
+    public function authorize(ActionRequest $request): bool
+    {
+        $user = $request->user();
+
+        return $user instanceof User && $user->hasPermissionTo(Can::DashboardView);
+    }
+
+    public function asController(ActionRequest $request): Response
+    {
+        [$user, $merchant] = PortalContext::merchantStaff($request);
+        $branch = $this->selectedBranch($request, $user, $merchant);
+
+        return Inertia::render('merchant/dashboard', [
+            ...$this->handle($user, $merchant, $branch),
+            'kpis' => Inertia::defer(fn (): array => $this->kpis($user, $merchant, $branch), 'home'),
+            'tasks' => Inertia::defer(fn (): array => $this->tasks($user, $merchant, $branch), 'home'),
+            'today_orders' => $user->hasPermissionTo(Can::OrdersView)
+                ? Inertia::defer(fn (): array => $this->todayOrders($user, $merchant, $branch), 'home')
+                : null,
+            'sales' => $user->hasPermissionTo(Can::OrdersViewFinancials)
+                ? Inertia::defer(fn (): array => SummarizeMerchantSales::run($user, $merchant, $branch), 'charts')
+                : null,
+        ]);
+    }
+
+    /**
+     * @return list<array{public_id: string, name: string}>
+     */
+    private function branches(User $user, Merchant $merchant): array
+    {
+        if ($user->branch_id !== null || ! $user->hasPermissionTo(Can::BranchesViewAll)) {
+            return [];
+        }
+
+        return array_values($merchant->branches()->orderBy('id')->get(['public_id', 'name'])
+            ->map(fn (Branch $branch): array => ['public_id' => $branch->public_id, 'name' => $branch->name])->all());
+    }
+
+    /**
+     * The branch the owner chose (`?branch=`); branch-bound staff always see their own branch.
+     */
+    private function selectedBranch(ActionRequest $request, User $user, Merchant $merchant): ?Branch
+    {
+        $publicId = $request->query('branch');
+
+        if ($user->branch_id !== null || ! is_string($publicId) || $publicId === '') {
+            return null;
+        }
+
+        return $merchant->branches()->where('public_id', $publicId)->firstOrFail();
+    }
+}

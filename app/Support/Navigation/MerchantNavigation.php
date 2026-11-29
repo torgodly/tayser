@@ -17,7 +17,7 @@ final class MerchantNavigation implements PortalNavigation
         return [
             new NavGroup('home', [
                 NavItem::page('dashboard', 'dashboard', Can::DashboardView),
-                NavItem::placeholder('new_sale', 'sales/new', Can::SalesCreate),
+                NavItem::page('new_sale', 'sales.new', Can::SalesCreate),
                 NavItem::placeholder('conversations', 'conversations', Can::ConversationsUse),
                 NavItem::placeholder('reports', 'reports', Can::ReportsView),
             ]),

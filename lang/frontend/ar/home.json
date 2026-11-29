@@ -1,0 +1,107 @@
+{
+    "greeting_morning": "صباح الخير يا {{name}}",
+    "greeting_evening": "مساء الخير يا {{name}}",
+    "context": "{{organization}} · {{branch}} · {{date}}",
+    "context_store": "{{organization}} · {{date}}",
+    "all_branches": "كل الفروع",
+    "choose_branch": "اختر الفرع",
+    "month_report": "تقرير الشهر",
+    "new_sale": "بيع جديد",
+    "kpis": {
+        "label": "مؤشرات اليوم",
+        "sales": "مبيعات التقسيط",
+        "sales_sub": "بالدينار · {{month}}",
+        "sales_tail": "عن {{month}}",
+        "new": "طلبات جديدة",
+        "new_sub": "بانتظار ردّك",
+        "new_tail": "من أمس",
+        "ready": "جاهزة للتسليم",
+        "ready_sub": "استلام وتوصيل",
+        "ready_tail": "اليوم",
+        "installments": "أقساط هذا الشهر",
+        "installments_sub": "يخصمها المصرف يوم 25"
+    },
+    "tasks": {
+        "title": "يحتاج إجراء",
+        "count_zero": "لا مهام",
+        "count_one": "مهمة واحدة",
+        "count_two": "مهمتان",
+        "count_few": "{{count}} مهام",
+        "count_many": "{{count}} مهمة",
+        "count_other": "{{count}} مهام",
+        "empty": "لا شيء يحتاج إجراء الآن.",
+        "open": "افتح",
+        "awaiting_reply": {
+            "title_one": "طلب بانتظار ردّك",
+            "title_two": "طلبان بانتظار ردّك",
+            "title_other": "{{count}} طلبات بانتظار ردّك",
+            "description": "{{references}} · المهلة 24 ساعة من وصول الطلب."
+        },
+        "installments_retrying": {
+            "title_one": "قسط لم يُخصم",
+            "title_other": "{{count}} أقساط لم تُخصم",
+            "description": "محاولة ثانية هذا الشهر."
+        },
+        "running_low": {
+            "title_one": "منتج قارب على النفاد",
+            "title_other": "{{count}} منتجات قاربت على النفاد",
+            "description": "راجع المخزون قبل أن تتوقف الطلبات."
+        }
+    },
+    "chart": {
+        "title": "مبيعات التقسيط",
+        "sub": "آخر 12 شهر · بالدينار",
+        "link": "التقارير",
+        "label": "مبيعات التقسيط شهرياً لآخر 12 شهراً"
+    },
+    "top": {
+        "title": "الأكثر طلباً",
+        "others": "باقي المنتجات",
+        "empty": "لا طلبات مقبولة هذا الشهر بعد."
+    },
+    "orders": {
+        "title": "طلبات اليوم",
+        "sub_zero": "لا طلبات",
+        "sub_one": "طلب واحد",
+        "sub_two": "طلبان",
+        "sub_other": "{{count}} طلبات",
+        "link": "كل الطلبات",
+        "order": "الطلب",
+        "product": "المنتج",
+        "price": "سعرك",
+        "status": "الحالة",
+        "actions": "الإجراءات",
+        "view": "عرض الطلب {{reference}}",
+        "empty_title": "لا طلبات اليوم بعد",
+        "empty_description": "تظهر هنا طلبات اليوم من التطبيق والبيع في المتجر فور وصولها.",
+        "statuses": {
+            "new": "بانتظار ردّك",
+            "ready": "جاهز للاستلام"
+        }
+    },
+    "store": {
+        "pending_title": "متجرك قيد التفعيل",
+        "pending_description": "تراجع تيسير شوب السجل التجاري والمستندات. يمكنك تجهيز المنتجات الآن، وتظهر للزبائن فور تفعيل المتجر.",
+        "pending_context": "المتجر قيد التفعيل · لا طلبات حتى التفعيل",
+        "suspended_title": "متجرك موقوف مؤقتاً",
+        "suspended_description": "الطلبات المفتوحة والأقساط مستمرة، ولا تصل طلبات جديدة حتى رفع الإيقاف. تواصل مع الدعم لمعرفة ما يلزم.",
+        "suspended_reason": "السبب: {{reason}}",
+        "support": "تواصل مع الدعم"
+    },
+    "first_day": {
+        "title": "ابدأ من هنا",
+        "hero_title": "أنت جاهز للبيع بالتقسيط",
+        "hero_description": "أكمل 3 خطوات ليجدك الزبائن في التطبيق.",
+        "section": "ابدأ من هنا",
+        "products": "أضف منتجاتك",
+        "products_sub": "أضفها واحداً واحداً أو استورد ملف Excel",
+        "team": "ادعُ فريقك",
+        "team_sub": "بائع أو مدير لكل فرع",
+        "store": "أكمل ملف المتجر",
+        "store_sub": "يراه الزبون مع منتجاتك",
+        "sale": "جرّب بيعاً في المتجر",
+        "sale_sub": "دقيقتان لتتعرف على العملية"
+    },
+    "error": "تعذّر تحميل هذا الجزء. حدّث الصفحة.",
+    "loading": "جارٍ تحميل الرئيسية"
+}
