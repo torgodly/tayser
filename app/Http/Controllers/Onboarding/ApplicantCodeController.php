@@ -32,7 +32,7 @@ class ApplicantCodeController extends Controller
         }
 
         return Inertia::render('merchant/onboarding/code', [
-            'phone' => LibyanPhone::mask($phone),
+            'phone' => LibyanPhone::maskCodeTarget($phone),
             'resend_in' => ApplicantSession::secondsUntilResend($request->session(), OtpPurpose::MerchantApplication),
         ]);
     }

@@ -11,6 +11,7 @@ use App\Enums\Organizations\ApplicationStepPage;
 use App\Enums\Organizations\OnboardingRefusalReason;
 use App\Exceptions\Identity\OtpResendTooSoon;
 use App\Exceptions\Organizations\OnboardingRefused;
+use App\States\Organizations\Approved;
 use Closure;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +33,20 @@ trait ResolvesApplicant
         }
 
         if ($editable && ! $context->application->status->isEditable()) {
+            throw new HttpResponseException(redirect()->route('merchant.application'));
+        }
+
+        return $context;
+    }
+
+    /**
+     * The verified applicant of an approved application (MW-0.5); any other state goes to the landing page.
+     */
+    protected function approvedApplicant(Request $request): ApplicantContext
+    {
+        $context = $this->applicant($request);
+
+        if (! $context->application->status instanceof Approved) {
             throw new HttpResponseException(redirect()->route('merchant.application'));
         }
 

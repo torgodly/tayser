@@ -12,6 +12,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import type { Application } from '@/features/onboarding/types';
 import { formatPercent } from '@/lib/format';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 /**
  * MW-0.6 «الطلب مرفوض» (4107:17443: the reason and the way back, data kept) and «المتجر مفعّل» (4107:17540: selling
@@ -34,6 +35,8 @@ export function DecisionStatus({ application }: { application: Application }) {
                 actions={
                     <>
                         <Form
+                            onError={() => focusFirstError()}
+                            noValidate
                             {...merchant.application.reapply.form()}
                             className="flex"
                         >
@@ -67,13 +70,13 @@ export function DecisionStatus({ application }: { application: Application }) {
             actions={
                 <>
                     <Link
-                        href={merchant.login()}
+                        href={merchant.products()}
                         className={buttonVariants({ size: 'lg' })}
                     >
                         {t('status.first_product')}
                     </Link>
                     <Link
-                        href={merchant.login()}
+                        href={merchant.branches()}
                         className={buttonVariants({
                             variant: 'secondary',
                             size: 'lg',

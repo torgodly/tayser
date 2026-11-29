@@ -1,111 +1,77 @@
 import { Pdf01Icon } from '@hugeicons/core-free-icons';
-import { Form } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CheckOption } from '@/components/check-option';
-import { InfoRows } from '@/components/info-rows';
+import { FormMessage } from '@/components/form-message';
 import { OtpCodeField } from '@/components/otp-code-field';
 import { Button } from '@/components/ui/button';
+import {
+    AgreementTermsCard,
+    type AgreementTerms,
+} from '@/features/onboarding/agreement-terms';
 import { OnboardingFrame } from '@/features/onboarding/onboarding-frame';
 import { ReviewCell } from '@/features/onboarding/review-cell';
 import { StatusHead } from '@/features/onboarding/status-head';
 import type { Application } from '@/features/onboarding/types';
-import { formatMoney, formatPercent } from '@/lib/format';
+import { focusFirstError } from '@/lib/focus-first-error';
 import merchant from '@/routes/merchant';
-
-export type AgreementTerms = {
-    rate_bps: number;
-    example_price: number;
-    example_customer_price: number;
-    example_installment: number;
-    example_share: number;
-    banks: string[];
-};
 
 type AgreementScreenProps = {
     application: Application;
     terms: AgreementTerms;
+    agreementRead: boolean;
     codeSent: boolean;
     resendIn: number;
 };
 
 /**
- * MW-0.5 «اتفاقية التاجر» (4107:17318): after approval, the basic terms (the rate p with a worked example, monthly
- * transfers from the bank, the share of an installment), the consent and «تأكيد بالرمز»; the SMS code activates the
- * store.
+ * MW-0.5 «اتفاقية التاجر» (4107:17318): after approval, the basic terms, the agreement itself (a List Cell that opens
+ * it in a new tab; no page count, it is a web page), the consent, which stays disabled until the agreement was opened,
+ * and «تأكيد بالرمز»; the SMS code activates the store.
  */
 export function AgreementScreen({
     application,
     terms,
+    agreementRead,
     codeSent,
     resendIn,
 }: AgreementScreenProps) {
-    const { t, i18n } = useTranslation('onboarding');
+    const { t } = useTranslation('onboarding');
+    const pageErrors = usePage().props.errors;
+    const [opened, setOpened] = useState(agreementRead);
     const [agreed, setAgreed] = useState(codeSent);
-    const money = (dirham: number) => formatMoney(dirham, i18n.language);
     const action = codeSent
         ? merchant.application.agreement.accept.form()
         : merchant.application.agreement.code.form();
 
     return (
-        <OnboardingFrame title={t('agreement.title')} variant="review">
+        <OnboardingFrame title={t('agreement.title')} variant="approved">
             <div className="flex w-full flex-col gap-3">
                 <StatusHead
                     tone="success"
                     tag={t('agreement.tag')}
                     title={t('agreement.title')}
                 />
-                <InfoRows
-                    heading={t('agreement.terms')}
-                    rows={[
-                        {
-                            label: t('agreement.rate'),
-                            value: t('agreement.rate_value'),
-                        },
-                        {
-                            label: t('agreement.example', {
-                                price: money(terms.example_price),
-                                customer: money(terms.example_customer_price),
-                            }),
-                            value: (
-                                <bdi dir="ltr">
-                                    {formatPercent(
-                                        terms.rate_bps / 100,
-                                        i18n.language,
-                                    )}
-                                </bdi>
-                            ),
-                        },
-                        {
-                            label: t('agreement.transfers'),
-                            value: t('agreement.transfers_value'),
-                        },
-                        {
-                            label: t('agreement.banks'),
-                            value: terms.banks.join(
-                                t('agreement.list_separator'),
-                            ),
-                        },
-                        {
-                            label: t('agreement.share', {
-                                installment: money(terms.example_installment),
-                            }),
-                            value: money(terms.example_share),
-                        },
-                    ]}
-                />
+                <AgreementTermsCard terms={terms} />
             </div>
             <ul className="flex w-full flex-col rounded-2xl bg-subtle py-1">
                 <ReviewCell
                     icon={Pdf01Icon}
                     title={t('agreement.document')}
                     detail={t('agreement.document_hint')}
-                    href={null}
+                    href={merchant.application.agreement.document()}
+                    newTab={{
+                        label: t('agreement.open'),
+                        onOpen: () => setOpened(true),
+                    }}
                 />
             </ul>
             <Form
                 {...action}
+                onError={() => focusFirstError()}
+                noValidate
                 resetOnError={['code']}
                 className="flex w-full flex-col gap-4"
             >
@@ -115,8 +81,15 @@ export function AgreementScreen({
                             name="agreed"
                             label={t('agreement.consent')}
                             checked={agreed}
+                            disabled={!opened}
                             onCheckedChange={setAgreed}
                         />
+                        {(errors.agreement ?? pageErrors.agreement) !==
+                            undefined && (
+                            <FormMessage>
+                                {errors.agreement ?? pageErrors.agreement}
+                            </FormMessage>
+                        )}
                         {codeSent && (
                             <>
                                 <p className="w-full text-sm font-bold text-foreground">
@@ -137,7 +110,7 @@ export function AgreementScreen({
                             size="lg"
                             className="w-full"
                             loading={processing}
-                            disabled={!agreed}
+                            disabled={!agreed || !opened}
                         >
                             {t(
                                 codeSent

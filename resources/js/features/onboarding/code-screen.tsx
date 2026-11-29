@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { OnboardingFrame } from '@/features/onboarding/onboarding-frame';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 /**
  * MW-0.4 step 0.2 «رمز التأكيد» (4258:151465): 6 digits, valid 5 minutes, resend after 45 s («لم يصل الرمز»
@@ -30,6 +31,8 @@ export function CodeScreen({
                 description={t('code.description', { phone })}
             />
             <Form
+                onError={() => focusFirstError()}
+                noValidate
                 {...merchant.apply.code.verify.form()}
                 resetOnError
                 className="flex w-full flex-col gap-4"

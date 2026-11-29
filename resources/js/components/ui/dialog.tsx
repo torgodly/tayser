@@ -40,9 +40,9 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
 
 /** The header close's classes, shared with AlertDialog: 20 px cancel-01 at the inline end, 24 px hit area. */
 const dialogCloseButtonClasses =
-  "absolute end-6 top-5 flex rounded-xs text-icon-tertiary outline-none after:absolute after:-inset-0.5 hover:text-icon focus-visible:shadow-focus"
+  "absolute end-5.5 top-4.5 flex size-6 items-center justify-center rounded-xs text-icon-tertiary outline-none hover:text-icon focus-visible:shadow-focus"
 
-/** The 20 px cancel-01 close button at the header's inline end (24 px hit area). */
+/** The 20 px cancel-01 close button at the header's inline end, in a 24 px box (the target size, QA MW0-37). */
 function DialogCloseButton({ className }: { className?: string }) {
   const { t } = useTranslation("ui")
 

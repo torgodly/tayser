@@ -4,9 +4,12 @@
         "description": "8 خطوات قصيرة، ويمكنك الحفظ والإكمال لاحقاً من أي جهاز.",
         "review_description": "نراجع طلبك خلال يومَي عمل، ونبلغك بكل تحديث على الهاتف والبريد.",
         "step": "{{marker}}  {{number}} · {{label}}",
+        "marker_done": "✓",
         "marker_on": "●",
         "marker_off": "○",
-        "separator": "    "
+        "separator": "    ",
+        "approved_title": "تم قبول طلبك",
+        "approved_description": "بقي تأكيد الاتفاقية بالرمز، ثم يُفعَّل متجرك."
     },
     "steps": {
         "1": "السجل التجاري",
@@ -56,12 +59,14 @@
         "cr_number": "رقم السجل التجاري",
         "expires_on": "تاريخ انتهاء السجل",
         "legal_name": "الاسم القانوني كما في السجل",
-        "activity": "النشاط كما في السجل",
-        "city": "مدينة السجل",
         "unreadable_title": "لم نتمكن من قراءة السجل",
         "unreadable_description": "الصورة غير واضحة أو فيها انعكاس ضوء. صوّرها على سطح مستوٍ في إضاءة جيدة، أو أدخل البيانات بنفسك.",
         "duplicate_title": "هذا السجل مسجّل في تيسير شوب",
-        "duplicate_description": "السجل {{cr}} مرتبط بمتجر قائم. إن كنت المالك فسجّل الدخول، وإن كان هناك خطأ فتواصل مع الدعم."
+        "duplicate_description": "السجل {{cr}} مرتبط بمتجر قائم. إن كنت المالك فسجّل الدخول، وإن كان هناك خطأ فتواصل مع الدعم.",
+        "tax_number": "الرقم الضريبي",
+        "tax_number_hint": "اختياري للمتاجر الصغيرة",
+        "owner_name": "اسم المالك كما في الهوية",
+        "legal_name_hint": "يجب أن يطابقه اسم صاحب حساب التحويل"
     },
     "manual_entry": "إدخال البيانات يدوياً",
     "retake_photo": "إعادة التصوير",
@@ -70,9 +75,9 @@
         "trade_name": "اسم المتجر بالعربي",
         "category": "نوع النشاط",
         "city": "المدينة",
-        "email": "البريد الإلكتروني للمتجر",
-        "email_hint": "اختياري · نرسل إليه تحديثات الطلب",
-        "choose": "اختر"
+        "choose": "اختر",
+        "trade_name_en": "اسم المتجر بالإنجليزي",
+        "store_phone": "هاتف المتجر"
     },
     "categories": {
         "electronics": "إلكترونيات وجوالات",
@@ -120,7 +125,6 @@
         "main": "رئيسي",
         "add": "إضافة فرع",
         "edit": "تعديل الفرع",
-        "empty": "أضف فرعاً واحداً على الأقل.",
         "name": "اسم الفرع",
         "address": "العنوان",
         "city": "المدينة",
@@ -131,8 +135,6 @@
         "required": "هذا الحقل مطلوب."
     },
     "documents": {
-        "uploaded_pdf": "PDF · تم الرفع",
-        "uploaded_image": "صورة · تم الرفع",
         "from_step": "{{format}} · مرفوع من الخطوة {{step}}",
         "pdf": "PDF",
         "image": "صورة",
@@ -143,8 +145,11 @@
         "failed_description": "انقطع الاتصال أثناء رفع «{{document}}». بياناتك محفوظة، أعد المحاولة عند توفر الاتصال.",
         "later": "لاحقاً",
         "try_again": "إعادة المحاولة",
-        "uploaded": "رُفع المستند.",
-        "stored": "حفظنا الصورة. أدخل البيانات كما في المستند."
+        "uploaded": "{{format}} · تم الرفع",
+        "stored": "حفظنا الصورة. أدخل البيانات كما في المستند.",
+        "uploading": "جارٍ الرفع · {{percent}}",
+        "wrong_type": "نقبل ملف PDF أو صورة JPG أو PNG فقط. اختر ملفاً آخر.",
+        "too_large": "الملف أكبر من {{size}} ميغابايت. صوّره من جديد أو اختر ملفاً أصغر."
     },
     "account": {
         "bank": "المصرف",
@@ -184,10 +189,10 @@
     "review": {
         "phone": "رقم الهاتف",
         "phone_value": "{{phone}} · مؤكد",
-        "cr_value": "{{cr}} · ينتهي {{date}}",
-        "branches_value": "{{count}} فروع · الرئيسي {{main}}",
+        "cr_value": "{{cr}} · لين {{date}}",
+        "branches_value": "{{count}} فروع · {{main}}",
         "branches_value_one": "فرع واحد · {{main}}",
-        "branches_value_two": "فرعان · الرئيسي {{main}}",
+        "branches_value_two": "فرعان · {{main}}",
         "documents_value": "{{uploaded}} من {{total}} مرفوعة",
         "sales_value": "{{mode}} · {{months}} · {{methods}}",
         "months_list": "{{list}} شهراً",
@@ -197,7 +202,8 @@
         "edit": "تعديل {{step}}",
         "confirm": "أؤكد أن البيانات صحيحة ومطابقة للمستندات",
         "submit": "متابعة إلى الموافقات والتأكيد",
-        "and": " و"
+        "and": " و",
+        "main": "الرئيسي"
     },
     "confirm": {
         "title": "الموافقات والتأكيد",
@@ -229,7 +235,6 @@
         "missing_title_one": "ينقصك مستند واحد",
         "missing_title_other": "ينقصك {{count}} مستندات",
         "missing_title_two": "ينقصك مستندان",
-        "missing_alert_title": "{{document}} غير واضحة",
         "missing_note_default": "صوّرها في مكان مضاء مع ظهور جميع الحواف. بقية الطلب محفوظة.",
         "rejected_item": "مرفوضة · {{note}}",
         "provided": "تم الرفع",
@@ -244,7 +249,9 @@
         "account": "حساب التحويل",
         "account_value": "{{bank}} · {{iban}}",
         "invite": "دعوة موظف",
-        "first_product": "أضف أول منتج"
+        "first_product": "أضف أول منتج",
+        "missing_alert_title_male": "{{document}} غير واضح",
+        "missing_alert_title_female": "{{document}} غير واضحة"
     },
     "agreement": {
         "tag": "مقبول",
@@ -258,12 +265,13 @@
         "banks": "المصارف",
         "share": "حصة تيسير شوب من قسط {{installment}}",
         "document": "اتفاقية التاجر",
-        "document_hint": "تُرسل إليك نسخة بعد التأكيد",
+        "document_hint": "اقرأها قبل التأكيد",
         "consent": "قرأت الاتفاقية ونسبة تيسير شوب وطريقة سداد الحصة وأوافق عليها",
         "send_code": "تأكيد بالرمز",
         "code_title": "أدخل الرمز المرسل إلى {{phone}}",
         "accept": "تأكيد وتفعيل المتجر",
-        "list_separator": " · "
+        "list_separator": " · ",
+        "open": "افتح اتفاقية التاجر لقراءتها (نافذة جديدة)"
     },
     "toasts": {
         "code_resent": "أرسلنا رمزاً جديداً.",

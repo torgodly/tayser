@@ -123,6 +123,10 @@ it('approves: creates the store pending activation, its branches, the invited ow
         ->and($merchant->rate_bps)->toBe(2000)
         ->and($merchant->legal_name)->toBe(Onboarding::LEGAL_NAME)
         ->and($merchant->cr_number)->toBe($application->cr_number)
+        ->and($merchant->only(['trade_name_en', 'phone', 'tax_number', 'owner_name', 'activity', 'city']))->toBe([
+            'trade_name_en' => 'Al Riyada Electronics', 'phone' => '+218213348812', 'tax_number' => '30012456789',
+            'owner_name' => 'عبد الرحمن الريادي', 'activity' => 'إلكترونيات', 'city' => 'طرابلس',
+        ])
         ->and($merchant->offers_delivery)->toBeTrue()
         ->and($merchant->branches()->pluck('status')->all())->toBe([BranchStatus::SettingUp, BranchStatus::SettingUp])
         ->and($owner->status)->toBe(UserStatus::Invited)

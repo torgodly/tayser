@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Identity\VerifyAccountCode;
-use App\Exceptions\Identity\AccountLocked;
 use App\Exceptions\Identity\OtpExpired;
 use App\Exceptions\Identity\OtpInvalid;
 use App\Http\Auth\PendingPasswordReset;
@@ -55,13 +54,8 @@ class PasswordResetCodeController extends Controller
             throw $remaining > 0 ? new OtpInvalid($remaining) : new OtpExpired;
         }
 
-        try {
-            VerifyAccountCode::run($pending->user() ?? throw new OtpExpired, $challenge, $request->code());
-        } catch (AccountLocked $locked) {
-            PendingPasswordReset::forget($request->session());
-
-            return redirect()->route($portal->route('password.request'))->withErrors(['phone' => $locked->userMessage()]);
-        }
+        // A locked account may verify its reset code: the reset clears the lock (ADR 0005 §2 amendment).
+        VerifyAccountCode::run($pending->user() ?? throw new OtpExpired, $challenge, $request->code());
         $pending->markVerified($request->session());
 
         return redirect()->route($portal->route('password.reset'));

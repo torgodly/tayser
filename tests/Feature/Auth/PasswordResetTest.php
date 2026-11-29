@@ -2,8 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Actions\Identity\IssueOtpChallenge;
+use App\Actions\Identity\VerifyAccountCode;
+use App\Enums\Governance\AuditEvent;
+use App\Enums\Identity\OtpPurpose;
 use App\Enums\Identity\TayserRole;
+use App\Exceptions\Identity\AccountLocked;
 use App\Http\Auth\PendingPasswordReset;
+use App\Models\AuditEntry;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -21,7 +27,7 @@ it('resets a password by phone code and lets the user sign in with it', function
     $this->post(route('admin.password.request.store'), ['phone' => '0911234567'])->assertRedirect(route('admin.password.code'));
     $this->get(route('admin.password.code'))->assertInertia(fn (Assert $page): Assert => $page
         ->component('admin/auth/reset-code')
-        ->where('phone', '091 ••• 4567'));
+        ->where('phone', '091 *** 4567'));
 
     $this->post(route('admin.password.code.verify'), ['code' => lastSmsCode('+218911234567')])->assertRedirect(route('admin.password.reset'));
     $this->get(route('admin.password.reset'))->assertInertia(fn (Assert $page): Assert => $page->component('admin/auth/reset-password'));
@@ -37,7 +43,7 @@ it('looks the same for an unknown number, and never reaches the new-password ste
     $this->post(route('admin.password.request.store'), ['phone' => '0919999999'])->assertRedirect(route('admin.password.code'));
     $this->get(route('admin.password.code'))->assertInertia(fn (Assert $page): Assert => $page
         ->component('admin/auth/reset-code')
-        ->where('phone', '091 ••• 9999')
+        ->where('phone', '091 *** 9999')
         ->where('resend_in', 45));
 
     $this->post(route('admin.password.code.verify'), ['code' => '123456'])
@@ -72,6 +78,8 @@ it('validates the number and the new password', function (): void {
     $this->post(route('admin.password.code.verify'), ['code' => lastSmsCode($member->phone->formatE164())]);
     $this->post(route('admin.password.update'), ['password' => 'short', 'password_confirmation' => 'short'])->assertSessionHasErrors('password');
     $this->post(route('admin.password.update'), ['password' => 'a-fresh-password', 'password_confirmation' => 'different-one'])->assertSessionHasErrors('password');
+    // Six characters are enough (D9): the rule is length only, no composition.
+    $this->post(route('admin.password.update'), ['password' => 'abcdef', 'password_confirmation' => 'abcdef'])->assertSessionHasNoErrors()->assertRedirect(route('admin.login'));
 });
 
 it('resends a reset code after 45 seconds', function (): void {
@@ -84,12 +92,13 @@ it('resends a reset code after 45 seconds', function (): void {
     expect(sms()->sent())->toHaveCount(2);
 });
 
-it('rate-limits sending codes', function (): void {
-    foreach (range(1, 3) as $attempt) {
-        $this->post(route('admin.password.request.store'), ['phone' => '0919999999']);
+it('rate-limits sending codes per address without stopping a shared office at three (QA MW0-4)', function (): void {
+    // Each request here is a new session: the 3/min limit is per session and IP, the address alone allows 20.
+    foreach (range(10, 29) as $attempt) {
+        $this->post(route('admin.password.request.store'), ['phone' => '09199999'.$attempt])->assertRedirect(route('admin.password.code'));
     }
 
-    $this->post(route('admin.password.request.store'), ['phone' => '0919999999'])->assertTooManyRequests();
+    $this->post(route('admin.password.request.store'), ['phone' => '0919999930'])->assertTooManyRequests();
 });
 
 it('shows every number the same resend countdown (M2)', function (): void {
@@ -131,9 +140,39 @@ it('counts wrong reset codes toward the account lock (M4)', function (): void {
     $this->post(route('admin.password.request.store'), ['phone' => $member->phone->formatE164()]);
 
     $this->post(route('admin.password.code.verify'), ['code' => '000000'])->assertSessionHasErrors('code');
+    // The 5th failure locks sign-in, but the reset itself stays on its code page (it is the way out of a lock).
     $this->post(route('admin.password.code.verify'), ['code' => '000000'])
-        ->assertRedirect(route('admin.password.request'))
-        ->assertSessionHasErrors('phone');
+        ->assertSessionHasErrors('code');
 
     expect($member->refresh()->isLocked(now()))->toBeTrue();
+});
+
+it('lets a locked account reset its password, which clears the lock (QA MW0-1)', function (): void {
+    $member = staffMember(TayserRole::Content);
+    $member->forceFill(['locked_until' => now()->addMinutes(15)])->save();
+
+    $this->post(route('admin.password.request.store'), ['phone' => $member->phone->formatE164()])->assertRedirect(route('admin.password.code'));
+    expect(sms()->sent())->toHaveCount(1);
+
+    $this->post(route('admin.password.code.verify'), ['code' => lastSmsCode($member->phone->formatE164())])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('admin.password.reset'));
+    $this->post(route('admin.password.update'), ['password' => 'unlocked', 'password_confirmation' => 'unlocked'])
+        ->assertRedirect(route('admin.login'));
+
+    $member->refresh();
+    expect($member->isLocked(now()))->toBeFalse()
+        ->and(Hash::check('unlocked', (string) $member->password))->toBeTrue()
+        ->and(AuditEntry::query()->where('event', AuditEvent::PasswordReset->value)->latest('id')->firstOrFail()->properties['after']['unlocked'] ?? null)->toBeTrue();
+
+    $this->post(route('admin.login.store'), ['phone' => $member->phone->formatE164(), 'password' => 'unlocked'])
+        ->assertSessionDoesntHaveErrors('phone');
+});
+
+it('still refuses a sign-in code while the account is locked', function (): void {
+    $member = staffMember(TayserRole::Content);
+    $member->forceFill(['locked_until' => now()->addMinutes(15)])->save();
+    $challenge = IssueOtpChallenge::run($member->phone, OtpPurpose::NewDeviceSignIn, 'ar');
+
+    expect(fn () => VerifyAccountCode::run($member, $challenge, lastSmsCode($member->phone->formatE164())))->toThrow(AccountLocked::class);
 });

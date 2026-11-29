@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Sets a new password after a verified reset code: unlocks the account, signs out every
+ * Sets a new password after a verified reset code: unlocks the account (audited as `unlocked`), signs out every
  * session and forgets every trusted device, audits, and notifies the administrators.
  */
 class ResetPassword
@@ -24,6 +24,7 @@ class ResetPassword
     public function handle(User $user, string $password): User
     {
         DB::transaction(function () use ($user, $password): void {
+            $wasLocked = $user->isLocked(now());
             $user->forceFill([
                 'password' => $password,
                 'remember_token' => Str::random(60),
@@ -39,6 +40,7 @@ class ResetPassword
                 actor: $user,
                 organization: $user->organization,
                 subject: $user,
+                after: ['unlocked' => $wasLocked],
             ));
         });
 

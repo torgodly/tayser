@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Onboarding\AgreementController;
+use App\Http\Controllers\Onboarding\AgreementDocumentController;
 use App\Http\Controllers\Onboarding\ApplicantCodeController;
 use App\Http\Controllers\Onboarding\ApplicationController;
 use App\Http\Controllers\Onboarding\ApplicationStatusController;
@@ -22,7 +23,9 @@ use App\Http\Controllers\Onboarding\SendSubmissionCodeController;
 use App\Http\Controllers\Onboarding\StartApplicationController;
 use App\Http\Controllers\Onboarding\SubmitApplicationController;
 use App\Http\Controllers\Onboarding\UploadApplicationDocumentController;
+use App\Http\Middleware\RefreshHistoryAfterWrites;
 use Illuminate\Support\Facades\Route;
+use Inertia\Middleware\EncryptHistory;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,11 +35,12 @@ use Illuminate\Support\Facades\Route;
 | Required from routes/portals/merchant.php inside the /merchant prefix. The applicant is not a
 | user: guests only (never a staff session, ADR 0006 §3), the verified phone lives in the session,
 | and every route is rate-limited per session and IP; the code and "number registered" endpoints
-| add the per-IP and per-phone code limiters (ADR 0006 §21).
+| add the per-IP and per-phone code limiters (ADR 0006 §21). History is encrypted and every save
+| clears it, so browser Back reloads a step from the server (RefreshHistoryAfterWrites).
 |
 */
 
-Route::middleware(['guest', 'throttle:applicant'])->group(function (): void {
+Route::middleware(['guest', 'throttle:applicant', EncryptHistory::class, RefreshHistoryAfterWrites::class])->group(function (): void {
     Route::get('apply', [StartApplicationController::class, 'show'])->name('apply');
     Route::post('apply', [StartApplicationController::class, 'store'])->middleware('throttle:otp-send')->name('apply.store');
     Route::get('apply/code', [ApplicantCodeController::class, 'show'])->name('apply.code');
@@ -65,6 +69,7 @@ Route::middleware(['guest', 'throttle:applicant'])->group(function (): void {
         Route::post('confirm', [SubmitApplicationController::class, 'store'])->middleware('throttle:otp-verify')->name('.submit');
 
         Route::get('agreement', [AgreementController::class, 'show'])->name('.agreement');
+        Route::get('agreement/document', AgreementDocumentController::class)->name('.agreement.document');
         Route::post('agreement/code', SendAgreementCodeController::class)->middleware('throttle:otp-send')->name('.agreement.code');
         Route::post('agreement', [AgreementController::class, 'store'])->middleware('throttle:otp-verify')->name('.agreement.accept');
     });

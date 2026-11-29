@@ -9,10 +9,12 @@ import { BranchDialog } from '@/features/onboarding/branch-dialog';
 import { StepActions, StepScreen } from '@/features/onboarding/step-screen';
 import type { Branch, StepPageProps } from '@/features/onboarding/types';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 /**
  * MW-0.4 step 4 «الفروع» (4106:18759): the store's branches (at least one; the first is the main branch) and
- * «إضافة فرع» (Tinted lg). Each branch opens to edit or remove it; the list is saved with «التالي».
+ * «إضافة فرع» (Tinted lg). Each branch opens to edit or remove it; the list is saved with «التالي». «أضف فرعاً واحداً
+ * على الأقل» shows only after «التالي» with no branch, never on arrival.
  */
 export function BranchesStep({ application }: StepPageProps) {
     const { t } = useTranslation('onboarding');
@@ -34,6 +36,8 @@ export function BranchesStep({ application }: StepPageProps) {
     return (
         <StepScreen step={4}>
             <Form
+                onError={() => focusFirstError()}
+                noValidate
                 {...merchant.application.branches.form()}
                 transform={() => ({ branches })}
                 className="flex w-full flex-col gap-4"
@@ -58,12 +62,10 @@ export function BranchesStep({ application }: StepPageProps) {
                             >
                                 {t('branches.add')}
                             </Button>
-                            {(errors.branches !== undefined ||
-                                branches.length === 0) && (
-                                <FormMessage>
-                                    {errors.branches ?? t('branches.empty')}
-                                </FormMessage>
-                            )}
+                            {errors.branches !== undefined &&
+                                branches.length === 0 && (
+                                    <FormMessage>{errors.branches}</FormMessage>
+                                )}
                             {Object.entries(errors)
                                 .filter(([key]) => key.startsWith('branches.'))
                                 .map(([key, message]) => (

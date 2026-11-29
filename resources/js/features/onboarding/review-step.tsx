@@ -9,6 +9,7 @@ import { StepActions, StepScreen } from '@/features/onboarding/step-screen';
 import type { StepPageProps } from '@/features/onboarding/types';
 import { useReviewSummary } from '@/features/onboarding/use-review-summary';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 /**
  * MW-0.4 step 8 «المراجعة والإرسال» (4106:19344): every part of the application with its summary (each opens its step
@@ -37,6 +38,8 @@ export function ReviewStep({ application }: StepPageProps) {
                 ))}
             </ul>
             <Form
+                onError={() => focusFirstError()}
+                noValidate
                 {...merchant.application.sendCode.form()}
                 className="flex w-full flex-col gap-4"
             >

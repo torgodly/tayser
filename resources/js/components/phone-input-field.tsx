@@ -14,6 +14,8 @@ import {
 type PhoneInputFieldProps = {
     label: string;
     error?: string;
+    /** Marks the field invalid when its message is shown elsewhere (the sign-in refusal line). */
+    invalid?: boolean;
     defaultValue?: string;
     name?: string;
     autoComplete?: 'username' | 'tel';
@@ -26,6 +28,7 @@ type PhoneInputFieldProps = {
 export function PhoneInputField({
     label,
     error,
+    invalid = false,
     defaultValue,
     name = 'phone',
     autoComplete = 'username',
@@ -33,7 +36,7 @@ export function PhoneInputField({
     const { t } = useTranslation('auth');
 
     return (
-        <Field invalid={error !== undefined}>
+        <Field invalid={error !== undefined || invalid}>
             <FieldLabel htmlFor={name}>{label}</FieldLabel>
             <InputGroup>
                 <InputGroupAddon>

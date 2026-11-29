@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { OtpCodeField } from '@/components/otp-code-field';
 import { SubmitButton } from '@/features/auth/submit-button';
 import { useFlashToast } from '@/hooks/use-flash-toast';
+import { focusFirstError } from '@/lib/focus-first-error';
 import type { RouteDefinition, RouteFormDefinition } from '@/wayfinder';
 
 export type CodeStepProps = {
@@ -33,7 +34,13 @@ export function CodeStepForm({
     useFlashToast({ code_resent: t('status.code_resent') });
 
     return (
-        <Form {...verify} resetOnError className="flex w-full flex-col gap-4">
+        <Form
+            {...verify}
+            resetOnError
+            onError={() => focusFirstError()}
+            noValidate
+            className="flex w-full flex-col gap-4"
+        >
             {({ errors, processing }) => (
                 <>
                     <OtpCodeField

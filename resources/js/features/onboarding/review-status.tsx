@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Timeline } from '@/components/timeline';
 import { StatusHead } from '@/features/onboarding/status-head';
 import type { Application } from '@/features/onboarding/types';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatDateTime } from '@/lib/format';
 
 /**
  * MW-0.6 «حالة الطلب · قيد المراجعة» (4107:17093): the expected answer date and the next steps on the Timeline;
@@ -29,12 +29,13 @@ export function ReviewStatus({ application }: { application: Application }) {
                 events={[
                     {
                         title: t('status.received'),
-                        time: date(application.submitted_at, {
-                            day: 'numeric',
-                            month: 'long',
-                            hour: 'numeric',
-                            minute: '2-digit',
-                        }),
+                        time:
+                            application.submitted_at === null
+                                ? ''
+                                : formatDateTime(
+                                      application.submitted_at,
+                                      i18n.language,
+                                  ),
                         state: 'done',
                     },
                     {

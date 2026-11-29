@@ -30,7 +30,11 @@ class SaveTransferAccountController extends Controller
         } catch (OnboardingRefused $refused) {
             $this->expect($refused, OnboardingRefusalReason::HolderMismatch);
 
-            return $this->refused(ApplicationStepPage::TransferAccount, $refused->reason->value, ['holder_name' => trim($request->holderName()), 'legal_name' => $context->application->legalName()]);
+            // The typed bank and IBAN come back with the refusal, so «تعديل الحساب» keeps them (QA MW0-10).
+            return $this->refused(ApplicationStepPage::TransferAccount, $refused->reason->value, [
+                'holder_name' => trim($request->holderName()), 'legal_name' => $context->application->legalName(),
+                'bank' => $request->bank()->public_id, 'iban' => trim($request->iban()),
+            ]);
         }
 
         // The bank confirms the beneficiary after approval (GS1-03): say so, then continue.

@@ -69,6 +69,13 @@ it('keeps applications from merchants and banks, and lets finance only look', fu
         ->and(ShowMerchantApplication::run(staffMember(TayserRole::Finance), $application)->relationLoaded('media'))->toBeTrue();
 });
 
+it('shows the reviewer the four D8 fields with the application', function (): void {
+    $shown = ShowMerchantApplication::run($this->operations, MerchantApplication::factory()->submitted()->create())->toArray();
+
+    expect($shown['commercial_register'])->toMatchArray(['tax_number' => '30012456789', 'owner_name' => 'عبد الرحمن الريادي'])
+        ->and($shown['business'])->toMatchArray(['trade_name_en' => 'Al Riyada Electronics', 'store_phone' => '+218213348812']);
+});
+
 it('lists merchants with status, rate, branches, owner and transfer account, and the KPI strip (A3-01)', function (): void {
     $active = Merchant::factory()->create(['trade_name' => 'الريادة', 'rate_bps' => 2000, 'city' => 'طرابلس']);
     Merchant::factory()->create(['trade_name' => 'دار الأناقة', 'rate_bps' => 1500, 'city' => 'بنغازي']);

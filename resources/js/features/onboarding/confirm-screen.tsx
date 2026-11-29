@@ -6,10 +6,12 @@ import { CheckOption } from '@/components/check-option';
 import { OtpCodeField } from '@/components/otp-code-field';
 import { Button } from '@/components/ui/button';
 import { FormMessage } from '@/components/form-message';
+import { ConsentHint } from '@/features/onboarding/consent-hint';
 import { OnboardingFrame } from '@/features/onboarding/onboarding-frame';
 import type { Application } from '@/features/onboarding/types';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 /** The consents in the drawn order; «إقرار صحة البيانات» is confirmed here and by the code itself. */
 const ORDER = ['terms', 'account_verification', 'data_processing'] as const;
@@ -48,6 +50,8 @@ export function ConfirmScreen({
                 {t('confirm.title')}
             </h1>
             <Form
+                onError={() => focusFirstError()}
+                noValidate
                 {...merchant.application.submit.form()}
                 resetOnError={['code']}
                 className="flex w-full flex-col gap-4"
@@ -68,9 +72,14 @@ export function ConfirmScreen({
                                     }
                                     value={key}
                                     label={t(`confirm.consents.${key}`)}
-                                    description={t(
-                                        `confirm.consents.${key}_hint`,
-                                    )}
+                                    description={
+                                        <ConsentHint
+                                            consent={key}
+                                            text={t(
+                                                `confirm.consents.${key}_hint`,
+                                            )}
+                                        />
+                                    }
                                     checked={checked.includes(key)}
                                     onCheckedChange={toggle(key)}
                                 />

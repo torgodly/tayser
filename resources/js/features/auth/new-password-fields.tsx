@@ -6,8 +6,8 @@ import { PasswordInputField } from '@/components/password-input-field';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 
-/** The server's rule (Password::defaults, no composition rules): at least 12 characters. */
-const MIN_LENGTH = 12;
+/** The server's rule (Password::defaults, no composition rules, owner decision D9): at least 6 characters. */
+const MIN_LENGTH = 6;
 
 type NewPasswordFieldsProps = {
     passwordLabel: string;
@@ -16,7 +16,7 @@ type NewPasswordFieldsProps = {
 };
 
 /**
- * A new password (MW-0.2 «كلمة مرور جديدة», MW-0.3): Input lg with the view toggle, the live rules checklist (gap 8;
+ * A new password with its confirmation (MW-0.2 «كلمة مرور جديدة»): Input lg with the view toggle, the live rules checklist (gap 8;
  * met: Text/Success + checkmark-circle-02, pending: Text/Tertiary + clock-01, Body/SM/Medium) and the confirmation.
  */
 export function NewPasswordFields({

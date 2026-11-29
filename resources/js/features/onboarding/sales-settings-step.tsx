@@ -8,6 +8,7 @@ import { RadioGroup } from '@/components/ui/radio-group';
 import { StepActions, StepScreen } from '@/features/onboarding/step-screen';
 import type { StepPageProps } from '@/features/onboarding/types';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 /** Hours to answer an order under manual acceptance (MW «Deadlines»: 24 h, then auto-reject). */
 const RESPONSE_HOURS = 24;
@@ -26,6 +27,8 @@ export function SalesSettingsStep({ application }: StepPageProps) {
     return (
         <StepScreen step={7}>
             <Form
+                onError={() => focusFirstError()}
+                noValidate
                 {...merchant.application.salesSettings.form()}
                 className="flex w-full flex-col gap-4"
             >

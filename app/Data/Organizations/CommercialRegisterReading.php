@@ -13,8 +13,8 @@ final readonly class CommercialRegisterReading
     public function __construct(
         public ?string $crNumber = null,
         public ?string $legalName = null,
-        public ?string $activity = null,
-        public ?string $city = null,
         public ?string $expiresOn = null,
+        public ?string $taxNumber = null,
+        public ?string $ownerName = null,
     ) {}
 }

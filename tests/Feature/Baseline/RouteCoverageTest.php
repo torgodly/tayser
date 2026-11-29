@@ -30,11 +30,11 @@ function publicRouteNames(): array
         'application.owner-passport', 'application.owner-passport.scan', 'application.branches',
         'application.documents.upload', 'application.transfer-account', 'application.sales-settings',
         'application.send-code', 'application.confirm', 'application.confirm.resend', 'application.submit',
-        'application.agreement', 'application.agreement.code', 'application.agreement.accept',
+        'application.agreement', 'application.agreement.document', 'application.agreement.code', 'application.agreement.accept',
     ];
 
     return [
-        'home', 'locale.update', 'storage.local', 'storage.local.upload',
+        'home', 'locale.update', 'legal.terms', 'legal.privacy', 'storage.local', 'storage.local.upload',
         ...collect(['merchant', 'bank', 'admin'])->crossJoin($perPortal)->map(fn (array $pair): string => implode('.', $pair))->all(),
         ...array_map(fn (string $name): string => "merchant.{$name}", $application),
     ];
@@ -121,7 +121,7 @@ it('configures the documented limits', function (string $limiter, array $expecte
     'web' => ['web', [[300, 60]]],
     'login' => ['login', [[10, 60], [30, 60]]],
     'otp-verify' => ['otp-verify', [[10, 60], [30, 60]]],
-    'otp-send' => ['otp-send', [[3, 60], [10, 3600], [10, 3600]]],
+    'otp-send' => ['otp-send', [[3, 60], [20, 60], [10, 3600], [10, 3600]]],
     'invitations' => ['invitations', [[10, 60]]],
     'keep-alive' => ['keep-alive', [[4, 60]]],
     'governance' => ['governance', [[20, 60]]],

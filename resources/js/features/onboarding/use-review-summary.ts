@@ -33,10 +33,13 @@ export function useReviewSummary(application: Application): ReviewItem[] {
         (document) => document.uploaded,
     ).length;
     const branchesDetail = (): string => {
-        const main = branches[0]?.name ?? '';
+        const name = branches[0]?.name ?? '';
+        // «فرعان · الرئيسي قرجي», but never «الرئيسي الفرع الرئيسي» when the branch is already named so.
+        const named = name.includes(t('review.main'));
+        const main = named ? name : `${t('review.main')} ${name}`;
 
         if (branches.length === 1) {
-            return t('review.branches_value_one', { main });
+            return t('review.branches_value_one', { main: name });
         }
 
         return branches.length === 2
@@ -69,7 +72,10 @@ export function useReviewSummary(application: Application): ReviewItem[] {
             key: 'phone',
             icon: Store01Icon,
             title: t('review.phone'),
-            detail: t('review.phone_value', { phone: application.owner_phone }),
+            // As drawn: «+218 91 234 5678 · مؤكد».
+            detail: t('review.phone_value', {
+                phone: application.owner_phone.replace(/^0/, '+218 '),
+            }),
             step: null,
         },
         {

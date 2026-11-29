@@ -8,7 +8,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { OnboardingFrame } from '@/features/onboarding/onboarding-frame';
 import { stepSlug } from '@/features/onboarding/step-slugs';
 import type { Application } from '@/features/onboarding/types';
-import { formatDate } from '@/lib/format';
+import { formatRelativeDateTime } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
 /**
@@ -56,10 +56,9 @@ export function ResumeScreen({ application }: { application: Application }) {
                     rows={[
                         {
                             label: t('resume.saved_at'),
-                            value: formatDate(
+                            value: formatRelativeDateTime(
                                 application.saved_at,
                                 i18n.language,
-                                { dateStyle: 'medium', timeStyle: 'short' },
                             ),
                         },
                         {

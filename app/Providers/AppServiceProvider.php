@@ -158,9 +158,9 @@ class AppServiceProvider extends ServiceProvider
             $this->app->isProduction(),
         );
 
-        // No composition rules (secure-coding); new devices always need an SMS code (ADR 0005).
+        // 6–64 characters, no composition rules (owner decision D9); new devices always need an SMS code (ADR 0005).
         Password::defaults(function (): Password {
-            $rule = Password::min(12)->max(64);
+            $rule = Password::min(6)->max(64);
 
             return $this->app->isProduction() ? $rule->uncompromised() : $rule;
         });

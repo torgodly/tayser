@@ -58,7 +58,8 @@ it('answers 404 for unknown tokens and for another portal\'s invitation', functi
 it('activates the account and sends the new member to sign in', function (): void {
     $invitation = bankInvitation('valid-token');
 
-    $this->post(route('bank.invitations.accept', 'valid-token'), ['password' => 'joining-password', 'password_confirmation' => 'joining-password'])
+    // One password field, as drawn (MW-0.3, D9): no confirmation.
+    $this->post(route('bank.invitations.accept', 'valid-token'), ['password' => 'joinme'])
         ->assertRedirect(route('bank.login'))
         ->assertSessionHas('status', 'invitation_accepted');
 
@@ -69,8 +70,9 @@ it('activates the account and sends the new member to sign in', function (): voi
 it('validates the password and refuses a used or expired link', function (): void {
     bankInvitation('valid-token');
 
-    $this->post(route('bank.invitations.accept', 'valid-token'), ['password' => 'joining-password', 'password_confirmation' => 'other'])
-        ->assertSessionHasErrors('password');
+    // Six characters at least (D9), no composition rules.
+    $this->post(route('bank.invitations.accept', 'valid-token'), ['password' => 'short'])
+        ->assertSessionHasErrors(['password' => __('validation.custom.password.min', ['min' => 6])]);
 
     $this->post(route('bank.invitations.accept', 'valid-token'), ['password' => 'joining-password', 'password_confirmation' => 'joining-password']);
     $this->post(route('bank.invitations.accept', 'valid-token'), ['password' => 'joining-password', 'password_confirmation' => 'joining-password'])

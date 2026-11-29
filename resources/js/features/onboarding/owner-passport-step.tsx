@@ -1,6 +1,8 @@
 import { Form } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
+import { DateField } from '@/components/date-field';
+import { FormMessage } from '@/components/form-message';
 import { StackedSelectField } from '@/components/stacked-select-field';
 import { ScanBanner } from '@/features/onboarding/scan-banner';
 import { StepField } from '@/features/onboarding/step-field';
@@ -10,6 +12,7 @@ import type { StepPageProps } from '@/features/onboarding/types';
 import { useDocumentUpload } from '@/features/onboarding/use-document-upload';
 import { useStepRefusal } from '@/features/onboarding/use-step-refusal';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 const NATIONALITIES = ['LBY', 'EGY', 'TUN', 'SDN'] as const;
 
@@ -27,6 +30,7 @@ export function OwnerPassportStep({
     const notice = useStepRefusal(refusal);
     const scan = useDocumentUpload();
     const saved = application.passport;
+    const thisYear = new Date().getFullYear();
     const value = (field: keyof NonNullable<typeof saved>) =>
         reading?.[field] ?? saved?.[field] ?? '';
     const pick = (file: File) =>
@@ -64,7 +68,12 @@ export function OwnerPassportStep({
                 onPick={pick}
                 loading={scan.uploading !== null}
             />
+            {scan.errorFor('scan') !== null && (
+                <FormMessage>{scan.errorFor('scan')}</FormMessage>
+            )}
             <Form
+                onError={() => focusFirstError()}
+                noValidate
                 key={JSON.stringify(reading)}
                 {...merchant.application.ownerPassport.form()}
                 className="flex w-full flex-col gap-4"
@@ -88,18 +97,22 @@ export function OwnerPassportStep({
                             error={errors.passport_number}
                         />
                         <div className="grid w-full grid-cols-2 gap-3">
-                            <StepField
+                            <DateField
                                 name="birth_date"
-                                type="date"
+                                variant="stacked"
                                 label={t('passport.birth_date')}
                                 defaultValue={value('birth_date')}
+                                fromYear={thisYear - 100}
+                                toYear={thisYear - 18}
                                 error={errors.birth_date}
                             />
-                            <StepField
+                            <DateField
                                 name="expires_on"
-                                type="date"
+                                variant="stacked"
                                 label={t('passport.expires_on')}
                                 defaultValue={value('expires_on')}
+                                fromYear={thisYear - 10}
+                                toYear={thisYear + 15}
                                 error={errors.expires_on}
                             />
                         </div>

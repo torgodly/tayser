@@ -31,7 +31,7 @@ class ReadOwnerPassport
         ApplicationDocuments::validate($image);
 
         $reading = $this->reader->readPassport($image);
-        UploadApplicationDocument::run($applicant, $application, ApplicationDocumentType::OwnerPassport, $image);
+        UploadApplicationDocument::run($applicant, $application, ApplicationDocumentType::OwnerPassport, $image, fromStep: 3);
 
         return $reading;
     }

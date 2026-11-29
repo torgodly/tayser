@@ -98,7 +98,21 @@ it('shows the agreement after approval and activates the store with the code', f
         ->where('terms.rate_bps', 2000)
         ->where('terms.example_customer_price', 4_500_000)
         ->where('terms.example_share', 62_500)
+        ->where('agreement_read', false)
         ->where('code_sent', false));
+
+    // The code is sent only once the agreement was opened (QA MW0-5).
+    $this->from(route('merchant.application.agreement'))->post(route('merchant.application.agreement.code'))
+        ->assertRedirect(route('merchant.application.agreement'))
+        ->assertSessionHasErrors(['agreement' => __('organizations.onboarding.agreement_unread')]);
+    expect(sms()->sent())->toHaveCount(2);
+
+    $this->get(route('merchant.application.agreement.document'))->assertInertia(fn (Assert $page): Assert => $page
+        ->component('merchant/onboarding/agreement-document')
+        ->where('terms.rate_bps', 2000)
+        ->where('cr_number', $application->cr_number)
+        ->where('legal_name', Onboarding::LEGAL_NAME));
+    $this->get(route('merchant.application.agreement'))->assertInertia(fn (Assert $page): Assert => $page->where('agreement_read', true));
 
     $this->post(route('merchant.application.agreement.code'))->assertRedirect(route('merchant.application.agreement'));
     $this->post(route('merchant.application.agreement.accept'), ['code' => lastSmsCode($application->owner_phone)])

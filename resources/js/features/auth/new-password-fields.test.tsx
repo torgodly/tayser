@@ -22,17 +22,17 @@ describe('NewPasswordFields', () => {
             />,
         );
 
-        expect(rule(/At least 12 characters/).textContent).toContain(
+        expect(rule(/At least 6 characters/).textContent).toContain(
             'not met yet',
         );
 
         await user.type(screen.getByLabelText('New password'), 'short');
-        expect(rule(/At least 12 characters/).textContent).toContain(
+        expect(rule(/At least 6 characters/).textContent).toContain(
             'not met yet',
         );
 
         await user.type(screen.getByLabelText('New password'), '-and-longer');
-        expect(rule(/At least 12 characters/).textContent).not.toContain(
+        expect(rule(/At least 6 characters/).textContent).not.toContain(
             'not met yet',
         );
         expect(rule(/Both passwords match/).textContent).toContain(

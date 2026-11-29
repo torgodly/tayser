@@ -37,17 +37,32 @@ const DIRHAM_PER_DINAR = 1000;
 /** Currency suffix per locale, as drawn in the design ("4,500.00 د.ل"). */
 const CURRENCY_SUFFIX: Record<string, string> = { ar: 'د.ل', en: 'LYD' };
 
-/** Integer dirham to the designed money string: 2 decimals, Latin digits, suffix. */
-export function formatMoney(dirham: number, locale: string): string {
-    const amount = new Intl.NumberFormat(locale, {
+/**
+ * Integer dirham to the designed amount without the currency: 2 decimals ("375.00"), or whole dinars ("3,750") where
+ * the design rounds a worked example.
+ */
+export function formatAmount(
+    dirham: number,
+    locale: string,
+    { decimals = 2 }: { decimals?: 0 | 2 } = {},
+): string {
+    return new Intl.NumberFormat(locale, {
         numberingSystem: NUMBERING_SYSTEM,
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
         roundingMode: 'halfExpand',
     }).format(dirham / DIRHAM_PER_DINAR);
+}
+
+/** Integer dirham to the designed money string: 2 decimals (or whole dinars), Latin digits, suffix. */
+export function formatMoney(
+    dirham: number,
+    locale: string,
+    options: { decimals?: 0 | 2 } = {},
+): string {
     const language = locale.split('-')[0] ?? locale;
 
-    return `${amount} ${CURRENCY_SUFFIX[language] ?? CURRENCY_SUFFIX.en}`;
+    return `${formatAmount(dirham, locale, options)} ${CURRENCY_SUFFIX[language] ?? CURRENCY_SUFFIX.en}`;
 }
 
 /** Formats an ISO date string for display in the given locale. */
@@ -60,6 +75,36 @@ export function formatDate(
         numberingSystem: NUMBERING_SYSTEM,
         ...options,
     }).format(new Date(value));
+}
+
+const DAY_MONTH = { day: 'numeric', month: 'long' } as const;
+const TIME = { hour: 'numeric', minute: '2-digit' } as const;
+
+/** A moment as the public screens draw it: «19 أكتوبر · 10:24 ص» (the day and month, then the time). */
+export function formatDateTime(value: string, locale: string): string {
+    return `${formatDate(value, locale, DAY_MONTH)} · ${formatDate(value, locale, TIME)}`;
+}
+
+/** Like formatDateTime, but today and yesterday by name: «أمس · 4:20 م». */
+export function formatRelativeDateTime(
+    value: string,
+    locale: string,
+    now: Date = new Date(),
+): string {
+    const date = new Date(value);
+    const midnight = (day: Date) =>
+        new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+    const days = Math.round((midnight(date) - midnight(now)) / 86_400_000);
+
+    if (days !== 0 && days !== -1) {
+        return formatDateTime(value, locale);
+    }
+
+    const day = new Intl.RelativeTimeFormat(locale, {
+        numeric: 'auto',
+    }).format(days, 'day');
+
+    return `${day} · ${formatDate(value, locale, TIME)}`;
 }
 
 /** Whole dinars of an integer dirham amount, for chart values (axes and bars). */

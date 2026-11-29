@@ -11,11 +11,15 @@ use App\Http\Middleware\EnsurePortalAccess;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SetPortalContext;
+use App\Models\MerchantApplication;
 use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
@@ -35,7 +39,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustHosts();
 
+        // Checked after the session starts, so an oversize upload can come back as a field error (QA MW0-3).
+        $middleware->remove(ValidatePostSize::class);
+
         $middleware->web(append: [
+            ValidatePostSize::class,
             ThrottleRequests::using('web'),
             CaptureAuditContext::class,
             SetLocale::class,
@@ -62,6 +70,33 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // A throttled Inertia request comes back to the page with an inline, translated error naming the wait, never
+        // the framework's English 429 page in Inertia's modal (QA MW0-4). Other clients keep the plain 429.
+        $exceptions->render(function (ThrottleRequestsException $throttled, Request $request): ?Response {
+            if (! $request->header('X-Inertia') || $request->isMethod('GET')) {
+                return null;
+            }
+
+            SetLocale::apply($request);
+            $seconds = max(1, (int) ($throttled->getHeaders()['Retry-After'] ?? 60));
+            $message = $seconds < 60
+                ? trans_choice('auth.throttled_seconds', $seconds)
+                : trans_choice('auth.throttled_minutes', (int) ceil($seconds / 60));
+
+            return back()->withErrors(['throttle' => $message])->withInput($request->except(['password', 'password_confirmation', 'code', 'file']));
+        });
+
+        // An upload above the server's post limit is a field error on the page, not a raw 413 (QA MW0-3).
+        $exceptions->render(function (PostTooLargeException $tooLarge, Request $request): ?Response {
+            if (! $request->header('X-Inertia') || ! $request->hasSession()) {
+                return null;
+            }
+
+            SetLocale::apply($request);
+
+            return back()->withErrors(['file' => __('auth.too_large', ['size' => (int) floor(MerchantApplication::DOCUMENT_MAX_KILOBYTES / 1024)])]);
+        });
 
         // Expected business refusals become field errors: back with errors on web, 422 for JSON.
         $exceptions->render(function (DomainRefusal $refusal, Request $request): Response {

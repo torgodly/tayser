@@ -63,6 +63,14 @@ final class LibyanPhone
     }
 
     /**
+     * Where a code was sent, as the code screens draw it (merchant-web.md §0): `092 *** 4410`.
+     */
+    public static function maskCodeTarget(PhoneNumber $phone): string
+    {
+        return str_replace('•••', '***', self::mask($phone));
+    }
+
+    /**
      * The national form grouped as drawn on screens: `091 234 5678`.
      */
     public static function display(PhoneNumber $phone): string

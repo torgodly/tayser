@@ -44,6 +44,16 @@ function InputOTP({
     onlyLatinDigits(defaultValue ?? "")
   )
   const currentValue = value ?? uncontrolledValue
+  const inputRef = React.useRef<HTMLInputElement>(null)
+
+  // A form reset (Inertia's `resetOnError` after a wrong code) empties the slots too, not only the hidden input.
+  React.useEffect(() => {
+    const form = inputRef.current?.form
+    const clear = () => setUncontrolledValue("")
+    form?.addEventListener("reset", clear)
+
+    return () => form?.removeEventListener("reset", clear)
+  }, [])
 
   return (
     <FieldPrimitive.Control
@@ -56,6 +66,7 @@ function InputOTP({
 
         return (
           <OTPInput
+            ref={inputRef}
             data-slot="input-otp"
             id={controlProps.id}
             disabled={controlProps.disabled}
