@@ -14,8 +14,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * The MW-2.1 / MW-2.2 product form as the panels send it, turned into ProductDetails. Amounts are
- * typed in dinars («3,450.00»); the brand and warranty fields of the new-product form are kept as
- * specs. Fields a panel does not send keep the product's current value.
+ * typed in dinars («3,450.00»); the brand and the warranty (in months) are their own fields.
+ * Fields a panel does not send keep the product's current value.
  */
 final class ProductFormInput
 {
@@ -41,6 +41,8 @@ final class ProductFormInput
             'compare_at' => ['sometimes', 'nullable', self::MONEY, 'gt:0', 'max:10000000'],
             'cost' => ['sometimes', 'nullable', self::MONEY, 'gte:0', 'max:10000000'],
             'delivery_fee' => ['sometimes', 'nullable', self::MONEY, 'gte:0', 'max:100000'],
+            'brand' => ['sometimes', 'nullable', 'string', 'max:'.CatalogRules::BRAND_MAX],
+            'warranty_months' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:'.CatalogRules::WARRANTY_MAX_MONTHS],
             'plan_months' => ['sometimes', 'array'],
             'plan_months.*' => ['integer', Rule::enum(PlanDuration::class)],
         ];
@@ -67,6 +69,10 @@ final class ProductFormInput
             compareAtPrice: self::money($input, 'compare_at', $current?->compare_at_amount === null ? null : Lyd::ofDirham($current->compare_at_amount)),
             costPrice: self::money($input, 'cost', $current?->cost_amount === null ? null : Lyd::ofDirham($current->cost_amount)),
             deliveryFee: self::money($input, 'delivery_fee', $current?->delivery_fee_amount === null ? null : Lyd::ofDirham($current->delivery_fee_amount)),
+            brand: $text('brand', $current?->brand),
+            warrantyMonths: array_key_exists('warranty_months', $input)
+                ? (is_numeric($input['warranty_months']) ? (int) $input['warranty_months'] : null)
+                : $current?->warranty_months,
         );
     }
 

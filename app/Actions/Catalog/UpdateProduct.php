@@ -41,9 +41,14 @@ class UpdateProduct
             }
 
             $before = $product->only(self::PRICE_FIELDS);
+            [$installment, $cash] = [$product->merchantInstallmentPrice(), $product->merchantCashPrice()];
             $product->fill($details->toAttributes());
             $product->category()->associate($details->category);
             $pricesChanged = $product->isDirty(self::PRICE_FIELDS);
+
+            if ($product->isDirty(['merchant_installment_amount', 'merchant_cash_amount'])) {
+                $product->rememberPreviousPrices($installment, $cash);
+            }
             $product->lastEditedBy()->associate($actor);
             $product->forceFill(['last_edited_at' => now()])->save();
 

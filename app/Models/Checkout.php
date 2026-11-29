@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property PaymentType $payment_type
  * @property FulfilmentMethod $fulfilment
  * @property string|null $delivery_address
- * @property array{lines: list<array{variant_id: int, branch_id: int, quantity: int, unit_amount: int}>, plans: array<int|string, int>} $cart
+ * @property array{lines: list<array{variant_id?: int, bundle_id?: int, component_ids?: list<int>, branch_id: int, quantity: int, unit_amount: int}>, plans: array<int|string, int>} $cart
  * @property CheckoutStatus $status
  * @property int|null $otp_challenge_id
  * @property Carbon|null $placed_at

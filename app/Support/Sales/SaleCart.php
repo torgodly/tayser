@@ -92,7 +92,7 @@ final readonly class SaleCart
         $this->review->priced(new CheckoutCart(PaymentType::Installment, $cartLines));
 
         return array_map(fn (CartLine $line): array => [
-            'variant_id' => $line->variant->id,
+            'variant_id' => $line->variant()->id,
             'quantity' => $line->quantity,
             'unit_amount' => $line->shownUnitPrice->dirham(),
         ], $cartLines);

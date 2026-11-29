@@ -8,6 +8,7 @@ use App\Data\Catalog\ProductDetails;
 use App\Enums\Plans\PlanDuration;
 use App\Models\Category;
 use App\Models\Merchant;
+use App\Support\Catalog\CatalogRules;
 use App\Support\Money\Lyd;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -56,6 +57,8 @@ final readonly class ProductImportRow
             ProductImportColumns::QUANTITY => ['required', 'integer', 'min:0', 'max:100000'],
             ProductImportColumns::PLAN_MONTHS => ['nullable', 'regex:/^\s*(3|6|12)(\s*,\s*(3|6|12))*\s*$/'],
             ProductImportColumns::DESCRIPTION => ['nullable', 'string', 'max:5000'],
+            ProductImportColumns::BRAND => ['nullable', 'string', 'max:'.CatalogRules::BRAND_MAX],
+            ProductImportColumns::WARRANTY_MONTHS => ['nullable', 'integer', 'min:0', 'max:'.CatalogRules::WARRANTY_MAX_MONTHS],
         ]);
 
         if ($validator->fails()) {
@@ -92,6 +95,8 @@ final readonly class ProductImportRow
             allowedPlanMonths: $months,
             sku: $cells[ProductImportColumns::SKU] === '' ? null : $cells[ProductImportColumns::SKU],
             description: $cells[ProductImportColumns::DESCRIPTION] === '' ? null : $cells[ProductImportColumns::DESCRIPTION],
+            brand: $cells[ProductImportColumns::BRAND] === '' ? null : $cells[ProductImportColumns::BRAND],
+            warrantyMonths: $cells[ProductImportColumns::WARRANTY_MONTHS] === '' ? null : (int) $cells[ProductImportColumns::WARRANTY_MONTHS],
         );
     }
 }

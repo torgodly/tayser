@@ -35,7 +35,7 @@ final class OrderLifecycle
     public static function lock(Order $order): Order
     {
         $customer = LockedCustomer::lock((int) Order::query()->whereKey($order->id)->value('customer_id'));
-        $locked = Order::query()->with(['merchant', 'branch', 'items.variant.product'])->lockForUpdate()->findOrFail($order->id);
+        $locked = Order::query()->with(['merchant', 'branch', 'items.variant.product', 'items.components.variant.product'])->lockForUpdate()->findOrFail($order->id);
         $locked->setRelation('customer', $customer);
         $locked->items->each(fn (OrderItem $item): OrderItem => $item->setRelation('order', $locked));
 

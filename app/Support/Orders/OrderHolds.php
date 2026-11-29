@@ -16,8 +16,8 @@ use App\Exceptions\Orders\OrderRefusal;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
-use App\States\Catalog\ProductStatus\Published;
 use App\States\Customers\Frozen;
 use App\States\Orders\OrderStatus\OnHold;
 use App\States\Orders\OrderStatus\OrderStatus;
@@ -62,7 +62,8 @@ final readonly class OrderHolds
     /**
      * Before acceptance only: why the order is no longer on sale. Tayser suspended the store
      * (onboarding), the store may not sell on installments until it pays Tayser's share (billing,
-     * installment orders only), or an open line's product is unpublished or hidden by Tayser. An
+     * installment orders only), or an open line's product (each item of a bundle line) is unpublished or
+     * hidden by Tayser or the store. An
      * accepted sale is not undone by it.
      */
     private static function notOnSale(Order $order): ?OrderHoldReason
@@ -73,8 +74,7 @@ final readonly class OrderHolds
             $merchant->status === MerchantStatus::Suspended => OrderHoldReason::StoreSuspended,
             ! $merchant->isActive() => OrderHoldReason::NotOnSale,
             $order->isInstallment() && ! $merchant->sellsOnInstallments() => OrderHoldReason::InstallmentSellingSuspended,
-            OrderLifecycle::openItems($order)->every(fn (OrderItem $item): bool => $item->variant->product->status instanceof Published
-                && $item->variant->product->hidden_by_tayser_at === null) => null,
+            OrderLifecycle::openItems($order)->every(fn (OrderItem $item): bool => collect($item->soldProducts())->every(fn (Product $product): bool => $product->isSellable())) => null,
             default => OrderHoldReason::NotOnSale,
         };
     }

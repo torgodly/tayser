@@ -6,7 +6,8 @@ namespace App\Support\Catalog\Import;
 
 /**
  * The columns of the product import template (MW-2.3), in order. A file whose heading row lacks
- * a required column is refused whole («أعمدته تغيّرت»).
+ * a required column is refused whole («أعمدته تغيّرت»); the optional brand and warranty columns
+ * may be missing from older files.
  */
 final class ProductImportColumns
 {
@@ -26,10 +27,14 @@ final class ProductImportColumns
 
     public const string DESCRIPTION = 'description';
 
+    public const string BRAND = 'brand';
+
+    public const string WARRANTY_MONTHS = 'warranty_months';
+
     /** @var list<string> */
     public const array ALL = [
         self::NAME, self::SKU, self::CATEGORY, self::INSTALLMENT_PRICE, self::CASH_PRICE, self::QUANTITY, self::PLAN_MONTHS,
-        self::DESCRIPTION,
+        self::DESCRIPTION, self::BRAND, self::WARRANTY_MONTHS,
     ];
 
     /** @var list<string> */

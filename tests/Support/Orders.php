@@ -13,6 +13,7 @@ use App\Enums\Orders\PaymentType;
 use App\Enums\Plans\PlanDuration;
 use App\Models\Branch;
 use App\Models\BranchStock;
+use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Checkout;
 use App\Models\Customer;
@@ -76,6 +77,32 @@ final class Orders
         $plans ??= collect($cartLines)->mapWithKeys(fn (CartLine $line): array => [$line->variant->product->merchant_id => PlanDuration::TwelveMonths])->all();
 
         return new CheckoutCart($paymentType, $cartLines, $plans, $fulfilment, $address);
+    }
+
+    /**
+     * An active bundle of the variants' products at 4,000.00 (customer 4,800.00 = 12 × 400.00), on 6 or 12 months.
+     */
+    public static function bundle(Branch $branch, ProductVariant ...$variants): Bundle
+    {
+        $bundle = Bundle::factory()->active()->for($branch->merchant)->create(['name' => 'باقة الهاتف والسماعة', 'merchant_installment_amount' => 4_000_000]);
+        $bundle->products()->attach(array_map(fn (ProductVariant $variant): int => $variant->product_id, $variants));
+
+        return $bundle->load(['merchant', 'products.category']);
+    }
+
+    /**
+     * A cart of one bundle line at the price the customer was shown.
+     *
+     * @param  list<ProductVariant>  $components
+     */
+    public static function bundleCart(Bundle $bundle, array $components, Branch $branch, int $quantity = 1, PaymentType $paymentType = PaymentType::Installment, PlanDuration $months = PlanDuration::TwelveMonths): CheckoutCart
+    {
+        $components = array_map(fn (ProductVariant $variant): ProductVariant => $variant->load(['product.merchant', 'product.category']), $components);
+        $price = $paymentType === PaymentType::Installment
+            ? $bundle->merchantInstallmentPrice()->withMarkup($bundle->merchant->rate())
+            : ($bundle->merchantCashPrice() ?? Lyd::zero())->withMarkup($bundle->merchant->rate()->half());
+
+        return new CheckoutCart($paymentType, [CartLine::forBundle($bundle, $components, $branch, $quantity, $price)], [$bundle->merchant_id => $months]);
     }
 
     public static function installmentPrice(ProductVariant $variant): Lyd

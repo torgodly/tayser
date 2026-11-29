@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Actions\Catalog;
 
+use App\Enums\Locale;
 use App\Http\Portals\PortalContext;
 use App\Models\Branch;
 use App\Models\ProductImport;
 use App\Models\User;
+use App\Support\Catalog\Import\ProductImportReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 /**
  * Accepts an Excel file of products for a branch (MW-2.3 «رفع الملف») and queues its processing
  * after commit; the merchant can carry on while it runs. Only .xlsx/.xls/.csv up to 5 MB, kept on
- * the private disk.
+ * the private disk. The rows are counted now (the progress total) and the uploader's locale is
+ * kept for the row errors the queue worker writes.
  */
 class StartProductImport
 {
@@ -34,8 +37,13 @@ class StartProductImport
         ])->validate();
 
         return DB::transaction(function () use ($actor, $branch, $file, $confirmLargePriceChanges): ProductImport {
+            $rows = ProductImportReader::count($file);
             $import = new ProductImport;
-            $import->confirm_large_price_changes = $confirmLargePriceChanges;
+            $import->forceFill([
+                'confirm_large_price_changes' => $confirmLargePriceChanges,
+                'locale' => $actor->locale ?? Locale::Arabic->value,
+                'total_rows' => is_int($rows) ? $rows : 0,
+            ]);
             $import->merchant()->associate($branch->merchant_id);
             $import->branch()->associate($branch);
             $import->uploadedBy()->associate($actor)->save();

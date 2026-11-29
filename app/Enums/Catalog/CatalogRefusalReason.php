@@ -32,6 +32,9 @@ enum CatalogRefusalReason: string
     case BannerNotPublishable = 'banner_not_publishable';
     case BannerTargetInvalid = 'banner_target_invalid';
     case ImportStillProcessing = 'import_still_processing';
+    case LastVariant = 'last_variant';
+    case VariantHasReservations = 'variant_has_reservations';
+    case VariantOnOpenOrder = 'variant_on_open_order';
 
     public function field(): string
     {

@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $merchant_installment_amount
  * @property int|null $merchant_cash_amount
  * @property int $position
+ * @property Carbon|null $archived_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Product $product
@@ -48,6 +49,7 @@ class ProductVariant extends Model
         'merchant_installment_amount' => null,
         'merchant_cash_amount' => null,
         'position' => 0,
+        'archived_at' => null,
     ];
 
     /**
@@ -60,6 +62,7 @@ class ProductVariant extends Model
             'merchant_installment_amount' => 'integer',
             'merchant_cash_amount' => 'integer',
             'position' => 'integer',
+            'archived_at' => 'datetime',
         ];
     }
 
@@ -77,6 +80,27 @@ class ProductVariant extends Model
     public function stocks(): HasMany
     {
         return $this->hasMany(BranchStock::class);
+    }
+
+    /**
+     * @return HasMany<OrderItem, $this>
+     */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * @return HasMany<OrderItemComponent, $this>
+     */
+    public function orderItemComponents(): HasMany
+    {
+        return $this->hasMany(OrderItemComponent::class);
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
     }
 
     public function merchantInstallmentPrice(): ?Lyd

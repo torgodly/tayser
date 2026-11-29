@@ -11,15 +11,17 @@ use App\Data\Catalog\StockReservationLine;
 use App\Models\Branch;
 use App\Models\BranchStock;
 use App\Models\OrderItem;
+use App\Models\ProductVariant;
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Order lines' stock through the Catalog's reserve (all lines at once, ReserveStockItems), release
- * and commit by reference
- * (`order_item:{public_id}@{branch id}`). Rows are always touched in ascending branch-stock id,
- * across every order of a checkout, as the last step of the Orders lock order (checkout or sale
- * session, the customer, the order rows, then stock rows by id), so two orders sharing products
- * never deadlock.
+ * and commit by reference (`order_item:{public_id}@{branch id}`). A bundle line moves one piece of
+ * each of its items per bundle under the line's reference (each item is its own stock row). Rows
+ * are always touched in ascending branch-stock id, across every order of a checkout, as the last
+ * step of the Orders lock order (checkout or sale session, the customer, the order rows, then stock
+ * rows by id), so two orders sharing products never deadlock.
  */
 final class OrderStock
 {
@@ -28,12 +30,15 @@ final class OrderStock
      */
     public static function reserve(iterable $items): void
     {
-        $items = (new OrderItem)->newCollection(collect($items)->values()->all());
-        $items->loadMissing(['variant', 'order.branch']);
+        $lines = [];
 
-        ReserveStockItems::run(array_values(array_map(fn (OrderItem $item): StockReservationLine => new StockReservationLine(
-            $item->variant, $item->order->branch, $item->quantity, $item->stockReference($item->order->branch_id),
-        ), $items->all())));
+        foreach (self::loaded($items) as $item) {
+            foreach ($item->stockUnits() as $unit) {
+                $lines[] = new StockReservationLine($unit['variant'], $item->order->branch, $unit['quantity'], $item->stockReference($item->order->branch_id));
+            }
+        }
+
+        ReserveStockItems::run($lines);
     }
 
     /**
@@ -46,7 +51,7 @@ final class OrderStock
     public static function lockAcross(iterable $items, array $branches): void
     {
         BranchStock::query()
-            ->whereIn('product_variant_id', collect($items)->pluck('product_variant_id'))
+            ->whereIn('product_variant_id', self::variantIds(self::loaded($items)))
             ->whereIn('branch_id', array_map(fn (Branch $branch): int => $branch->id, $branches))
             ->orderBy('id')->lockForUpdate()->pluck('id');
     }
@@ -56,7 +61,7 @@ final class OrderStock
      */
     public static function release(iterable $items): void
     {
-        self::each($items, fn (OrderItem $item, Branch $branch) => ReleaseStock::run($item->variant, $branch, $item->quantity, $item->stockReference($branch->id)));
+        self::each($items, fn (OrderItem $item, ProductVariant $variant, int $quantity, Branch $branch) => ReleaseStock::run($variant, $branch, $quantity, $item->stockReference($branch->id)));
     }
 
     /**
@@ -64,38 +69,61 @@ final class OrderStock
      */
     public static function commit(iterable $items): void
     {
-        self::each($items, fn (OrderItem $item, Branch $branch) => CommitStock::run($item->variant, $branch, $item->quantity, $item->stockReference($branch->id)));
+        self::each($items, fn (OrderItem $item, ProductVariant $variant, int $quantity, Branch $branch) => CommitStock::run($variant, $branch, $quantity, $item->stockReference($branch->id)));
     }
 
     /**
-     * Whether every line can still be handed over from its branch: its stock row is on sale.
+     * Whether every line can still be handed over from its branch: each of its stock rows is on sale.
      *
      * @param  iterable<OrderItem>  $items
      */
     public static function allAvailable(iterable $items, Branch $branch): bool
     {
-        $items = collect($items);
+        $needed = self::variantIds(self::loaded($items));
         $available = BranchStock::query()->whereBelongsTo($branch)->where('is_available', true)
-            ->whereIn('product_variant_id', $items->pluck('product_variant_id'))->pluck('product_variant_id');
+            ->whereIn('product_variant_id', $needed)->pluck('product_variant_id');
 
-        return $items->every(fn (OrderItem $item): bool => $available->contains($item->product_variant_id));
+        return array_diff($needed, $available->all()) === [];
     }
 
     /**
      * @param  iterable<OrderItem>  $items
-     * @param  Closure(OrderItem, Branch): mixed  $move
+     * @return Collection<int, OrderItem>
+     */
+    private static function loaded(iterable $items): Collection
+    {
+        $items = (new OrderItem)->newCollection(collect($items)->values()->all());
+
+        return $items->loadMissing(['variant', 'components.variant', 'order.branch']);
+    }
+
+    /**
+     * @param  Collection<int, OrderItem>  $items
+     * @return list<int>
+     */
+    private static function variantIds(Collection $items): array
+    {
+        return array_values(array_unique($items->flatMap(fn (OrderItem $item): array => array_map(fn (array $unit): int => $unit['variant']->id, $item->stockUnits()))->all()));
+    }
+
+    /**
+     * Runs `$move` for every stock unit of the lines, in ascending branch-stock id.
+     *
+     * @param  iterable<OrderItem>  $items
+     * @param  Closure(OrderItem, ProductVariant, int, Branch): mixed  $move
      */
     private static function each(iterable $items, Closure $move): void
     {
-        $items = (new OrderItem)->newCollection(collect($items)->values()->all());
-        $items->loadMissing(['variant', 'order.branch']);
+        $items = self::loaded($items);
         $stockIds = BranchStock::query()
-            ->whereIn('product_variant_id', $items->pluck('product_variant_id'))
+            ->whereIn('product_variant_id', self::variantIds($items))
             ->whereIn('branch_id', $items->map(fn (OrderItem $item): int => $item->order->branch_id))
             ->get(['id', 'product_variant_id', 'branch_id'])
             ->mapWithKeys(fn (BranchStock $stock): array => ["{$stock->product_variant_id}:{$stock->branch_id}" => $stock->id]);
 
-        $items->sortBy(fn (OrderItem $item): int => (int) ($stockIds["{$item->product_variant_id}:{$item->order->branch_id}"] ?? PHP_INT_MAX))
-            ->each(fn (OrderItem $item) => $move($item, $item->order->branch));
+        $units = $items->flatMap(fn (OrderItem $item): array => array_map(fn (array $unit): array => [$item, $unit['variant'], $unit['quantity']], $item->stockUnits()));
+
+        $units->sortBy(fn (array $unit): int => (int) ($stockIds["{$unit[1]->id}:{$unit[0]->order->branch_id}"] ?? PHP_INT_MAX))
+            ->each(fn (array $unit) => $move($unit[0], $unit[1], $unit[2], $unit[0]->order->branch));
     }
 }

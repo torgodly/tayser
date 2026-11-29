@@ -23,7 +23,7 @@ use LogicException;
 
 /**
  * Applies one valid import row inside its own savepoint: a product of that name in the store is
- * updated (prices, plan months, description) and anything else is created as a draft; the
+ * updated (prices, plan months, description, brand, warranty) and anything else is created as a draft; the
  * branch quantity of its variant is set. A row that breaks an invariant changes nothing. A price
  * change above 30% needs the upload's confirmation, and price changes are audited (QA M7).
  */
@@ -85,14 +85,22 @@ final class ProductImportWriter
     {
         self::guardLargeChange($import, $product, $details);
         $before = $product->only(self::PRICE_FIELDS);
+        [$installment, $cash] = [$product->merchantInstallmentPrice(), $product->merchantCashPrice()];
         $product->fill([
             'merchant_installment_amount' => $details->merchantInstallmentPrice?->dirham(),
             'merchant_cash_amount' => $details->merchantCashPrice?->dirham(),
             'allowed_plan_months' => $details->allowedPlanMonths,
             'description' => $details->description ?? $product->description,
+            'brand' => $details->brand ?? $product->brand,
+            'warranty_months' => $details->warrantyMonths ?? $product->warranty_months,
         ]);
         $product->lastEditedBy()->associate($import->uploadedBy);
         $pricesChanged = $product->isDirty(self::PRICE_FIELDS);
+
+        if ($pricesChanged) {
+            $product->rememberPreviousPrices($installment, $cash);
+        }
+
         $product->forceFill(['last_edited_at' => now()])->save();
 
         if ($pricesChanged) {

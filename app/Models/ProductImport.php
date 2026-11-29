@@ -20,7 +20,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 /**
  * One Excel import of products into a branch (MW-2.3): row totals, new and updated counts, the
  * errors per row and a downloadable errors file. Valid rows are applied; invalid rows change
- * nothing.
+ * nothing. While it runs, `processed_rows` of `total_rows` (counted at upload) shows the progress.
  *
  * @property int $id
  * @property string $public_id
@@ -37,6 +37,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property ProductImportFailure|null $failure_reason
  * @property Carbon|null $finished_at
  * @property bool $confirm_large_price_changes
+ * @property int $processed_rows
+ * @property string $locale
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Merchant $merchant
@@ -73,6 +75,8 @@ class ProductImport extends Model implements HasMedia
         'failure_reason' => null,
         'finished_at' => null,
         'confirm_large_price_changes' => false,
+        'processed_rows' => 0,
+        'locale' => 'ar',
     ];
 
     /**
@@ -91,6 +95,7 @@ class ProductImport extends Model implements HasMedia
             'failure_reason' => ProductImportFailure::class,
             'finished_at' => 'datetime',
             'confirm_large_price_changes' => 'boolean',
+            'processed_rows' => 'integer',
         ];
     }
 

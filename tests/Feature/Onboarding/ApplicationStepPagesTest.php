@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Data\Organizations\CommercialRegisterReading;
+use App\Enums\Organizations\ApplicationStep;
 use App\Enums\Organizations\BankStatus;
 use App\Models\Bank;
 use App\Models\Merchant;
@@ -90,17 +91,33 @@ it('reads the register photo and returns the proposals to confirm', function ():
         ->assertSessionHas('onboarding_reading', ['cr_number' => 'TR-77001', 'legal_name' => Onboarding::LEGAL_NAME]);
 });
 
-it('stops at an expired passport («الجواز منتهي الصلاحية»)', function (): void {
+it('stops at an expired passport («الجواز منتهي الصلاحية») and keeps what was entered as the step draft', function (): void {
     $application = MerchantApplication::factory()->completed()->create(['passport' => null]);
+    $expired = now()->subMonth()->toDateString();
 
     applicantSession($this, $application)
         ->post(route('merchant.application.owner-passport'), [
             'full_name' => 'عبد الرحمن الريادي', 'passport_number' => 'LY1234567', 'nationality' => 'LBY',
-            'birth_date' => '1985-03-01', 'expires_on' => now()->subMonth()->toDateString(),
+            'birth_date' => '1985-03-01', 'expires_on' => $expired,
         ])
         ->assertSessionHas('status', 'passport_expired');
 
-    expect($application->refresh()->passport)->toBeNull();
+    $application->refresh();
+
+    expect($application->passport)->toMatchArray(['full_name' => 'عبد الرحمن الريادي', 'passport_number' => 'LY1234567', 'expires_on' => $expired])
+        ->and($application->isStepComplete(ApplicationStep::OwnerPassport))->toBeFalse()
+        ->and($application->resumeStep())->toBe(ApplicationStep::OwnerPassport)
+        ->and($application->isReadyToSubmit())->toBeFalse();
+
+    applicantSession($this, $application)->get(route('merchant.application.step', 'owner-passport'))
+        ->assertInertia(fn (Assert $page) => $page->where('application.passport.passport_number', 'LY1234567')->where('application.passport_prefill', null));
+});
+
+it('prefills step 3 «الاسم الكامل» from the owner name of step 1', function (): void {
+    $application = MerchantApplication::factory()->completed()->create(['passport' => null, 'owner_name' => 'عبد الرحمن الريادي']);
+
+    applicantSession($this, $application)->get(route('merchant.application.step', 'owner-passport'))
+        ->assertInertia(fn (Assert $page) => $page->where('application.passport', null)->where('application.passport_prefill.full_name', 'عبد الرحمن الريادي'));
 });
 
 it('saves the branch list', function (): void {

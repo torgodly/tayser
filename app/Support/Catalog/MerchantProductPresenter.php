@@ -38,7 +38,9 @@ final class MerchantProductPresenter
             'image' => self::images($product)[0]['url'] ?? null,
             'category' => ['public_id' => $product->category->public_id, 'name' => $product->category->name()],
             'price' => $product->category->installments_allowed ? $product->merchant_installment_amount : $product->merchant_cash_amount,
+            'price_change' => self::priceChange($product),
             'status' => $product->status->getValue(),
+            'hidden_by_store' => $product->isHiddenByMerchant(),
             'visibility' => self::visibility($product, $storeActive, $stocks),
             'installments' => $product->category->is_active && $product->category->installments_allowed,
             'stock' => [
@@ -46,6 +48,24 @@ final class MerchantProductPresenter
                 'reserved' => $stocks->sum('reserved'),
                 'tracked' => $stocks->isNotEmpty(),
             ],
+        ];
+    }
+
+    /**
+     * The last merchant price change (MW-2.0 «تم تحديث السعر» row badge): when, and the price the
+     * row showed before it (installment, or cash in a cash-only category).
+     *
+     * @return array{at: string, previous_price: int|null}|null
+     */
+    public static function priceChange(Product $product): ?array
+    {
+        if ($product->price_changed_at === null) {
+            return null;
+        }
+
+        return [
+            'at' => $product->price_changed_at->toIso8601String(),
+            'previous_price' => $product->category->installments_allowed ? $product->previous_installment_amount : $product->previous_cash_amount,
         ];
     }
 
@@ -65,7 +85,7 @@ final class MerchantProductPresenter
     }
 
     /**
-     * What customers see of the product: a draft or archive, Tayser's hiding, a published product
+     * What customers see of the product: a draft or archive, Tayser's hiding, the store's own hiding, a published product
      * waiting for the store's activation, or one hidden because it sold out everywhere.
      *
      * @param  Collection<int, BranchStock>  $stocks
@@ -76,6 +96,7 @@ final class MerchantProductPresenter
             $product->status->equals(Draft::class) => 'draft',
             $product->status->equals(Archived::class) => 'archived',
             $product->isHiddenByTayser() => 'hidden',
+            $product->isHiddenByMerchant() => 'store_hidden',
             ! $storeActive => 'after_activation',
             $stocks->sum(fn (BranchStock $stock): int => $stock->available()) === 0 => 'auto_hidden',
             default => 'published',
