@@ -1,8 +1,16 @@
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
-import { DialogOverlay, dialogWindow, useModalPopup } from "@/components/ui/dialog"
+import {
+  DialogOverlay,
+  dialogCloseButtonClasses,
+  dialogWindow,
+  useModalPopup,
+} from "@/components/ui/dialog"
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -22,8 +30,9 @@ function AlertDialogContent({
   className,
   children,
   initialFocus,
+  showCloseButton = true,
   ...props
-}: AlertDialogPrimitive.Popup.Props) {
+}: AlertDialogPrimitive.Popup.Props & { showCloseButton?: boolean }) {
   const popupRef = React.useRef<HTMLElement | null>(null)
   const markModal = useModalPopup(true)
 
@@ -47,8 +56,24 @@ function AlertDialogContent({
         {...props}
       >
         {children}
+        {showCloseButton && <AlertDialogCloseButton />}
       </AlertDialogPrimitive.Popup>
     </AlertDialogPrimitive.Portal>
+  )
+}
+
+/** The header close (319:265): 20 px cancel-01 at the inline end; Escape and the safe action close it too. */
+function AlertDialogCloseButton() {
+  const { t } = useTranslation("ui")
+
+  return (
+    <AlertDialogPrimitive.Close
+      data-slot="alert-dialog-close-button"
+      aria-label={t("close")}
+      className={dialogCloseButtonClasses}
+    >
+      <Icon icon={Cancel01Icon} />
+    </AlertDialogPrimitive.Close>
   )
 }
 

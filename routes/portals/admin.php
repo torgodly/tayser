@@ -10,6 +10,7 @@ use App\Actions\Governance\ProposeDunningDurations;
 use App\Actions\Identity\KeepSessionAlive;
 use App\Actions\Identity\ShowDashboard;
 use App\Enums\Identity\Portal;
+use App\Support\Navigation\PlaceholderRoutes;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,9 +24,12 @@ $portal = Portal::Admin;
 Route::prefix('admin')->name('admin.')->middleware('portal.context:admin')->group(function () use ($portal): void {
     require __DIR__.'/auth.php';
 
-    Route::middleware(['auth', 'auth.session', 'portal:admin', 'portal.idle'])->group(function (): void {
+    Route::middleware(['auth', 'auth.session', 'portal:admin', 'portal.idle'])->group(function () use ($portal): void {
         Route::get('/', ShowDashboard::class)->name('dashboard');
         Route::post('session/keep-alive', KeepSessionAlive::class)->middleware('throttle:keep-alive')->name('session.keep-alive');
+
+        // Nav pages not built yet: the registry in App\Support\Navigation\AdminNavigation.
+        PlaceholderRoutes::register($portal);
 
         Route::middleware('throttle:governance')->group(function (): void {
             Route::post('approvals/cash-switch', ProposeCashSwitchChange::class)->name('approvals.cash-switch.store');

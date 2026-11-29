@@ -5,7 +5,9 @@
         "theme": "Theme",
         "light": "Light",
         "dark": "Dark",
-        "direction": "Direction"
+        "direction": "Direction",
+        "portal": "Portal",
+        "width": "Width"
     },
     "sections": {
         "buttons": "Buttons",
@@ -45,7 +47,17 @@
         "stat_cards": "Stat cards",
         "upload": "File upload",
         "calendar": "Calendar",
-        "date_picker": "Date range field"
+        "date_picker": "Date range field",
+        "shells": "Portal shells",
+        "page_header": "Page header",
+        "list": "Filter bar and table",
+        "status_domains": "Statuses of every domain",
+        "steps": "Steps and timeline",
+        "decisions": "Details and decisions",
+        "installments": "Installment composites",
+        "messages": "Chat and notifications",
+        "charts": "Charts",
+        "otp_block": "OTP, documents and empty states"
     },
     "states": {
         "default": "Default",
@@ -58,7 +70,9 @@
         "selected": "Selected",
         "interactive": "Interactive",
         "uploading": "Uploading",
-        "done": "Done"
+        "done": "Done",
+        "rows": "Rows",
+        "empty": "Empty"
     },
     "sample": {
         "continue": "Continue",
@@ -232,12 +246,50 @@
         "file_name": "id-front.jpg",
         "file_done": "2.1 MB · Uploaded",
         "file_error": "Upload failed. Try again.",
-        "date_placeholder": "Choose a period"
+        "date_placeholder": "Choose a period",
+        "shell_date": "Wednesday 22 October",
+        "month_report": "Monthly report",
+        "chart_title": "Installment sales · last 12 months",
+        "split_title": "Matching results · November",
+        "header_title": "Dashboard",
+        "header_sub": "Jumhouria Bank · Tripoli branch · updated 3:10 PM",
+        "export": "Export",
+        "notify": "Alerts",
+        "header_order_sub": "Salem Al-Warfalli · LG washer 9 kg",
+        "crumb_orders": "Orders",
+        "overview": "Overview",
+        "period": "October 2026",
+        "open": "Open",
+        "filter_branch": "Branch",
+        "filter_method": "Pickup",
+        "filter_gurji": "Gurji",
+        "filter_dahra": "Dahra",
+        "filter_pickup": "At the branch",
+        "filter_delivery": "Delivery",
+        "all": "All",
+        "search_orders": "Search by order number or customer name…",
+        "list_summary": "5 orders",
+        "orders_noun": "orders",
+        "open_details": "Open order details",
+        "accept": "Accept order",
+        "request_docs": "Request documents",
+        "reject": "Reject",
+        "order_data": "Order details",
+        "history": "Order history",
+        "confirm_open": "Confirm acceptance",
+        "reject_open": "Reject with a reason",
+        "review": "Review the proposal",
+        "open_notifications": "Open notifications"
     },
     "sides": {
         "top": "Top",
         "bottom": "Bottom",
         "left": "Left",
         "right": "Right"
+    },
+    "portals": {
+        "merchant": "Merchant",
+        "bank": "Bank",
+        "admin": "Tayser"
     }
 }

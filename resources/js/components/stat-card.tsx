@@ -28,7 +28,7 @@ type StatCardProps = VariantProps<typeof deltaVariants> & {
 
 /**
  * The Figma KPI Card · Shell: label, sub, a Number/LG value with muted decimals, a tone delta row and an optional sparkline
- * at the bottom inline end. It is at least 152 px tall and grows with long text; the label clamps to two lines and the
+ * at the bottom inline end. It is fixed at 152 px like 470:342; the label clamps to two lines and the
  * value and delta rows keep clear of the sparkline.
  */
 export function StatCard({
@@ -46,7 +46,7 @@ export function StatCard({
         <article
             data-slot="stat-card"
             className={cn(
-                'relative flex min-h-38 flex-col gap-1.5 overflow-hidden rounded-xl border border-shell-card-border bg-shell-card p-4.5',
+                'relative flex h-38 flex-col gap-1.5 overflow-hidden rounded-xl border border-shell-card-border bg-shell-card p-4.5 *:shrink-0',
                 className,
             )}
         >

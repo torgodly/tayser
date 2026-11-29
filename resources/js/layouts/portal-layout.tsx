@@ -1,67 +1,52 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
-import type { RouteFormDefinition } from '@/wayfinder';
+import { PageHeaderExtrasContext } from '@/components/page-header';
 import { useIdleSignOut } from '@/hooks/use-idle-sign-out';
+import { AppShell } from '@/layouts/shell/app-shell';
+import type { PortalKey } from '@/types';
 
 type PortalLayoutProps = {
-    title: string;
-    logout: RouteFormDefinition<'post'>;
+    portal: PortalKey;
+    homeUrl: string;
+    logoutUrl: string;
     keepAliveUrl: string;
+    /** Header actions every page of the portal shows (merchant: needs action and handover). */
+    extras?: ReactNode;
     children: ReactNode;
 };
 
-/** The signed-in shell of a portal (Phase 2 replaces it with the Figma shell) with the idle timeout. */
+/**
+ * The signed-in shell of a portal, persistent across visits: the AppShell built from the shared `shell` props (server
+ * navigation, context) and the deferred `shell_counts`, plus the idle sign-out timer.
+ */
 export function PortalLayout({
-    title,
-    logout,
+    portal,
+    homeUrl,
+    logoutUrl,
     keepAliveUrl,
+    extras = null,
     children,
 }: PortalLayoutProps) {
-    const { t } = useTranslation('auth');
-    const { auth, portal } = usePage().props;
-    useIdleSignOut(portal?.idle_timeout_minutes ?? null, keepAliveUrl);
+    const { auth, shell, shell_counts: counts, portal: info } = usePage().props;
+    useIdleSignOut(info?.idle_timeout_minutes ?? null, keepAliveUrl);
+
+    if (shell === null || auth.user === null) {
+        return children;
+    }
 
     return (
-        <>
-            <Head title={title} />
-            <div className="flex min-h-screen flex-col bg-background text-foreground">
-                <header className="flex items-center justify-between gap-4 border-b p-4">
-                    <div className="flex flex-col">
-                        {portal !== null && (
-                            <span className="text-sm text-muted-foreground">
-                                {t(`portals.${portal.key}`)}
-                            </span>
-                        )}
-                        <span className="font-medium">
-                            {auth.user?.organization}
-                        </span>
-                    </div>
-                    <Form {...logout}>
-                        {({ processing }) => (
-                            <Button
-                                type="submit"
-                                variant="outline"
-                                disabled={processing}
-                            >
-                                {t('dashboard.logout')}
-                            </Button>
-                        )}
-                    </Form>
-                </header>
-                <main className="flex flex-1 flex-col gap-4 p-4">
-                    {children}
-                </main>
-                {portal !== null && (
-                    <footer className="p-4 text-xs text-muted-foreground">
-                        {t('idle.notice', {
-                            minutes: portal.idle_timeout_minutes,
-                        })}
-                    </footer>
-                )}
-            </div>
-        </>
+        <AppShell
+            portal={portal}
+            shell={shell}
+            counts={counts ?? null}
+            user={auth.user}
+            homeUrl={homeUrl}
+            logoutUrl={logoutUrl}
+        >
+            <PageHeaderExtrasContext value={extras}>
+                {children}
+            </PageHeaderExtrasContext>
+        </AppShell>
     );
 }

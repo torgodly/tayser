@@ -74,7 +74,64 @@ Status: **verified** = rendered at `/dev/kit` (Playwright, DPR 1, Arabic RTL, li
 
 Edited registry primitives (re-apply after re-adding one): button, dialog, dropdown-menu, empty, field, input, label, separator, skeleton, sonner, spinner, tooltip. `alert-dialog` reuses the dialog window classes. Added from the base registry source (the shadcn registry host is blocked here, so the `bases/base` sources were taken from the shadcn repository and restyled): alert, avatar, badge, breadcrumb, calendar, card, checkbox, input-group, input-otp, kbd, pagination, popover, progress, radio-group, select, sheet, switch, table, tabs, textarea, toggle-group (as `segmented-control`), toggle (as `tag`). Kit-only: `icon`, `menu-styles`.
 
-Deferred to their screens (built when a screen needs them): Steps, Step Rail, Check Row, Notification Card, Coachmark, Tag · Styled, Filter Pill · Shell, Chip · Shell, Radio Card, charts, chat, installment composites, shell parts (next step).
+Deferred to their screens (built when a screen needs them): Check Row, Coachmark, Tag · Styled, Filter Pill · Shell (the KPI filter tabs of list pages), Radio Card, Capacity Meter, Request Card, Product Card, Gauge, Funnel, Libya Map, Split Bar, Segment Row.
+
+## App shell (Phase 2b)
+
+The three portals use **Sidebar · Tree** (2174:2906, Global DS; Changelog v2.1: the current group opens and shows the active page) inside the **Web · App Shell** frame (566:1935). Code: `resources/js/layouts/shell/*` (AppShell, ShellSidebar, ShellRail, ShellTreePanel, ShellTreeItem, ShellTopBar, ShellSearch, ShellNotifications, ShellUserMenu/Row), persistent per-portal layouts `layouts/{merchant,bank,admin}-layout.tsx` over `layouts/portal-layout.tsx`. Pages render `PanelPage` (Panel Header + content) inside the panel. Breakpoints are container queries on the shell (`@container/shell`), so `/dev/kit` shows every width in a frame.
+
+| Width     | Figma                                                                                                                                                               | Code (measured at DPR 2, Playwright, merchant/bank/admin, Arabic RTL, light and dark)                                                                                                                 | Status       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| ≥ 1280    | Sidebar · Tree 296 (rail 64 + tree 232) flush at the inline start; panel inset 16 (top, bottom, inline end), radius 20, 1 px Shell/Card-Border, Shell/Shadow 0 4 16 | aside 296, rail 64 (x 1376 at 1440, px12 py16 gap8, Border/Subtle on the inline end), tree 232 (px12 py16 gap4); panel x16 y16 1128 × 992 at 1440, radius 20, border #dddfe1, shadow 0 4 16 #0f171a14 | verified     |
+| 1024–1279 | Rail only (App Shell 1024)                                                                                                                                          | rail 64; panel x16 y16 944 × 992 at 1024; a rail button opens that group's tree as a drawer beside the rail                                                                                           | deviation S1 |
+| < 1024    | Top Bar · Shell 64 (px16 py12 gap6, Card-Border below), drawer from the inline start; panel x16 y72                                                                 | top bar 768 × 64, menu 40 (Shell/Field, radius 12) at 16 from the edge; panel x16 y72 736 × 936 at 768                                                                                                | verified     |
+
+Parts verified against Figma: Rail Item 2173:1063 (40, radius 12, Icon/Secondary, hover Nav/Item-Hover-Bg, active Background/Brand + white icon, 8 px Brand dot with a 2 px Surface ring for new items); the 40 px «ت» mark (radius 12, Heading/SM on Brand); Tree Nav Item 2173:1050 (208 × 40, px10, gap8, radius 10, Body/MD/Medium; active Nav/Item-Active-Bg #f1faf6 + Body/MD/Bold #137144 + Icon/Brand; count pill Background/Muted radius 8 px7 Body/XS/Bold); tree header (Heading/SM title over Body/XS/Medium portal name, 28 px brand "+", radius 8); context card (Shell/Card, radius 12, org mark 28 Brand-Subtle, Body/SM/Bold + Body/XS/Medium, unfold-more 14); search field (Shell/Field, h36, radius 10, Body/SM placeholder, ⌘K kbd radius 6); group labels (Body/SM/Medium Text/Tertiary, pt12 pb4 ps10); shortcuts (h32, 8 px tone dots); «إنشاء جديد» (h40, radius 10, dashed Border/Strong, N kbd); user row (Border/Subtle top, pt10, avatar 32, Body/SM/Bold + Body/XS/Medium, logout-03 18); Panel Header · Shell 470:279 (84 high, px24, 48 px icon box radius 12, Heading/MD title, Body/MD/Regular Text/Tertiary line, count badge sm); content pt22 pb24 px24 with 18 between blocks; Top Bar · Shell 516:35774; Overlay Header · Shell 483:90 (DetailSheet header); Page Title · Shell 470:322; the ambient brand glow (700 × 420 at −140/−260, blurred).
+
+Keyboard and landmarks (Playwright at 1440/1024/768): the first Tab stop is «تخطَّ إلى المحتوى», which moves focus to `main#main-content`; landmarks are one `main`, the `aside` sidebar with `nav` «أقسام البوابة» (rail) and the labelled «الصفحات» / «اختصارات» navs, and the top bar `header` below 1024; the current page has `aria-current="page"` and its rail section `aria-current="location"`; the drawer (768) and the rail flyout (1024) move focus inside on open and return it to their trigger on Escape; ⌘K / Ctrl+K opens the page search (a combobox: ↑/↓ move, Enter opens; vertical, so it is the same in RTL and LTR).
+
+Shared props (HandleInertiaRequests): `shell` = `{ navigation: { groups[{ key, bottom, items[{ key, href, current }] }], current{ group, item }, shortcuts[{ key, tone, href }] }, context: { organization, branch } }` for a signed-in member of the current portal only (null elsewhere), built by `BuildNavigation` from the portal registry and filtered by permission; `shell_counts` = `{ notifications, needs_action, items{ key: n } }`, deferred (group `shell`) and reused for 60 s across visits (`CountShellBadges`, scoped to the organization and branch). Labels and icons live on the client (`lang/frontend/*/shell.json`, `layouts/shell/shell-icons.ts`). The placeholder route registry is one class per portal: `app/Support/Navigation/{Merchant,Bank,Admin}Navigation.php` (`NavItem::placeholder()` registers `GET path` → `ShowPlaceholderPage` → `{portal}/placeholder` with a «قريباً» empty state; replace it with `NavItem::page()` when the screen ships).
+
+### Shell deviations and open questions
+
+- **S1 · Rail width at 1024:** the App Shell 1024 frame draws the older Sidebar · Ultimate rail (72 wide, every page as an icon); the portals' Sidebar · Tree rail is 64 and lists sections, so 1024–1279 shows that rail and opens the section's tree as a drawer. Panel 944 instead of 936. Designer to confirm.
+- **S2 · Below 1024:** Figma has frames at 768 only; 769–1023 uses the 768 layout (top bar + drawer).
+- **S3 · Tree page icons:** Figma reuses the home group's icons (home-01, add-circle, bubble-chat) as placeholders in the other groups' trees; the kit picks matching Hugeicons (`shell-icons.ts`). Rail icons follow Figma per portal.
+- **S4 · Global header actions:** merchant-web.md §2 lists «تحتاج إجراء · N» and «سلّم برمز الاستلام» on every page, but the V2 screens do not draw them. They render as a Tinted md link (to the task list) and a Primary md link (to التسليم) at the end of every Panel Header; bank and admin get the counter only (to «مهامي» / «المهام»).
+- **S5 · Context card, «+» and «إنشاء جديد»:** the branch/org switcher and quick create have no flows yet; the card is static and the create buttons say the feature is coming. The org mark uses the organization's first letter (Figma shows «ف» for the branch on merchant, «ج» for مصرف الجمهورية).
+- **S6 · Notifications:** the bell shows the unread dot from `shell_counts`; the day-grouped feed (MW-1.3, B-1.3, A-1.3) needs per-notice copy and arrives with those screens, so the popover shows the empty state until then.
+- **S7 · Logo:** Logo/Horizontal/Color (15:6) could not be downloaded as SVG (asset host blocked); it is two alpha masks from the Figma render, coloured with Text/Primary and Icon/Brand so it follows dark mode. Replace with the SVG when available.
+- **S8 · Dark shell:** Component/Shell/Bg, Field, Frame-Stroke and Ambient have no dark values (DS-G9); the kit uses Ink/950, Ink/900, Ink/700 and Green/500 at 8 % until the designer confirms.
+
+## Composites (Phase 2b)
+
+Shared, prop-driven, no domain fetching; all on `/dev/kit` in light/dark and RTL/LTR with demo-seed data. Measured at DPR 2 with computed styles.
+
+| Figma                                                                 | Code                                                                                          | Status                                                                                                                |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Panel Header · Shell 470:279, Page Title · Shell 470:322, Breadcrumbs | `PageHeader` (+ `PageHeaderExtrasContext`), `PageTitle`, `PanelPage`                          | verified (84 high, 48 icon r12, Heading/MD; Page Title 44, Heading/XL, Chip · Shell r7)                               |
+| Data Table/Toolbar 2110:646, Filter Chip 2108:395                     | `FilterBar`, `FilterChip`, `useUrlQuery`                                                      | verified (search row py20 px24 Body/LG; chips h32 r8 px10 gap6); date range uses `DateRangePicker` at h32             |
+| KPI Card · Shell row (MW-1.0 KPIs)                                    | `StatCardRow`                                                                                 | verified (4 × 257.5, gap 16 at 1440; 2 columns below a 1040 content width)                                            |
+| Status Badge 2112:141                                                 | `StatusBadge domain=… status=…`, `status-tones.ts` (all 31 `*_status` enums)                  | verified; labels come from the server enums (`statuses` namespace)                                                    |
+| Data Table 2108:381                                                   | `DataTable` `loading` / `empty`, `AmountCell`, `NumberCell`, `RowActions`, `ServerPagination` | verified                                                                                                              |
+| Steps 317:188, Step Item / Step Rail · Shell 483:52 / 483:145         | `Stepper`, `StepRail`                                                                         | verified (dot 28, connector 2; item 248 × 64, px12 py10 r12)                                                          |
+| Timeline Step 334:280                                                 | `Timeline`                                                                                    | verified (rail 14, Brand dot/line, 2 px rings)                                                                        |
+| Drawer 319:347 + Overlay Header 483:90, Detail Row 2113:172           | `DetailSheet`, `DetailSection`, `DetailRow`                                                   | verified                                                                                                              |
+| Dialog 319:346                                                        | `ConfirmDialog` (brand / danger, optional required reason)                                    | verified                                                                                                              |
+| — (no component, DS-G14)                                              | `ApprovalBanner` on Banner Warning 315:130                                                    | composed                                                                                                              |
+| —                                                                     | `SensitiveValue` (reason dialog, 5:00 countdown, re-mask)                                     | kit (ADR 0003)                                                                                                        |
+| Kit · Installments 334:136                                            | `InstallmentRow`, `PricePair`, `InstallmentPlanCard`, `MoneyText`                             | verified (row 358 × 81, px16 py14; tiles p16 r16, BNPL 2 px Brand); deviation C1                                      |
+| Chat 557:63453                                                        | `ChatBubble`, `ConversationRow`                                                               | verified (bubble pt10 pb8 px14 r16 with a 4 px tail at the inline end; row p12 r14)                                   |
+| Notification Card 2184:740                                            | `NotificationCard` (Card / Toast × 5 types), `NotificationsPopover`                           | verified (360 × 80, p14, r14 / r40) ; deviation C2                                                                    |
+| Charts 557:63454                                                      | `BarChart`, `AreaChart` (area / line), `DonutChart` on recharts, lazy                         | verified (bars 14, radius 7/2, glow 6, Highlight in Text/Primary, dashed Chart/Grid, Body/XS axis, RTL axis reversed) |
+| OTP Input 306:198 / 306:168                                           | `OtpBlock`                                                                                    | verified (centred column)                                                                                             |
+| File Item 327:139                                                     | `FileList`                                                                                    | verified                                                                                                              |
+| Empty State 317:253                                                   | `EmptyStatePreset` (10 presets)                                                               | verified                                                                                                              |
+
+- **C1 · Price Pair height:** with the stand-in font the BNPL line "12 شهر · الإجمالي 4,500.00 د.ل" wraps at 176 px, so the tiles are 126 high instead of 108 (deviation 1).
+- **C2 · Toast-style Notification Card shadow:** Figma uses a raw 0 8 12 rgba(0,0,0,.12); the kit uses Shadow/MD (token).
+- **C3 · Donut:** Figma's Charts page has Ring and Split Bar but no multi-slice donut; slices use Chart/Highlight, the intent solids and Chart/Muted until a categorical palette exists (DS-G4).
+- **C4 · Neutral statuses:** end states that are neither good nor bad (cancelled, archived, hidden, withdrawn, closed, registered, cart) use a `neutral` tone (Background/Muted, no icon) per the usage rule "other neutral = Tag Soft Neutral"; only `draft` uses the Draft badge.
 
 ### Deviations (deliberate)
 
@@ -83,7 +140,7 @@ Deferred to their screens (built when a screen needs them): Steps, Step Rail, Ch
 3. **Banner height:** the Figma variants are 120 px tall because their "Spacer" layers have a fixed height of 100; the kit uses the layout values (py 10 → 42 px). Designer to confirm (DS-G11).
 4. **Segmented Control:** inactive segments are 30 px (md) / 38 px (lg) in Figma while the active one fills the 34 px track; all segments fill the track.
 5. **Empty State action:** Figma draws a local 38 px button (px 14, py 8); the kit uses the Button md (36 px) for consistency.
-6. **Data Table density:** resolved 2026-11-29. The kit DataTable now uses the canonical Global DS sizes (h52 headers, h64 cells); the plain Table keeps 320:212 (h44 / h60).
+6. **Data Table density:** resolved 2026-11-29. The kit DataTable now follows the Global DS set fully (2108:381 / 2108:412): h52 header on Background/Surface, 14/22 Medium Text/Secondary labels, 16 px sort icons with gap 8, 1 px Border/Subtle column dividers, h64 cells and a 56 px checkbox column (2108:426, 2110:619); the plain Table keeps 320:212 (h44 / h60).
 7. **KPI sparkline:** drawn from data (line + Chart/*-Area → *-Fade gradient) because the Figma vector assets can't be downloaded here (figma.com asset host blocked); shape follows the data, not the sample path.
 8. **Status dot (Avatar):** the dot's exact SVG could not be downloaded; it is a Background/Success dot with a 1.5 px Surface ring (inset ring), 9 px at md and 8–14 px elsewhere like the Figma layers. It is announced as "متصل".
 9. **Avatar xs text (10/14) and merchant md radius (10):** off-scale values in Figma, kept literally as arbitrary values; designer to move them onto the scale (DS-G12).
@@ -95,6 +152,19 @@ Deferred to their screens (built when a screen needs them): Steps, Step Rail, Ch
 15. **Dialog Destructive spacer:** 319:273 has a 100 px "Spacer" layer (an artefact like deviation 3); the kit keeps the footer 16 px under the text. Designer to confirm.
 
 Matched to Figma on 2026-11-29 (no longer deviations): the Button press `scale-98` was removed (Pressed frames do not scale), and the Empty State action no longer adds Shadow/XS.
+
+Visual QA re-check fixes (2026-11-29, measured at DPR 2 on `/dev/kit`):
+
+| Item                               | Figma                                                                              | Now                                                                                                                                                           |
+| ---------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OTP centring (row 19)              | 306:168 centres the digits and the caption                                         | slot group and caption centres are 0 px from the column centre; slots may shrink (`min-w-0`), so the 6-digit lg field fits a 375 px viewport (32 px to spare) |
+| Checkbox checked + hover (row 22)  | 308:12: Brand-Hover fill, no stroke                                                | the hover brand ring applies only while unchecked; checked hover has a transparent ring                                                                       |
+| AlertDialog close (N1)             | 319:265: cancel-01 20 px at the header's inline end                                | `AlertDialogContent` renders the close (24 px hit area) by default; initial focus stays on «تراجع»                                                            |
+| Action toast layout (N2)           | 315:88: one line, h46, 420 wide                                                    | the close sits 4 px after the action (`-ms-2`), so the neutral, success and danger samples are 420 × 46; longer copy still wraps                              |
+| Pagination Previous on page 1 (N3) | the list screens (e.g. MW-3.0 4147:60894) draw the unavailable step fully disabled | `aria-disabled` uses the whole Outline-Disabled recipe: Background/Disabled, transparent border, Text/Disabled, Icon/Disabled, no shadow                      |
+| KPI card (N4)                      | 470:342: fixed 152                                                                 | `h-38` (152), children do not shrink                                                                                                                          |
+| DataTable (N5)                     | 2108:381 / 2108:412                                                                | see deviation 6                                                                                                                                               |
+| Text Area (nit)                    | no resize grip                                                                     | `resize-none`                                                                                                                                                 |
 
 ## Icons and assets
 
@@ -108,17 +178,19 @@ Matched to Figma on 2026-11-29 (no longer deviations): the Button press `scale-9
 
 ## Decisions
 
-| Date       | ID    | Decision                                                                                                                                              | Approved by                     | Change                          |
-| ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------- |
-| 2026-11-29 | DS-01 | Implement Text/Primary and Icon/Primary with the bound value Ink/700 (#3E4D54), not the documented Ink/900                                            | kit default, confirm (G1)       | `--foreground`, `--icon`        |
-| 2026-11-29 | DS-02 | Text on solid Warning = Text/Primary (as Badge Solid Warning binds it)                                                                                | from Figma bindings (closes G7) | `--warning-foreground`          |
-| 2026-11-29 | DS-03 | Icon Button Primary disabled uses Background/Disabled + Icon/Disabled (as bound), unlike the text Button's Primary-Disabled tokens                    | from Figma bindings             | Button compound variant         |
-| 2026-11-29 | DS-04 | Select errors show text only (no alert-circle), Input errors keep the icon, as drawn                                                                  | from Figma                      | `FieldError icon`               |
-| 2026-11-29 | DS-05 | Numeric DataTable columns sort largest first on the first click (TanStack default)                                                                    | kit default, confirm            | —                               |
-| 2026-11-29 | DS-06 | Keep the exact Figma colours; WCAG contrast shortfalls go to the designer (list below), no token changes                                              | owner                           | —                               |
-| 2026-11-29 | DS-07 | Alerts and Banners are polite (`status` / no role); only `Alert urgent` is `role="alert"`; a Field error is announced only when it appears after load | kit default, confirm            | `Alert`, `Banner`, `FieldError` |
-| 2026-11-29 | DS-08 | Destructive confirmations use `AlertDialog` with initial focus on the safe action                                                                     | kit default (APG)               | `alert-dialog`                  |
-| 2026-11-29 | DS-09 | Amounts sit at the inline end in tables (320:273, 2108:381)                                                                                           | from Figma, confirm             | Table, DataTable `meta`         |
+| Date       | ID    | Decision                                                                                                                                                     | Approved by                     | Change                          |
+| ---------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- | ------------------------------- |
+| 2026-11-29 | DS-01 | Implement Text/Primary and Icon/Primary with the bound value Ink/700 (#3E4D54), not the documented Ink/900                                                   | kit default, confirm (G1)       | `--foreground`, `--icon`        |
+| 2026-11-29 | DS-02 | Text on solid Warning = Text/Primary (as Badge Solid Warning binds it)                                                                                       | from Figma bindings (closes G7) | `--warning-foreground`          |
+| 2026-11-29 | DS-03 | Icon Button Primary disabled uses Background/Disabled + Icon/Disabled (as bound), unlike the text Button's Primary-Disabled tokens                           | from Figma bindings             | Button compound variant         |
+| 2026-11-29 | DS-04 | Select errors show text only (no alert-circle), Input errors keep the icon, as drawn                                                                         | from Figma                      | `FieldError icon`               |
+| 2026-11-29 | DS-05 | Numeric DataTable columns sort largest first on the first click (TanStack default)                                                                           | kit default, confirm            | —                               |
+| 2026-11-29 | DS-06 | Keep the exact Figma colours; WCAG contrast shortfalls go to the designer (list below), no token changes                                                     | owner                           | —                               |
+| 2026-11-29 | DS-07 | Alerts and Banners are polite (`status` / no role); only `Alert urgent` is `role="alert"`; a Field error is announced only when it appears after load        | kit default, confirm            | `Alert`, `Banner`, `FieldError` |
+| 2026-11-29 | DS-08 | Destructive confirmations use `AlertDialog` with initial focus on the safe action                                                                            | kit default (APG)               | `alert-dialog`                  |
+| 2026-11-29 | DS-09 | Amounts sit at the inline end in tables (320:273, 2108:381)                                                                                                  | from Figma, confirm             | Table, DataTable `meta`         |
+| 2026-11-29 | DS-10 | Portals use Sidebar · Tree (rail + tree, 296) over the App Shell pattern's Sidebar · Ultimate; the current group opens with the active page (Changelog v2.1) | from Figma (portal screens)     | `layouts/shell`                 |
+| 2026-11-29 | DS-11 | Pagination steps that cannot move use the full Outline-Disabled look, as the list screens draw it                                                            | from Figma (4147:60894)         | `PaginationStep`                |
 
 ## Known accessibility gaps (owner decision: exact Figma colours)
 
@@ -143,15 +215,16 @@ The UX QA (2026-11-29) measured these WCAG 2.2 AA contrast shortfalls. The colou
 
 ## Gaps (blocked on design)
 
-| ID     | Kit piece        | Question                                                                                                 | Asked      |
-| ------ | ---------------- | -------------------------------------------------------------------------------------------------------- | ---------- |
-| DS-G1  | Text/Primary     | Bound to Ink/700 but documented as Ink/900; which is intended?                                           | 2026-11-29 |
-| DS-G2  | Font             | Thmanyah Sans files and license                                                                          | 2026-11-29 |
-| DS-G4  | Charts           | Only Highlight and Muted chart colors exist; multi-series charts need a categorical palette              | 2026-11-29 |
-| DS-G6  | Dark mode        | Do the web portals ship a theme switch?                                                                  | 2026-11-29 |
-| DS-G9  | Shell tokens     | Dark values for Component/Shell/Bg, Field, Frame-Stroke, Ambient are not in the file                     | 2026-11-29 |
-| DS-G10 | Menu Type=Search | Searchable menu needs a Combobox; built with the first screen that filters a long list                   | 2026-11-29 |
-| DS-G11 | Banner           | Spacer layers fixed at 100 px make the banner 120 px; intended height?                                   | 2026-11-29 |
-| DS-G12 | Avatar           | xs text 10/14 and merchant md radius 10 are off the type and radius scales                               | 2026-11-29 |
-| DS-G13 | Toast            | Toast icons bind primitives Color/Green/400 and Color/Red/400 directly (no semantic role, no dark value) | 2026-11-29 |
-| DS-G14 | ApprovalBanner   | "يحتاج موافقة ثانية" has no component; compose from Alert Warning?                                       | 2026-11-29 |
+| ID     | Kit piece        | Question                                                                                                             | Asked      |
+| ------ | ---------------- | -------------------------------------------------------------------------------------------------------------------- | ---------- |
+| DS-G1  | Text/Primary     | Bound to Ink/700 but documented as Ink/900; which is intended?                                                       | 2026-11-29 |
+| DS-G2  | Font             | Thmanyah Sans files and license                                                                                      | 2026-11-29 |
+| DS-G4  | Charts           | Only Highlight and Muted chart colors exist; multi-series charts need a categorical palette                          | 2026-11-29 |
+| DS-G6  | Dark mode        | Do the web portals ship a theme switch?                                                                              | 2026-11-29 |
+| DS-G9  | Shell tokens     | Dark values for Component/Shell/Bg, Field, Frame-Stroke, Ambient are not in the file                                 | 2026-11-29 |
+| DS-G10 | Menu Type=Search | Searchable menu needs a Combobox; built with the first screen that filters a long list                               | 2026-11-29 |
+| DS-G11 | Banner           | Spacer layers fixed at 100 px make the banner 120 px; intended height?                                               | 2026-11-29 |
+| DS-G12 | Avatar           | xs text 10/14 and merchant md radius 10 are off the type and radius scales                                           | 2026-11-29 |
+| DS-G13 | Toast            | Toast icons bind primitives Color/Green/400 and Color/Red/400 directly (no semantic role, no dark value)             | 2026-11-29 |
+| DS-G14 | ApprovalBanner   | "يحتاج موافقة ثانية" has no component; composed from Banner Warning (`ApprovalBanner`) until one exists              | 2026-11-29 |
+| DS-G15 | App shell        | Rail at 1024–1279 (S1), 769–1023 layout (S2), tree page icons (S3), global header actions (S4), org mark letter (S5) | 2026-11-29 |

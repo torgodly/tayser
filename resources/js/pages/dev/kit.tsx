@@ -25,6 +25,17 @@ import { SelectionPreview } from '@/features/kit-preview/components/selection-pr
 import { TablePreview } from '@/features/kit-preview/components/table-preview';
 import { TagsAvatarsPreview } from '@/features/kit-preview/components/tags-avatars-preview';
 import { UploadDatePreview } from '@/features/kit-preview/components/upload-date-preview';
+import { ChartsPreview } from '@/features/kit-preview/components/charts-preview';
+import { DecisionsPreview } from '@/features/kit-preview/components/decisions-preview';
+import { FormsStatesPreview } from '@/features/kit-preview/components/forms-states-preview';
+import { HeadersPreview } from '@/features/kit-preview/components/headers-preview';
+import { InstallmentsPreview } from '@/features/kit-preview/components/installments-preview';
+import { ListPreview } from '@/features/kit-preview/components/list-preview';
+import { MessagesPreview } from '@/features/kit-preview/components/messages-preview';
+import { ProgressFlowsPreview } from '@/features/kit-preview/components/progress-flows-preview';
+import { ShellsPreview } from '@/features/kit-preview/components/shells-preview';
+import { StatusDomainsPreview } from '@/features/kit-preview/components/status-domains-preview';
+import { AppShell } from '@/layouts/shell/app-shell';
 
 /** Local-only UI kit preview: every kit component in every variant, with light/dark and RTL/LTR switches. */
 export default function KitPreview() {
@@ -82,6 +93,27 @@ export default function KitPreview() {
                 <DataTablePreview />
                 <CardsPreview />
                 <UploadDatePreview />
+                <ShellsPreview
+                    renderShell={({ children, ...shell }) => (
+                        <AppShell
+                            {...shell}
+                            homeUrl="#home"
+                            logoutUrl="#logout"
+                            className="[--shell-h:1024px]"
+                        >
+                            {children}
+                        </AppShell>
+                    )}
+                />
+                <HeadersPreview />
+                <ListPreview />
+                <StatusDomainsPreview />
+                <ProgressFlowsPreview />
+                <DecisionsPreview />
+                <InstallmentsPreview />
+                <MessagesPreview />
+                <ChartsPreview />
+                <FormsStatesPreview />
             </main>
         </DirectionProvider>
     );

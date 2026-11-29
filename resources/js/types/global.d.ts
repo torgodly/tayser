@@ -1,5 +1,6 @@
 import type { Auth } from '@/types/auth';
 import type { PortalInfo } from '@/types/portal';
+import type { Shell, ShellCounts } from '@/types/shell';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -17,6 +18,8 @@ declare module '@inertiajs/core' {
             translations: import('i18next').ResourceLanguage;
             portal: PortalInfo | null;
             flash: { status: string | null };
+            shell: Shell | null;
+            shell_counts?: ShellCounts | null;
             [key: string]: unknown;
         };
     }

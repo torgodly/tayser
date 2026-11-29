@@ -1,0 +1,107 @@
+import { router } from '@inertiajs/react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { cn } from '@/lib/utils';
+
+import { ShellProvider, type ShellData } from './shell-context';
+import { ShellSearch } from './shell-search';
+import { ShellSidebar } from './shell-sidebar';
+import { ShellTopBar } from './shell-top-bar';
+
+type AppShellProps = Omit<ShellData, 'openSearch' | 'requestSignOut'> & {
+    children: ReactNode;
+    className?: string;
+};
+
+/**
+ * Web · App Shell (566:1935) with the portals' Sidebar · Tree: Shell/Bg with the ambient brand glow; ≥1280 the full
+ * 296 px sidebar, 1024–1279 the 64 px rail, below 1024 the 64 px top bar and a drawer. The panel card sits 16 px from
+ * the edges (radius 20, Shell/Card-Border, Shell/Shadow). Breakpoints are container queries on the shell itself.
+ */
+export function AppShell({ children, className, ...data }: AppShellProps) {
+    const { t } = useTranslation('shell');
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [signOutOpen, setSignOutOpen] = useState(false);
+    const [signingOut, setSigningOut] = useState(false);
+
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (
+                (event.metaKey || event.ctrlKey) &&
+                event.key.toLowerCase() === 'k'
+            ) {
+                event.preventDefault();
+                setSearchOpen(true);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
+
+    const value: ShellData = {
+        ...data,
+        openSearch: () => setSearchOpen(true),
+        requestSignOut: () => setSignOutOpen(true),
+    };
+
+    return (
+        <ShellProvider value={value}>
+            <div
+                className={cn(
+                    '@container/shell relative isolate min-h-(--shell-h) overflow-x-clip bg-shell text-foreground [--shell-h:100dvh]',
+                    className,
+                )}
+            >
+                <a
+                    href="#main-content"
+                    className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground focus:not-sr-only focus:absolute focus:start-4 focus:top-4"
+                >
+                    {t('skip_to_content')}
+                </a>
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -end-35 -top-65 -z-10 h-105 w-175 rounded-full bg-shell-ambient blur-[70px]"
+                />
+                <ShellTopBar />
+                <div className="flex">
+                    <aside
+                        aria-label={t('sidebar')}
+                        className="sticky top-0 hidden h-(--shell-h) shrink-0 @min-[64rem]/shell:block"
+                    >
+                        <ShellSidebar />
+                    </aside>
+                    <main
+                        id="main-content"
+                        tabIndex={-1}
+                        className="m-4 mt-2 flex min-h-[calc(var(--shell-h)-5.5rem)] min-w-0 flex-1 flex-col overflow-clip rounded-2xl border border-shell-card-border bg-shell-panel shadow-shell outline-none @min-[64rem]/shell:ms-0 @min-[64rem]/shell:mt-4 @min-[64rem]/shell:min-h-[calc(var(--shell-h)-2rem)]"
+                    >
+                        {children}
+                    </main>
+                </div>
+                <ShellSearch open={searchOpen} onOpenChange={setSearchOpen} />
+                <ConfirmDialog
+                    open={signOutOpen}
+                    onOpenChange={setSignOutOpen}
+                    title={t('sign_out.title')}
+                    description={t('sign_out.description')}
+                    confirmLabel={t('sign_out.confirm')}
+                    cancelLabel={t('sign_out.cancel')}
+                    processing={signingOut}
+                    onConfirm={() =>
+                        router.post(
+                            data.logoutUrl,
+                            {},
+                            {
+                                onStart: () => setSigningOut(true),
+                                onFinish: () => setSigningOut(false),
+                            },
+                        )
+                    }
+                />
+            </div>
+        </ShellProvider>
+    );
+}

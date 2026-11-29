@@ -26,7 +26,10 @@
     },
     "table": {
         "select_all": "تحديد كل الصفوف",
-        "select_row": "تحديد {{name}}"
+        "select_row": "تحديد {{name}}",
+        "summary": "عرض {{from}}–{{to}} من {{total}} {{noun}}",
+        "rows": "صفوف",
+        "actions": "إجراءات {{name}}"
     },
     "upload": {
         "or_drag": "أو اسحبها هنا",
@@ -65,5 +68,101 @@
     "avatar": {
         "online": "متصل"
     },
-    "notifications": "الإشعارات (Alt+T)"
+    "notifications": "الإشعارات (Alt+T)",
+    "unread": "غير مقروء",
+    "filters": {
+        "clear": "إزالة فلتر {{name}}",
+        "export": "تصدير"
+    },
+    "steps": {
+        "done": "مكتملة",
+        "current": "الخطوة الحالية",
+        "upcoming": "قادمة",
+        "attention": "تحتاج انتباهك",
+        "waiting": "بانتظار طرف آخر"
+    },
+    "approval": {
+        "title": "يحتاج موافقة ثانية",
+        "requested": "اقترحه {{name}} {{time}}، ولا يُطبّق قبل الموافقة.",
+        "requested_for": "اقترحه {{name}} {{time}}، بانتظار موافقة {{approver}}."
+    },
+    "sensitive": {
+        "hidden": "{{label}} مخفي",
+        "reveal": "إظهار",
+        "hide": "إخفاء",
+        "hides_in": "يُخفى بعد {{time}}",
+        "title": "إظهار {{label}}؟",
+        "description": "يظهر لمدة 5 دقائق فقط، ويُسجَّل السبب باسمك في سجل التدقيق.",
+        "confirm": "إظهار لمدة 5 دقائق",
+        "cancel": "تراجع",
+        "reason": "سبب الإظهار",
+        "reason_error": "اكتب سببًا من {{count}} أحرف على الأقل."
+    },
+    "installments": {
+        "of": "القسط {{number}} من {{total}}",
+        "progress": "مدفوع {{paid}} من {{total}} أقساط",
+        "paid": "مدفوع {{paid}} من {{total}}",
+        "remaining": "المتبقي"
+    },
+    "price_pair": {
+        "bnpl": "تقسيط من المرتب",
+        "per_month": "/ شهر",
+        "plan": "{{months}} شهر",
+        "total": "الإجمالي",
+        "cash": "كاش · نقدي أو بطاقة",
+        "once": "مرة وحدة"
+    },
+    "chat": {
+        "download": "تنزيل {{name}}",
+        "read": "مقروءة",
+        "unread": "رسائل غير مقروءة"
+    },
+    "otp": {
+        "sent_to": "أرسلنا رمزًا من 6 أرقام إلى",
+        "resend_in": "يمكنك طلب رمز جديد بعد {{time}}",
+        "no_code": "لم يصلك الرمز؟",
+        "resend": "إعادة الإرسال"
+    },
+    "empty": {
+        "list": {
+            "title": "لا يوجد شيء هنا بعد",
+            "description": "تظهر العناصر هنا فور إضافتها."
+        },
+        "no_results": {
+            "title": "لا توجد نتائج",
+            "description": "جرّب كلمة أخرى أو رقمًا كاملًا."
+        },
+        "filtered": {
+            "title": "لا شيء يطابق الفلاتر",
+            "description": "غيّر الفلاتر أو امسحها لعرض كل العناصر."
+        },
+        "offline": {
+            "title": "لا يوجد اتصال",
+            "description": "نعرض آخر بيانات محفوظة، وتتوقف الإجراءات حتى يعود الاتصال."
+        },
+        "error": {
+            "title": "تعذّر تحميل البيانات",
+            "description": "حدث خطأ من جهتنا. أعد المحاولة بعد قليل."
+        },
+        "notifications": {
+            "title": "لا إشعارات بعد",
+            "description": "تصلك هنا التنبيهات المهمة، وكل تنبيه يفتح موضعه."
+        },
+        "conversations": {
+            "title": "لا محادثات بعد",
+            "description": "تظهر هنا محادثاتك مع الزبائن وفريق تيسير."
+        },
+        "documents": {
+            "title": "لا مستندات بعد",
+            "description": "ارفع المستندات المطلوبة لتظهر هنا."
+        },
+        "no_access": {
+            "title": "لا تملك صلاحية لهذه الصفحة",
+            "description": "اطلب الصلاحية من مدير جهتك."
+        },
+        "coming_soon": {
+            "title": "قريباً",
+            "description": "هذه الصفحة قيد البناء وتصل مع الإصدار القادم."
+        }
+    }
 }

@@ -1,0 +1,173 @@
+{
+    "skip_to_content": "تخطَّ إلى المحتوى",
+    "portal": {
+        "merchant": "بوابة التاجر",
+        "bank": "بوابة المصرف",
+        "admin": "لوحة الإدارة"
+    },
+    "sidebar": "القائمة الجانبية",
+    "sections": "أقسام البوابة",
+    "pages": "الصفحات",
+    "shortcuts": "اختصارات",
+    "create": "إنشاء",
+    "create_new": "إنشاء جديد",
+    "create_soon": "الإنشاء السريع يصل مع صفحاته.",
+    "switch_context": "تبديل الفرع أو الجهة: {{name}}",
+    "home": "الرئيسية · تيسير",
+    "open_menu": "فتح القائمة",
+    "search": {
+        "label": "البحث والانتقال",
+        "placeholder": {
+            "merchant": "ابحث أو انتقل إلى صفحة…",
+            "bank": "ابحث أو انتقل إلى صفحة…",
+            "admin": "ابحث أو اقفز لصفحة…"
+        },
+        "open": "ابحث أو انتقل إلى صفحة (⌘K)",
+        "results": "الصفحات المطابقة",
+        "empty": "لا توجد صفحة بهذا الاسم.",
+        "go": "اضغط Enter للانتقال"
+    },
+    "notifications": {
+        "label": "الإشعارات",
+        "label_count": "الإشعارات، {{count}} غير مقروءة",
+        "title": "الإشعارات",
+        "today": "اليوم",
+        "unread": "{{count}} غير مقروءة",
+        "mark_read": "تعليم الكل كمقروء",
+        "empty_title": "لا إشعارات بعد",
+        "empty_description": "تصلك هنا التنبيهات المهمة مجمّعة حسب اليوم، وكل تنبيه يفتح موضعه."
+    },
+    "chat": "المحادثات",
+    "help": "المساعدة",
+    "settings": "الإعدادات",
+    "needs_action": "تحتاج إجراء",
+    "needs_action_count": "تحتاج إجراء · {{count}}",
+    "handover": "سلّم برمز الاستلام",
+    "user": {
+        "menu": "حسابي: {{name}}",
+        "organization": "الجهة",
+        "role": "الدور",
+        "language": "اللغة",
+        "arabic": "العربية",
+        "english": "English",
+        "sign_out": "تسجيل الخروج",
+        "role_branch": "{{role}} · {{branch}}"
+    },
+    "sign_out": {
+        "title": "تسجيل الخروج من تيسير؟",
+        "description": "تحتاج كلمة المرور أو رمز PIN للدخول مرة أخرى.",
+        "confirm": "تسجيل الخروج",
+        "cancel": "البقاء"
+    },
+    "placeholder": {
+        "title": "قريباً",
+        "description": "هذه الصفحة قيد البناء وتصل مع الإصدار القادم.",
+        "back": "العودة للرئيسية"
+    },
+    "dashboard": {
+        "greeting": "صباح الخير يا {{name}}",
+        "empty_title": "لوحة القيادة تصل قريباً",
+        "empty_description": "المؤشرات والمهام تظهر هنا مع الإصدار القادم."
+    },
+    "groups": {
+        "merchant": {
+            "home": "الرئيسية",
+            "sales": "المبيعات",
+            "store": "المتجر",
+            "finance": "المالية",
+            "help": "المساعدة",
+            "settings": "الإعدادات"
+        },
+        "bank": {
+            "home": "الرئيسية",
+            "customers": "الزبائن",
+            "collection": "التحصيل",
+            "merchants": "المحلات",
+            "help": "المساعدة",
+            "settings": "الإعدادات"
+        },
+        "admin": {
+            "home": "الرئيسية",
+            "parties": "الأطراف",
+            "operations": "التشغيل",
+            "governance": "الحوكمة",
+            "help": "المساعدة",
+            "settings": "الإعدادات"
+        }
+    },
+    "items": {
+        "merchant": {
+            "dashboard": "الرئيسية",
+            "new_sale": "بيع جديد",
+            "conversations": "المحادثات",
+            "reports": "التقارير",
+            "orders": "الطلبات",
+            "delivery": "التسليم",
+            "exchanges": "الاستبدال",
+            "limit_requests": "رفع الحد",
+            "products": "المنتجات",
+            "branches": "الفروع والموظفون",
+            "installments": "الأقساط",
+            "tayser_dues": "مستحق تيسير شوب",
+            "accounting": "المحاسبة",
+            "help": "المساعدة",
+            "store_profile": "ملف المتجر",
+            "acceptance": "قبول الطلبات",
+            "transfer_account": "حساب التحويل",
+            "security": "الأمان والأجهزة"
+        },
+        "bank": {
+            "dashboard": "لوحة القيادة",
+            "tasks": "مهامي",
+            "conversations": "المحادثات",
+            "reports": "التقارير",
+            "activations": "طلبات التفعيل",
+            "customers": "الزبائن",
+            "limit_requests": "رفع الحد",
+            "risk": "المخاطر ونقل المرتب",
+            "deductions": "الخصم الشهري",
+            "deduction_files": "ملفات الخصم",
+            "failed_deductions": "الخصومات الفاشلة",
+            "transfers": "التحويلات للمحلات",
+            "merchants": "المحلات",
+            "account_changes": "تغيير الحسابات",
+            "accounting": "المحاسبة",
+            "help": "المساعدة",
+            "users": "المستخدمين والأدوار",
+            "integration": "الربط وسياسة الحد",
+            "audit": "سجل التدقيق"
+        },
+        "admin": {
+            "dashboard": "لوحة القيادة",
+            "tasks": "المهام",
+            "tickets": "التذاكر والمحادثات",
+            "customers": "الزبائن",
+            "merchants": "المحلات",
+            "banks": "المصارف",
+            "orders": "الطلبات والخطط",
+            "catalog": "الكتالوج والمحتوى",
+            "finance": "المالية والمحاسبة",
+            "risk": "المخاطر والامتثال",
+            "reports": "التقارير والبحث التشغيلي",
+            "audit": "سجل التدقيق",
+            "settings": "الإعدادات",
+            "help": "المساعدة",
+            "team": "الفريق والأدوار",
+            "policies": "مفتاح الكاش والسياسات"
+        }
+    },
+    "shortcut": {
+        "merchant": {
+            "awaiting_reply": "بانتظار ردّك",
+            "low_stock": "منتجات قاربت على النفاد"
+        },
+        "bank": {
+            "overdue_activations": "طلبات تفعيل فاتت مهلتها",
+            "limit_needs_manager": "رفع حد فوق ⁦50%⁩ · يحتاج مدير"
+        },
+        "admin": {
+            "bank_link_late": "ربط مصرف متأخر",
+            "merchant_applications": "طلبات انضمام المحلات"
+        }
+    }
+}

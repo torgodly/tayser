@@ -26,7 +26,10 @@
     },
     "table": {
         "select_all": "Select all rows",
-        "select_row": "Select {{name}}"
+        "select_row": "Select {{name}}",
+        "summary": "Showing {{from}}–{{to}} of {{total}} {{noun}}",
+        "rows": "rows",
+        "actions": "Actions for {{name}}"
     },
     "upload": {
         "or_drag": "or drag it here",
@@ -65,5 +68,101 @@
     "avatar": {
         "online": "Online"
     },
-    "notifications": "Notifications (Alt+T)"
+    "notifications": "Notifications (Alt+T)",
+    "unread": "Unread",
+    "filters": {
+        "clear": "Remove the {{name}} filter",
+        "export": "Export"
+    },
+    "steps": {
+        "done": "done",
+        "current": "current step",
+        "upcoming": "upcoming",
+        "attention": "needs your attention",
+        "waiting": "waiting on someone else"
+    },
+    "approval": {
+        "title": "Needs a second approval",
+        "requested": "Proposed by {{name}} {{time}}; it applies only once approved.",
+        "requested_for": "Proposed by {{name}} {{time}}; waiting for {{approver}} to approve."
+    },
+    "sensitive": {
+        "hidden": "{{label}} hidden",
+        "reveal": "Show",
+        "hide": "Hide",
+        "hides_in": "Hides in {{time}}",
+        "title": "Show the {{label}}?",
+        "description": "It shows for 5 minutes only, and the reason is logged under your name in the audit log.",
+        "confirm": "Show for 5 minutes",
+        "cancel": "Cancel",
+        "reason": "Reason for showing it",
+        "reason_error": "Write a reason of at least {{count}} characters."
+    },
+    "installments": {
+        "of": "Installment {{number}} of {{total}}",
+        "progress": "{{paid}} of {{total}} installments paid",
+        "paid": "{{paid}} of {{total}} paid",
+        "remaining": "Remaining"
+    },
+    "price_pair": {
+        "bnpl": "Salary installments",
+        "per_month": "/ month",
+        "plan": "{{months}} months",
+        "total": "total",
+        "cash": "Cash · cash or card",
+        "once": "One payment"
+    },
+    "chat": {
+        "download": "Download {{name}}",
+        "read": "Read",
+        "unread": "unread messages"
+    },
+    "otp": {
+        "sent_to": "We sent a 6-digit code to",
+        "resend_in": "You can ask for a new code in {{time}}",
+        "no_code": "Didn't get the code?",
+        "resend": "Resend"
+    },
+    "empty": {
+        "list": {
+            "title": "Nothing here yet",
+            "description": "Items appear here as soon as they are added."
+        },
+        "no_results": {
+            "title": "No results",
+            "description": "Try another word or a full number."
+        },
+        "filtered": {
+            "title": "Nothing matches the filters",
+            "description": "Change or clear the filters to see everything."
+        },
+        "offline": {
+            "title": "No connection",
+            "description": "Showing the last saved data; actions pause until the connection returns."
+        },
+        "error": {
+            "title": "We couldn't load the data",
+            "description": "Something went wrong on our side. Try again shortly."
+        },
+        "notifications": {
+            "title": "No notifications yet",
+            "description": "Important alerts arrive here, and each one opens its place."
+        },
+        "conversations": {
+            "title": "No conversations yet",
+            "description": "Your conversations with customers and the Tayser team appear here."
+        },
+        "documents": {
+            "title": "No documents yet",
+            "description": "Upload the requested documents to see them here."
+        },
+        "no_access": {
+            "title": "You don't have access to this page",
+            "description": "Ask your organization's manager for access."
+        },
+        "coming_soon": {
+            "title": "Coming soon",
+            "description": "This page is being built and arrives with the next release."
+        }
+    }
 }
