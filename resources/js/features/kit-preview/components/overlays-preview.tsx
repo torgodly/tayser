@@ -101,7 +101,7 @@ function DestructiveDialog() {
                 {t('sample.dialog.open_destructive')}
             </AlertDialogTrigger>
             <AlertDialogContent>
-                <DialogHeader className="pe-6">
+                <DialogHeader>
                     <DialogMedia tone="danger">
                         <Icon icon={Alert02Icon} />
                     </DialogMedia>

@@ -23,7 +23,7 @@ const sortIcons = {
 
 const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
 
-/** Table Header Cell (Text / Sortable / Sorted): a header button with a 14 px arrow-up-down, or arrow-up-02 / arrow-down-02 once sorted. */
+/** Table Header Cell (Text / Sortable / Sorted): a header button (gap 8) with a 16 px arrow-up-down, or arrow-up-02 / arrow-down-02 once sorted. */
 export function DataTableSortHeader({
     sortable,
     sorted,
@@ -43,14 +43,14 @@ export function DataTableSortHeader({
             <button
                 type="button"
                 onClick={onSort}
-                className="-mx-1 inline-flex items-center gap-1 rounded-xs px-1 text-xs font-medium text-foreground outline-none hover:text-foreground-secondary focus-visible:shadow-focus"
+                className="-mx-1 inline-flex items-center gap-2 rounded-xs px-1 text-sm font-medium text-foreground-secondary outline-none hover:text-foreground focus-visible:shadow-focus"
             >
                 {children}
                 <Icon
                     icon={
                         sorted === false ? ArrowUpDownIcon : sortIcons[sorted]
                     }
-                    size={14}
+                    size="sm"
                     className={
                         sorted === false
                             ? 'text-icon-tertiary'

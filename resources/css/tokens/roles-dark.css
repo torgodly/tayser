@@ -128,7 +128,12 @@
     --chart-danger-fade: #f0443800;
     --chart-danger-glow: #f0443899;
 
-    /* Component/Shell/* (Bg, Field, Frame-Stroke, Ambient: dark value not in the file, gap DS-G9) */
+    /* Component/Shell/* (Bg, Field, Frame-Stroke, Ambient: dark value not in the file, gap DS-G9; the four below
+       are kit defaults taken from the dark Background roles until the designer confirms them) */
+    --shell: var(--palette-ink-950);
+    --shell-field: var(--palette-ink-900);
+    --shell-frame-stroke: var(--palette-ink-700);
+    --shell-ambient: #19a86314;
     --shell-panel: var(--palette-ink-900);
     --shell-card: #0f171a8c;
     --shell-card-border: #3e4d54b2;

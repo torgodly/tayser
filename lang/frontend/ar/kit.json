@@ -5,7 +5,9 @@
         "theme": "الوضع",
         "light": "فاتح",
         "dark": "داكن",
-        "direction": "الاتجاه"
+        "direction": "الاتجاه",
+        "portal": "البوابة",
+        "width": "العرض"
     },
     "sections": {
         "buttons": "الأزرار",
@@ -45,7 +47,17 @@
         "stat_cards": "بطاقات المؤشرات",
         "upload": "رفع الملفات",
         "calendar": "التقويم",
-        "date_picker": "حقل الفترة"
+        "date_picker": "حقل الفترة",
+        "shells": "هيكل البوابات",
+        "page_header": "رأس الصفحة",
+        "list": "شريط الفلاتر والجدول",
+        "status_domains": "حالات كل الأقسام",
+        "steps": "الخطوات والجدول الزمني",
+        "decisions": "التفاصيل والقرارات",
+        "installments": "مكوّنات الأقساط",
+        "messages": "المحادثات والإشعارات",
+        "charts": "الرسوم البيانية",
+        "otp_block": "رمز التحقق والمستندات والحالات الفارغة"
     },
     "states": {
         "default": "افتراضي",
@@ -58,7 +70,9 @@
         "selected": "مختار",
         "interactive": "تفاعلي",
         "uploading": "جارٍ الرفع",
-        "done": "تم"
+        "done": "تم",
+        "rows": "صفوف",
+        "empty": "فارغ"
     },
     "sample": {
         "continue": "متابعة",
@@ -232,12 +246,50 @@
         "file_name": "هوية-الوجه-الأمامي.jpg",
         "file_done": "2.1 ميجا · تم الرفع",
         "file_error": "فشل الرفع. جرّب مرة ثانية.",
-        "date_placeholder": "اختر الفترة"
+        "date_placeholder": "اختر الفترة",
+        "shell_date": "الأربعاء 22 أكتوبر",
+        "month_report": "تقرير الشهر",
+        "chart_title": "مبيعات التقسيط · آخر 12 شهر",
+        "split_title": "نتائج المطابقة · نوفمبر",
+        "header_title": "لوحة القيادة",
+        "header_sub": "مصرف الجمهورية · فرع طرابلس · آخر تحديث 3:10 م",
+        "export": "تصدير",
+        "notify": "التنبيهات",
+        "header_order_sub": "سالم الورفلي · غسالة LG 9 كيلو",
+        "crumb_orders": "الطلبات",
+        "overview": "نظرة عامة",
+        "period": "أكتوبر 2026",
+        "open": "فتح",
+        "filter_branch": "الفرع",
+        "filter_method": "الاستلام",
+        "filter_gurji": "قرجي",
+        "filter_dahra": "الظهرة",
+        "filter_pickup": "من الفرع",
+        "filter_delivery": "توصيل",
+        "all": "الكل",
+        "search_orders": "ابحث برقم الطلب أو اسم الزبون…",
+        "list_summary": "5 طلبات",
+        "orders_noun": "طلب",
+        "open_details": "فتح تفاصيل الطلب",
+        "accept": "قبول الطلب",
+        "request_docs": "طلب مستندات",
+        "reject": "رفض",
+        "order_data": "بيانات الطلب",
+        "history": "سجل الطلب",
+        "confirm_open": "تأكيد القبول",
+        "reject_open": "رفض بسبب",
+        "review": "راجع الاقتراح",
+        "open_notifications": "فتح الإشعارات"
     },
     "sides": {
         "top": "أعلى",
         "bottom": "أسفل",
         "left": "يسار",
         "right": "يمين"
+    },
+    "portals": {
+        "merchant": "التاجر",
+        "bank": "المصرف",
+        "admin": "تيسير"
     }
 }

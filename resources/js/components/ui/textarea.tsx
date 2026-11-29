@@ -48,7 +48,7 @@ function Textarea({
           }}
           className={cn(
             fieldSurface,
-            "flex field-sizing-content min-h-28 px-3 py-2.5 text-sm",
+            "flex field-sizing-content min-h-28 resize-none px-3 py-2.5 text-sm",
             counted && "pb-8",
             className
           )}

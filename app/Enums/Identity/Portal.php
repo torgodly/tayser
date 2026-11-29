@@ -9,6 +9,10 @@ use App\Enums\Identity\Permissions\AdminPermission;
 use App\Enums\Identity\Permissions\BankPermission;
 use App\Enums\Identity\Permissions\MerchantPermission;
 use App\Enums\Organizations\OrganizationType;
+use App\Support\Navigation\AdminNavigation;
+use App\Support\Navigation\BankNavigation;
+use App\Support\Navigation\MerchantNavigation;
+use App\Support\Navigation\PortalNavigation;
 use BackedEnum;
 
 /**
@@ -49,6 +53,18 @@ enum Portal: string
             self::Merchant => MerchantPermission::UsersManage,
             self::Bank => BankPermission::UsersManage,
             self::Admin => AdminPermission::UsersManage,
+        };
+    }
+
+    /**
+     * The portal's sidebar registry (rail groups, tree pages, shortcuts).
+     */
+    public function navigation(): PortalNavigation
+    {
+        return match ($this) {
+            self::Merchant => new MerchantNavigation,
+            self::Bank => new BankNavigation,
+            self::Admin => new AdminNavigation,
         };
     }
 

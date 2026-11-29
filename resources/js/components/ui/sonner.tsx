@@ -52,7 +52,7 @@ function Toaster({ ...props }: ToasterProps) {
           cancelButton:
             "shrink-0 rounded-xs text-sm font-medium text-inverse-foreground opacity-80 outline-none hover:opacity-100 focus-visible:shadow-focus",
           closeButton:
-            "relative order-last flex shrink-0 rounded-xs text-icon-inverse opacity-80 outline-none after:absolute after:-inset-1 hover:opacity-100 focus-visible:shadow-focus",
+            "relative order-last -ms-2 flex shrink-0 rounded-xs text-icon-inverse opacity-80 outline-none after:absolute after:-inset-1 hover:opacity-100 focus-visible:shadow-focus",
         },
       }}
       style={{ "--width": "420px" } as React.CSSProperties}

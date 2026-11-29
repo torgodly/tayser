@@ -65,7 +65,7 @@ function InputOTP({
             aria-required={required || undefined}
             dir="ltr"
             containerClassName={cn(
-              "group/otp flex items-center gap-2 has-disabled:pointer-events-none",
+              "group/otp flex max-w-full min-w-0 items-center gap-2 has-disabled:pointer-events-none",
               containerClassName
             )}
             spellCheck={false}
@@ -94,7 +94,7 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="input-otp-group"
       dir="ltr"
-      className={cn("flex items-center gap-2", className)}
+      className={cn("flex min-w-0 items-center gap-2", className)}
       {...props}
     />
   )
@@ -106,8 +106,8 @@ const inputOTPSlotVariants = cva(
   {
     variants: {
       size: {
-        md: "size-11 rounded-md text-xl",
-        lg: "h-14 w-13 rounded-lg text-2xl",
+        md: "h-11 w-11 min-w-0 shrink rounded-md text-xl",
+        lg: "h-14 w-13 min-w-0 shrink rounded-lg text-2xl",
       },
     },
     defaultVariants: { size: "lg" },

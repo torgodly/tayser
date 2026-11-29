@@ -1,22 +1,13 @@
-import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
 
 import {
-    DashboardSummary,
+    DashboardScreen,
     type DashboardProps,
-} from '@/features/portal/dashboard-summary';
-import { PortalLayout } from '@/layouts/portal-layout';
-import bank from '@/routes/bank';
+} from '@/features/portal/dashboard-screen';
+import { BankLayout } from '@/layouts/bank-layout';
 
 export default function Dashboard(props: DashboardProps) {
-    const { t } = useTranslation('auth');
-
-    return (
-        <PortalLayout
-            title={t('dashboard.title')}
-            logout={bank.logout.form()}
-            keepAliveUrl={bank.session.keepAlive.url()}
-        >
-            <DashboardSummary {...props} />
-        </PortalLayout>
-    );
+    return <DashboardScreen {...props} />;
 }
+
+Dashboard.layout = (page: ReactNode) => <BankLayout>{page}</BankLayout>;

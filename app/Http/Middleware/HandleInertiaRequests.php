@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Actions\I18n\LoadFrontendTranslations;
+use App\Actions\Navigation\BuildNavigation;
+use App\Actions\Navigation\CountShellBadges;
+use App\Enums\Identity\Portal;
 use App\Enums\Locale;
 use App\Http\Portals\PortalContext;
 use App\Models\User;
@@ -60,7 +63,55 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'status' => $request->session()->get('status'),
             ],
+            // The portal shell (sidebar, context card, links) for a signed-in member of the current portal.
+            'shell' => fn (): ?array => $this->shell($request),
+            // Counters arrive after the page so they never slow a visit down, and are reused for a minute across visits.
+            'shell_counts' => Inertia::defer(fn (): ?array => $this->shellCounts($request), 'shell')
+                ->once(as: 'shell_counts.'.($request->user()->public_id ?? 'guest'), until: 60),
         ];
+    }
+
+    /**
+     * @return array{navigation: array<string, mixed>, context: array{organization: string, branch: string|null}}|null
+     */
+    private function shell(Request $request): ?array
+    {
+        $staff = $this->portalStaff($request);
+
+        if ($staff === null) {
+            return null;
+        }
+
+        [$user, $portal] = $staff;
+        $user->loadMissing(['organization', 'branch']);
+
+        return [
+            'navigation' => BuildNavigation::run($user, $portal, $request->route()?->getName()),
+            'context' => ['organization' => $user->organization->displayName(), 'branch' => $user->branch?->name],
+        ];
+    }
+
+    /**
+     * @return array{notifications: int, needs_action: int, items: array<string, int>}|null
+     */
+    private function shellCounts(Request $request): ?array
+    {
+        $staff = $this->portalStaff($request);
+
+        return $staff === null ? null : CountShellBadges::run(...$staff);
+    }
+
+    /**
+     * The signed-in user and portal when the user works in this request's portal.
+     *
+     * @return array{0: User, 1: Portal}|null
+     */
+    private function portalStaff(Request $request): ?array
+    {
+        $user = $request->user();
+        $portal = PortalContext::find($request);
+
+        return $user instanceof User && $portal !== null && $user->portal() === $portal ? [$user, $portal] : null;
     }
 
     /**

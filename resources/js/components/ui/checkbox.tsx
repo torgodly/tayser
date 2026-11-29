@@ -33,7 +33,7 @@ function Checkbox({
       data-slot="checkbox"
       className={cn(
         checkboxBoxVariants({ size }),
-        "peer relative text-primary-foreground transition-[background-color,box-shadow] duration-150 ease-standard outline-none after:absolute after:-inset-2 hover:inset-ring-border-brand focus-visible:shadow-focus not-data-disabled:data-checked:inset-ring-transparent not-data-disabled:data-checked:bg-primary not-data-disabled:data-checked:hover:bg-primary-hover not-data-disabled:data-indeterminate:inset-ring-transparent not-data-disabled:data-indeterminate:bg-primary not-data-disabled:data-indeterminate:hover:bg-primary-hover data-disabled:pointer-events-none data-disabled:inset-ring-border-subtle data-disabled:bg-disabled data-disabled:text-icon-disabled aria-invalid:inset-ring-border-destructive",
+        "peer relative text-primary-foreground transition-[background-color,box-shadow] duration-150 ease-standard outline-none after:absolute after:-inset-2 not-data-checked:not-data-indeterminate:hover:inset-ring-border-brand focus-visible:shadow-focus not-data-disabled:data-checked:inset-ring-transparent not-data-disabled:data-checked:bg-primary not-data-disabled:data-checked:hover:bg-primary-hover not-data-disabled:data-indeterminate:inset-ring-transparent not-data-disabled:data-indeterminate:bg-primary not-data-disabled:data-indeterminate:hover:bg-primary-hover data-disabled:pointer-events-none data-disabled:inset-ring-border-subtle data-disabled:bg-disabled data-disabled:text-icon-disabled aria-invalid:inset-ring-border-destructive",
         className
       )}
       {...props}

@@ -1,0 +1,173 @@
+{
+    "skip_to_content": "Skip to content",
+    "portal": {
+        "merchant": "Merchant portal",
+        "bank": "Bank portal",
+        "admin": "Admin console"
+    },
+    "sidebar": "Sidebar",
+    "sections": "Portal sections",
+    "pages": "Pages",
+    "shortcuts": "Shortcuts",
+    "create": "Create",
+    "create_new": "Create new",
+    "create_soon": "Quick create arrives with its pages.",
+    "switch_context": "Switch branch or organization: {{name}}",
+    "home": "Home · Tayser",
+    "open_menu": "Open menu",
+    "search": {
+        "label": "Search and go to",
+        "placeholder": {
+            "merchant": "Search or go to a page…",
+            "bank": "Search or go to a page…",
+            "admin": "Search or jump to a page…"
+        },
+        "open": "Search or go to a page (⌘K)",
+        "results": "Matching pages",
+        "empty": "No page has that name.",
+        "go": "Press Enter to go"
+    },
+    "notifications": {
+        "label": "Notifications",
+        "label_count": "Notifications, {{count}} unread",
+        "title": "Notifications",
+        "today": "Today",
+        "unread": "{{count}} unread",
+        "mark_read": "Mark all as read",
+        "empty_title": "No notifications yet",
+        "empty_description": "Important alerts arrive here grouped by day, and each one opens its place."
+    },
+    "chat": "Conversations",
+    "help": "Help",
+    "settings": "Settings",
+    "needs_action": "Needs action",
+    "needs_action_count": "Needs action · {{count}}",
+    "handover": "Hand over with pickup code",
+    "user": {
+        "menu": "My account: {{name}}",
+        "organization": "Organization",
+        "role": "Role",
+        "language": "Language",
+        "arabic": "العربية",
+        "english": "English",
+        "sign_out": "Sign out",
+        "role_branch": "{{role}} · {{branch}}"
+    },
+    "sign_out": {
+        "title": "Sign out of Tayser?",
+        "description": "You will need your password or PIN to sign in again.",
+        "confirm": "Sign out",
+        "cancel": "Stay"
+    },
+    "placeholder": {
+        "title": "Coming soon",
+        "description": "This page is being built and arrives with the next release.",
+        "back": "Back to home"
+    },
+    "dashboard": {
+        "greeting": "Good morning, {{name}}",
+        "empty_title": "The dashboard arrives soon",
+        "empty_description": "Indicators and tasks appear here with the next release."
+    },
+    "groups": {
+        "merchant": {
+            "home": "Home",
+            "sales": "Sales",
+            "store": "Store",
+            "finance": "Finance",
+            "help": "Help",
+            "settings": "Settings"
+        },
+        "bank": {
+            "home": "Home",
+            "customers": "Customers",
+            "collection": "Collection",
+            "merchants": "Merchants",
+            "help": "Help",
+            "settings": "Settings"
+        },
+        "admin": {
+            "home": "Home",
+            "parties": "Parties",
+            "operations": "Operations",
+            "governance": "Governance",
+            "help": "Help",
+            "settings": "Settings"
+        }
+    },
+    "items": {
+        "merchant": {
+            "dashboard": "Home",
+            "new_sale": "New sale",
+            "conversations": "Conversations",
+            "reports": "Reports",
+            "orders": "Orders",
+            "delivery": "Delivery",
+            "exchanges": "Exchanges",
+            "limit_requests": "Limit increases",
+            "products": "Products",
+            "branches": "Branches and staff",
+            "installments": "Installments",
+            "tayser_dues": "Tayser Shop dues",
+            "accounting": "Accounting",
+            "help": "Help",
+            "store_profile": "Store profile",
+            "acceptance": "Order acceptance",
+            "transfer_account": "Transfer account",
+            "security": "Security and devices"
+        },
+        "bank": {
+            "dashboard": "Dashboard",
+            "tasks": "My tasks",
+            "conversations": "Conversations",
+            "reports": "Reports",
+            "activations": "Activation requests",
+            "customers": "Customers",
+            "limit_requests": "Limit increases",
+            "risk": "Risk and salary moves",
+            "deductions": "Monthly deduction",
+            "deduction_files": "Deduction files",
+            "failed_deductions": "Failed deductions",
+            "transfers": "Transfers to merchants",
+            "merchants": "Merchants",
+            "account_changes": "Account changes",
+            "accounting": "Accounting",
+            "help": "Help",
+            "users": "Users and roles",
+            "integration": "Integration and limit policy",
+            "audit": "Audit log"
+        },
+        "admin": {
+            "dashboard": "Dashboard",
+            "tasks": "Tasks",
+            "tickets": "Tickets and conversations",
+            "customers": "Customers",
+            "merchants": "Merchants",
+            "banks": "Banks",
+            "orders": "Orders and plans",
+            "catalog": "Catalog and content",
+            "finance": "Finance and accounting",
+            "risk": "Risk and compliance",
+            "reports": "Reports and operational research",
+            "audit": "Audit log",
+            "settings": "Settings",
+            "help": "Help",
+            "team": "Team and roles",
+            "policies": "Cash switch and policies"
+        }
+    },
+    "shortcut": {
+        "merchant": {
+            "awaiting_reply": "Awaiting your reply",
+            "low_stock": "Products running low"
+        },
+        "bank": {
+            "overdue_activations": "Activations past their deadline",
+            "limit_needs_manager": "Limit above 50% · needs a manager"
+        },
+        "admin": {
+            "bank_link_late": "Bank link delayed",
+            "merchant_applications": "Merchant applications"
+        }
+    }
+}

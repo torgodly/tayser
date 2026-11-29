@@ -38,6 +38,10 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   )
 }
 
+/** The header close's classes, shared with AlertDialog: 20 px cancel-01 at the inline end, 24 px hit area. */
+const dialogCloseButtonClasses =
+  "absolute end-6 top-5 flex rounded-xs text-icon-tertiary outline-none after:absolute after:-inset-0.5 hover:text-icon focus-visible:shadow-focus"
+
 /** The 20 px cancel-01 close button at the header's inline end (24 px hit area). */
 function DialogCloseButton({ className }: { className?: string }) {
   const { t } = useTranslation("ui")
@@ -46,10 +50,7 @@ function DialogCloseButton({ className }: { className?: string }) {
     <DialogPrimitive.Close
       data-slot="dialog-close"
       aria-label={t("close")}
-      className={cn(
-        "absolute end-6 top-5 flex rounded-xs text-icon-tertiary outline-none after:absolute after:-inset-0.5 hover:text-icon focus-visible:shadow-focus",
-        className
-      )}
+      className={cn(dialogCloseButtonClasses, className)}
     >
       <Icon icon={Cancel01Icon} />
     </DialogPrimitive.Close>
@@ -203,6 +204,7 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
 }
 
 export {
+  dialogCloseButtonClasses,
   dialogWindow,
   useModalPopup,
   Dialog,

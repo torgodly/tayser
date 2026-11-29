@@ -12,11 +12,13 @@ import {
     type ColumnHelper,
     type RowData,
 } from '@tanstack/react-table';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 
 import { DataTableSortHeader } from '@/components/data-table-sort-header';
+import { DataTableStateRows } from '@/components/data-table-state-rows';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Table,
@@ -59,11 +61,17 @@ type DataTableProps<TData extends RowData> = {
     getRowLabel?: (row: TData) => string;
     selectable?: boolean;
     caption?: string;
+    /** Skeleton rows while the list (re)loads. */
+    loading?: boolean;
+    loadingRows?: number;
+    /** Shown in one full-width row when there are no rows (an EmptyState preset). */
+    empty?: ReactNode;
 };
 
-/** Global DS Data Table density (2108:381): header h52, cells h64. */
-const headDensity = 'h-13';
-const cellDensity = 'h-16';
+/** Global DS Data Table (2108:381): header h52 on Surface with 14/22 Text/Secondary labels and Border/Subtle column dividers (2108:412), cells h64, checkbox column 56 (2108:426, 2110:619). */
+const headDensity =
+    'h-13 border-e border-border-subtle text-sm text-foreground-secondary last:border-e-0 [&:has([role=checkbox])]:w-14';
+const cellDensity = 'h-16 [&:has([role=checkbox])]:w-14';
 
 /** A sortable, selectable table (TanStack Table v9) on the kit Table primitive at the Global DS density; use the plain Table for fixed server-paginated lists. */
 export function DataTable<TData extends RowData>({
@@ -73,6 +81,9 @@ export function DataTable<TData extends RowData>({
     getRowLabel = getRowId,
     selectable = false,
     caption,
+    loading = false,
+    loadingRows = 5,
+    empty,
 }: DataTableProps<TData>) {
     const { t } = useTranslation('ui');
     const table = useTable({
@@ -86,7 +97,7 @@ export function DataTable<TData extends RowData>({
 
     return (
         <Table aria-label={caption}>
-            <TableHeader>
+            <TableHeader className="bg-surface">
                 {table.getHeaderGroups().map((group) => (
                     <TableRow key={group.id}>
                         {selectable && (
@@ -122,41 +133,50 @@ export function DataTable<TData extends RowData>({
                 ))}
             </TableHeader>
             <TableBody>
-                {table.getRowModel().rows.map((row) => (
-                    <TableRow
-                        key={row.id}
-                        data-state={
-                            row.getIsSelected() ? 'selected' : undefined
-                        }
-                    >
-                        {selectable && (
-                            <TableCell className={cellDensity}>
-                                <Checkbox
-                                    aria-label={t('table.select_row', {
-                                        name: getRowLabel(row.original),
-                                    })}
-                                    checked={row.getIsSelected()}
-                                    onCheckedChange={(checked) =>
-                                        row.toggleSelected(checked)
-                                    }
-                                />
-                            </TableCell>
-                        )}
-                        {row.getAllCells().map((cell) => (
-                            <TableCell
-                                key={cell.id}
-                                className={cn(
-                                    cellDensity,
-                                    cell.column.columnDef.meta?.align ===
-                                        'end' &&
-                                        'text-end font-medium tabular-nums',
-                                )}
-                            >
-                                <table.FlexRender cell={cell} />
-                            </TableCell>
-                        ))}
-                    </TableRow>
-                ))}
+                {(loading || (empty !== undefined && data.length === 0)) && (
+                    <DataTableStateRows
+                        columns={columns.length + (selectable ? 1 : 0)}
+                        loading={loading}
+                        loadingRows={loadingRows}
+                        empty={empty}
+                    />
+                )}
+                {!loading &&
+                    table.getRowModel().rows.map((row) => (
+                        <TableRow
+                            key={row.id}
+                            data-state={
+                                row.getIsSelected() ? 'selected' : undefined
+                            }
+                        >
+                            {selectable && (
+                                <TableCell className={cellDensity}>
+                                    <Checkbox
+                                        aria-label={t('table.select_row', {
+                                            name: getRowLabel(row.original),
+                                        })}
+                                        checked={row.getIsSelected()}
+                                        onCheckedChange={(checked) =>
+                                            row.toggleSelected(checked)
+                                        }
+                                    />
+                                </TableCell>
+                            )}
+                            {row.getAllCells().map((cell) => (
+                                <TableCell
+                                    key={cell.id}
+                                    className={cn(
+                                        cellDensity,
+                                        cell.column.columnDef.meta?.align ===
+                                            'end' &&
+                                            'text-end font-medium tabular-nums',
+                                    )}
+                                >
+                                    <table.FlexRender cell={cell} />
+                                </TableCell>
+                            ))}
+                        </TableRow>
+                    ))}
             </TableBody>
         </Table>
     );

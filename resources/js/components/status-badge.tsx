@@ -8,18 +8,18 @@ import {
 import { cva } from 'class-variance-authority';
 import { useTranslation } from 'react-i18next';
 
+import {
+    toneOf,
+    type StatusDomain,
+    type StatusTone,
+} from '@/components/status-tones';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 
 /** The five canonical statuses of the Figma Status Badge (2112:141). */
-export type CanonicalStatus =
-    | 'draft'
-    | 'in_progress'
-    | 'in_review'
-    | 'completed'
-    | 'blocked';
+export type CanonicalStatus = Exclude<StatusTone, 'neutral'>;
 
-/** Domain statuses mapped onto the canonical five ("cellOf · swapBadge" in the design). */
+/** Generic words mapped onto the canonical five ("cellOf · swapBadge" in the design), labelled from `ui.status`. */
 export const domainStatusMap = {
     paid: 'completed',
     active: 'completed',
@@ -51,6 +51,7 @@ const statusIcons = {
     in_review: ViewIcon,
     completed: CheckmarkCircle02Icon,
     blocked: CancelCircleIcon,
+    neutral: null,
 } as const;
 
 const statusBadgeVariants = cva(
@@ -64,11 +65,9 @@ const statusBadgeVariants = cva(
                 completed: 'bg-success-subtle text-success-subtle-foreground',
                 blocked:
                     'bg-destructive-subtle text-destructive-subtle-foreground',
+                neutral: 'bg-muted px-2.5 text-foreground-secondary',
             },
-            type: {
-                label: 'h-7 gap-1.5 ps-2.5 pe-2',
-                icon: 'size-7',
-            },
+            type: { label: 'h-7 gap-1.5 ps-2.5 pe-2', icon: 'size-7' },
         },
     },
 );
@@ -80,39 +79,51 @@ const statusIconColors = {
     in_review: 'text-icon-warning',
     completed: 'text-icon-success',
     blocked: 'text-icon-destructive',
+    neutral: '',
 } as const;
 
-type StatusBadgeProps = {
-    status: DomainStatus;
-    type?: 'label' | 'icon';
-    className?: string;
-};
+type StatusBadgeProps = (
+    | { status: DomainStatus; domain?: never }
+    | { domain: StatusDomain; status: string }
+) & { type?: 'label' | 'icon'; className?: string };
 
-/** The canonical Status Badge: a domain status shown as one of five tones with its icon; label pill (h28) or icon circle (28). */
+/**
+ * The canonical Status Badge: a status shown as one of five tones with its icon; label pill (h28) or icon circle (28).
+ * With `domain`, `status` is that enum's value ("order_status", "ready") labelled from the server's enum words.
+ */
 export function StatusBadge({
-    status,
     type = 'label',
     className,
+    ...props
 }: StatusBadgeProps) {
-    const { t } = useTranslation('ui');
-    const canonical = domainStatusMap[status];
-    const label = t(`status.${status}`);
+    const { t } = useTranslation(['ui', 'statuses']);
+    const tone: StatusTone =
+        props.domain === undefined
+            ? domainStatusMap[props.status]
+            : toneOf(props.domain, props.status);
+    const label =
+        props.domain === undefined
+            ? t(`ui:status.${props.status}`)
+            : t(`statuses:${props.domain}.${props.status}`);
+    const icon = statusIcons[tone];
 
     return (
         <span
             data-slot="status-badge"
-            data-status={canonical}
+            data-status={tone}
             title={type === 'icon' ? label : undefined}
             className={cn(
-                statusBadgeVariants({ status: canonical, type }),
+                statusBadgeVariants({ status: tone, type }),
                 className,
             )}
         >
-            <Icon
-                icon={statusIcons[canonical]}
-                size="sm"
-                className={statusIconColors[canonical]}
-            />
+            {icon !== null && (
+                <Icon
+                    icon={icon}
+                    size="sm"
+                    className={statusIconColors[tone]}
+                />
+            )}
             {type === 'label' ? (
                 label
             ) : (

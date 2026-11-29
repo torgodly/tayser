@@ -76,7 +76,7 @@ function PaginationStep({
       {
         className: cn(
           buttonVariants({ variant: "outline" }),
-          "aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground max-sm:size-9 max-sm:px-0",
+          "aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-disabled aria-disabled:text-disabled-foreground aria-disabled:shadow-none aria-disabled:[&_svg]:text-icon-disabled max-sm:size-9 max-sm:px-0",
           className
         ),
         children: (
