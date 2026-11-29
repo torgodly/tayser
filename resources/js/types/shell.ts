@@ -28,7 +28,12 @@ export type ShellNavigation = {
 /** The portal shell's shared props (HandleInertiaRequests `shell`); null outside a signed-in portal page. */
 export type Shell = {
     navigation: ShellNavigation;
-    context: { organization: string; branch: string | null };
+    /** `team`: the card's second line when there is no branch (a Tayser role key, or `all_branches` for bank staff). */
+    context: {
+        organization: string;
+        branch: string | null;
+        team: string | null;
+    };
     /** The bell's feed (JSON) and the notifications page, once the portal has them (MW-1.3). */
     notifications: { feed_url: string; page_url: string } | null;
 };
@@ -38,4 +43,6 @@ export type ShellCounts = {
     notifications: number;
     needs_action: number;
     items: Record<string, number>;
+    /** Admin: the late bank's name for the «<bank> · الربط متأخر» shortcut. */
+    late_bank: string | null;
 };

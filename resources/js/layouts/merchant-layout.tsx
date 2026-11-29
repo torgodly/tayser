@@ -16,6 +16,7 @@ export function MerchantLayout({ children }: { children: ReactNode }) {
             extras={
                 <PortalHeaderExtras
                     needsActionItem="orders"
+                    needsActionQuery={{ status: 'new' }}
                     handoverItem="delivery"
                     handover={<HandoverDialog />}
                 />

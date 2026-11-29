@@ -20,9 +20,9 @@
         "placeholder": {
             "merchant": "ابحث أو انتقل إلى صفحة…",
             "bank": "ابحث أو انتقل إلى صفحة…",
-            "admin": "ابحث أو اقفز لصفحة…"
+            "admin": "ابحث أو انتقل لصفحة…"
         },
-        "open": "ابحث أو انتقل إلى صفحة (⌘K)",
+        "open": "ابحث أو انتقل إلى صفحة ({{keys}})",
         "results": "الصفحات المطابقة",
         "empty": "لا توجد صفحة بهذا الاسم.",
         "go": "اضغط Enter للانتقال"
@@ -51,7 +51,8 @@
         "arabic": "العربية",
         "english": "English",
         "sign_out": "تسجيل الخروج",
-        "role_branch": "{{role}} · {{branch}}"
+        "role_branch": "{{role}} · {{branch}}",
+        "language_error": "تعذّر تغيير اللغة، أعد المحاولة."
     },
     "sign_out": {
         "title": "تسجيل الخروج من تيسير؟",
@@ -67,7 +68,8 @@
     "dashboard": {
         "greeting": "صباح الخير يا {{name}}",
         "empty_title": "لوحة القيادة تصل قريباً",
-        "empty_description": "المؤشرات والمهام تظهر هنا مع الإصدار القادم."
+        "empty_description": "المؤشرات والمهام تظهر هنا مع الإصدار القادم.",
+        "greeting_evening": "مساء الخير يا {{name}}"
     },
     "groups": {
         "merchant": {
@@ -167,7 +169,25 @@
         },
         "admin": {
             "bank_link_late": "ربط مصرف متأخر",
-            "merchant_applications": "طلبات انضمام المحلات"
+            "merchant_applications": "طلبات انضمام المحلات",
+            "bank_link_late_named": "{{bank}} · الربط متأخر"
         }
-    }
+    },
+    "context": {
+        "general_manager": "الإدارة العامة",
+        "operations": "فريق العمليات",
+        "finance": "فريق المالية",
+        "risk_compliance": "فريق المخاطر والامتثال",
+        "support": "فريق الدعم",
+        "content": "فريق المحتوى",
+        "all_branches": "كل الفروع"
+    },
+    "idle": {
+        "ends_in": "ستنتهي الجلسة خلال {{time}}",
+        "description": "لم نرصد نشاطًا منذ فترة، فنسجّل خروجك تلقائيًا لحماية الحساب. ما كتبته محفوظ وتعود إليه بعد الدخول.",
+        "stay": "متابعة الجلسة",
+        "sign_out": "تسجيل الخروج"
+    },
+    "page_changed": "انتقلت إلى {{title}}",
+    "needs_action_loading": "تحتاج إجراء، جاري العدّ"
 }

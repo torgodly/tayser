@@ -75,7 +75,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return array{navigation: array<string, mixed>, context: array{organization: string, branch: string|null}, notifications: array{feed_url: string, page_url: string}|null}|null
+     * @return array{navigation: array<string, mixed>, context: array{organization: string, branch: string|null, team: string|null}, notifications: array{feed_url: string, page_url: string}|null}|null
      */
     private function shell(Request $request): ?array
     {
@@ -90,7 +90,12 @@ class HandleInertiaRequests extends Middleware
 
         return [
             'navigation' => BuildNavigation::run($user, $portal, $request->route()?->getName()),
-            'context' => ['organization' => $user->organization->displayName(), 'branch' => $user->branch?->name],
+            'context' => [
+                'organization' => $user->organization->displayName(),
+                'branch' => $user->branch?->name,
+                // The context card's second line where there is no branch (a key, labelled on the client).
+                'team' => $this->team($user, $portal),
+            ],
             // The bell's feed and the notifications page, once the portal has them (MW-1.3).
             'notifications' => Route::has("{$portal->value}.notifications.feed") ? [
                 'feed_url' => route("{$portal->value}.notifications.feed", [], false),
@@ -100,13 +105,25 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return array{notifications: int, needs_action: int, items: array<string, int>}|null
+     * @return array{notifications: int, needs_action: int, items: array<string, int>|object, late_bank: string|null}|null
      */
     private function shellCounts(Request $request): ?array
     {
         $staff = $this->portalStaff($request);
 
         return $staff === null ? null : CountShellBadges::run(...$staff);
+    }
+
+    /**
+     * Tayser staff see their team (the role); bank staff are bank-wide until bank branches exist («كل الفروع»).
+     */
+    private function team(User $user, Portal $portal): ?string
+    {
+        return match ($portal) {
+            Portal::Admin => ($role = $user->staffRole()) === null ? null : (string) $role->value,
+            Portal::Bank => 'all_branches',
+            Portal::Merchant => null,
+        };
     }
 
     /**

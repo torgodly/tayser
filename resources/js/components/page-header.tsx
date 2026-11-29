@@ -15,12 +15,15 @@ type PageHeaderProps = {
     breadcrumbs?: ReactNode;
     actions?: ReactNode;
     className?: string;
+    /** The page's name when the visible title is not (a greeting); read by the page-change announcement. */
+    pageName?: string;
 };
 
 /**
  * Panel Header · Shell (470:279): 84 high, px24, py18, gap14, Border/Subtle below. At the inline start a 48 px icon box
  * (Shell/Card, radius 12, 24 px icon) and the title block (Heading/MD 20/30 with an optional sm success count badge;
- * Body/MD/Regular Text/Tertiary line); page actions (gap 8) at the inline end, then any shell extras.
+ * Body/MD/Regular Text/Tertiary line, one line: a long org or branch truncates, full text in the native tooltip); page
+ * actions (gap 8) at the inline end, then any shell extras. The h1 takes focus after a page change.
  */
 export function PageHeader({
     title,
@@ -30,12 +33,14 @@ export function PageHeader({
     breadcrumbs,
     actions,
     className,
+    pageName,
 }: PageHeaderProps) {
     const extras = use(PageHeaderExtrasContext);
 
     return (
         <header
             data-slot="page-header"
+            data-page-name={pageName ?? title}
             className={cn(
                 'flex min-h-21 flex-wrap items-center gap-3.5 border-b border-border-subtle px-6 pt-3.5 pb-3.25',
                 className,
@@ -49,7 +54,10 @@ export function PageHeader({
             <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {breadcrumbs}
                 <div className="flex items-center gap-2">
-                    <h1 className="truncate text-xl font-bold text-foreground">
+                    <h1
+                        tabIndex={-1}
+                        className="truncate text-xl font-bold text-foreground outline-none"
+                    >
                         {title}
                     </h1>
                     {count !== undefined && (
@@ -63,7 +71,14 @@ export function PageHeader({
                     )}
                 </div>
                 {description !== undefined && (
-                    <p className="text-sm text-muted-foreground">
+                    <p
+                        className="truncate text-sm text-muted-foreground"
+                        title={
+                            typeof description === 'string'
+                                ? description
+                                : undefined
+                        }
+                    >
                         {description}
                     </p>
                 )}

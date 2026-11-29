@@ -22,7 +22,7 @@
             "bank": "Search or go to a page…",
             "admin": "Search or jump to a page…"
         },
-        "open": "Search or go to a page (⌘K)",
+        "open": "Search or go to a page ({{keys}})",
         "results": "Matching pages",
         "empty": "No page has that name.",
         "go": "Press Enter to go"
@@ -51,7 +51,8 @@
         "arabic": "العربية",
         "english": "English",
         "sign_out": "Sign out",
-        "role_branch": "{{role}} · {{branch}}"
+        "role_branch": "{{role}} · {{branch}}",
+        "language_error": "Couldn't change the language. Try again."
     },
     "sign_out": {
         "title": "Sign out of Tayser?",
@@ -67,7 +68,8 @@
     "dashboard": {
         "greeting": "Good morning, {{name}}",
         "empty_title": "The dashboard arrives soon",
-        "empty_description": "Indicators and tasks appear here with the next release."
+        "empty_description": "Indicators and tasks appear here with the next release.",
+        "greeting_evening": "Good evening, {{name}}"
     },
     "groups": {
         "merchant": {
@@ -167,7 +169,25 @@
         },
         "admin": {
             "bank_link_late": "Bank link delayed",
-            "merchant_applications": "Merchant applications"
+            "merchant_applications": "Merchant applications",
+            "bank_link_late_named": "{{bank}} · link late"
         }
-    }
+    },
+    "context": {
+        "general_manager": "General management",
+        "operations": "Operations team",
+        "finance": "Finance team",
+        "risk_compliance": "Risk and compliance team",
+        "support": "Support team",
+        "content": "Content team",
+        "all_branches": "All branches"
+    },
+    "idle": {
+        "ends_in": "Your session ends in {{time}}",
+        "description": "We haven't seen any activity for a while, so we'll sign you out to protect the account. What you typed is saved and comes back after you sign in.",
+        "stay": "Stay signed in",
+        "sign_out": "Sign out"
+    },
+    "page_changed": "Now on {{title}}",
+    "needs_action_loading": "Needs action, counting"
 }

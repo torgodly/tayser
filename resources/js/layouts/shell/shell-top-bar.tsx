@@ -10,10 +10,12 @@ import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/brand-logo';
 import { Icon } from '@/components/ui/icon';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { initialsOf } from '@/lib/person-name';
 
-import { initialsOf, useShell } from './shell-context';
+import { useShell } from './shell-context';
 import { ShellNotifications } from './shell-notifications';
 import { ShellSidebar } from './shell-sidebar';
+import { useSearchKeys } from './shell-tree-header';
 import { ShellUserMenu } from './shell-user-menu';
 
 const chatKeys = ['conversations', 'tickets'];
@@ -34,6 +36,7 @@ export function ShellTopBar() {
     const { t } = useTranslation('shell');
     const { shell, user, openSearch, requestSignOut } = useShell();
     const [open, setOpen] = useState(false);
+    const searchKeys = useSearchKeys();
     const chat = shell.navigation.groups
         .flatMap((group) => group.items)
         .find((item) => chatKeys.includes(item.key));
@@ -64,7 +67,7 @@ export function ShellTopBar() {
             <button
                 type="button"
                 onClick={openSearch}
-                aria-label={t('search.open')}
+                aria-label={t('search.open', { keys: searchKeys })}
                 className={barButton}
             >
                 <Icon icon={Search01Icon} size="md" />

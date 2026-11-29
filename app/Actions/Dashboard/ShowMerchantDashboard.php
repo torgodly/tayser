@@ -19,7 +19,6 @@ use App\Models\Order;
 use App\Models\User;
 use App\States\Orders\OrderStatus\NewOrder;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Lorisleiva\Actions\ActionRequest;
@@ -45,7 +44,8 @@ class ShowMerchantDashboard
 
         return [
             'greeting' => [
-                'name' => Str::before(trim($user->name), ' '),
+                // The full name: the client greets by the given name, keeping «عبد …» compounds whole (lib/person-name.ts).
+                'name' => trim($user->name),
                 'organization' => $merchant->displayName(),
                 'branch' => ($branch ?? $user->branch)?->name,
                 'today' => CarbonImmutable::now(OrderListFilter::TIMEZONE)->toDateString(),

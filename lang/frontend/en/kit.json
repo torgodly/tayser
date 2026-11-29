@@ -279,7 +279,10 @@
         "confirm_open": "Confirm acceptance",
         "reject_open": "Reject with a reason",
         "review": "Review the proposal",
-        "open_notifications": "Open notifications"
+        "open_notifications": "Open notifications",
+        "filter_period": "Period",
+        "draft_label": "Order note",
+        "draft_hint": "Type, then reload the page: the note stays, as after a session ends and you come back."
     },
     "sides": {
         "top": "Top",

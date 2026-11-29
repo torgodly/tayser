@@ -17,6 +17,16 @@ export function formatNumber(
  * A whole percentage ("45%"). The sign is appended by hand: Intl's percent pattern adds
  * direction marks in some ICU builds, so server and browser output would differ.
  */
+/** Counts above this read «99+» in pills and counters, so a badge never outgrows its slot. */
+export const COUNT_CAP = 99;
+
+/** A count for a pill or counter: «99+» above the cap, otherwise the locale's number. */
+export function formatCount(value: number, locale: string): string {
+    return value > COUNT_CAP
+        ? `${formatNumber(COUNT_CAP, locale)}+`
+        : formatNumber(value, locale);
+}
+
 export function formatPercent(value: number, locale: string): string {
     return `${formatNumber(Math.round(value), locale)}%`;
 }

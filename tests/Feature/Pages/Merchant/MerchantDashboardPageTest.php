@@ -24,6 +24,7 @@ it('greets the branch manager and loads the KPIs, tasks, today\'s orders and sal
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('merchant/dashboard')
+            ->where('greeting.name', $manager->name)
             ->where('greeting.organization', $this->merchant->displayName())
             ->where('greeting.branch', $this->branch->name)
             ->where('store.status', 'active')

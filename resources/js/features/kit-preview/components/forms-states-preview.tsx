@@ -7,6 +7,7 @@ import {
 } from '@/components/empty-state-preset';
 import { FileList } from '@/components/file-list';
 import { OtpBlock } from '@/components/otp-block';
+import { DraftFormSample } from '@/features/kit-preview/components/draft-form-sample';
 import {
     PreviewRow,
     PreviewSection,
@@ -59,6 +60,11 @@ export function FormsStatesPreview() {
                         />
                     </div>
                 </PreviewRow>
+                <PreviewRow label="form draft · useDraftForm">
+                    <div className="w-90">
+                        <DraftFormSample />
+                    </div>
+                </PreviewRow>
                 <PreviewRow label="file list">
                     <FileList
                         className="w-100"
@@ -69,18 +75,21 @@ export function FormsStatesPreview() {
                                 name: 'صورة-الهوية.jpg',
                                 state: 'done',
                                 meta: '1.2 ميجا',
+                                onRemove: () => undefined,
                             },
                             {
                                 id: 'f2',
                                 name: 'كشف-المرتب.pdf',
                                 state: 'uploading',
                                 progress: 64,
+                                onCancel: () => undefined,
                             },
                             {
                                 id: 'f3',
                                 name: 'عقد-البيع.pdf',
                                 state: 'error',
                                 meta: 'الملف أكبر من 5 ميجا',
+                                onRetry: () => undefined,
                             },
                         ]}
                     />

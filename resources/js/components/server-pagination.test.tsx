@@ -58,7 +58,7 @@ describe('ServerPagination', () => {
             visit,
         );
 
-        await userEvent.click(screen.getByRole('button', { name: '12' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Page 12' }));
         expect(get).toHaveBeenLastCalledWith(
             '/bank/activations',
             { status: 'new', page: '12' },
@@ -78,10 +78,10 @@ describe('ServerPagination', () => {
 
         expect(
             screen
-                .getByRole('button', { name: '12' })
+                .getByRole('button', { name: 'Page 12' })
                 .getAttribute('aria-current'),
         ).toBe('page');
-        await userEvent.click(screen.getByRole('button', { name: '1' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Page 1' }));
         expect(get).toHaveBeenLastCalledWith('/x', {}, visit);
 
         get.mockReset();

@@ -62,6 +62,8 @@ export function AreaChartView({
                     tick={axisTick}
                     tickLine={false}
                     axisLine={false}
+                    interval={0}
+                    padding={{ left: 12, right: 12 }}
                 />
                 <YAxis hide />
                 <Tooltip

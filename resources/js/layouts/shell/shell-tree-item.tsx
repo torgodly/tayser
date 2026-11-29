@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/ui/icon';
-import { formatNumber } from '@/lib/format';
+import { formatCount } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { ShellNavItem } from '@/types';
 
@@ -17,7 +17,7 @@ type ShellTreeItemProps = {
 /**
  * Tree Nav Item (2173:1050), Level 0: h40, px10, gap8, radius 10; icon 20 at the inline start (Icon/Secondary, active
  * Icon/Brand); label Body/MD/Medium Text/Primary, active Body/MD/Bold Nav/Item-Active-Fg on Nav/Item-Active-Bg;
- * an optional count pill (Background/Muted, radius 8, Body/XS/Bold) at the inline end.
+ * an optional count pill (Background/Muted, radius 8, Body/XS/Bold, «99+» above 99) at the inline end.
  */
 export function ShellTreeItem({ item, onNavigate }: ShellTreeItemProps) {
     const { t, i18n } = useTranslation('shell');
@@ -29,6 +29,8 @@ export function ShellTreeItem({ item, onNavigate }: ShellTreeItemProps) {
             href={item.href}
             aria-current={item.current ? 'page' : undefined}
             onClick={onNavigate}
+            data-roving-item=""
+            data-roving-active={item.current ? '' : undefined}
             className={cn(
                 'group/item flex h-10 w-full items-center gap-2 rounded-[10px] px-2.5 text-sm font-medium text-foreground outline-none hover:bg-nav-hover focus-visible:shadow-focus',
                 item.current &&
@@ -47,7 +49,7 @@ export function ShellTreeItem({ item, onNavigate }: ShellTreeItemProps) {
             </span>
             {count > 0 && (
                 <span className="rounded-md bg-muted px-[7px] py-px text-2xs font-bold text-foreground-secondary tabular-nums">
-                    {formatNumber(count, i18n.language)}
+                    {formatCount(count, i18n.language)}
                 </span>
             )}
         </Link>

@@ -7,7 +7,8 @@
         "label": "Pagination",
         "previous": "Previous",
         "next": "Next",
-        "more": "More pages"
+        "more": "More pages",
+        "page": "Page {{page}}"
     },
     "calendar": {
         "weekdays": {
@@ -72,7 +73,8 @@
     "unread": "Unread",
     "filters": {
         "clear": "Remove the {{name}} filter",
-        "export": "Export"
+        "export": "Export",
+        "add": "Add a filter"
     },
     "steps": {
         "done": "done",
@@ -96,7 +98,10 @@
         "confirm": "Show for 5 minutes",
         "cancel": "Cancel",
         "reason": "Reason for showing it",
-        "reason_error": "Write a reason of at least {{count}} characters."
+        "reason_error": "Write a reason of at least {{count}} characters.",
+        "revealed": "{{label}} shown for 5 minutes",
+        "masked": "{{label}} hidden again",
+        "error": "Couldn't show it. Try again."
     },
     "installments": {
         "of": "Installment {{number}} of {{total}}",

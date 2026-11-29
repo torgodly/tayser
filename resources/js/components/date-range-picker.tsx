@@ -1,5 +1,5 @@
 import { ArrowDown01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { useTranslation } from 'react-i18next';
 
@@ -59,20 +59,32 @@ function rangeLabel(range: DateRange | undefined, locale: string) {
     return `${formatDate(range.from.toISOString(), locale, dayMonth)} – ${formatDate(end.toISOString(), locale, full)}`;
 }
 
-/** The Figma Date Range Field: a 36 px labelable field (calendar-03, value, chevron) opening the Calendar, focused on the selected day, with Apply / Clear. */
-export function DateRangePicker({
+type DateRangePopoverProps = {
+    value: DateRange | undefined;
+    onChange: (range: DateRange | undefined) => void;
+    /** The trigger's content; the trigger is a button styled with `triggerClassName`. */
+    children: ReactNode;
+    triggerClassName: string;
+    disabled?: boolean;
+    labelling?: Pick<
+        DateRangePickerProps,
+        'id' | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid'
+    >;
+};
+
+/** The Calendar popover of a date range (focused on the selected day, Apply / Clear) behind any trigger look. */
+export function DateRangePopover({
     value,
     onChange,
-    placeholder,
+    children,
+    triggerClassName,
     disabled = false,
-    className,
-    ...labelling
-}: DateRangePickerProps) {
-    const { t, i18n } = useTranslation('ui');
+    labelling,
+}: DateRangePopoverProps) {
+    const { t } = useTranslation('ui');
     const popupRef = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     const [draft, setDraft] = useState<DateRange | undefined>(value);
-    const label = rangeLabel(value, i18n.language);
 
     return (
         <Popover
@@ -85,30 +97,9 @@ export function DateRangePicker({
             <PopoverTrigger
                 {...labelling}
                 disabled={disabled}
-                className={cn(
-                    fieldSurface,
-                    'flex h-9 items-center gap-2 px-2.5 text-start text-sm data-popup-open:border-ring data-popup-open:shadow-focus',
-                    className,
-                )}
+                className={triggerClassName}
             >
-                <Icon
-                    icon={Calendar03Icon}
-                    size="sm"
-                    className="text-icon-secondary"
-                />
-                <span
-                    className={cn(
-                        'flex-1 truncate',
-                        label === null && 'text-placeholder',
-                    )}
-                >
-                    {label ?? placeholder}
-                </span>
-                <Icon
-                    icon={ArrowDown01Icon}
-                    size={14}
-                    className="text-icon-secondary"
-                />
+                {children}
             </PopoverTrigger>
             <PopoverContent
                 ref={popupRef}
@@ -142,5 +133,51 @@ export function DateRangePicker({
                 </CalendarFooter>
             </PopoverContent>
         </Popover>
+    );
+}
+
+/** The Figma Date Range Field: a 36 px labelable field (calendar-03, value, chevron) opening the Calendar, focused on the selected day, with Apply / Clear. */
+export function DateRangePicker({
+    value,
+    onChange,
+    placeholder,
+    disabled = false,
+    className,
+    ...labelling
+}: DateRangePickerProps) {
+    const { i18n } = useTranslation('ui');
+    const label = rangeLabel(value, i18n.language);
+
+    return (
+        <DateRangePopover
+            value={value}
+            onChange={onChange}
+            disabled={disabled}
+            labelling={labelling}
+            triggerClassName={cn(
+                fieldSurface,
+                'flex h-9 items-center gap-2 px-2.5 text-start text-sm data-popup-open:border-ring data-popup-open:shadow-focus',
+                className,
+            )}
+        >
+            <Icon
+                icon={Calendar03Icon}
+                size="sm"
+                className="text-icon-secondary"
+            />
+            <span
+                className={cn(
+                    'flex-1 truncate',
+                    label === null && 'text-placeholder',
+                )}
+            >
+                {label ?? placeholder}
+            </span>
+            <Icon
+                icon={ArrowDown01Icon}
+                size={14}
+                className="text-icon-secondary"
+            />
+        </DateRangePopover>
     );
 }

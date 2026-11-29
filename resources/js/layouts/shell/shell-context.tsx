@@ -14,6 +14,8 @@ export type ShellData = {
     openSearch: () => void;
     /** Opens the sign-out confirmation. */
     requestSignOut: () => void;
+    /** «إنشاء جديد» (the tree's dashed button, the header «+» and the N key). */
+    createNew: () => void;
 };
 
 const ShellContext = createContext<ShellData | null>(null);
@@ -38,14 +40,4 @@ export function useShell(): ShellData {
     }
 
     return value;
-}
-
-/** Initials for an avatar ("هدى القماطي" → "ه ق", "محمد الحاسي" → "م ح"): the article "ال" is skipped, as drawn. */
-export function initialsOf(name: string): string {
-    return name
-        .split(/\s+/)
-        .filter((part) => part !== '')
-        .slice(0, 2)
-        .map((part) => Array.from(part.replace(/^ال(?=.)/, ''))[0] ?? '')
-        .join(' ');
 }

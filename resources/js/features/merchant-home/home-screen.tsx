@@ -10,6 +10,7 @@ import { PanelPage } from '@/components/panel-page';
 import { buttonVariants } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { formatDate } from '@/lib/format';
+import { givenName } from '@/lib/person-name';
 import merchant from '@/routes/merchant';
 
 import { FirstDayDialog } from './first-day-dialog';
@@ -50,8 +51,9 @@ export function HomeScreen(props: MerchantHomeProps) {
                 new Date().getHours() < MORNING_ENDS_AT
                     ? 'greeting_morning'
                     : 'greeting_evening',
-                { name: greeting.name },
+                { name: givenName(greeting.name) },
             )}
+            pageName={t('shell:items.merchant.dashboard')}
             icon={DashboardSquare01Icon}
             description={
                 store.status === 'pending_activation'

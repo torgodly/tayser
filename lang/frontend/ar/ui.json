@@ -7,7 +7,8 @@
         "label": "التنقل بين الصفحات",
         "previous": "السابق",
         "next": "التالي",
-        "more": "صفحات أخرى"
+        "more": "صفحات أخرى",
+        "page": "صفحة {{page}}"
     },
     "calendar": {
         "weekdays": {
@@ -72,7 +73,8 @@
     "unread": "غير مقروء",
     "filters": {
         "clear": "إزالة فلتر {{name}}",
-        "export": "تصدير"
+        "export": "تصدير",
+        "add": "إضافة فلتر"
     },
     "steps": {
         "done": "مكتملة",
@@ -96,7 +98,10 @@
         "confirm": "إظهار لمدة 5 دقائق",
         "cancel": "تراجع",
         "reason": "سبب الإظهار",
-        "reason_error": "اكتب سببًا من {{count}} أحرف على الأقل."
+        "reason_error": "اكتب سببًا من {{count}} أحرف على الأقل.",
+        "revealed": "{{label}} ظاهر لمدة 5 دقائق",
+        "masked": "أُخفي {{label}}",
+        "error": "تعذّر الإظهار، أعد المحاولة."
     },
     "installments": {
         "of": "القسط {{number}} من {{total}}",

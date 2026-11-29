@@ -19,8 +19,10 @@ type ChatBubbleProps = {
 
 /**
  * Chat Bubble (518:35871): max 420 wide, pt10, pb8, px14, gap4, radius 16 with a 4 px tail corner. Me: Background/Brand,
- * Text/On-Brand, at the inline end (left in RTL); Them: Background/Muted with the sender (Body/SM/Bold), at the inline
- * start. Optional file row (radius 10) and a meta line: time Body/XS/Medium and, for my messages, a read tick.
+ * Text/On-Brand (sender, text and time at 100 %), at the inline end (left in RTL); Them: Component/Shell/Card with a 1 px
+ * Shell/Card-Border, sender Text/Brand, at the inline start. Optional sender (Body/SM/Bold) on both sides, a file row
+ * (518:35842/35859: radius 10, px10 py8, gap10, file icon 16, download 22; Them on Background/Subtle) and a meta line:
+ * time Body/XS/Medium (Them Text/Tertiary) and, for my messages, a read tick.
  */
 export function ChatBubble({
     side,
@@ -46,11 +48,18 @@ export function ChatBubble({
                     'flex max-w-105 min-w-0 flex-col gap-1 rounded-xl px-3.5 pt-2.5 pb-2',
                     mine
                         ? 'rounded-ee-xs bg-primary text-primary-foreground'
-                        : 'rounded-es-xs bg-muted text-foreground',
+                        : 'rounded-es-xs border border-shell-card-border bg-shell-card text-foreground',
                 )}
             >
-                {sender !== undefined && !mine && (
-                    <p className="text-xs font-bold">{sender}</p>
+                {sender !== undefined && (
+                    <p
+                        className={cn(
+                            'text-xs font-bold',
+                            !mine && 'text-brand-subtle-foreground',
+                        )}
+                    >
+                        {sender}
+                    </p>
                 )}
                 <p className="text-sm whitespace-pre-line">{message}</p>
                 {attachment !== undefined && (
@@ -58,16 +67,21 @@ export function ChatBubble({
                         href={attachment.href}
                         download
                         className={cn(
-                            'flex items-center gap-2 rounded-[10px] p-2 outline-none focus-visible:shadow-focus',
-                            mine ? 'bg-primary-hover' : 'bg-surface',
+                            'flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 outline-none focus-visible:shadow-focus',
+                            mine ? 'bg-primary-hover' : 'bg-subtle',
                         )}
                     >
-                        <Icon icon={File02Icon} size="md" />
+                        <Icon icon={File02Icon} size="sm" />
                         <span className="flex min-w-0 flex-1 flex-col">
                             <span className="truncate text-xs font-bold">
                                 {attachment.name}
                             </span>
-                            <span className="text-2xs font-medium opacity-80">
+                            <span
+                                className={cn(
+                                    'text-2xs font-medium',
+                                    !mine && 'text-muted-foreground',
+                                )}
+                            >
                                 {attachment.size}
                             </span>
                         </span>
@@ -80,7 +94,7 @@ export function ChatBubble({
                 <p
                     className={cn(
                         'flex items-center gap-1 text-2xs font-medium',
-                        mine ? 'opacity-80' : 'text-muted-foreground',
+                        !mine && 'text-muted-foreground',
                     )}
                 >
                     <span>{time}</span>
