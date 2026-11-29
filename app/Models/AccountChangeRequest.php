@@ -33,6 +33,7 @@ use Spatie\ModelStates\HasStates;
  * @property int|null $previous_account_id
  * @property int $bank_id
  * @property int|null $requested_by_id
+ * @property int|null $otp_challenge_id
  * @property AccountChangeStatus $status
  * @property Carbon|null $owner_confirmed_at
  * @property AccountChangeRejectionReason|null $rejection_reason
@@ -43,7 +44,7 @@ use Spatie\ModelStates\HasStates;
  * @property Carbon $updated_at
  */
 #[Fillable([])]
-#[Hidden(['id', 'merchant_id', 'transfer_account_id', 'previous_account_id', 'bank_id', 'requested_by_id', 'rejected_by_id'])]
+#[Hidden(['id', 'merchant_id', 'transfer_account_id', 'previous_account_id', 'bank_id', 'requested_by_id', 'otp_challenge_id', 'rejected_by_id'])]
 #[RouteKey('public_id')]
 class AccountChangeRequest extends Model
 {
@@ -116,6 +117,16 @@ class AccountChangeRequest extends Model
     public function requestedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requested_by_id');
+    }
+
+    /**
+     * The code sent for these details; only it confirms them (a replacement sends a new one).
+     *
+     * @return BelongsTo<OtpChallenge, $this>
+     */
+    public function otpChallenge(): BelongsTo
+    {
+        return $this->belongsTo(OtpChallenge::class);
     }
 
     /**

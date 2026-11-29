@@ -100,6 +100,17 @@ it('never shows the store the customer\'s limit, ratio or salary, and gives a ge
         ->not->toContain('late_repayments')->not->toContain(LimitIncreaseRejectionReason::LateRepayments->label());
 });
 
+it('shows the store one generic bank step, never the officer\'s recommendation to the manager', function (): void {
+    $request = $this->s->atBank('750');
+    RecommendLimitIncrease::run($this->s->officer, $request, Lyd::of('750'), 'Steady salary');
+
+    $view = ShowMerchantLimitIncreaseRequest::run($this->s->seller, $request->refresh())->toArray();
+
+    expect(array_column($view['timeline'], 'step'))->toBe(['requested', 'customer_consented', 'bank_decision'])
+        ->and(array_column($view['timeline'], 'state'))->toBe(['done', 'done', 'current'])
+        ->and(json_encode($view, JSON_UNESCAPED_UNICODE))->not->toContain('recommend')->not->toContain('Steady salary');
+});
+
 it('shows the next reminder time and the current step while the customer decides', function (): void {
     $request = $this->s->requested();
     $view = ShowMerchantLimitIncreaseRequest::run($this->s->seller, $request)->toArray();

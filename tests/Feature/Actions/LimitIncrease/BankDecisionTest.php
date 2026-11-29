@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\LimitIncrease\ApproveLimitIncrease;
+use App\Actions\LimitIncrease\ExpireLimitIncreaseRequests;
 use App\Actions\LimitIncrease\RecommendLimitIncrease;
 use App\Actions\LimitIncrease\RejectLimitIncrease;
 use App\Enums\Governance\ApprovalStatus;
@@ -132,4 +133,20 @@ it('keeps another note with «سبب آخر»', function (): void {
 
     expect($rejected->rejection_note)->toBe('تحويل المرتب قيد الإجراء')
         ->and($rejected->decided_by_id)->toBe($this->s->manager->id);
+});
+
+it('decides up to the last second of the bank deadline and refuses at the deadline itself (M1)', function (): void {
+    $this->freezeSecond();
+    $request = $this->s->atBank('500');
+    $other = new LimitIncreaseScenario;
+    $late = $other->atBank('100');
+
+    $this->travelTo($request->bank_deadline_at->subSecond());
+    expect(ApproveLimitIncrease::run($this->s->officer, $request, Lyd::of('500'))->status)->toBeInstanceOf(Approved::class);
+
+    $this->travelTo($late->bank_deadline_at);
+    expect(fn () => ApproveLimitIncrease::run($other->officer, $late, Lyd::of('100')))->toThrow(LimitIncreaseScenario::refused(Reason::DeadlinePassed))
+        ->and(fn () => RejectLimitIncrease::run($other->officer, $late, LimitIncreaseRejectionReason::HighDeductionRatio))->toThrow(LimitIncreaseScenario::refused(Reason::DeadlinePassed))
+        ->and(fn () => RecommendLimitIncrease::run($other->officer, $late, Lyd::of('100'), 'note'))->toThrow(LimitIncreaseScenario::refused(Reason::DeadlinePassed))
+        ->and(ExpireLimitIncreaseRequests::run())->toBe(1);
 });

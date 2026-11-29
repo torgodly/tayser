@@ -15,21 +15,28 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\States\Orders\OrderStatus\OrderStatus;
+use App\Support\Customers\LockedCustomer;
 use Illuminate\Support\Collection;
 
 /**
- * The steps every order transition shares: lock the order row (the first step of the Orders lock
- * order), move it through the state machine or refuse an illegal move, record the timeline, and
- * give back stock and capacity when it closes before delivery (docs/domain.md §8.3).
+ * The steps every order transition shares: lock the customer, then the order row (the Orders lock
+ * order: checkout or sale session → customer → orders → stock rows by id), move it through the
+ * state machine or refuse an illegal move, record the timeline, and give back stock and capacity
+ * when it closes before delivery (docs/domain.md §8.3).
  */
 final class OrderLifecycle
 {
     /**
-     * The order, locked for the rest of the transaction, with what transitions need.
+     * The order, locked for the rest of the transaction with its customer, and with what
+     * transitions need. The customer is locked first (an order never changes customer), so an
+     * acceptance, a release and a new placement for the same customer queue on the customer row
+     * instead of locking it and the order in opposite orders; capacity checks read it locked.
      */
     public static function lock(Order $order): Order
     {
-        $locked = Order::query()->with(['merchant', 'branch', 'customer', 'items.variant'])->lockForUpdate()->findOrFail($order->id);
+        $customer = LockedCustomer::lock((int) Order::query()->whereKey($order->id)->value('customer_id'));
+        $locked = Order::query()->with(['merchant', 'branch', 'items.variant.product'])->lockForUpdate()->findOrFail($order->id);
+        $locked->setRelation('customer', $customer);
         $locked->items->each(fn (OrderItem $item): OrderItem => $item->setRelation('order', $locked));
 
         return $locked;

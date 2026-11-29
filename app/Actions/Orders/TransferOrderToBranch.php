@@ -19,6 +19,7 @@ use App\Support\Orders\OrderAudit;
 use App\Support\Orders\OrderLifecycle;
 use App\Support\Orders\OrderStock;
 use App\Support\Orders\OrderTimeline;
+use App\Support\Orders\ResponseDeadline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -27,7 +28,9 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * Moves a new order, or one held because it sold out, to another branch of the store that has the
  * items (MW-3.4 «تم تحويل الطلب»): the reservation moves (released here, reserved there under a
  * new reference) and a stock hold is lifted. Whoever may answer the order may send it to any
- * active branch of the same store (the branch manager of قرجي to فرع الظهرة).
+ * active branch of the same store (the branch manager of قرجي to فرع الظهرة). The stock rows of
+ * both branches are locked together in ascending id first, so two opposite transfers never
+ * deadlock between the release here and the reservation there.
  */
 class TransferOrderToBranch
 {
@@ -49,8 +52,10 @@ class TransferOrderToBranch
                 throw new OrderRefusal(OrderRefusalReason::TransitionNotAllowed, ['status' => $locked->status->label()]);
             }
 
+            ResponseDeadline::ensureOpen($locked);
             $from = $locked->branch;
             $items = OrderLifecycle::openItems($locked);
+            OrderStock::lockAcross($items, [$from, $branch]);
             OrderStock::release($items);
             $locked->branch()->associate($branch)->save();
             OrderStock::reserve($items);

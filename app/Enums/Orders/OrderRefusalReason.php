@@ -26,6 +26,7 @@ enum OrderRefusalReason: string
     case NotYourCheckout = 'not_your_checkout';
     case CheckoutNotOpen = 'checkout_not_open';
     case TransitionNotAllowed = 'transition_not_allowed';
+    case DeadlinePassed = 'deadline_passed';
     case OrderOnHold = 'order_on_hold';
     case HoldNotCleared = 'hold_not_cleared';
     case ItemNotInOrder = 'item_not_in_order';

@@ -71,6 +71,7 @@ enum AuditEvent: string
     case LimitIncreaseConsented = 'limit_increase.consented';
     case LimitIncreaseDeclined = 'limit_increase.declined';
     case LimitIncreaseRecommended = 'limit_increase.recommended';
+    case LimitIncreaseRecommendationWithdrawn = 'limit_increase.recommendation_withdrawn';
     case LimitIncreaseApproved = 'limit_increase.approved';
     case LimitIncreaseRejected = 'limit_increase.rejected';
     case LimitIncreaseExpired = 'limit_increase.expired';

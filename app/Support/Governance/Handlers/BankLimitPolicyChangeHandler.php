@@ -24,6 +24,8 @@ use InvalidArgumentException;
  */
 final readonly class BankLimitPolicyChangeHandler implements ApprovalHandler
 {
+    use IgnoresClosedProposals;
+
     public function payloadFrom(array $stored): ApprovalPayload
     {
         return BankLimitPolicyChange::fromArray($stored);

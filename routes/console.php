@@ -20,6 +20,7 @@ Schedule::command('activation:escalate-overdue')->hourly()->withoutOverlapping()
 Schedule::command('limit-increase:remind-customers')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('limit-increase:expire')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('onboarding:expire-drafts')->dailyAt('03:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
+Schedule::command('onboarding:purge-stale-applications')->dailyAt('03:20')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
 Schedule::command('orders:auto-reject-overdue')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('orders:remind-deadlines')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('orders:continue-lapsed-partials')->everyFiveMinutes()->withoutOverlapping()->onOneServer();

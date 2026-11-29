@@ -32,7 +32,7 @@ it('allows exactly the documented transitions', function (string $from, array $a
 })->with([
     'awaiting customer' => [AwaitingCustomer::class, [CustomerRejected::class, AtBank::class, Withdrawn::class, Expired::class]],
     'at bank' => [AtBank::class, [AwaitingBankManager::class, Approved::class, PartiallyApproved::class, Rejected::class, Expired::class]],
-    'awaiting manager' => [AwaitingBankManager::class, [Approved::class, PartiallyApproved::class, Rejected::class, Expired::class]],
+    'awaiting manager' => [AwaitingBankManager::class, [AtBank::class, Approved::class, PartiallyApproved::class, Rejected::class, Expired::class]],
     'approved' => [Approved::class, []],
     'partially approved' => [PartiallyApproved::class, []],
     'rejected' => [Rejected::class, []],

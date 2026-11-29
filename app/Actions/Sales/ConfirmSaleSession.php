@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Sales;
 
+use App\Actions\Identity\ConsumeOtpChallenge;
 use App\Actions\Identity\VerifyOtpChallenge;
 use App\Actions\Orders\AutoAcceptOrder;
 use App\Enums\Orders\FulfilmentMethod;
@@ -17,6 +18,7 @@ use App\Models\Order;
 use App\Models\SaleSession;
 use App\Notifications\Orders\OrderNotification;
 use App\States\Sales\SaleSessionStatus\Confirmed;
+use App\Support\Customers\LockedCustomer;
 use App\Support\Orders\OrderCapacity;
 use App\Support\Orders\OrderPlacement;
 use App\Support\Sales\CustomerSession;
@@ -29,7 +31,9 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * Customer step (GS4-01): confirms the in-store cart with the texted code within 30 minutes. The
  * order is created with source in_store at the session's branch (snapshot, capacity hold, stock
  * reservation, in the Orders lock order) and, since the customer is in the store, accepted at once
- * (MW-1.2 «الزبون أكّد: اجتاز الطلب الفحص وأصبح مقبولاً»); the seller is told.
+ * (MW-1.2 «الزبون أكّد: اجتاز الطلب الفحص وأصبح مقبولاً»); the seller is told. Lock order: the
+ * session, the code, then the customer before the order references it. The code is consumed in
+ * the same transaction, so a refused placement leaves it usable within its validity.
  */
 class ConfirmSaleSession
 {
@@ -49,10 +53,17 @@ class ConfirmSaleSession
             throw new OrderRefusal(OrderRefusalReason::SessionNotOpen);
         }
 
-        VerifyOtpChallenge::run($session->otpChallenge, $code);
+        $challenge = VerifyOtpChallenge::run($session->otpChallenge, $code, consume: false);
 
-        $order = DB::transaction(function () use ($customer, $session): Order {
+        $order = DB::transaction(function () use ($customer, $session, $challenge): Order {
             $locked = CustomerSession::lockFor($customer, $session);
+
+            if ($locked->otp_challenge_id !== $challenge->id) {
+                throw new OrderRefusal(OrderRefusalReason::SessionNotOpen);
+            }
+
+            ConsumeOtpChallenge::run($challenge);
+            $customer = LockedCustomer::lock($customer->id);
             $planned = $this->cart->planned($locked, $locked->plan_months ?? throw new OrderRefusal(OrderRefusalReason::SessionNotOpen));
             $this->capacity->ensureAffordable($customer, [$planned]);
 

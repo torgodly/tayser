@@ -10,11 +10,9 @@ use App\Enums\Orders\OrderNotice;
 use App\Enums\Orders\OrderRejectionReason;
 use App\Models\Order;
 use App\States\Orders\OrderStatus\AutoRejected;
-use App\States\Orders\OrderStatus\NewOrder;
-use App\States\Orders\OrderStatus\OnHold;
 use App\Support\Orders\OrderLifecycle;
+use App\Support\Orders\ResponseDeadline;
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -37,7 +35,7 @@ class AutoRejectOverdueOrders
     {
         $rejected = 0;
 
-        self::overdue()->chunkById(100, function ($orders) use (&$rejected): void {
+        ResponseDeadline::overdue(Order::query())->chunkById(100, function ($orders) use (&$rejected): void {
             foreach ($orders as $order) {
                 $rejected += $this->reject($order) ? 1 : 0;
             }
@@ -51,24 +49,12 @@ class AutoRejectOverdueOrders
         $command->info("Auto-rejected {$this->handle()} order(s).");
     }
 
-    /**
-     * @return Builder<Order>
-     */
-    private static function overdue(): Builder
-    {
-        return Order::query()->where('respond_by', '<=', now())->where(fn (Builder $waiting) => $waiting
-            ->whereState('status', NewOrder::class)
-            ->orWhere(fn (Builder $held) => $held->whereState('status', OnHold::class)
-                ->where('held_from', NewOrder::$name)->whereNull('deadline_paused_at')));
-    }
-
     private function reject(Order $order): bool
     {
         return DB::transaction(function () use ($order): bool {
             $locked = OrderLifecycle::lock($order);
-            $waiting = $locked->status instanceof NewOrder || ($locked->status instanceof OnHold && $locked->held_from === NewOrder::$name);
 
-            if (! $waiting || $locked->deadline_paused_at !== null || $locked->respond_by->isFuture()) {
+            if (! ResponseDeadline::passed($locked)) {
                 return false;
             }
 

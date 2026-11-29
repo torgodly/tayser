@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\Organizations\ExpireMerchantApplicationDrafts;
 use App\Actions\Organizations\ListMerchantApplications;
 use App\Actions\Organizations\ListMerchants;
+use App\Actions\Organizations\PurgeStaleMerchantApplications;
 use App\Actions\Organizations\ShowMerchantApplication;
 use App\Data\Organizations\ApplicationQueueCriteria;
 use App\Data\Organizations\MerchantListCriteria;
@@ -118,5 +119,23 @@ it('deletes drafts not saved for 30 days with their documents, once (MW-0.4)', f
         ->and(MerchantApplication::query()->whereKey($stale->id)->exists())->toBeFalse()
         ->and(DB::table('media')->where('model_id', $stale->id)->where('model_type', 'merchant_application')->count())->toBe(0)
         ->and($fresh->refresh()->exists)->toBeTrue()
+        ->and($submitted->refresh()->exists)->toBeTrue();
+});
+
+it('deletes applications left in missing information or rejected for 90 days, with their documents, once (L6)', function (): void {
+    $this->freezeSecond();
+    $missing = MerchantApplication::factory()->completed()->missingInfo()->create();
+    $rejected = MerchantApplication::factory()->completed()->rejected()->create();
+    $recent = MerchantApplication::factory()->rejected()->create();
+    $submitted = MerchantApplication::factory()->submitted()->create();
+    MerchantApplication::query()->whereKey([$missing->id, $rejected->id, $submitted->id])->update(['updated_at' => now()->subDays(90)]);
+    MerchantApplication::query()->whereKey($recent->id)->update(['updated_at' => now()->subDays(89)]);
+
+    expect(DB::table('media')->whereIn('model_id', [$missing->id, $rejected->id])->where('model_type', 'merchant_application')->count())->toBeGreaterThan(0)
+        ->and(PurgeStaleMerchantApplications::run())->toBe(2)
+        ->and(PurgeStaleMerchantApplications::run())->toBe(0)
+        ->and(MerchantApplication::query()->whereKey([$missing->id, $rejected->id])->exists())->toBeFalse()
+        ->and(DB::table('media')->whereIn('model_id', [$missing->id, $rejected->id])->where('model_type', 'merchant_application')->count())->toBe(0)
+        ->and($recent->refresh()->exists)->toBeTrue()
         ->and($submitted->refresh()->exists)->toBeTrue();
 });

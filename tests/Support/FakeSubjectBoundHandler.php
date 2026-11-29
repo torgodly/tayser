@@ -15,6 +15,7 @@ use App\Models\TayserOrganization;
 use App\Models\User;
 use App\Support\Governance\ApprovalHandler;
 use App\Support\Governance\ApprovalPayload;
+use App\Support\Governance\Handlers\IgnoresClosedProposals;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
@@ -24,6 +25,8 @@ use InvalidArgumentException;
  */
 final class FakeSubjectBoundHandler implements ApprovalHandler
 {
+    use IgnoresClosedProposals;
+
     public const int SMALL_LIMIT = 1000;
 
     /** @var list<array{string, Model|null}> */

@@ -24,6 +24,7 @@ abstract class LimitIncreaseStatus extends State
             ->allowTransition(AwaitingCustomer::class, AtBank::class)
             ->allowTransition(AwaitingCustomer::class, Withdrawn::class)
             ->allowTransition(AtBank::class, AwaitingBankManager::class)
+            ->allowTransition(AwaitingBankManager::class, AtBank::class)
             ->allowTransition([AtBank::class, AwaitingBankManager::class], Approved::class)
             ->allowTransition([AtBank::class, AwaitingBankManager::class], PartiallyApproved::class)
             ->allowTransition([AtBank::class, AwaitingBankManager::class], Rejected::class)

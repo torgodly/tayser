@@ -17,8 +17,9 @@ use Closure;
  * Order lines' stock through the Catalog's reserve (all lines at once, ReserveStockItems), release
  * and commit by reference
  * (`order_item:{public_id}@{branch id}`). Rows are always touched in ascending branch-stock id,
- * across every order of a checkout, as the last step of the Orders lock order (order rows,
- * then the customer, then stock rows by id), so two orders sharing products never deadlock.
+ * across every order of a checkout, as the last step of the Orders lock order (checkout or sale
+ * session, the customer, the order rows, then stock rows by id), so two orders sharing products
+ * never deadlock.
  */
 final class OrderStock
 {
@@ -33,6 +34,21 @@ final class OrderStock
         ReserveStockItems::run(array_values(array_map(fn (OrderItem $item): StockReservationLine => new StockReservationLine(
             $item->variant, $item->order->branch, $item->quantity, $item->stockReference($item->order->branch_id),
         ), $items->all())));
+    }
+
+    /**
+     * Locks the lines' stock rows at every given branch in one pass, in ascending id, before a
+     * move touches several branches (a transfer releases at one and reserves at another).
+     *
+     * @param  iterable<OrderItem>  $items
+     * @param  list<Branch>  $branches
+     */
+    public static function lockAcross(iterable $items, array $branches): void
+    {
+        BranchStock::query()
+            ->whereIn('product_variant_id', collect($items)->pluck('product_variant_id'))
+            ->whereIn('branch_id', array_map(fn (Branch $branch): int => $branch->id, $branches))
+            ->orderBy('id')->lockForUpdate()->pluck('id');
     }
 
     /**

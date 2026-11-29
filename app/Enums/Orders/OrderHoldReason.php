@@ -18,6 +18,7 @@ enum OrderHoldReason: string
     case OutOfStock = 'out_of_stock';
     case CustomerSuspended = 'customer_suspended';
     case BankUnreachable = 'bank_unreachable';
+    case NotOnSale = 'not_on_sale';
 
     public function pausesDeadline(): bool
     {

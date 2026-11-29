@@ -16,13 +16,15 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\SaleSession;
+use App\Support\Customers\LockedCustomer;
 use Illuminate\Support\Collection;
 
 /**
- * Turns planned orders into orders inside the caller's transaction, in the Orders lock order:
- * create every order and line, hold the customer's capacity per installment line (locks the
- * customer row), then reserve all lines' stock in branch-stock id order. The snapshot (rate,
- * prices, plan, schedule) is taken here (ADR 0002 §7).
+ * Turns planned orders into orders inside the caller's transaction, in the Orders lock order: the
+ * caller has locked the checkout or sale session and then the customer (LockedCustomer, before
+ * any order row references it); here every order and line is created, the customer's capacity
+ * held per installment line, then all lines' stock reserved in branch-stock id order. The
+ * snapshot (rate, prices, plan, schedule) is taken here (ADR 0002 §7).
  */
 final class OrderPlacement
 {
@@ -32,6 +34,7 @@ final class OrderPlacement
      */
     public static function place(Customer $customer, array $planned, OrderSource $source, PaymentType $paymentType, FulfilmentMethod $fulfilment, ?string $address = null, ?Checkout $checkout = null, ?SaleSession $session = null): Collection
     {
+        $customer = LockedCustomer::lock($customer->id);
         $orders = collect($planned)->map(fn (PlannedOrder $plan): Order => self::create($customer, $plan, $source, $paymentType, $fulfilment, $address, $checkout, $session));
         $items = $orders->flatMap(fn (Order $order) => $order->items);
 

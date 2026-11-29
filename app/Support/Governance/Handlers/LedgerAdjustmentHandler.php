@@ -37,6 +37,8 @@ use InvalidArgumentException;
  */
 final readonly class LedgerAdjustmentHandler implements ApprovalHandler
 {
+    use IgnoresClosedProposals;
+
     public function payloadFrom(array $stored): ApprovalPayload
     {
         return LedgerAdjustmentChange::fromArray($stored);

@@ -53,4 +53,15 @@ interface ApprovalHandler
      * Applies an approved request; runs inside the decision's transaction.
      */
     public function apply(ApprovalRequest $request, User $approver): void;
+
+    /**
+     * Undoes whatever proposing put in motion once the request is rejected; runs inside the
+     * decision's transaction. Most proposals change nothing until applied (IgnoresClosedProposals).
+     */
+    public function onRejected(ApprovalRequest $request, User $decider): void;
+
+    /**
+     * The same when the requester withdraws the request; runs inside the cancellation's transaction.
+     */
+    public function onCancelled(ApprovalRequest $request, User $requester): void;
 }

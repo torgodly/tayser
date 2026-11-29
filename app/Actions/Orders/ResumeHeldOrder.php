@@ -11,6 +11,7 @@ use App\States\Orders\OrderStatus\OnHold;
 use App\Support\Orders\OrderAudit;
 use App\Support\Orders\OrderHolds;
 use App\Support\Orders\OrderLifecycle;
+use App\Support\Orders\ResponseDeadline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -33,6 +34,7 @@ class ResumeHeldOrder
 
         return DB::transaction(function () use ($actor, $order): Order {
             $locked = OrderLifecycle::lock($order);
+            ResponseDeadline::ensureOpen($locked);
             $reason = $locked->hold_reason?->value;
             $this->holds->resume($locked, $actor);
             OrderAudit::record(AuditEvent::OrderResumed, $actor, $locked, OnHold::$name, [], $reason);

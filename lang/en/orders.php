@@ -19,6 +19,7 @@ return [
         'activation_rejected' => 'Your bank rejected your activation. Correct your data and apply again.',
         'not_your_checkout' => 'This checkout is not yours.',
         'checkout_not_open' => 'This checkout is no longer waiting for confirmation.',
+        'deadline_passed' => 'The time to answer this order is over; it is being closed as unanswered.',
         'transition_not_allowed' => 'This is not possible while the order is ":status".',
         'order_on_hold' => 'The order is on hold: :explanation',
         'hold_not_cleared' => 'The order cannot resume yet: :explanation',
@@ -49,6 +50,7 @@ return [
         'out_of_stock' => 'An item is no longer available at this branch. Transfer the order to another branch or reject it.',
         'customer_suspended' => 'The customer\'s bank suspended installment purchases on their account.',
         'bank_unreachable' => 'The bank did not answer while pinning the plan. The deadline is paused; try again.',
+        'not_on_sale' => 'An item or the store is no longer on sale. Reject the order.',
     ],
     'sale_advice' => [
         'within_limit' => 'Sent to the customer\'s app. They choose a plan and confirm with their code.',
@@ -118,6 +120,7 @@ return [
             'out_of_stock' => 'Out of stock before acceptance',
             'customer_suspended' => 'Customer suspended',
             'bank_unreachable' => 'Bank not responding',
+            'not_on_sale' => 'No longer on sale',
         ],
         'order_notice' => [
             'new_order' => 'New order: answer before the deadline',

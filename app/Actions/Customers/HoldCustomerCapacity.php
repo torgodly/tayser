@@ -10,6 +10,7 @@ use App\Enums\Customers\CustomerRefusalReason;
 use App\Exceptions\Customers\CustomerActionRefused;
 use App\Models\CapacityHold;
 use App\Models\Customer;
+use App\Support\Customers\LockedCustomer;
 use App\Support\Money\Lyd;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,7 @@ class HoldCustomerCapacity
         }
 
         return DB::transaction(function () use ($customer, $holder, $monthlyAmount): CapacityHold {
-            $locked = Customer::query()->lockForUpdate()->findOrFail($customer->id);
+            $locked = LockedCustomer::lock($customer->id);
             $existing = CapacityHold::query()->whereMorphedTo('holder', $holder)->lockForUpdate()->first();
 
             if ($existing !== null) {

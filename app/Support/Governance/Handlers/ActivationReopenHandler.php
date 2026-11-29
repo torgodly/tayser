@@ -27,6 +27,8 @@ use InvalidArgumentException;
  */
 final readonly class ActivationReopenHandler implements ApprovalHandler
 {
+    use IgnoresClosedProposals;
+
     public function payloadFrom(array $stored): ApprovalPayload
     {
         return ActivationReopen::fromArray($stored);

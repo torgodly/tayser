@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Orders;
 
+use App\Actions\Identity\ConsumeOtpChallenge;
 use App\Actions\Identity\VerifyOtpChallenge;
 use App\Enums\Orders\CheckoutStatus;
 use App\Enums\Orders\OrderMessage;
@@ -20,7 +21,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * Customer step (GS3-01): confirms a checkout with the texted code. The orders reach each
  * merchant at once (PlaceCheckoutOrders); a customer still under bank review keeps the checkout
  * waiting, and it is placed as soon as the bank activates them (GS3-06). A wrong code uses one of
- * the code's attempts.
+ * the code's attempts; the code is consumed only when the checkout is placed or set waiting, so a
+ * placement refused (e.g. over the limit) leaves it usable within its validity.
  */
 class ConfirmCheckout
 {
@@ -36,13 +38,13 @@ class ConfirmCheckout
             throw new OrderRefusal(OrderRefusalReason::CheckoutNotOpen);
         }
 
-        VerifyOtpChallenge::run($checkout->otpChallenge, $code);
+        VerifyOtpChallenge::run($checkout->otpChallenge, $code, consume: false);
 
         if (CustomerGate::mustWaitForActivation($customer, $checkout->payment_type)) {
             return $this->waitForActivation($customer, $checkout);
         }
 
-        PlaceCheckoutOrders::run($checkout);
+        PlaceCheckoutOrders::run($checkout, consumesCode: true);
 
         return $checkout->refresh();
     }
@@ -50,14 +52,15 @@ class ConfirmCheckout
     private function waitForActivation(Customer $customer, Checkout $checkout): Checkout
     {
         return DB::transaction(function () use ($customer, $checkout): Checkout {
-            $updated = Checkout::query()->whereKey($checkout->id)->where('status', CheckoutStatus::AwaitingCustomerCode)
-                ->update(['status' => CheckoutStatus::AwaitingActivation]);
+            $locked = Checkout::query()->with('otpChallenge')->lockForUpdate()->findOrFail($checkout->id);
 
-            if ($updated === 1) {
+            if ($locked->status === CheckoutStatus::AwaitingCustomerCode && $locked->otpChallenge !== null) {
+                ConsumeOtpChallenge::run($locked->otpChallenge);
+                $locked->forceFill(['status' => CheckoutStatus::AwaitingActivation])->save();
                 NotifyOrderCustomer::run($customer->phone, OrderMessage::AwaitingActivation);
             }
 
-            return $checkout->refresh();
+            return $locked;
         });
     }
 }

@@ -18,6 +18,7 @@ use App\States\LimitIncrease\AwaitingCustomer;
 use App\States\LimitIncrease\Expired;
 use App\Support\LimitIncrease\LimitIncreaseAudit;
 use App\Support\LimitIncrease\LimitIncreaseNotifier;
+use App\Support\LimitIncrease\LockedLimitIncrease;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -25,7 +26,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * Expires one request if its current deadline has passed; returns whether it did. The customer's
  * silence lets the store send again at once (MW-8.2). The bank's silence counts as a refusal
  * (GS4-07): the store is told, a new request waits 30 days, the customer is texted, the bank's
- * managers are alerted (B4-05) and a pending manager approval expires with it.
+ * managers are alerted (B4-05) and a pending manager approval expires with it. The pending
+ * approval is locked before the request, in the order the approvals engine uses.
  */
 class ExpireLimitIncreaseRequest
 {
@@ -34,10 +36,10 @@ class ExpireLimitIncreaseRequest
     public function handle(LimitIncreaseRequest $request): bool
     {
         return DB::transaction(function () use ($request): bool {
-            $locked = LimitIncreaseRequest::query()->with(['merchant', 'bank', 'customer'])->lockForUpdate()->find($request->id);
-            $deadline = $locked?->currentDeadline();
+            $request->approvalRequests()->pending()->orderBy('id')->lockForUpdate()->pluck('id');
+            $locked = LockedLimitIncrease::lock($request);
 
-            if ($locked === null || $deadline === null || $deadline->isFuture()) {
+            if (! LockedLimitIncrease::deadlinePassed($locked)) {
                 return false;
             }
 

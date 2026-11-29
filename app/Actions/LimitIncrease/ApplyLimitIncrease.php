@@ -16,6 +16,7 @@ use App\Models\LimitIncreaseRequest;
 use App\Models\User;
 use App\States\LimitIncrease\Approved;
 use App\States\LimitIncrease\PartiallyApproved;
+use App\Support\Customers\LockedCustomer;
 use App\Support\LimitIncrease\LimitIncreaseAudit;
 use App\Support\LimitIncrease\LimitIncreaseMath;
 use App\Support\LimitIncrease\LimitIncreaseNotifier;
@@ -27,19 +28,26 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * request the caller already locked at a bank step (GS4-05). The customer's own ratio becomes the
  * one that grows the limit by the approved increase, and the Customers domain recalculates the
  * monthly limit. The customer is texted the new limit; the store hears of the increase only.
- * An amount below the request is a partial approval (B-4.3).
+ * An amount below the request is a partial approval (B-4.3). Unless a manager approved it
+ * (`$managerApproved`, the recommendation path), the officer's authority is checked here, on the
+ * locked customer row: a ratio above the bank's officer ratio refuses with
+ * `above_officer_authority` (recommend it to the manager instead).
  */
 class ApplyLimitIncrease
 {
     use AsAction;
 
-    public function handle(LimitIncreaseRequest $request, User $decider, Lyd $increase): LimitIncreaseRequest
+    public function handle(LimitIncreaseRequest $request, User $decider, Lyd $increase, bool $managerApproved): LimitIncreaseRequest
     {
         $this->ensureAmount($request, $increase);
 
-        $customer = Customer::query()->with('bank')->lockForUpdate()->findOrFail($request->customer_id);
+        $customer = LockedCustomer::lock($request->customer_id, ['bank']);
         $previousRatio = LimitIncreaseMath::currentRatioBps($customer);
         $newRatio = $this->newRatio($customer, $increase);
+
+        if (! $managerApproved && $newRatio > $request->bank->officer_limit_ratio_bps) {
+            throw new LimitIncreaseRefused(LimitIncreaseRefusalReason::AboveOfficerAuthority);
+        }
 
         $customer->forceFill(['limit_ratio_bps' => $newRatio])->save();
         $change = RecalculateCustomerAvailable::run($customer, $decider, "limit_increase:{$request->reference}", false);

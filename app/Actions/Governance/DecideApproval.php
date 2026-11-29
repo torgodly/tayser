@@ -22,7 +22,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * The checker step: a different person with the type's approve permission approves (and the
- * change is applied in the same transaction) or rejects a pending, unexpired request.
+ * change is applied in the same transaction) or rejects a pending, unexpired request (the
+ * handler's reject hook runs in the same transaction).
  */
 class DecideApproval
 {
@@ -50,9 +51,8 @@ class DecideApproval
             ]);
             $locked->decidedBy()->associate($actor)->save();
 
-            if ($decision === ApprovalDecision::Approve) {
-                $locked->type->handler()->apply($locked, $actor);
-            }
+            $handler = $locked->type->handler();
+            $decision === ApprovalDecision::Approve ? $handler->apply($locked, $actor) : $handler->onRejected($locked, $actor);
 
             RecordAuditEntry::run(new AuditRecord(
                 event: $decision === ApprovalDecision::Approve ? AuditEvent::ApprovalApproved : AuditEvent::ApprovalRejected,

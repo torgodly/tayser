@@ -17,6 +17,7 @@ use App\States\Orders\OrderStatus\OnHold;
 use App\States\Orders\OrderStatus\Rejected;
 use App\Support\Orders\OrderAudit;
 use App\Support\Orders\OrderLifecycle;
+use App\Support\Orders\ResponseDeadline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -50,6 +51,7 @@ class RejectOrder
             $locked = OrderLifecycle::lock($order);
             $before = $locked->status->getValue();
             OrderLifecycle::ensureIn($locked, [NewOrder::class, OnHold::class], Rejected::class);
+            ResponseDeadline::ensureOpen($locked);
             OrderLifecycle::close($locked, Rejected::class, OrderEventType::Rejected, $actor, $reason, $note);
 
             OrderAudit::record(AuditEvent::OrderRejected, $actor, $locked, $before, ['rejection_reason' => $reason->value], $note ?? $reason->value);

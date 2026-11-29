@@ -33,7 +33,7 @@ class ChooseSaleSessionPlan
             $this->capacity->ensureAffordable($customer, [$this->cart->planned($locked, $months)]);
 
             $locked->forceFill(['plan_months' => $months]);
-            $locked->otpChallenge()->associate(IssueOtpChallenge::run($customer->phone, OtpPurpose::OrderConfirmation, Locale::Arabic->value));
+            $locked->otpChallenge()->associate(IssueOtpChallenge::run($customer->phone, OtpPurpose::SaleConfirmation, Locale::Arabic->value));
             $locked->save();
 
             return $locked;
