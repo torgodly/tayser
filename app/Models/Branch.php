@@ -124,4 +124,12 @@ class Branch extends Model
     {
         return $this->hasMany(SaleSession::class);
     }
+
+    /**
+     * @return HasMany<Driver, $this>
+     */
+    public function drivers(): HasMany
+    {
+        return $this->hasMany(Driver::class);
+    }
 }

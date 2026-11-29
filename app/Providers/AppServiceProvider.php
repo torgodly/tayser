@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Actions\Catalog\RefreshBundlesOfProduct;
+use App\Actions\Fulfilment\AccrueCashShareOnDelivery;
 use App\Actions\Orders\HoldOrdersOfSuspendedCustomer;
 use App\Contracts\Activation\BankCustomerDirectory;
 use App\Contracts\Customers\CommittedObligations;
@@ -20,6 +21,7 @@ use App\Contracts\Transfers\MerchantTransfersPaused;
 use App\Events\Catalog\ProductRestocked;
 use App\Events\Catalog\ProductSoldOut;
 use App\Events\Customers\CustomerSuspended;
+use App\Events\Orders\OrderDelivered;
 use App\Models\AccountChangeRequest;
 use App\Models\ActivationRequest;
 use App\Models\ApprovalRequest;
@@ -31,10 +33,14 @@ use App\Models\Branch;
 use App\Models\BranchStock;
 use App\Models\Bundle;
 use App\Models\CapacityHold;
+use App\Models\CashCollection;
 use App\Models\Category;
 use App\Models\Checkout;
 use App\Models\Customer;
+use App\Models\Delivery;
 use App\Models\DocumentRequest;
+use App\Models\Driver;
+use App\Models\DriverCashSettlement;
 use App\Models\Invitation;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
@@ -46,8 +52,10 @@ use App\Models\MerchantApplication;
 use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\OrderItem;
+use App\Models\OrderRating;
 use App\Models\Organization;
 use App\Models\OtpChallenge;
+use App\Models\PickupCode;
 use App\Models\Product;
 use App\Models\ProductImport;
 use App\Models\ProductQuestion;
@@ -135,6 +143,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAudit();
         $this->configureCatalog();
         $this->configureOrders();
+        $this->configureFulfilment();
 
         if ($this->app->runningInConsole()) {
             Actions::registerCommands();
@@ -232,6 +241,23 @@ class AppServiceProvider extends ServiceProvider
             'order_event' => OrderEvent::class,
         ]);
         Event::listen(CustomerSuspended::class, HoldOrdersOfSuspendedCustomer::class);
+    }
+
+    /**
+     * The Fulfilment morph aliases (drivers are ledger counterparties), and Tayser's cash share
+     * accrued when a cash sale is delivered.
+     */
+    protected function configureFulfilment(): void
+    {
+        Relation::morphMap([
+            'driver' => Driver::class,
+            'delivery' => Delivery::class,
+            'pickup_code' => PickupCode::class,
+            'cash_collection' => CashCollection::class,
+            'driver_cash_settlement' => DriverCashSettlement::class,
+            'order_rating' => OrderRating::class,
+        ]);
+        Event::listen(OrderDelivered::class, AccrueCashShareOnDelivery::class);
     }
 
     /**

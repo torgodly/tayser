@@ -10,6 +10,7 @@ use App\Enums\Orders\OrderRejectionReason;
 use App\Enums\Orders\OrderSource;
 use App\Enums\Orders\PaymentType;
 use App\Enums\Plans\PlanDuration;
+use App\Models\Concerns\HasFulfilment;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Contracts\LimitIncreaseSource;
 use App\States\Orders\OrderStatus\OrderStatus;
@@ -79,7 +80,7 @@ use Spatie\ModelStates\HasStates;
 class Order extends Model implements LimitIncreaseSource
 {
     /** @use HasFactory<OrderFactory> */
-    use HasFactory, HasPublicId, HasStates;
+    use HasFactory, HasFulfilment, HasPublicId, HasStates;
 
     /**
      * @var array<string, mixed>

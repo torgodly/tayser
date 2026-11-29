@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\Governance\CashPurchaseMode;
 use App\Enums\Organizations\MerchantStatus;
 use App\Enums\Plans\PlanDuration;
+use App\Models\Concerns\HasDriversAndRatings;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\IsOrganization;
 use App\Models\Contracts\Organization;
@@ -45,6 +46,8 @@ use Illuminate\Support\Collection;
  * @property bool $offers_delivery
  * @property Carbon|null $agreement_accepted_at
  * @property Carbon|null $suspended_at
+ * @property int $ratings_count
+ * @property int $ratings_stars_total
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -57,7 +60,7 @@ use Illuminate\Support\Collection;
 class Merchant extends Model implements Organization
 {
     /** @use HasFactory<MerchantFactory> */
-    use HasFactory, HasPublicId, IsOrganization;
+    use HasDriversAndRatings, HasFactory, HasPublicId, IsOrganization;
 
     /**
      * @var array<string, mixed>
@@ -77,6 +80,8 @@ class Merchant extends Model implements Organization
         'offers_delivery' => false,
         'agreement_accepted_at' => null,
         'suspended_at' => null,
+        'ratings_count' => 0,
+        'ratings_stars_total' => 0,
     ];
 
     /**

@@ -28,4 +28,13 @@ enum OrderEventType: string
     case Ready = 'ready';
     case DeadlineReminded = 'deadline_reminded';
     case Delivered = 'delivered';
+    // Fulfilment steps on the same timeline (MW-4.1 «تفاصيل التسليم»).
+    case DriverAssigned = 'driver_assigned';
+    case DriverUnassigned = 'driver_unassigned';
+    case HandedToDriver = 'handed_to_driver';
+    case DeliveryFailed = 'delivery_failed';
+    case DeliveryRescheduled = 'delivery_rescheduled';
+    case ReturnedToBranch = 'returned_to_branch';
+    case CashReceived = 'cash_received';
+    case PickupCodeLocked = 'pickup_code_locked';
 }
