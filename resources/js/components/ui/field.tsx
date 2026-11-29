@@ -1,9 +1,10 @@
-import { useMemo } from "react"
+import { AlertCircleIcon, HelpCircleIcon } from "@hugeicons/core-free-icons"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
 
+import { Icon } from "@/components/ui/icon"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
+import { cn } from "@/lib/utils"
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
@@ -28,7 +29,7 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
+        "mb-1.5 font-bold text-foreground data-[variant=label]:text-xs data-[variant=label]:font-medium data-[variant=legend]:text-base",
         className
       )}
       {...props}
@@ -49,24 +50,18 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
-  {
-    variants: {
-      orientation: {
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
-        horizontal:
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-        responsive:
-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-      },
+const fieldVariants = cva("group/field flex w-full gap-1.5", {
+  variants: {
+    orientation: {
+      vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
+      horizontal:
+        "flex-row items-start gap-3 *:data-[slot=field-label]:flex-auto",
     },
-    defaultVariants: {
-      orientation: "vertical",
-    },
-  }
-)
+  },
+  defaultVariants: { orientation: "vertical" },
+})
 
+/** One form control with its label, helper and error (Figma Input anatomy: label, field, helper; gap 6). */
 function Field({
   className,
   orientation = "vertical",
@@ -87,29 +82,39 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-content"
-      className={cn(
-        "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
-        className
-      )}
+      className={cn("flex flex-1 flex-col", className)}
       {...props}
     />
   )
 }
 
+/** The field label; `required` adds the Text/Danger star and `help` a 14 px help icon. */
 function FieldLabel({
   className,
+  required = false,
+  help = false,
+  children,
   ...props
-}: React.ComponentProps<typeof Label>) {
+}: React.ComponentProps<typeof Label> & { required?: boolean; help?: boolean }) {
   return (
     <Label
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
-        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
+        "w-fit group-has-[[data-size=lg]]/field:text-sm group-data-[orientation=horizontal]/field:text-sm group-data-[orientation=horizontal]/field:text-foreground group-data-[disabled=true]/field:group-data-[orientation=horizontal]/field:text-disabled-foreground",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      {required && (
+        <span aria-hidden="true" className="text-destructive-subtle-foreground">
+          *
+        </span>
+      )}
+      {help && (
+        <Icon icon={HelpCircleIcon} size={14} className="text-icon-tertiary" />
+      )}
+    </Label>
   )
 }
 
@@ -118,7 +123,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-label"
       className={cn(
-        "flex w-fit items-center gap-2 text-sm font-medium group-data-[disabled=true]/field:opacity-50",
+        "flex w-fit items-center gap-2 text-sm font-medium text-foreground group-data-[disabled=true]/field:text-disabled-foreground",
         className
       )}
       {...props}
@@ -126,14 +131,13 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Helper text below the field: Body/SM/Regular, Text/Tertiary. */
 function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="field-description"
       className={cn(
-        "text-start text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
-        "last:mt-0 nth-last-2:-mt-1",
-        "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        "text-start text-xs font-normal text-muted-foreground group-data-[disabled=true]/field:text-disabled-foreground [&>a]:font-bold [&>a]:text-brand-subtle-foreground",
         className
       )}
       {...props}
@@ -141,72 +145,22 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
-function FieldSeparator({
-  children,
-  className,
-  ...props
-}: React.ComponentProps<"div"> & {
-  children?: React.ReactNode
-}) {
+function FieldSeparator({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="field-separator"
-      data-content={!!children}
-      className={cn(
-        "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
-        className
-      )}
-      {...props}
-    >
-      <Separator className="absolute inset-0 top-1/2" />
-      {children && (
-        <span
-          className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
-          data-slot="field-separator-content"
-        >
-          {children}
-        </span>
-      )}
+    <div data-slot="field-separator" className={cn("py-2", className)} {...props}>
+      <Separator />
     </div>
   )
 }
 
+/** The error under a field: Text/Danger saying how to fix it, with a 14 px alert-circle (Input) or without (`icon={false}`, Select). */
 function FieldError({
   className,
   children,
-  errors,
+  icon = true,
   ...props
-}: React.ComponentProps<"div"> & {
-  errors?: Array<{ message?: string } | undefined>
-}) {
-  const content = useMemo(() => {
-    if (children) {
-      return children
-    }
-
-    if (!errors?.length) {
-      return null
-    }
-
-    const uniqueErrors = [
-      ...new Map(errors.map((error) => [error?.message, error])).values(),
-    ]
-
-    if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message
-    }
-
-    return (
-      <ul className="ms-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map(
-          (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>
-        )}
-      </ul>
-    )
-  }, [children, errors])
-
-  if (!content) {
+}: React.ComponentProps<"div"> & { icon?: boolean }) {
+  if (children === undefined || children === null || children === "") {
     return null
   }
 
@@ -214,10 +168,16 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
+      className={cn(
+        "flex items-center gap-1 text-xs font-normal text-destructive-subtle-foreground",
+        className
+      )}
       {...props}
     >
-      {content}
+      {icon && (
+        <Icon icon={AlertCircleIcon} size={14} className="text-icon-destructive" />
+      )}
+      <span>{children}</span>
     </div>
   )
 }

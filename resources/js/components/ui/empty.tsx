@@ -1,65 +1,72 @@
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
+import { cn } from "@/lib/utils"
+
+const emptyVariants = cva(
+  "group/empty flex w-full min-w-0 flex-col items-center justify-center text-center text-balance",
+  {
+    variants: {
+      size: {
+        section: "max-w-80 gap-3 py-6",
+        page: "max-w-100 gap-4 py-10",
+      },
+    },
+    defaultVariants: { size: "section" },
+  }
+)
+
+/** The Figma Empty State: centered icon, title, description and an optional action; Section (320) or Page (400). */
+function Empty({
+  className,
+  size = "section",
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof emptyVariants>) {
   return (
     <div
       data-slot="empty"
-      className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-header"
-      className={cn("flex max-w-sm flex-col items-center gap-2", className)}
+      data-size={size}
+      className={cn(emptyVariants({ size }), className)}
       {...props}
     />
   )
 }
 
 const emptyMediaVariants = cva(
-  "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "flex shrink-0 items-center justify-center rounded-full group-data-[size=page]/empty:size-16 group-data-[size=page]/empty:[&_svg]:size-8 group-data-[size=section]/empty:size-12 group-data-[size=section]/empty:[&_svg]:size-6",
   {
     variants: {
-      variant: {
-        default: "bg-transparent",
-        icon: "flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
+      tone: {
+        brand: "bg-brand-subtle text-icon-brand",
+        danger: "bg-destructive-subtle text-icon-destructive",
+        neutral: "bg-muted text-icon-secondary",
       },
     },
-    defaultVariants: {
-      variant: "default",
-    },
+    defaultVariants: { tone: "brand" },
   }
 )
 
+/** The circular icon wrap: 48 (section) or 64 (page) with a 24 / 32 px icon. */
 function EmptyMedia({
   className,
-  variant = "default",
+  tone,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>) {
   return (
     <div
-      data-slot="empty-icon"
-      data-variant={variant}
-      className={cn(emptyMediaVariants({ variant, className }))}
+      data-slot="empty-media"
+      className={cn(emptyMediaVariants({ tone }), className)}
       {...props}
     />
   )
 }
 
-function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
+/** Body/LG/Bold (section) or Heading/SM (page), Text/Primary. */
+function EmptyTitle({ className, ...props }: React.ComponentProps<"h3">) {
   return (
-    <div
+    <h3
       data-slot="empty-title"
       className={cn(
-        "font-heading text-sm font-medium tracking-tight",
+        "font-bold text-foreground group-data-[size=page]/empty:text-lg group-data-[size=section]/empty:text-base",
         className
       )}
       {...props}
@@ -67,14 +74,12 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Body/MD/Regular, Text/Secondary. */
 function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
-    <div
+    <p
       data-slot="empty-description"
-      className={cn(
-        "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
-        className
-      )}
+      className={cn("text-sm text-foreground-secondary", className)}
       {...props}
     />
   )
@@ -84,20 +89,10 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-content"
-      className={cn(
-        "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
-        className
-      )}
+      className={cn("flex items-center justify-center gap-2", className)}
       {...props}
     />
   )
 }
 
-export {
-  Empty,
-  EmptyHeader,
-  EmptyTitle,
-  EmptyDescription,
-  EmptyContent,
-  EmptyMedia,
-}
+export { Empty, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent }

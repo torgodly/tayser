@@ -1,0 +1,59 @@
+{
+    "loading": "جارٍ التحميل",
+    "close": "إغلاق",
+    "remove": "إزالة",
+    "breadcrumb": "مسار التنقل",
+    "pagination": {
+        "label": "التنقل بين الصفحات",
+        "previous": "السابق",
+        "next": "التالي",
+        "more": "صفحات أخرى"
+    },
+    "calendar": {
+        "weekdays": {
+            "0": "أح",
+            "1": "إث",
+            "2": "ث",
+            "3": "أر",
+            "4": "خ",
+            "5": "ج",
+            "6": "س"
+        }
+    },
+    "date_picker": {
+        "apply": "تطبيق",
+        "clear": "مسح"
+    },
+    "table": {
+        "select_all": "تحديد كل الصفوف",
+        "select_row": "تحديد الصف"
+    },
+    "upload": {
+        "or_drag": "أو اسحبها هنا",
+        "cancel": "إلغاء الرفع",
+        "remove": "حذف الملف",
+        "retry": "إعادة الرفع"
+    },
+    "status": {
+        "paid": "مدفوع",
+        "active": "نشط",
+        "approved": "مقبول",
+        "signed": "موقّع",
+        "matched": "مطابق",
+        "effective": "ساري",
+        "new": "جديد",
+        "scheduled": "مجدول",
+        "in_transit": "في المسار",
+        "shipping": "قيد الشحن",
+        "awaiting_you": "بانتظارك",
+        "due_soon": "يستحق قريبًا",
+        "grace": "سماح",
+        "pending_approval": "للاعتماد",
+        "rejected": "مرفوض",
+        "overdue": "متأخر",
+        "suspended": "موقوف",
+        "expired": "فاتت المهلة",
+        "failed": "فشل",
+        "draft": "مسودة"
+    }
+}

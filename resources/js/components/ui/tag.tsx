@@ -1,0 +1,68 @@
+import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { cva, type VariantProps } from "class-variance-authority"
+import { useTranslation } from "react-i18next"
+
+import { Icon } from "@/components/ui/icon"
+import { cn } from "@/lib/utils"
+
+const tagVariants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-transparent bg-chip font-medium whitespace-nowrap text-foreground transition-colors duration-150 ease-standard outline-none hover:bg-chip-hover focus-visible:shadow-focus data-pressed:border-chip-selected-border data-pressed:bg-chip-selected data-pressed:text-chip-selected-foreground disabled:pointer-events-none disabled:bg-disabled disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      size: {
+        sm: "h-7 px-2.5 text-xs",
+        default: "h-8 px-3 text-sm",
+        lg: "h-9 px-3.5 text-sm",
+      },
+    },
+    defaultVariants: { size: "default" },
+  }
+)
+
+/** The Figma Tag as a selectable filter chip: pressed = Chip/Selected (brand border, tint and text). */
+function Tag({
+  className,
+  size,
+  ...props
+}: TogglePrimitive.Props & VariantProps<typeof tagVariants>) {
+  return (
+    <TogglePrimitive
+      data-slot="tag"
+      className={cn(tagVariants({ size }), className)}
+      {...props}
+    />
+  )
+}
+
+/** The Figma Tag with Removable on: a label plus a 14 px cancel-01 button at the end. */
+function RemovableTag({
+  className,
+  size,
+  children,
+  onRemove,
+  ...props
+}: React.ComponentProps<"span"> &
+  VariantProps<typeof tagVariants> & { onRemove: () => void }) {
+  const { t } = useTranslation("ui")
+
+  return (
+    <span
+      data-slot="tag"
+      className={cn(tagVariants({ size }), "pe-2 hover:bg-chip", className)}
+      {...props}
+    >
+      {children}
+      <button
+        type="button"
+        aria-label={t("remove")}
+        onClick={onRemove}
+        className="flex rounded-full text-icon-secondary outline-none hover:text-icon focus-visible:shadow-focus"
+      >
+        <Icon icon={Cancel01Icon} size={14} />
+      </button>
+    </span>
+  )
+}
+
+export { RemovableTag, Tag, tagVariants }

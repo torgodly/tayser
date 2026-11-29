@@ -1,0 +1,59 @@
+{
+    "loading": "Loading",
+    "close": "Close",
+    "remove": "Remove",
+    "breadcrumb": "Breadcrumb",
+    "pagination": {
+        "label": "Pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "more": "More pages"
+    },
+    "calendar": {
+        "weekdays": {
+            "0": "Su",
+            "1": "Mo",
+            "2": "Tu",
+            "3": "We",
+            "4": "Th",
+            "5": "Fr",
+            "6": "Sa"
+        }
+    },
+    "date_picker": {
+        "apply": "Apply",
+        "clear": "Clear"
+    },
+    "table": {
+        "select_all": "Select all rows",
+        "select_row": "Select row"
+    },
+    "upload": {
+        "or_drag": "or drag it here",
+        "cancel": "Cancel upload",
+        "remove": "Delete file",
+        "retry": "Retry upload"
+    },
+    "status": {
+        "paid": "Paid",
+        "active": "Active",
+        "approved": "Approved",
+        "signed": "Signed",
+        "matched": "Matched",
+        "effective": "In effect",
+        "new": "New",
+        "scheduled": "Scheduled",
+        "in_transit": "In transit",
+        "shipping": "Shipping",
+        "awaiting_you": "Awaiting you",
+        "due_soon": "Due soon",
+        "grace": "Grace period",
+        "pending_approval": "Pending approval",
+        "rejected": "Rejected",
+        "overdue": "Overdue",
+        "suspended": "Suspended",
+        "expired": "Deadline missed",
+        "failed": "Failed",
+        "draft": "Draft"
+    }
+}
