@@ -13,6 +13,7 @@ enum FulfilmentRefusalReason: string
     case CodeInvalid = 'code_invalid';
     case CodeLocked = 'code_locked';
     case OtherBranch = 'other_branch';
+    case OtherBranchUnnamed = 'other_branch_unnamed';
     case NotHandoverable = 'not_handoverable';
     case TransitionNotAllowed = 'transition_not_allowed';
     case NotDeliveryOrder = 'not_delivery_order';
@@ -37,7 +38,7 @@ enum FulfilmentRefusalReason: string
     public function field(): string
     {
         return match ($this) {
-            self::CodeInvalid, self::CodeLocked, self::OtherBranch => 'code',
+            self::CodeInvalid, self::CodeLocked, self::OtherBranch, self::OtherBranchUnnamed => 'code',
             self::PhoneInvalid, self::PhoneTaken => 'phone',
             self::NameRequired => 'name',
             self::VehicleTooLong => 'vehicle',

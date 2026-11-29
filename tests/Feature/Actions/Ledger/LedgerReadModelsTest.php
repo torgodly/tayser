@@ -148,7 +148,7 @@ describe('trial balance', function (): void {
     it('keeps the bank\'s book apart', function (): void {
         $bankRows = collect(OpenLedgerBook::run($this->bank))->map(fn (LedgerAccount $account): string => $account->code->value)->all();
 
-        expect($bankRows)->toBe(['1291', '2201', '2202', '2203', '2291', '5219']);
+        expect($bankRows)->toBe(['1201', '1291', '2201', '2202', '2203', '2291', '5219']);
     });
 });
 

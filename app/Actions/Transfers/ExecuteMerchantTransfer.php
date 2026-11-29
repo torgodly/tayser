@@ -11,6 +11,8 @@ use App\Enums\Deductions\CollectionRefusalReason;
 use App\Enums\Governance\AuditEvent;
 use App\Exceptions\Deductions\BankIntegrationDown;
 use App\Exceptions\Deductions\CollectionRefused;
+use App\Models\AccountChangeRequest;
+use App\Models\Merchant;
 use App\Models\MerchantTransfer;
 use App\Models\TransferAccount;
 use App\Models\User;
@@ -30,6 +32,11 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * officer pays it in the bank's own system and then confirms it with the reference. When the
  * payments system does not answer, nothing is paid and the transfer can be retried (B6-06). The
  * transfer-day job calls it without an actor for API banks.
+ *
+ * Like the auto-debit (wave 3 M2): the payment is claimed in its own transaction, the bank is
+ * called outside any transaction with the transfer reference as the idempotency key, and the answer
+ * is recorded in a new transaction. A crash in between leaves the claim; the retry replays the same
+ * key into the claimed account, and the bank answers the first payment instead of paying twice.
  */
 class ExecuteMerchantTransfer
 {
@@ -45,8 +52,29 @@ class ExecuteMerchantTransfer
 
         // The pause is refreshed in its own transaction, so a refusal below keeps it recorded.
         DB::transaction(fn (): MerchantTransfer => $this->pause->refresh($this->lock($transfer)));
+        [$claimed, $account] = $this->claim($transfer);
 
-        return DB::transaction(function () use ($actor, $transfer): MerchantTransfer {
+        try {
+            $reference = $this->gateways->for($claimed->bank)->pay($claimed, $account, $claimed->reference());
+        } catch (BankIntegrationDown) {
+            return $this->failed($claimed);
+        }
+
+        return $this->record($actor, $claimed, $account, $reference);
+    }
+
+    /**
+     * Locks the store's account changes (merchant row, then its change requests, the onboarding
+     * lock order) before reading the payable account, so a change confirmed meanwhile pauses the
+     * transfer instead of racing it (wave 3 L4), then the transfer itself.
+     *
+     * @return array{MerchantTransfer, TransferAccount}
+     */
+    private function claim(MerchantTransfer $transfer): array
+    {
+        return DB::transaction(function () use ($transfer): array {
+            $merchant = Merchant::query()->lockForUpdate()->findOrFail($transfer->merchant_id);
+            AccountChangeRequest::query()->whereBelongsTo($merchant)->orderBy('id')->lockForUpdate()->get();
             $locked = $this->lock($transfer);
 
             if ($locked->status instanceof Paused) {
@@ -57,9 +85,11 @@ class ExecuteMerchantTransfer
                 throw new CollectionRefused(CollectionRefusalReason::WrongStep);
             }
 
-            $account = $this->paused->payableAccount($locked->merchant) ?? throw new CollectionRefused(CollectionRefusalReason::TransferPaused, ['reason' => '']);
+            $payable = $this->paused->payableAccount($merchant) ?? throw new CollectionRefused(CollectionRefusalReason::TransferPaused, ['reason' => '']);
+            $account = $locked->payment_attempted_at !== null ? ($locked->transferAccount()->with('bank')->first() ?? $payable) : $payable;
+            $locked->forceFill(['payment_attempted_at' => $locked->payment_attempted_at ?? now()])->transferAccount()->associate($account)->save();
 
-            return $this->pay($actor, $locked, $account);
+            return [$locked, $account];
         });
     }
 
@@ -68,29 +98,42 @@ class ExecuteMerchantTransfer
         return MerchantTransfer::query()->with(['merchant', 'bank'])->lockForUpdate()->findOrFail($transfer->id);
     }
 
-    private function pay(?User $actor, MerchantTransfer $transfer, TransferAccount $account): MerchantTransfer
+    private function failed(MerchantTransfer $transfer): MerchantTransfer
     {
-        try {
-            $reference = $this->gateways->for($transfer->bank)->pay($transfer, $account);
-        } catch (BankIntegrationDown) {
-            $transfer->forceFill(['failure_reason' => 'payments_system_unavailable']);
-            $transfer->status->transitionTo(Failed::class);
+        return DB::transaction(function () use ($transfer): MerchantTransfer {
+            $locked = $this->lock($transfer);
 
-            return $transfer;
-        }
+            if ($locked->status->isExecutable() && ! $locked->status instanceof Failed) {
+                $locked->forceFill(['failure_reason' => 'payments_system_unavailable']);
+                $locked->status->transitionTo(Failed::class);
+            }
 
-        $transfer->forceFill(['sent_at' => now(), 'failure_reason' => null])->transferAccount()->associate($account);
-        $transfer->executedBy()->associate($actor);
-        $transfer->status->transitionTo(Sent::class);
+            return $locked;
+        });
+    }
 
-        RecordAuditEntry::run(new AuditRecord(
-            event: AuditEvent::MerchantTransferExecuted,
-            actor: $actor,
-            organization: $transfer->bank,
-            subject: $transfer,
-            after: ['reference' => $transfer->reference(), 'amount' => $transfer->amount, 'account' => $account->public_id],
-        ));
+    private function record(?User $actor, MerchantTransfer $transfer, TransferAccount $account, ?string $reference): MerchantTransfer
+    {
+        return DB::transaction(function () use ($actor, $transfer, $account, $reference): MerchantTransfer {
+            $locked = $this->lock($transfer);
 
-        return $reference === null ? $transfer : MerchantTransferSettlement::receive($transfer, $reference, $actor);
+            if (! $locked->status->isExecutable()) {
+                return $locked; // another run recorded the same payment first
+            }
+
+            $locked->forceFill(['sent_at' => now(), 'failure_reason' => null])->transferAccount()->associate($account);
+            $locked->executedBy()->associate($actor);
+            $locked->status->transitionTo(Sent::class);
+
+            RecordAuditEntry::run(new AuditRecord(
+                event: AuditEvent::MerchantTransferExecuted,
+                actor: $actor,
+                organization: $locked->bank,
+                subject: $locked,
+                after: ['reference' => $locked->reference(), 'amount' => $locked->amount, 'account' => $account->public_id],
+            ));
+
+            return $reference === null ? $locked : MerchantTransferSettlement::receive($locked, $reference, $actor);
+        });
     }
 }

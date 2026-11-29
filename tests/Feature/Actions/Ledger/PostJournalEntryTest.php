@@ -41,7 +41,7 @@ describe('chart of accounts', function (): void {
 
         expect(array_map(fn (LedgerAccount $account): string => $account->code->value, $merchantChart))->toBe(array_map(fn (A $code): string => $code->value, A::chartFor($this->merchant->organizationType())))
             ->and($this->merchant->ledgerAccounts()->count())->toBe(15)
-            ->and(count(OpenLedgerBook::run($this->bank)))->toBe(6)
+            ->and(count(OpenLedgerBook::run($this->bank)))->toBe(7)
             ->and($merchantChart[0]->name_ar)->toBe('الصندوق (نقدية الفروع)')
             ->and($merchantChart[0]->name_en)->toBe('Cash on hand (branches)')
             ->and($merchantChart[0]->type)->toBe(LedgerAccountType::Asset);

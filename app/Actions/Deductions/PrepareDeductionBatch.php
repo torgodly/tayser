@@ -20,9 +20,11 @@ use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Drafts a bank's batch for a month and attempt (B-5.0): attempt 1 takes every installment of the
- * bank's active plans falling due by that month (they become due, «قابل للخصم»); attempt 2 (the
- * retry day) takes the month's installments whose first attempt failed. No installment means no
+ * Drafts a bank's batch for a month and attempt (B-5.0): attempt 1 takes the installments of the
+ * bank's active plans falling due in that month (they become due, «قابل للخصم»); attempt 2 (the
+ * retry day) takes the month's installments whose first attempt failed. Only that month's: an
+ * earlier month is sent in its own batch, so one salary is never charged two months of a plan in
+ * one attempt (H3). No installment means no
  * batch. Idempotent: the month's batch for the attempt is returned as it is.
  */
 class PrepareDeductionBatch
@@ -49,7 +51,7 @@ class PrepareDeductionBatch
         $installments = Installment::query()
             ->whereHas('plan', fn (Builder $plan) => $plan->whereBelongsTo($bank)->whereState('status', Active::class))
             ->whereState('status', $attemptNo === DeductionBatch::FIRST_ATTEMPT ? Scheduled::class : Retrying::class)
-            ->whereDate('due_month', '<=', $month->toDateString())
+            ->whereDate('due_month', $month->toDateString())
             ->orderBy('id')->lockForUpdate()->get();
 
         if ($installments->isEmpty()) {

@@ -21,7 +21,8 @@ use Throwable;
  * Matches a results file to the batch (B-5.2 «المطابقة التلقائية»), by installment reference and
  * account number. The full amount is a deduction and zero a failure; anything else is a
  * discrepancy for the officer: a partial deduction (recorded as failed, R4.2), an unknown account
- * or installment, the same installment twice (counted once), or more than the installment.
+ * or installment, the same installment twice (counted once; a corrected amount may replace the
+ * recorded result), or more than the installment.
  */
 final class DeductionResultsMatcher
 {
@@ -30,6 +31,9 @@ final class DeductionResultsMatcher
 
     /** @var array<string, int> */
     private array $tally = ['rows' => 0, 'matched' => 0];
+
+    /** Rows that tell the batch something new: a result, a discrepancy to decide, a correction. */
+    private int $informative = 0;
 
     /**
      * @param  Collection<string, DeductionAttempt>  $attempts
@@ -68,6 +72,7 @@ final class DeductionResultsMatcher
         }
 
         if (isset($this->seen[$reference]) || $attempt->hasResult()) {
+            $this->informative += ! isset($this->seen[$reference]) && $attempt->reported_amount !== $amount ? 1 : 0;
             $this->discrepancy(DiscrepancyKind::Duplicate, $number, $reference, $account, $amount, $on, $attempt);
 
             return;
@@ -95,6 +100,17 @@ final class DeductionResultsMatcher
         if ($attempt->hasResult()) {
             $this->tally['matched']++;
         }
+
+        $this->informative++;
+    }
+
+    /**
+     * Whether any row matched the batch with something new (wave 3 L2): a file of another bank or
+     * month, or one already uploaded, has none and is refused.
+     */
+    public function hasNewResults(): bool
+    {
+        return $this->informative > 0;
     }
 
     private function discrepancy(DiscrepancyKind $kind, int $number, string $reference, ?string $account, ?int $amount, ?CarbonImmutable $on, ?DeductionAttempt $attempt): void

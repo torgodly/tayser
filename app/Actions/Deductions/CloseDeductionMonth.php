@@ -20,18 +20,21 @@ use App\Models\User;
 use App\States\Deductions\Approved;
 use App\States\Deductions\Closed;
 use App\States\Deductions\DeductionBatchStatus;
+use App\States\Plans\InstallmentPlanStatus\Active;
 use App\States\Plans\InstallmentStatus\InstallmentStatus;
 use App\States\Plans\InstallmentStatus\MovedToEnd;
+use App\States\Plans\InstallmentStatus\Scheduled;
 use App\Support\Deductions\CollectionNotifier;
 use App\Support\Deductions\DeductionCalendar;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * Closes a bank's deduction month (B-5.4, GS7-06): refused while any batch of the month is not
- * approved or any installment still waits for the bank. The figures are fixed, the month's
+ * approved, any installment still waits for the bank, or one due by then was never sent (H3). The figures are fixed, the month's
  * batches close, the merchants' transfers are prepared and Tayser's finance team is told; after
  * closing, a correction is a ledger adjustment.
  */
@@ -89,6 +92,13 @@ class CloseDeductionMonth
 
         if ($pending > 0) {
             throw new CollectionRefused(CollectionRefusalReason::MonthHasPendingInstallments, ['count' => $pending]);
+        }
+
+        $unsent = Installment::query()->ofBank($bank)->whereHas('plan', fn (Builder $plan) => $plan->whereState('status', Active::class))
+            ->whereDate('due_month', '<=', $month->toDateString())->whereState('status', Scheduled::class)->count();
+
+        if ($unsent > 0) {
+            throw new CollectionRefused(CollectionRefusalReason::MonthHasUnsentInstallments, ['count' => $unsent]);
         }
     }
 

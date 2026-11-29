@@ -10,7 +10,8 @@ use App\Enums\Organizations\OrganizationType;
  * The seeded chart of accounts of every book (rules.md §5 and §8, ADR 0002 §6 and §8). A code's
  * first digit is its class (1 asset, 2 liability, 4 revenue, 5 expense), the second its book
  * (1 merchant, 2 bank, 3 Tayser), so a code is unique across charts. Accounts 1291/2291 are the
- * bank's memorandum pair that tracks installments in arrears without moving customer money.
+ * bank's memorandum pair that tracks installments in arrears without moving customer money; 1201
+ * is the cash its branches take over the counter for installments (B-5.3).
  */
 enum LedgerAccountCode: string
 {
@@ -32,6 +33,7 @@ enum LedgerAccountCode: string
     case MerchantRounding = '5119';
 
     // Bank book.
+    case BranchCash = '1201';
     case InstallmentsInArrears = '1291';
     case CustomerAccounts = '2201';
     case DeductionClearing = '2202';

@@ -14,6 +14,7 @@ enum CollectionMessage: string implements CustomerText
 {
     case DeductionFailed = 'deduction_failed';
     case InstallmentMoved = 'installment_moved';
+    case InstallmentPostponed = 'installment_postponed';
     case PurchasesPaused = 'purchases_paused';
     case PurchasesResumed = 'purchases_resumed';
     case PlanCompleted = 'plan_completed';

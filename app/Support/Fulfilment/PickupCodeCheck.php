@@ -19,11 +19,16 @@ use Illuminate\Support\Facades\RateLimiter;
  * Checks a code staff entered (MW-1.4, GS6-03). With an order (the driver relays the code for a
  * known order), a wrong code counts against that order's code: 3 wrong attempts lock it for 15
  * minutes. With the code alone, an unknown code counts against the staff member instead (3 per
- * 15 minutes), so nobody can sweep the 10,000 codes. A code of another branch's order is refused
- * with that branch's name and counts nothing.
+ * 15 minutes), so nobody can sweep the 10,000 codes. Wave 3 L3 tightened this: a code of another
+ * branch's order, or of an order not ready for handover, also counts against the staff member
+ * (they confirm a code exists); unknown codes entered alone also count against the store (10 per
+ * 15 minutes across its staff, so several accounts cannot share a sweep); and another branch is
+ * named only on the staff member's first suspicious entry in the window.
  */
 final class PickupCodeCheck
 {
+    public const int STORE_MAX_UNKNOWN = 10;
+
     public static function isWellFormed(string $code): bool
     {
         return preg_match('/^\d{'.PickupCode::DIGITS.'}$/', $code) === 1;
@@ -42,22 +47,34 @@ final class PickupCodeCheck
     }
 
     /**
-     * A staff member locked out by unknown codes enters nothing until the lock ends.
+     * A staff member locked out by suspicious entries enters nothing until the lock ends; while the
+     * store's limit is reached, nobody there enters a code alone (with an order still works).
      */
-    public static function ensureNotThrottled(User $actor): void
+    public static function ensureNotThrottled(User $actor, Branch $branch, bool $codeAlone): void
     {
         $key = self::throttleKey($actor);
 
         if (RateLimiter::tooManyAttempts($key, PickupCode::MAX_ATTEMPTS)) {
             throw self::locked(RateLimiter::availableIn($key));
         }
+
+        $store = self::storeKey($branch);
+
+        if ($codeAlone && RateLimiter::tooManyAttempts($store, self::STORE_MAX_UNKNOWN)) {
+            throw self::locked(RateLimiter::availableIn($store));
+        }
     }
 
     /**
-     * An entry that matches no code at all: counted against the staff member.
+     * An entry that matches no code at all: counted against the staff member, and against the
+     * store when the code was entered alone.
      */
-    public static function unknown(User $actor): FulfilmentRefusal
+    public static function unknown(User $actor, Branch $branch, bool $codeAlone): FulfilmentRefusal
     {
+        if ($codeAlone) {
+            RateLimiter::hit(self::storeKey($branch), PickupCode::LOCK_MINUTES * 60);
+        }
+
         $key = self::throttleKey($actor);
         RateLimiter::hit($key, PickupCode::LOCK_MINUTES * 60);
         $left = RateLimiter::remaining($key, PickupCode::MAX_ATTEMPTS);
@@ -74,7 +91,7 @@ final class PickupCodeCheck
     public static function check(PickupCode $pickup, Order $order, Branch $branch, string $code, User $actor): ?FulfilmentRefusal
     {
         if ($order->branch_id !== $branch->id) {
-            return new FulfilmentRefusal(FulfilmentRefusalReason::OtherBranch, ['branch' => $order->branch->name]);
+            return self::otherBranch($order, $actor);
         }
 
         if ($pickup->isLocked(now())) {
@@ -86,6 +103,32 @@ final class PickupCodeCheck
         }
 
         return self::countWrong($pickup, $order, $actor);
+    }
+
+    /**
+     * A code that exists but cannot be handed over here: counted against the staff member, who
+     * learned that the code is real.
+     */
+    public static function notHandoverable(User $actor): FulfilmentRefusal
+    {
+        RateLimiter::hit(self::throttleKey($actor), PickupCode::LOCK_MINUTES * 60);
+
+        return new FulfilmentRefusal(FulfilmentRefusalReason::NotHandoverable);
+    }
+
+    /**
+     * Another branch's code: named on the staff member's first suspicious entry in the window (a
+     * customer at the wrong branch), unnamed once their entries look like a sweep (GS6-03, L3).
+     */
+    private static function otherBranch(Order $order, User $actor): FulfilmentRefusal
+    {
+        $key = self::throttleKey($actor);
+        $firstHit = RateLimiter::attempts($key) === 0;
+        RateLimiter::hit($key, PickupCode::LOCK_MINUTES * 60);
+
+        return $firstHit
+            ? new FulfilmentRefusal(FulfilmentRefusalReason::OtherBranch, ['branch' => $order->branch->name])
+            : new FulfilmentRefusal(FulfilmentRefusalReason::OtherBranchUnnamed);
     }
 
     private static function countWrong(PickupCode $pickup, Order $order, User $actor): FulfilmentRefusal
@@ -107,6 +150,11 @@ final class PickupCodeCheck
     private static function throttleKey(User $actor): string
     {
         return 'pickup-code:'.$actor->id;
+    }
+
+    private static function storeKey(Branch $branch): string
+    {
+        return 'pickup-code-store:'.$branch->merchant_id;
     }
 
     private static function locked(int $seconds): FulfilmentRefusal

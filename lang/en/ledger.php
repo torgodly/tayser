@@ -19,6 +19,7 @@ return [
         '5111' => 'Tayser share',
         '5112' => 'Driver cash differences',
         '5119' => 'Rounding differences',
+        '1201' => 'Cash at bank branches',
         '1291' => 'Installments in arrears (memorandum)',
         '2201' => 'Customer accounts',
         '2202' => 'Deduction clearing',

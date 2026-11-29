@@ -32,6 +32,7 @@ class MoveInstallmentToEnd
         Gate::forUser($actor)->authorize('manageBank', [DeductionBatch::class, $bank]);
 
         return DB::transaction(function () use ($actor, $bank, $installment): Installment {
+            InstallmentCollection::lockOpenBatches($installment);
             $locked = Installment::query()->ofBank($bank)->with(['plan.customer', 'plan.merchant', 'plan.bank'])->lockForUpdate()->findOrFail($installment->id);
 
             if (! $locked->awaitsRetry()) {

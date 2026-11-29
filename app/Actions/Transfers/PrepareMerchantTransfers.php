@@ -15,6 +15,7 @@ use App\Support\Transfers\TransferPause;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -43,7 +44,12 @@ class PrepareMerchantTransfers
             ->get();
 
         foreach ($merchants as $merchant) {
-            DB::transaction(fn (): MerchantTransfer => $this->prepare($bank, $merchant, $month));
+            try {
+                DB::transaction(fn (): MerchantTransfer => $this->prepare($bank, $merchant, $month));
+            } catch (UniqueConstraintViolationException) {
+                // A concurrent run created the month's transfer first: re-read it and carry on (L1).
+                DB::transaction(fn (): MerchantTransfer => $this->prepare($bank, $merchant, $month));
+            }
         }
 
         return $bank->merchantTransfers()->with(['merchant', 'bank'])->whereDate('month', $month->toDateString())
