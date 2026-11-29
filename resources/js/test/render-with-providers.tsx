@@ -19,7 +19,13 @@ export function renderWithProviders(
     element: ReactElement,
     namespaces: Record<string, object> = {},
 ): RenderResult {
-    const i18n = createI18n('en', { ui, shell, auth, onboarding, ...namespaces });
+    const i18n = createI18n('en', {
+        ui,
+        shell,
+        auth,
+        onboarding,
+        ...namespaces,
+    });
 
     return render(
         <I18nextProvider i18n={i18n}>
