@@ -103,5 +103,19 @@
         "general": {
             "general": "New alert"
         }
+    },
+    "hints": {
+        "orders": {
+            "new_order": "Accept it within 24 hours",
+            "deadline_near": "Less than 2 hours left to reply"
+        },
+        "security": {
+            "new_device_sign_in": "If it was not you, change your password"
+        }
+    },
+    "ago": {
+        "now": "Just now",
+        "minutes_one": "{{count}} minute ago",
+        "minutes_other": "{{count}} minutes ago"
     }
 }

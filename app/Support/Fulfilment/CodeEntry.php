@@ -47,7 +47,7 @@ final class CodeEntry
             $lockedCode = PickupCode::query()->lockForUpdate()->findOrFail($pickup->id);
 
             if ($lockedCode->used_at !== null || ! PickupCodes::isHandoverable($locked)) {
-                return [null, PickupCodeCheck::notHandoverable($actor)];
+                return [null, PickupCodeCheck::notHandoverable($actor, $locked)];
             }
 
             $refusal = PickupCodeCheck::check($lockedCode, $locked, $branch, $code, $actor);

@@ -50,7 +50,18 @@ describe('notification copy', () => {
                 'en',
                 false,
             ),
-        ).toBe('\u2068TS-1\u2069 · \u2068375.00 LYD\u2069');
+        ).toBe('\u2068375.00 LYD\u2069 · \u2068TS-1\u2069');
+    });
+
+    it('always has a detail line: the hint, how long ago, then the reference (QA M06)', () => {
+        const now = new Date('2026-11-29T09:25:00Z').getTime();
+
+        expect(
+            notificationDetails(item({}), 'en', true, t, now).replaceAll(
+                /[\u2068\u2069]/g,
+                '',
+            ),
+        ).toBe('Accept it within 24 hours · 5 minutes ago · TS-10482');
     });
 
     it('groups by day: today, yesterday, then the date', () => {

@@ -16,23 +16,32 @@ export type SummaryEntry = {
  */
 export function SummaryList({
     entries,
+    divided = false,
     className,
 }: {
     entries: SummaryEntry[];
+    /** Rows separated by Border/Subtle lines, py12 (MW-1.2 «إلغاء الطلب · تأكيد» 4132:41966). */
+    divided?: boolean;
     className?: string;
 }) {
     return (
         <dl
             data-slot="summary-list"
             className={cn(
-                'flex flex-col gap-3 rounded-2xl bg-subtle p-4 text-sm',
+                'flex flex-col rounded-2xl bg-subtle text-sm',
+                divided
+                    ? 'divide-y divide-border-subtle px-4 py-1'
+                    : 'gap-3 p-4',
                 className,
             )}
         >
             {entries.map((entry) => (
                 <div
                     key={entry.id}
-                    className="flex items-center justify-between gap-4"
+                    className={cn(
+                        'flex items-center justify-between gap-4',
+                        divided && 'py-3',
+                    )}
                 >
                     <dt className="text-foreground-secondary">{entry.label}</dt>
                     <dd

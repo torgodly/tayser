@@ -1,16 +1,17 @@
 import { Notification03Icon } from '@hugeicons/core-free-icons';
 import { Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { EmptyStatePreset } from '@/components/empty-state-preset';
 import { NotificationsPopover } from '@/components/notifications-popover';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { Skeleton } from '@/components/ui/skeleton';
+import { NotificationsDrawer } from '@/features/notifications/notifications-drawer';
 import { useNotificationFeed } from '@/features/notifications/use-notification-feed';
 import { formatCount } from '@/lib/format';
 
 import { useShell } from './shell-context';
+import { FeedStatus } from './shell-feed-status';
 
 type ShellNotificationsProps = {
     className: string;
@@ -18,18 +19,9 @@ type ShellNotificationsProps = {
     side?: 'bottom' | 'inline-end';
 };
 
-function FeedLoading() {
-    return (
-        <div className="flex flex-col gap-2">
-            {[0, 1, 2].map((row) => (
-                <Skeleton key={row} className="h-20 w-full rounded-[14px]" />
-            ))}
-        </div>
-    );
-}
-
 /**
- * The bell (rail «الإشعارات» or top bar) with a Danger dot while anything is unread, opening the notifications panel.
+ * The bell (rail «الإشعارات» or top bar) with a Danger dot while anything is unread: the merchant portal's opens the
+ * MW-1.3 drawer, the other portals' a popover.
  * The count comes from the deferred `shell_counts`; the day-grouped feed (MW-1.3) loads each time the panel opens.
  */
 export function ShellNotifications({
@@ -38,14 +30,51 @@ export function ShellNotifications({
     side = 'inline-end',
 }: ShellNotificationsProps) {
     const { t, i18n } = useTranslation(['shell', 'notifications']);
-    const { counts, shell } = useShell();
+    const { counts, shell, portal } = useShell();
     const links = shell.notifications;
     const feed = useNotificationFeed(links?.feed_url ?? null);
+    const [drawerOpen, setDrawerOpen] = useState(false);
     const unread = feed.unread ?? counts?.notifications ?? 0;
     const label =
         unread > 0
             ? t('notifications.label_count', { count: unread })
             : t('notifications.label');
+
+    const bell = (
+        <button
+            type="button"
+            aria-label={label}
+            className={className}
+            data-roving-item=""
+            aria-haspopup={portal === 'merchant' ? 'dialog' : undefined}
+            onClick={
+                portal === 'merchant'
+                    ? () => {
+                          setDrawerOpen(true);
+                          feed.load();
+                      }
+                    : undefined
+            }
+        >
+            <Icon icon={Notification03Icon} size="md" />
+            {unread > 0 && <span aria-hidden="true" className={dotClassName} />}
+        </button>
+    );
+
+    if (portal === 'merchant') {
+        // MW-1.3 (4113:17442): the merchant bell opens the notifications as a modal drawer.
+        return (
+            <>
+                {bell}
+                <NotificationsDrawer
+                    open={drawerOpen}
+                    onOpenChange={setDrawerOpen}
+                    feed={feed}
+                    pageUrl={links?.page_url ?? null}
+                />
+            </>
+        );
+    }
 
     return (
         <NotificationsPopover
@@ -66,18 +95,8 @@ export function ShellNotifications({
             }}
             onOpenChange={(open) => open && feed.load()}
             status={
-                feed.loading ? (
-                    <FeedLoading />
-                ) : feed.failed ? (
-                    <EmptyStatePreset
-                        preset="error"
-                        description={t('notifications:error')}
-                        action={
-                            <Button variant="outline" onClick={feed.load}>
-                                {t('notifications:retry')}
-                            </Button>
-                        }
-                    />
+                feed.loading || feed.failed ? (
+                    <FeedStatus feed={feed} />
                 ) : undefined
             }
             footer={
@@ -90,19 +109,7 @@ export function ShellNotifications({
                     </Link>
                 )
             }
-            trigger={
-                <button
-                    type="button"
-                    aria-label={label}
-                    className={className}
-                    data-roving-item=""
-                >
-                    <Icon icon={Notification03Icon} size="md" />
-                    {unread > 0 && (
-                        <span aria-hidden="true" className={dotClassName} />
-                    )}
-                </button>
-            }
+            trigger={bell}
         />
     );
 }

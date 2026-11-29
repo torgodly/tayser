@@ -13,12 +13,16 @@ import { formatDate, formatNumber } from '@/lib/format';
 
 import type { ProductCounts, ProductTab } from './types';
 
+/**
+ * In Figma's reading order (4103:41330, RTL): «منشورة» at the inline start (right) to «الكل» at the inline end (left).
+ * Figma lists layers by x from the left, so its layer order is the reverse of the DOM order an RTL grid needs.
+ */
 const cards = [
-    { tab: 'all', icon: Menu01Icon, tone: undefined },
-    { tab: 'drafts', icon: HourglassIcon, tone: 'info' },
-    { tab: 'cash_only', icon: Cancel01Icon, tone: 'danger' },
-    { tab: 'running_low', icon: PackageIcon, tone: 'warning' },
     { tab: 'published', icon: ViewIcon, tone: undefined },
+    { tab: 'running_low', icon: PackageIcon, tone: 'warning' },
+    { tab: 'cash_only', icon: Cancel01Icon, tone: 'danger' },
+    { tab: 'drafts', icon: HourglassIcon, tone: 'info' },
+    { tab: 'all', icon: Menu01Icon, tone: undefined },
 ] as const;
 
 /**

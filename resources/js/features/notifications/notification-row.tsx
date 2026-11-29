@@ -1,6 +1,6 @@
 import {
     Alert02Icon,
-    ArrowRight01Icon,
+    ArrowLeft01Icon,
     CancelCircleIcon,
     CheckmarkCircle02Icon,
     InformationCircleIcon,
@@ -10,7 +10,6 @@ import { Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/ui/icon';
-import { cn } from '@/lib/utils';
 
 import {
     notificationDetails,
@@ -27,46 +26,37 @@ const icons = {
     info: InformationCircleIcon,
 } as const;
 
-const iconColors = {
-    message: 'text-icon-brand',
-    success: 'text-icon-success',
-    warning: 'text-icon-warning',
-    danger: 'text-icon-destructive',
-    info: 'text-icon-secondary',
-} as const;
-
 /**
- * One row of the MW-1.3 list (4113:17442): the tone icon, the title (Body/MD/Bold) over the reference and time
- * (Body/SM/Regular tertiary), an unread dot and the chevron; the whole row opens its place and marks it read.
+ * One row of the MW-1.3 list (4113:17442): a plain 20 px glyph of its kind, the title (Body/MD/Bold) over the detail
+ * line («اقبله خلال 24 ساعة · منذ 5 دقائق · TS-10482», Body/SM tertiary, two lines at most) and the chevron at the
+ * inline end; the whole row opens its place and marks it read. Unread is said to screen readers.
  */
 export function NotificationRow({ item }: { item: NotificationItem }) {
     const { t, i18n } = useTranslation('notifications');
-    const type = notificationType(item.kind);
-    const title = notificationTitle(t, item);
     const body = (
         <>
             <Icon
-                icon={icons[type]}
+                icon={icons[notificationType(item.kind)]}
                 size="md"
-                className={cn('shrink-0', iconColors[type])}
+                className="shrink-0 text-icon"
             />
-            <span className="flex min-w-0 flex-1 flex-col text-start">
-                <span className="truncate text-sm font-bold text-foreground">
-                    {title}
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
+                <span className="text-sm font-bold text-foreground">
+                    {notificationTitle(t, item)}
+                    {!item.read && (
+                        <span className="sr-only">{` · ${t('unread')}`}</span>
+                    )}
                 </span>
-                <span className="truncate text-xs text-muted-foreground">
-                    <bdi>{notificationDetails(item, i18n.language)}</bdi>
+                <span className="line-clamp-2 text-xs text-muted-foreground">
+                    <bdi>
+                        {notificationDetails(item, i18n.language, true, t)}
+                    </bdi>
                 </span>
             </span>
-            {!item.read && (
-                <span className="size-2 shrink-0 rounded-full bg-primary">
-                    <span className="sr-only">{t('unread')}</span>
-                </span>
-            )}
             <Icon
-                icon={ArrowRight01Icon}
+                icon={ArrowLeft01Icon}
                 size="sm"
-                className="shrink-0 text-icon-tertiary"
+                className="shrink-0 text-icon-tertiary ltr:rotate-180"
             />
         </>
     );

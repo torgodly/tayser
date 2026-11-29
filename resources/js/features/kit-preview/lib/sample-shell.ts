@@ -43,6 +43,7 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
         },
         shell: {
             notifications: null,
+            pickup_code_length: null,
             context: {
                 organization: 'الريادة للإلكترونيات',
                 branch: 'فرع قرجي',
@@ -107,6 +108,7 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
         },
         shell: {
             notifications: null,
+            pickup_code_length: null,
             context: {
                 organization: 'مصرف الجمهورية',
                 branch: 'فرع طرابلس',
@@ -174,6 +176,7 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
         },
         shell: {
             notifications: null,
+            pickup_code_length: null,
             context: {
                 organization: 'تيسير',
                 branch: null,

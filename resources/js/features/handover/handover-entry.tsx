@@ -1,3 +1,4 @@
+import { Camera01Icon } from '@hugeicons/core-free-icons';
 import { useId, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -8,6 +9,7 @@ import {
     FieldError,
     FieldLabel,
 } from '@/components/ui/field';
+import { Icon } from '@/components/ui/icon';
 import {
     InputOTP,
     InputOTPGroup,
@@ -15,34 +17,38 @@ import {
 } from '@/components/ui/input-otp';
 import { onlyLatinDigits } from '@/lib/digits';
 
-/** Digits of a pickup code (domain.md: 4). */
-export const PICKUP_CODE_DIGITS = 4;
-
 type HandoverEntryProps = {
     code: string;
+    /** Digits of a pickup code (config `fulfilment.pickup_code_length`; the owner may pick 4 or 6). */
+    length: number;
     error?: string;
     processing: boolean;
     onChange: (code: string) => void;
     onSubmit: () => void;
+    onScan: () => void;
 };
 
 /**
- * «رمز الاستلام · إدخال» (MW-1.4 4113:19927): where the customer finds the code, the digit slots (typed, pasted or
- * read by a barcode reader, which types and presses Enter) and «تحقق».
+ * «رمز الاستلام · إدخال» (MW-1.4 4113:19927): where the customer finds the code, one slot per digit (typed, pasted,
+ * or read by a barcode reader, which types and presses Enter), «تحقق», and «امسح بالكاميرا». Codes do not rotate,
+ * so there is no «يتغيّر الرمز» hint.
  */
 export function HandoverEntry({
     code,
+    length,
     error,
     processing,
     onChange,
     onSubmit,
+    onScan,
 }: HandoverEntryProps) {
     const { t } = useTranslation('handover');
     const id = useId();
+    const complete = code.length === length;
     const submit = (event: FormEvent) => {
         event.preventDefault();
 
-        if (code.length === PICKUP_CODE_DIGITS) {
+        if (complete) {
             onSubmit();
         }
     };
@@ -57,12 +63,12 @@ export function HandoverEntry({
                 className="items-center gap-3 text-center"
             >
                 <FieldLabel htmlFor={id} className="sr-only">
-                    {t('entry.label')}
+                    {t('entry.label', { count: length })}
                 </FieldLabel>
                 <InputOTP
                     id={id}
                     autoFocus
-                    maxLength={PICKUP_CODE_DIGITS}
+                    maxLength={length}
                     value={code}
                     onChange={(value) => onChange(onlyLatinDigits(value))}
                     disabled={processing}
@@ -70,12 +76,9 @@ export function HandoverEntry({
                     containerClassName="justify-center"
                 >
                     <InputOTPGroup>
-                        {Array.from(
-                            { length: PICKUP_CODE_DIGITS },
-                            (_, index) => (
-                                <InputOTPSlot key={index} index={index} />
-                            ),
-                        )}
+                        {Array.from({ length }, (_, index) => (
+                            <InputOTPSlot key={index} index={index} />
+                        ))}
                     </InputOTPGroup>
                 </InputOTP>
                 {error === undefined ? (
@@ -86,21 +89,24 @@ export function HandoverEntry({
                     <FieldError className="justify-center">{error}</FieldError>
                 )}
             </Field>
-            <div className="flex flex-col pt-3 pb-8.5">
+            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
                 <Button
                     type="submit"
                     size="xl"
-                    variant={
-                        code.length === PICKUP_CODE_DIGITS
-                            ? 'default'
-                            : 'tinted'
-                    }
-                    aria-disabled={
-                        code.length !== PICKUP_CODE_DIGITS || undefined
-                    }
+                    variant={complete ? 'default' : 'tinted'}
+                    aria-disabled={!complete || undefined}
                     loading={processing}
                 >
                     {t('entry.verify')}
+                </Button>
+                <Button
+                    type="button"
+                    size="xl"
+                    variant="ghost"
+                    onClick={onScan}
+                >
+                    <Icon icon={Camera01Icon} />
+                    {t('entry.scan')}
                 </Button>
             </div>
         </form>

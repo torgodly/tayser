@@ -36,7 +36,8 @@ it('shows today\'s sales at the seller\'s branch with the KPIs, and searches the
             ->component('merchant/sales')
             ->where('branch.name', $this->branch->name)
             ->where('counts.today', 1)
-            ->has('sessions.0', fn (Assert $row): Assert => $row
+            ->where('sessions.meta', ['current_page' => 1, 'last_page' => 1, 'per_page' => 10, 'total' => 1])
+            ->has('sessions.data.0', fn (Assert $row): Assert => $row
                 ->hasAll(['public_id', 'reference', 'status', 'outcome', 'customer', 'items', 'amount', 'confirm_by', 'created_at', 'order'])
                 ->where('status', 'cart')
                 ->where('amount', 4_500_000))
@@ -99,7 +100,7 @@ it('records a number without an account as not registered', function (): void {
     $this->get(route('merchant.sales.new', ['session' => $session->public_id]))
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('current.outcome', 'not_registered')
-            ->where('current.customer', ['name' => null, 'phone' => '092 ••• 9999']));
+            ->where('current.customer', ['name' => null, 'first_name' => null, 'phone' => '092 ••• 9999']));
 });
 
 it('updates the cart, cancels a sale and sends an expired one again', function (): void {

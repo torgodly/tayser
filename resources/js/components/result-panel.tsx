@@ -50,7 +50,8 @@ type ResultPanelProps = VariantProps<typeof circleVariants> &
 
 /**
  * The centred «Result» block: an 88 px tone circle with a 40 px icon, a Heading/LG title and a Body/MD/Regular
- * secondary description (gap 12), then optional details and an actions row.
+ * secondary description (gap 12), then optional details and an actions row. The title can take focus
+ * (`data-step-focus`), so a flow that changes step moves focus to it.
  */
 export function ResultPanel({
     icon,
@@ -76,7 +77,11 @@ export function ResultPanel({
                     <Icon icon={icon} className="size-10" />
                 </span>
                 {title !== undefined && (
-                    <Title className="text-2xl font-bold text-foreground">
+                    <Title
+                        tabIndex={-1}
+                        data-step-focus=""
+                        className="text-2xl font-bold text-foreground outline-none"
+                    >
                         {title}
                     </Title>
                 )}

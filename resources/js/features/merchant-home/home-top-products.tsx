@@ -43,7 +43,7 @@ export function HomeTopProducts({
         <HomeCard
             title={t('top.title')}
             sub={formatDate(month, locale, { month: 'long' })}
-            className="gap-3 lg:w-90 lg:shrink-0"
+            className="gap-3"
         >
             {rows.length === 0 ? (
                 <p className="text-sm text-muted-foreground">

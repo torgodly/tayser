@@ -74,19 +74,20 @@ function useModalPopup(modal: boolean): (node: HTMLElement | null) => void {
   return setPopup
 }
 
-/** The Figma Dialog window; modal by default, with the rest of the page inert while it is open. */
+/** The Figma Dialog window; modal by default, with the rest of the page inert while it is open. `overlayClassName` restyles the overlay (a tour draws its own spotlight). */
 function DialogContent({
   className,
   children,
   showCloseButton = true,
   modal = true,
+  overlayClassName,
   ...props
-}: DialogPrimitive.Popup.Props & { showCloseButton?: boolean; modal?: boolean }) {
+}: DialogPrimitive.Popup.Props & { showCloseButton?: boolean; modal?: boolean; overlayClassName?: string }) {
   const popupRef = useModalPopup(modal)
 
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Popup
         ref={popupRef}
         data-slot="dialog-content"

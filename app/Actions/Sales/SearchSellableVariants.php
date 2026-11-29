@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\SaleSession;
 use App\Models\User;
+use App\Support\Sales\SalePresenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -28,7 +29,7 @@ class SearchSellableVariants
     public const int LIMIT = 8;
 
     /**
-     * @return list<array{public_id: string, name: string, options: string|null, sku: string|null, category: string|null, unit_amount: int, available: int}>
+     * @return list<array{public_id: string, name: string, options: string|null, sku: string|null, category: string|null, image: string|null, unit_amount: int, available: int}>
      */
     public function handle(User $seller, Branch $branch, string $search): array
     {
@@ -44,7 +45,7 @@ class SearchSellableVariants
                 ->visibleToCustomers(CashPurchaseMode::Off)
                 ->where(fn (Builder $match) => $match->matching($term)->orWhereHas('variants', fn (Builder $variant) => $variant->where('sku', $term))))
             ->whereHas('stocks', fn (Builder $stock) => $stock->whereBelongsTo($branch)->where('is_available', true)->whereColumn('quantity', '>', 'reserved'))
-            ->with(['product.merchant', 'product.category', 'stocks' => fn ($stocks) => $stocks->whereBelongsTo($branch)])
+            ->with(['product.merchant', 'product.category', 'product.media', 'stocks' => fn ($stocks) => $stocks->whereBelongsTo($branch)])
             ->orderBy('product_id')->orderBy('position')->limit(self::LIMIT)->get();
 
         return array_values($variants->map(fn (ProductVariant $variant): array => self::row($variant))
@@ -52,7 +53,7 @@ class SearchSellableVariants
     }
 
     /**
-     * @return array{public_id: string, name: string, options: string|null, sku: string|null, category: string|null, unit_amount: int, available: int}
+     * @return array{public_id: string, name: string, options: string|null, sku: string|null, category: string|null, image: string|null, unit_amount: int, available: int}
      */
     private static function row(ProductVariant $variant): array
     {
@@ -66,6 +67,7 @@ class SearchSellableVariants
             'options' => $variant->options === [] ? null : implode(' · ', $variant->options),
             'sku' => $variant->sku ?? $product->sku,
             'category' => $product->category->name(),
+            'image' => SalePresenter::image($product),
             'unit_amount' => QuoteCustomerPrice::run($variant)->installmentPrice?->dirham() ?? 0,
             'available' => $stock instanceof BranchStock ? $stock->available() : 0,
         ];

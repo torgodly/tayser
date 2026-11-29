@@ -34,6 +34,7 @@ enum FulfilmentRefusalReason: string
     case AlreadyRated = 'already_rated';
     case StarsInvalid = 'stars_invalid';
     case CommentTooLong = 'comment_too_long';
+    case TransferUnavailable = 'transfer_unavailable';
 
     public function field(): string
     {

@@ -32,3 +32,10 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Printing the sales list's handover receipts: only the receipts region prints (MW-1.2 bulk bar). */
+@media print {
+    html[data-printing='receipts'] body > :not([data-print-receipts]) {
+        display: none !important;
+    }
+}

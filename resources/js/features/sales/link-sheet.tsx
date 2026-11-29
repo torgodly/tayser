@@ -37,6 +37,7 @@ export function LinkSheet({
 
     return (
         <DetailSheet
+            variant="flow"
             title={t('link.title')}
             open
             onOpenChange={(open) => !open && onClose()}

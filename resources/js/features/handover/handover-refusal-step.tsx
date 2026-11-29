@@ -1,23 +1,23 @@
-import {
-    CancelCircleIcon,
-    HourglassIcon,
-    LockKeyIcon,
-} from '@hugeicons/core-free-icons';
+import { CancelCircleIcon, SquareLock02Icon } from '@hugeicons/core-free-icons';
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ResultPanel } from '@/components/result-panel';
-import { SummaryList } from '@/components/summary-list';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
+import { HandoverNotReady } from './handover-not-ready';
+import { HandoverOtherBranch } from './handover-other-branch';
 import type { HandoverRefusal } from './use-handover';
 
 type HandoverRefusalStepProps = {
     refusal: HandoverRefusal;
+    processing: boolean;
     onRetry: () => void;
+    onScan: () => void;
+    onTransfer: () => void;
     onClose: () => void;
 };
 
@@ -26,49 +26,60 @@ function Actions({ children }: { children: ReactNode }) {
 }
 
 /**
- * The refusals of MW-1.4: «الرمز غلط» with the attempts left (4113:20316), «الرمز مقفول» after 3 (4113:20506), «الرمز
- * لطلب في فرع آخر» (4113:20696), and an order that is not ready to hand over.
+ * The refusals of MW-1.4, each in a taller window with the result 56 px under the title: «الرمز غير مطابق» with the
+ * attempts left (4113:20316), «الطلب مقفل 15 دقيقة» with a closed padlock and the order (4113:20506), another
+ * branch's order with «حوّل الطلب إلى …» (4113:20696), and «تعذّر التسليم» for an order not ready (4113:20896).
  */
 export function HandoverRefusalStep({
     refusal,
+    processing,
     onRetry,
+    onScan,
+    onTransfer,
     onClose,
 }: HandoverRefusalStepProps) {
     const { t, i18n } = useTranslation('handover');
-    const { attempts = 0, minutes = 15, branch = '' } = refusal.details;
+    const { attempts = 0, minutes = 15, reference } = refusal.details;
 
     if (refusal.reason === 'code_invalid') {
         return (
-            <>
-                <ResultPanel
-                    icon={CancelCircleIcon}
-                    tone="danger"
-                    title={t('wrong.title')}
-                    description={t('wrong.description', { count: attempts })}
-                />
+            <ResultPanel
+                icon={CancelCircleIcon}
+                tone="danger"
+                title={t('wrong.title')}
+                description={t('wrong.description', { count: attempts })}
+                className="pt-14"
+            >
                 <Actions>
-                    <Button size="xl" onClick={onRetry}>
+                    <Button size="xl" onClick={onScan}>
                         {t('wrong.rescan')}
                     </Button>
                     <Button size="xl" variant="ghost" onClick={onRetry}>
                         {t('wrong.manual')}
                     </Button>
                 </Actions>
-            </>
+            </ResultPanel>
         );
     }
 
     if (refusal.reason === 'code_locked') {
         return (
-            <>
-                <ResultPanel
-                    icon={LockKeyIcon}
-                    tone="danger"
-                    title={t('locked.title', {
-                        minutes: formatNumber(minutes, i18n.language),
-                    })}
-                    description={t('locked.description')}
-                />
+            <ResultPanel
+                icon={SquareLock02Icon}
+                tone="danger"
+                title={t('locked.title', {
+                    minutes: formatNumber(minutes, i18n.language),
+                })}
+                description={t(
+                    reference === undefined
+                        ? 'locked.description'
+                        : 'locked.description_order',
+                    {
+                        reference,
+                    },
+                )}
+                className="pt-14"
+            >
                 <Actions>
                     <Link
                         href={merchant.help.url()}
@@ -86,45 +97,23 @@ export function HandoverRefusalStep({
                         {t('locked.orders')}
                     </Link>
                 </Actions>
-            </>
+            </ResultPanel>
         );
     }
 
-    const otherBranch = refusal.reason === 'other_branch';
-
-    return (
-        <>
-            <ResultPanel
-                icon={otherBranch ? HourglassIcon : CancelCircleIcon}
-                tone={otherBranch ? 'warning' : 'danger'}
-                title={t(
-                    otherBranch
-                        ? 'other_branch.title'
-                        : 'not_handoverable.title',
-                )}
-                description={
-                    otherBranch
-                        ? t('other_branch.description', { branch })
-                        : refusal.message
-                }
+    if (
+        refusal.reason === 'other_branch' ||
+        refusal.reason === 'other_branch_unnamed'
+    ) {
+        return (
+            <HandoverOtherBranch
+                refusal={refusal}
+                processing={processing}
+                onTransfer={onTransfer}
+                onClose={onClose}
             />
-            {otherBranch && (
-                <SummaryList
-                    entries={[
-                        {
-                            id: 'branch',
-                            label: t('rows.branch'),
-                            value: branch,
-                            emphasis: true,
-                        },
-                    ]}
-                />
-            )}
-            <Actions>
-                <Button size="xl" onClick={onClose}>
-                    {t(otherBranch ? 'other_branch.ok' : 'not_handoverable.ok')}
-                </Button>
-            </Actions>
-        </>
-    );
+        );
+    }
+
+    return <HandoverNotReady refusal={refusal} onClose={onClose} />;
 }

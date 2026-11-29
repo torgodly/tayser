@@ -10,7 +10,9 @@ import {
     tableFeatures,
     useTable,
     type ColumnHelper,
+    type OnChangeFn,
     type RowData,
+    type RowSelectionState,
 } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,6 +68,9 @@ type DataTableProps<TData extends RowData> = {
     loadingRows?: number;
     /** Shown in one full-width row when there are no rows (an EmptyState preset). */
     empty?: ReactNode;
+    /** The selected rows, kept by the page (a bulk bar over the table); uncontrolled when omitted. */
+    rowSelection?: RowSelectionState;
+    onRowSelectionChange?: OnChangeFn<RowSelectionState>;
 };
 
 /** Global DS Data Table (2108:381): header h52 on Surface with 14/22 Text/Secondary labels and Border/Subtle column dividers (2108:412), cells h64, checkbox column 56 (2108:426, 2110:619). */
@@ -84,6 +89,8 @@ export function DataTable<TData extends RowData>({
     loading = false,
     loadingRows = 5,
     empty,
+    rowSelection,
+    onRowSelectionChange,
 }: DataTableProps<TData>) {
     const { t } = useTranslation('ui');
     const table = useTable({
@@ -93,11 +100,14 @@ export function DataTable<TData extends RowData>({
         getRowId,
         enableRowSelection: selectable,
         enableSortingRemoval: true,
+        ...(rowSelection === undefined
+            ? {}
+            : { state: { rowSelection }, onRowSelectionChange }),
     });
 
     return (
         <Table aria-label={caption}>
-            <TableHeader className="bg-surface">
+            <TableHeader className="bg-surface [&_th]:font-medium [&_th]:text-foreground-secondary">
                 {table.getHeaderGroups().map((group) => (
                     <TableRow key={group.id}>
                         {selectable && (

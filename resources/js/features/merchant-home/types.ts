@@ -1,9 +1,26 @@
 /** Props of the merchant home (ShowMerchantDashboard); the deferred parts are undefined until they arrive. */
 export type HomeKpis = {
     new: number;
+    /** Orders that were waiting for a reply this time yesterday («من أمس»). */
+    new_yesterday: number;
     ready: number;
     ready_today: number;
     installments: { count: number; amount: number } | null;
+    /** Each card's sparkline: per day over 30 days (sales, received, ready), per month over 12 (installments). */
+    trend: {
+        new: number[];
+        ready: number[];
+        sales: number[] | null;
+        installments: number[] | null;
+    };
+};
+
+/** «خطوات التفعيل» of a store pending activation (StoreActivationSteps). */
+export type ActivationStep = {
+    key: 'commercial_register' | 'documents' | 'transfer_account' | 'agreement';
+    done: boolean;
+    by: 'tayser' | 'you';
+    details: Record<string, string | number | null>;
 };
 
 export type HomeTask = {
@@ -20,6 +37,7 @@ export type HomeOrderRow = {
     customer: string;
     amount: number | null;
     status: string;
+    respond_by: string | null;
 };
 
 export type HomeSales = {
@@ -42,6 +60,7 @@ export type MerchantHomeProps = {
         status: 'pending_activation' | 'active' | 'suspended';
         suspension_reason: string | null;
     };
+    activation: ActivationStep[] | null;
     is_first_day: boolean;
     branches: HomeBranch[];
     selected_branch: string | null;

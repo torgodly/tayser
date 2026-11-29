@@ -18,6 +18,8 @@ type ResultDialogProps = {
     children: ReactNode;
     /** Full-width xl buttons, the primary first. */
     actions?: ReactNode;
+    /** On open, focus the outcome's heading (a ResultPanel title, `data-step-focus`) instead of the first control. */
+    focusStep?: boolean;
 };
 
 /**
@@ -31,6 +33,7 @@ export function ResultDialog({
     onOpenChange,
     children,
     actions,
+    focusStep = false,
 }: ResultDialogProps) {
     const { t } = useTranslation('ui');
 
@@ -38,6 +41,14 @@ export function ResultDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 showCloseButton={false}
+                initialFocus={
+                    focusStep
+                        ? () =>
+                              document.querySelector<HTMLElement>(
+                                  '[data-slot=dialog-content] [data-step-focus]',
+                              ) ?? true
+                        : undefined
+                }
                 className="max-w-130 gap-4 overflow-y-auto rounded-2xl p-6"
             >
                 <div className="flex items-center justify-between gap-3">

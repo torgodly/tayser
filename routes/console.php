@@ -26,6 +26,7 @@ Schedule::command('orders:remind-deadlines')->everyFiveMinutes()->withoutOverlap
 Schedule::command('orders:continue-lapsed-partials')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('orders:place-awaiting-activation')->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::command('sales:expire-sessions')->everyMinute()->withoutOverlapping()->onOneServer();
+Schedule::command('sales:send-awaiting-activation')->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::command('fulfilment:reschedule-unanswered')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('fulfilment:flag-lapsed-pickups')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('fulfilment:accrue-missing-cash-shares')->hourly()->withoutOverlapping()->onOneServer();

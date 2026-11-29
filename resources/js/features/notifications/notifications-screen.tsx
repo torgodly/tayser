@@ -13,8 +13,8 @@ import { Icon } from '@/components/ui/icon';
 import { formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
-import { groupByDay, type NotificationItem } from './notification-copy';
-import { NotificationRow } from './notification-row';
+import type { NotificationItem } from './notification-copy';
+import { NotificationDays } from './notification-days';
 
 export type NotificationsScreenProps = {
     notifications: PageMeta & { data: NotificationItem[] };
@@ -31,7 +31,6 @@ export function NotificationsScreen({
 }: NotificationsScreenProps) {
     const { t, i18n } = useTranslation('notifications');
     const { data, ...meta } = notifications;
-    const days = groupByDay(data, t, i18n.language);
 
     return (
         <PanelPage
@@ -61,7 +60,6 @@ export function NotificationsScreen({
                     </Form>
                 )
             }
-            contentClassName="max-w-3xl"
         >
             {data.length === 0 ? (
                 <EmptyStatePreset
@@ -72,25 +70,7 @@ export function NotificationsScreen({
                 />
             ) : (
                 <>
-                    {days.map((day) => (
-                        <section
-                            key={day.label}
-                            aria-label={day.label}
-                            className="flex flex-col gap-3"
-                        >
-                            <h2 className="text-base font-bold text-foreground">
-                                {day.label}
-                            </h2>
-                            <ul className="overflow-hidden rounded-[14px] border border-shell-card-border bg-shell-card">
-                                {day.items.map((item) => (
-                                    <NotificationRow
-                                        key={item.id}
-                                        item={item}
-                                    />
-                                ))}
-                            </ul>
-                        </section>
-                    ))}
+                    <NotificationDays items={data} heading="h2" />
                     {meta.last_page > 1 && (
                         <ServerPagination
                             meta={meta}

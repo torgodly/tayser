@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * The customer's 4-digit handover code for an order (R7.4, MW-1.4). Staff find it by its keyed
+ * The customer's handover code for an order (R7.4, MW-1.4), `fulfilment.pickup_code_length` digits. Staff find it by its keyed
  * hash, unique among the store's unused codes; the code itself is encrypted so the customer app
  * can show it again. Three wrong attempts lock it for 15 minutes.
  *
@@ -38,11 +38,17 @@ class PickupCode extends Model
     /** @use HasFactory<PickupCodeFactory> */
     use HasFactory, HasPublicId;
 
-    public const int DIGITS = 4;
-
     public const int MAX_ATTEMPTS = 3;
 
     public const int LOCK_MINUTES = 15;
+
+    /**
+     * Digits of a code (config `fulfilment.pickup_code_length`, 4 by default; the owner may pick 6).
+     */
+    public static function length(): int
+    {
+        return max(4, min(8, (int) config('fulfilment.pickup_code_length', 4)));
+    }
 
     /**
      * @var array<string, mixed>

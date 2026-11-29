@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Sales;
 
+use App\Enums\Sales\SaleSessionOutcome;
+use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\SaleSession;
 use App\Support\Phone\LibyanPhone;
@@ -61,26 +63,63 @@ final class SalePresenter
                     'name' => $variant?->product->name,
                     'options' => $variant === null || $variant->options === [] ? null : implode(' · ', $variant->options),
                     'sku' => $variant === null ? null : ($variant->sku ?? $variant->product->sku),
+                    'category' => $variant?->product->category->name(),
+                    'image' => self::image($variant?->product),
                     'quantity' => $line['quantity'],
                     'unit_amount' => $line['unit_amount'],
                 ];
             }, $session->cart),
             'link_code' => $linkCode === null ? null : [...$linkCode, 'qr' => LinkCodeQr::dataUri($linkCode['code'])],
             'check' => $check,
+            'activation' => self::activation($session),
         ];
     }
 
     /**
-     * @return array{name: string|null, phone: string}|null
+     * The product's first image for the cart's photo (MW-1.2 4113:18228), through the staff image route; needs the
+     * product's media loaded.
+     */
+    public static function image(?Product $product): ?string
+    {
+        $media = $product?->getFirstMedia(Product::IMAGES);
+
+        return $product === null || $media === null ? null : route('merchant.products.images.show', [$product, $media->uuid], false);
+    }
+
+    /**
+     * @return array{name: string|null, first_name: string|null, phone: string}|null
      */
     private static function customer(SaleSession $session): ?array
     {
         if ($session->customer !== null) {
-            return ['name' => $session->customer->shopperDisplayName(), 'phone' => LibyanPhone::mask($session->customer->phone)];
+            $name = $session->customer->shopperDisplayName();
+
+            return ['name' => $name, 'first_name' => explode(' ', $name)[0], 'phone' => LibyanPhone::mask($session->customer->phone)];
         }
 
         $phone = $session->customer_phone === null ? null : LibyanPhone::parse($session->customer_phone);
 
-        return $phone === null ? null : ['name' => null, 'phone' => LibyanPhone::mask($phone)];
+        return $phone === null ? null : ['name' => null, 'first_name' => null, 'phone' => LibyanPhone::mask($phone)];
+    }
+
+    /**
+     * A customer waiting for the bank (MW-1.2 «الزبون قيد التفعيل» 4113:19447): the day of the bank's review they are
+     * on («اليوم 2 من 3»), from their latest activation request; null without one. Needs customer loaded.
+     *
+     * @return array{day: int, of: int}|null
+     */
+    private static function activation(SaleSession $session): ?array
+    {
+        $request = $session->outcome === SaleSessionOutcome::PendingActivation && $session->customer !== null
+            ? $session->customer->activationRequests()->latest('id')->first(['created_at', 'due_at'])
+            : null;
+
+        if ($request === null) {
+            return null;
+        }
+
+        $of = max(1, (int) ceil($request->created_at->diffInHours($request->due_at) / 24));
+
+        return ['day' => min($of, (int) floor($request->created_at->diffInDays(now())) + 1), 'of' => $of];
     }
 }

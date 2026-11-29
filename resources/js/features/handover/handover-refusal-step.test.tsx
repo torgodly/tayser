@@ -23,6 +23,9 @@ vi.mock('@inertiajs/react', () => ({
             {children}
         </a>
     ),
+    usePage: () => ({
+        props: { shell: { context: { branch: 'فرع قرجي' } } },
+    }),
 }));
 
 vi.mock('@/routes/merchant', () => ({
@@ -34,27 +37,28 @@ vi.mock('@/routes/merchant', () => ({
 
 afterEach(cleanup);
 
-const render = (
-    reason: string,
-    details: Record<string, number | string>,
-    onRetry = vi.fn(),
-    onClose = vi.fn(),
-) => {
+const render = (reason: string, details: Record<string, number | string>) => {
+    const handlers = {
+        onRetry: vi.fn(),
+        onScan: vi.fn(),
+        onTransfer: vi.fn(),
+        onClose: vi.fn(),
+    };
     renderWithProviders(
         <HandoverRefusalStep
             refusal={{ reason, message: 'Not ready.', details }}
-            onRetry={onRetry}
-            onClose={onClose}
+            processing={false}
+            {...handlers}
         />,
         { handover },
     );
 
-    return { onRetry, onClose };
+    return handlers;
 };
 
 describe('HandoverRefusalStep', () => {
-    it('says how many attempts are left after a wrong code and goes back to entry', async () => {
-        const { onRetry } = render('code_invalid', { attempts: 2 });
+    it('says how many attempts are left after a wrong code; scanning again opens the camera', async () => {
+        const { onScan, onRetry } = render('code_invalid', { attempts: 2 });
 
         expect(screen.getByText('The code does not match')).toBeTruthy();
         expect(screen.getByText(/2 attempts left/)).toBeTruthy();
@@ -62,15 +66,20 @@ describe('HandoverRefusalStep', () => {
         await userEvent.click(
             screen.getByRole('button', { name: 'Scan again' }),
         );
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Enter manually' }),
+        );
+        expect(onScan).toHaveBeenCalledOnce();
         expect(onRetry).toHaveBeenCalledOnce();
     });
 
-    it('shows the lock with its minutes and the way to support', () => {
-        render('code_locked', { minutes: 12 });
+    it('shows the lock with its minutes, the order and the way to support', () => {
+        render('code_locked', { minutes: 15, reference: 'TS-10477' });
 
         expect(
-            screen.getByText('The order is locked for 12 minutes'),
+            screen.getByText('The order is locked for 15 minutes'),
         ).toBeTruthy();
+        expect(screen.getByText(/order TS-10477 is locked/)).toBeTruthy();
         expect(
             screen
                 .getByRole('link', { name: 'Contact support' })
@@ -78,19 +87,40 @@ describe('HandoverRefusalStep', () => {
         ).toBe('/merchant/help');
     });
 
-    it("names the branch of another branch's order", async () => {
-        const { onClose } = render('other_branch', { branch: 'Dahra branch' });
+    it("offers to move another branch's order here (M07)", async () => {
+        const { onTransfer } = render('other_branch', {
+            branch: 'Dahra branch',
+            reference: 'TS-10477',
+            product: 'Lenovo IdeaPad 3',
+        });
 
         expect(screen.getByText('Order of another branch')).toBeTruthy();
-        expect(screen.getAllByText(/Dahra branch/).length).toBeGreaterThan(0);
+        expect(screen.getByText('TS-10477')).toBeTruthy();
+        expect(screen.getByText('Lenovo IdeaPad 3')).toBeTruthy();
+
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Move the order to قرجي' }),
+        );
+        expect(onTransfer).toHaveBeenCalledOnce();
+    });
+
+    it('only closes when the other branch is not named', async () => {
+        const { onClose, onTransfer } = render('other_branch_unnamed', {});
 
         await userEvent.click(screen.getByRole('button', { name: 'OK' }));
         expect(onClose).toHaveBeenCalledOnce();
+        expect(onTransfer).not.toHaveBeenCalled();
     });
 
-    it('shows the server message when the order cannot be handed over', () => {
-        render('not_handoverable', {});
+    it('shows «تعذّر التسليم» with the order and its status when the order cannot be handed over', () => {
+        render('not_handoverable', {
+            status: 'Preparing',
+            reference: 'TS-10480',
+            product: 'Galaxy A55',
+        });
 
+        expect(screen.getByRole('heading', { name: 'Preparing' })).toBeTruthy();
+        expect(screen.getByText('TS-10480')).toBeTruthy();
         expect(screen.getByText('Not ready.')).toBeTruthy();
     });
 });

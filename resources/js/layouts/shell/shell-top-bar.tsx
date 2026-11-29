@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     BubbleChatIcon,
     Menu01Icon,
+    PlusSignIcon,
     Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
@@ -13,6 +14,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { initialsOf } from '@/lib/person-name';
 
 import { useShell } from './shell-context';
+import { ShellCreateMenu } from './shell-create-menu';
 import { ShellNotifications } from './shell-notifications';
 import { ShellSidebar } from './shell-sidebar';
 import { useSearchKeys } from './shell-tree-header';
@@ -30,11 +32,12 @@ const barDot =
 /**
  * Top Bar · Shell (516:35774) below 1024: 64 high, px16, py12, gap6, Shell/Panel with a Card-Border bottom line. The
  * menu (Shell/Field, radius 12) opens the full sidebar as a drawer from the inline start; then the logo, a spacer,
- * search, conversations, the bell and the 36 px avatar (user menu).
+ * the portal's create menu (merchants: sale and handover), search, conversations, the bell and the 36 px avatar (user menu).
  */
 export function ShellTopBar() {
     const { t } = useTranslation('shell');
-    const { shell, user, openSearch, requestSignOut } = useShell();
+    const { shell, user, openSearch, requestSignOut, createActions } =
+        useShell();
     const [open, setOpen] = useState(false);
     const searchKeys = useSearchKeys();
     const chat = shell.navigation.groups
@@ -64,6 +67,19 @@ export function ShellTopBar() {
             </Sheet>
             <BrandLogo label={t('home')} />
             <span className="flex-1" />
+            {createActions !== undefined && createActions.length > 0 && (
+                <ShellCreateMenu
+                    trigger={
+                        <button
+                            type="button"
+                            aria-label={t('create')}
+                            className={barButton}
+                        >
+                            <Icon icon={PlusSignIcon} size="md" />
+                        </button>
+                    }
+                />
+            )}
             <button
                 type="button"
                 onClick={openSearch}

@@ -1,12 +1,6 @@
-import {
-    Delete02Icon,
-    MinusSignIcon,
-    PackageIcon,
-    PlusSignIcon,
-} from '@hugeicons/core-free-icons';
+import { PackageIcon } from '@hugeicons/core-free-icons';
 import { useTranslation } from 'react-i18next';
 
-import { IconButton } from '@/components/icon-button';
 import { MoneyText } from '@/components/money-text';
 import { Badge } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
@@ -19,84 +13,75 @@ export type CartItem = {
     options: string | null;
     sku: string | null;
     category: string | null;
+    /** The product's first photo (merchant.products.images.show), null without one. */
+    image: string | null;
     unit_amount: number;
     quantity: number;
     available: number | null;
 };
 
-type CartLineCardProps = {
-    item: CartItem;
-    onQuantity: (quantity: number) => void;
-};
-
 /**
- * One product in the cart (MW-1.2 4113:18228): the product box, name and options, SKU and category, the installment
- * price and «مؤهل للتقسيط · المخزون N», with quantity steps and remove.
+ * One product in the cart (MW-1.2 4113:18228): Shell/Card, radius 16, px12 py10, gap 12; the 96 px product photo
+ * (radius 12) at the inline end, then the name and options (Body/MD/Medium, whole), «جوالات · SKU …», the installment
+ * price (Body/LG/Medium) and the 12/18 Bold badge «مؤهل للتقسيط · المخزون N». As drawn there is no stepper: scanning
+ * or adding the product again raises its quantity, shown in the badge.
  */
-export function CartLineCard({ item, onQuantity }: CartLineCardProps) {
+export function CartLineCard({ item }: { item: CartItem }) {
     const { t, i18n } = useTranslation('sales');
     const title = [item.name, item.options].filter(Boolean).join(' · ');
-    const max = item.available ?? Number.POSITIVE_INFINITY;
 
     return (
-        <li className="flex gap-3 rounded-2xl border border-shell-card-border bg-shell-card p-3.5">
-            <span
-                aria-hidden="true"
-                className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-subtle text-icon-secondary"
-            >
-                <Icon icon={PackageIcon} size="lg" />
-            </span>
+        <li className="flex items-center gap-3 rounded-xl border border-shell-card-border bg-shell-card px-3 py-2.5">
+            {item.image === null ? (
+                <span
+                    aria-hidden="true"
+                    className="flex size-24 shrink-0 items-center justify-center rounded-lg bg-subtle text-icon-secondary"
+                >
+                    <Icon icon={PackageIcon} size="lg" />
+                </span>
+            ) : (
+                <img
+                    src={item.image}
+                    alt=""
+                    className="size-24 shrink-0 rounded-lg object-contain"
+                />
+            )}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <bdi className="truncate text-sm font-bold text-foreground">
+                <bdi className="text-sm font-medium text-foreground">
                     {title}
                 </bdi>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                     <bdi>
-                        {[item.category, item.sku].filter(Boolean).join(' · ')}
+                        {[
+                            item.category,
+                            item.sku === null
+                                ? null
+                                : t('cart.sku', { sku: item.sku }),
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
                     </bdi>
                 </span>
                 <MoneyText
                     dirham={item.unit_amount * item.quantity}
-                    className="text-base font-bold text-foreground"
+                    className="text-base font-medium text-foreground"
                 />
                 {item.available !== null && (
-                    <Badge tone="success" size="sm" className="mt-0.5">
-                        {t('cart.eligible', { count: item.available })}
+                    <Badge
+                        tone="success"
+                        className="mt-0.5 h-auto self-start px-2 py-0.5 text-xs font-bold"
+                    >
+                        {item.quantity > 1
+                            ? t('cart.eligible_quantity', {
+                                  count: item.available,
+                                  quantity: formatNumber(
+                                      item.quantity,
+                                      i18n.language,
+                                  ),
+                              })
+                            : t('cart.eligible', { count: item.available })}
                     </Badge>
                 )}
-            </div>
-            <div className="flex shrink-0 flex-col items-end justify-between gap-2">
-                <IconButton
-                    icon={Delete02Icon}
-                    variant="ghost"
-                    size="sm"
-                    label={t('cart.remove', { name: item.name })}
-                    onClick={() => onQuantity(0)}
-                />
-                <div className="flex items-center gap-1.5">
-                    <IconButton
-                        icon={MinusSignIcon}
-                        variant="outline"
-                        size="sm"
-                        label={t('cart.decrease', { name: item.name })}
-                        disabled={item.quantity <= 1}
-                        onClick={() => onQuantity(item.quantity - 1)}
-                    />
-                    <span
-                        aria-label={t('cart.quantity')}
-                        className="min-w-5 text-center text-sm font-bold tabular-nums"
-                    >
-                        {formatNumber(item.quantity, i18n.language)}
-                    </span>
-                    <IconButton
-                        icon={PlusSignIcon}
-                        variant="outline"
-                        size="sm"
-                        label={t('cart.increase', { name: item.name })}
-                        disabled={item.quantity >= max}
-                        onClick={() => onQuantity(item.quantity + 1)}
-                    />
-                </div>
             </div>
         </li>
     );

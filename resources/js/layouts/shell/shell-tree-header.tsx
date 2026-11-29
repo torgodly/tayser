@@ -9,7 +9,9 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon';
 import { Kbd } from '@/components/ui/kbd';
 
+import { ShellContextCard as ContextCard } from './shell-context-card';
 import { useShell } from './shell-context';
+import { ShellCreateMenu } from './shell-create-menu';
 
 const noSubscription = () => () => undefined;
 
@@ -39,10 +41,13 @@ export function useSearchKeys(): string {
  */
 export function ShellTreeHeader({ group }: { group: string }) {
     const { t } = useTranslation('shell');
-    const { portal, shell, openSearch, createNew } = useShell();
+    const { portal, shell, openSearch, contextSwitch } = useShell();
     const { organization, branch, team } = shell.context;
     const mark = Array.from(organization.replace(/^ال/, ''))[0] ?? '';
-    const contextLine = branch ?? (team === null ? null : t(`context.${team}`));
+    const contextLine =
+        contextSwitch?.line ??
+        branch ??
+        (team === null ? null : t(`context.${team}`));
     const keys = useSearchKeys();
 
     return (
@@ -56,16 +61,19 @@ export function ShellTreeHeader({ group }: { group: string }) {
                         {t(`portal.${portal}`)}
                     </p>
                 </div>
-                <button
-                    type="button"
-                    aria-label={t('create')}
-                    onClick={createNew}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground outline-none hover:bg-primary-hover focus-visible:shadow-focus"
-                >
-                    <Icon icon={PlusSignIcon} size="sm" />
-                </button>
+                <ShellCreateMenu
+                    trigger={
+                        <button
+                            type="button"
+                            aria-label={t('create')}
+                            className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground outline-none hover:bg-primary-hover focus-visible:shadow-focus"
+                        >
+                            <Icon icon={PlusSignIcon} size="sm" />
+                        </button>
+                    }
+                />
             </div>
-            <div className="flex items-center gap-2 rounded-lg border border-shell-card-border bg-shell-card py-2 ps-2 pe-2.5">
+            <ContextCard switcher={contextSwitch ?? null}>
                 <span
                     aria-hidden="true"
                     className="flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-subtle text-xs font-bold text-brand-subtle-foreground"
@@ -93,7 +101,7 @@ export function ShellTreeHeader({ group }: { group: string }) {
                     size={14}
                     className="text-icon-secondary"
                 />
-            </div>
+            </ContextCard>
             <button
                 type="button"
                 onClick={openSearch}

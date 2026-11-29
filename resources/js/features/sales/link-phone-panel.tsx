@@ -1,21 +1,12 @@
-import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { router } from '@inertiajs/react';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
-import { Icon } from '@/components/ui/icon';
-import {
-    InputGroup,
-    InputGroupAddon,
-    InputGroupInput,
-    InputGroupSeparator,
-    InputGroupText,
-} from '@/components/ui/input-group';
 import { formatMoney } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
+import { LinkPhoneField } from './link-phone-field';
 import type { SaleDetails } from './types';
 
 type LinkPhonePanelProps = {
@@ -42,6 +33,13 @@ export function LinkPhonePanel({
     const [processing, setProcessing] = useState(false);
     const submit = (event: FormEvent) => {
         event.preventDefault();
+
+        if (phone.trim() === '') {
+            setError(t('link.phone_required'));
+
+            return;
+        }
+
         onSend(phone);
         router.post(
             merchant.sales.link.store.url(sale.public_id),
@@ -68,42 +66,13 @@ export function LinkPhonePanel({
     };
 
     return (
-        <form onSubmit={submit} className="flex flex-col gap-4">
-            <Field invalid={error !== undefined}>
-                <FieldLabel htmlFor={id} required>
-                    {t('link.phone_label')}
-                </FieldLabel>
-                <InputGroup>
-                    <InputGroupInput
-                        id={id}
-                        name="phone"
-                        type="tel"
-                        dir="ltr"
-                        inputMode="tel"
-                        autoComplete="off"
-                        autoFocus
-                        required
-                        value={phone}
-                        onChange={(event) => setPhone(event.target.value)}
-                        aria-invalid={error !== undefined || undefined}
-                    />
-                    <InputGroupAddon align="inline-end">
-                        <InputGroupSeparator />
-                        <InputGroupText
-                            dir="ltr"
-                            className="gap-2 font-medium text-foreground"
-                        >
-                            {t('link.country_code')}
-                            <Icon
-                                icon={ArrowDown01Icon}
-                                size="xs"
-                                className="text-icon-secondary"
-                            />
-                        </InputGroupText>
-                    </InputGroupAddon>
-                </InputGroup>
-                {error !== undefined && <FieldError>{error}</FieldError>}
-            </Field>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+            <LinkPhoneField
+                id={id}
+                value={phone}
+                error={error}
+                onChange={setPhone}
+            />
             <div className="flex flex-col gap-1">
                 <p className="text-base font-bold text-foreground">
                     {t('link.phone_title')}

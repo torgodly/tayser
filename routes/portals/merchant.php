@@ -26,6 +26,7 @@ use App\Actions\Catalog\StoreMerchantProduct;
 use App\Actions\Dashboard\ShowMerchantDashboard;
 use App\Actions\Fulfilment\HandOverOrder;
 use App\Actions\Fulfilment\PreviewHandover;
+use App\Actions\Fulfilment\TransferOrderForHandover;
 use App\Actions\Identity\KeepSessionAlive;
 use App\Actions\Notifications\MarkNotificationsRead;
 use App\Actions\Notifications\OpenNotification;
@@ -80,6 +81,7 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
         Route::middleware('can:'.MerchantPermission::FulfilmentHandover->value)->group(function (): void {
             Route::post('handover/preview', PreviewHandover::class)->name('handover.preview');
             Route::post('handover', HandOverOrder::class)->name('handover.store');
+            Route::post('handover/transfer', TransferOrderForHandover::class)->name('handover.transfer');
         });
 
         // MW-2 products and bundles: the list with its panels; every change below needs «products.manage»,

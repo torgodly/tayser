@@ -7,6 +7,10 @@ type HomeCardProps = {
     title: string;
     sub?: string;
     link?: { label: string; href: string };
+    /** A status badge after the title («قيد المراجعة»). */
+    badge?: ReactNode;
+    /** Names the card as a step of the home tour. */
+    tour?: string;
     children: ReactNode;
     className?: string;
 };
@@ -20,12 +24,15 @@ export function HomeCard({
     title,
     sub,
     link,
+    badge,
+    tour,
     children,
     className,
 }: HomeCardProps) {
     return (
         <section
             aria-label={title}
+            data-tour={tour}
             className={cn(
                 'flex min-w-0 flex-col gap-3.5 rounded-xl border border-shell-card-border bg-shell-card p-5',
                 className,
@@ -33,9 +40,12 @@ export function HomeCard({
         >
             <header className="flex items-start gap-2">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.75">
-                    <h2 className="text-base font-bold text-foreground">
-                        {title}
-                    </h2>
+                    <div className="flex items-center gap-2">
+                        <h2 className="text-base font-bold text-foreground">
+                            {title}
+                        </h2>
+                        {badge}
+                    </div>
                     {sub !== undefined && (
                         <p className="text-xs text-muted-foreground">{sub}</p>
                     )}

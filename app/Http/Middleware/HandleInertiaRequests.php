@@ -10,6 +10,7 @@ use App\Actions\Navigation\CountShellBadges;
 use App\Enums\Identity\Portal;
 use App\Enums\Locale;
 use App\Http\Portals\PortalContext;
+use App\Models\PickupCode;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -75,7 +76,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return array{navigation: array<string, mixed>, context: array{organization: string, branch: string|null, team: string|null}, notifications: array{feed_url: string, page_url: string}|null}|null
+     * @return array{navigation: array<string, mixed>, context: array{organization: string, branch: string|null, team: string|null}, notifications: array{feed_url: string, page_url: string}|null, pickup_code_length: int|null}|null
      */
     private function shell(Request $request): ?array
     {
@@ -101,6 +102,8 @@ class HandleInertiaRequests extends Middleware
                 'feed_url' => route("{$portal->value}.notifications.feed", [], false),
                 'page_url' => route("{$portal->value}.notifications.index", [], false),
             ] : null,
+            // The pickup-code window's digits (MW-1.4, config `fulfilment.pickup_code_length`), for merchant staff.
+            'pickup_code_length' => $portal === Portal::Merchant ? PickupCode::length() : null,
         ];
     }
 

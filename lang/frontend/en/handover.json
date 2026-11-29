@@ -3,17 +3,20 @@
     "done_title": "Handed over",
     "entry": {
         "description": "The customer finds it in the app under «Pickup code».",
-        "label": "Pickup code",
         "hint": "Type the digits or scan them with the barcode reader.",
         "verify": "Verify",
-        "network_error": "Could not connect. Check the internet and try again."
+        "network_error": "Could not connect. Check the internet and try again.",
+        "label_one": "Pickup code, {{count}} digit",
+        "label_other": "Pickup code, {{count}} digits",
+        "scan": "Scan with the camera"
     },
     "preview": {
         "title": "The code is correct",
         "description": "The pickup code is for {{customer}}'s order, and the order is ready. Check the product and hand it over.",
         "cash_description": "The pickup code is for {{customer}}'s order, paid in cash. Take the amount and check the product before handing it over.",
         "cash_received": "I received {{amount}} in cash from the customer",
-        "complete": "Complete handover"
+        "complete": "Complete handover",
+        "ready": "Ready for handover"
     },
     "wrong": {
         "title": "The code does not match",
@@ -27,16 +30,20 @@
         "title": "The order is locked for {{minutes}} minutes",
         "description": "A wrong code was entered 3 times, so handover is locked to protect the product. If the customer is with you, contact support to confirm.",
         "support": "Contact support",
-        "orders": "Back to orders"
+        "orders": "Back to orders",
+        "description_order": "A wrong code was entered 3 times, so order {{reference}} is locked to protect the product. If the customer is with you, contact support to confirm."
     },
     "other_branch": {
         "title": "Order of another branch",
-        "description": "The code is correct, but the order belongs to {{branch}}. Hand it over from its branch; moving a ready order between branches is not available yet.",
-        "ok": "OK"
+        "description": "The code is correct, but the order belongs to {{branch}}. Move it to your branch first, then hand it over.",
+        "ok": "OK",
+        "description_unnamed": "The code is correct, but the order belongs to another branch. Hand it over from its branch.",
+        "transfer": "Move the order to {{branch}}"
     },
     "not_handoverable": {
         "title": "Handover not possible",
-        "ok": "OK"
+        "ok": "OK",
+        "status": "{{status}}"
     },
     "done": {
         "description": "You handed the order to {{customer}} and their installments started. The bank transfers each installment to you every month after collecting it.",
@@ -50,10 +57,22 @@
         "status": "Status",
         "branch": "Branch",
         "cash": "Cash amount",
-        "payment": "Payment"
+        "payment": "Payment",
+        "first_transfer": "First transfer"
     },
     "payment": {
-        "installment": "Installments · {{months}} months",
-        "cash": "Cash"
+        "cash": "Cash",
+        "installment_one": "Installments · {{count}} month",
+        "installment_other": "Installments · {{count}} months"
+    },
+    "camera": {
+        "title": "Camera not available",
+        "scanning": "Point the camera at the pickup code in the customer's app.",
+        "preview": "Camera picture",
+        "unavailable_title": "Allow the camera",
+        "unavailable_description_one": "We need the camera to scan the pickup code in the customer's app. Turn it on in the phone's settings, or enter the code by hand.",
+        "unavailable_description_other": "We need the camera to scan the pickup code in the customer's app. Turn it on in the phone's settings, or enter the {{digits}}-digit code by hand.",
+        "settings": "Open settings",
+        "manual": "Enter the code by hand"
     }
 }

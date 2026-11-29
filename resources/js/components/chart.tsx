@@ -35,17 +35,35 @@ function ChartFrame({
     label,
     height,
     className,
+    data,
+    format,
     children,
 }: {
     label: string;
     height: number;
     className?: string;
+    /** The values as a visually hidden table, so screen readers get them (the drawing is hidden from them). */
+    data?: { label: string; value: number }[];
+    format?: (value: number) => string;
     children: React.ReactNode;
 }) {
     const { t } = useTranslation('ui');
 
     return (
         <figure aria-label={label} className={className}>
+            {data !== undefined && format !== undefined && (
+                <table className="sr-only">
+                    <caption>{label}</caption>
+                    <tbody>
+                        {data.map((datum) => (
+                            <tr key={datum.label}>
+                                <th scope="row">{datum.label}</th>
+                                <td>{format(datum.value)}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
             <Suspense
                 fallback={
                     <Skeleton
@@ -55,7 +73,9 @@ function ChartFrame({
                     />
                 }
             >
-                {children}
+                <div aria-hidden={data === undefined ? undefined : true}>
+                    {children}
+                </div>
             </Suspense>
         </figure>
     );
@@ -86,6 +106,8 @@ export function BarChart({
             label={label}
             height={props.height ?? 202}
             className={className}
+            data={props.data}
+            format={defaults.format}
         >
             <BarChartView {...props} {...defaults} />
         </ChartFrame>

@@ -91,22 +91,29 @@ export function notificationTitle(
     return t([`kinds.${item.kind}`, 'kinds.general.general'], { customer });
 }
 
-/** «TS-10482 · 375.00 د.ل · 11:20»: the reference, an amount and the time it arrived. */
+/**
+ * «اقبله خلال 24 ساعة · منذ 5 دقائق · TS-10482»: the kind's hint when it has one, an amount, when it arrived and the
+ * reference; every row has a detail line. Pass `t` for the hint and the relative time (the bell and the page do).
+ */
 export function notificationDetails(
     item: NotificationItem,
     locale: string,
     withTime = true,
+    t?: TFunction,
+    now: number = Date.now(),
 ): string {
     const amount =
         item.params.amount ??
         item.params.difference_amount ??
         item.params.increase_amount;
+    const hint = t?.(`hints.${item.kind}`, { defaultValue: '' }) ?? '';
     const parts = [
+        hint === '' ? null : hint,
+        typeof amount === 'number' ? formatMoney(amount, locale) : null,
+        withTime ? notificationTime(item, locale, t, now) : null,
         typeof item.params.reference === 'string'
             ? item.params.reference
             : null,
-        typeof amount === 'number' ? formatMoney(amount, locale) : null,
-        withTime ? notificationTime(item, locale) : null,
     ];
 
     // Each part is isolated (FSI … PDI) so references, amounts and times keep their own direction in Arabic.
@@ -146,10 +153,24 @@ export function groupByDay(
     }));
 }
 
-/** «11:20»: when the notification arrived. */
+const HOUR_MS = 3_600_000;
+
+/** When the notification arrived: «منذ 5 دقائق» within the hour (with `t`), else the clock time «11:20». */
 export function notificationTime(
     item: NotificationItem,
     locale: string,
+    t?: TFunction,
+    now: number = Date.now(),
 ): string {
+    const elapsed = now - new Date(item.created_at).getTime();
+
+    if (t !== undefined && elapsed >= 0 && elapsed < HOUR_MS) {
+        const minutes = Math.floor(elapsed / 60_000);
+
+        return minutes === 0
+            ? t('ago.now')
+            : t('ago.minutes', { count: minutes });
+    }
+
     return formatDate(item.created_at, locale, { timeStyle: 'short' });
 }

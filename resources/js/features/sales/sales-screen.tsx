@@ -1,4 +1,8 @@
-import { AddCircleIcon, ShoppingCart01Icon } from '@hugeicons/core-free-icons';
+import {
+    AddCircleIcon,
+    FilterHorizontalIcon,
+    ShoppingCart01Icon,
+} from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,14 +26,17 @@ const waitsOnCustomer = (sale: SaleDetails | null) =>
             sale.link_code !== null));
 
 /**
- * MW-1.2 «بيع جديد» (4103:43817): today's in-store sales at the branch with their KPIs; «ابدأ بيعاً جديداً» opens the
+ * MW-1.2 «بيع جديد» (4103:43817): the branch's in-store sales with today's KPIs; «فلترة» jumps to the filters and
+ * «ابدأ بيع جديد» opens the
  * cart, and a sale opens its panel (link the customer, then each outcome). While the customer is being linked or is
  * confirming, the page polls so their answer shows up.
  */
 export function SalesScreen({
     branch,
+    branches,
     counts,
     sessions,
+    filters,
     current,
 }: SalesPageProps) {
     const { t } = useTranslation('sales');
@@ -50,16 +57,33 @@ export function SalesScreen({
             icon={ShoppingCart01Icon}
             description={t('description', { branch: branch.name })}
             actions={
-                <Button variant="outline" onClick={newSale}>
-                    <Icon icon={AddCircleIcon} />
-                    {t('start')}
-                </Button>
+                <>
+                    <Button
+                        variant="outline"
+                        onClick={() =>
+                            document
+                                .querySelector<HTMLElement>(
+                                    '[data-slot=filter-bar] [aria-haspopup], [data-slot=filter-bar] input',
+                                )
+                                ?.focus()
+                        }
+                    >
+                        <Icon icon={FilterHorizontalIcon} />
+                        {t('filter')}
+                    </Button>
+                    <Button variant="outline" onClick={newSale}>
+                        <Icon icon={AddCircleIcon} />
+                        {t('start')}
+                    </Button>
+                </>
             }
         >
             <SalesKpis counts={counts} branch={branch.name} />
             <SalesTable
                 sessions={sessions}
                 counts={counts}
+                branches={branches}
+                filters={filters}
                 onOpen={navigation.open}
             />
             {cartOpen && current === null && (

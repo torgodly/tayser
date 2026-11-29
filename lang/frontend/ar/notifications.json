@@ -103,5 +103,23 @@
         "general": {
             "general": "تنبيه جديد"
         }
+    },
+    "hints": {
+        "orders": {
+            "new_order": "اقبله خلال 24 ساعة",
+            "deadline_near": "تبقّى أقل من ساعتين للرد"
+        },
+        "security": {
+            "new_device_sign_in": "إن لم تكن أنت فغيّر كلمة المرور"
+        }
+    },
+    "ago": {
+        "now": "الآن",
+        "minutes_zero": "الآن",
+        "minutes_one": "منذ دقيقة",
+        "minutes_two": "منذ دقيقتين",
+        "minutes_few": "منذ {{count}} دقائق",
+        "minutes_many": "منذ {{count}} دقيقة",
+        "minutes_other": "منذ {{count}} دقيقة"
     }
 }

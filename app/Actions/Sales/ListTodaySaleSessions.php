@@ -8,11 +8,7 @@ use App\Data\Orders\OrderListFilter;
 use App\Models\Merchant;
 use App\Models\SaleSession;
 use App\Models\User;
-use App\States\Sales\SaleSessionStatus\AwaitingCustomer;
-use App\States\Sales\SaleSessionStatus\Cart;
-use App\States\Sales\SaleSessionStatus\Confirmed;
-use App\States\Sales\SaleSessionStatus\Expired;
-use App\States\Sales\SaleSessionStatus\RejectedByCustomer;
+use App\Support\Sales\SaleCounts;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -38,17 +34,6 @@ class ListTodaySaleSessions
             ->where('created_at', '>=', now()->setTimezone(OrderListFilter::TIMEZONE)->startOfDay()->utc())
             ->with(['customer', 'branch', 'seller'])->latest('id')->get();
 
-        $count = fn (string $state): int => $sessions->filter(fn (SaleSession $session): bool => $session->status instanceof $state)->count();
-
-        return [
-            'sessions' => $sessions,
-            'counts' => [
-                'today' => $sessions->count(),
-                'confirmed' => $count(Confirmed::class),
-                'awaiting_customer' => $count(AwaitingCustomer::class),
-                'expired' => $count(Expired::class),
-                'open' => $count(Cart::class) + $count(AwaitingCustomer::class) + $count(RejectedByCustomer::class),
-            ],
-        ];
+        return ['sessions' => $sessions, 'counts' => SaleCounts::of($sessions)];
     }
 }

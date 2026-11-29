@@ -1,5 +1,10 @@
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
-import type { ReactElement, ReactNode } from 'react';
+import {
+    useRef,
+    type ReactElement,
+    type ReactNode,
+    type RefObject,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -28,6 +33,17 @@ type DetailSheetProps = {
     onOpenChange?: (open: boolean) => void;
     /** Widens the panel where a frame draws it wider (MW-2.1 «تعديل منتج» is 560). */
     className?: string;
+    /**
+     * `flow`: a step of a task flow (MW-1.2 sale, MW-1.3 notifications, «شرح الصفحة»): no line under the header, p24,
+     * Heading/MD 20/30 title, 18 px close. `detail` (default): a record's details.
+     */
+    variant?: 'detail' | 'flow';
+    /** Small brand line above the title («شرح الصفحة»). */
+    eyebrow?: string;
+    /** On open, focus the step's heading (`data-step-focus`, e.g. a ResultPanel title) or else the title, not the first control. */
+    focusTitle?: boolean;
+    /** Where focus returns on close (default: the element that opened it). */
+    finalFocus?: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -45,16 +61,53 @@ export function DetailSheet({
     open,
     onOpenChange,
     className,
+    variant = 'detail',
+    eyebrow,
+    focusTitle = false,
+    finalFocus,
 }: DetailSheetProps) {
     const { t } = useTranslation('ui');
+    const titleRef = useRef<HTMLHeadingElement>(null);
+    const flow = variant === 'flow';
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             {trigger !== undefined && <SheetTrigger render={trigger} />}
-            <SheetContent showCloseButton={false} className={className}>
-                <div className="flex items-start gap-3 border-b border-border-subtle px-6 pt-5 pb-4.5">
+            <SheetContent
+                showCloseButton={false}
+                className={className}
+                initialFocus={
+                    focusTitle
+                        ? () =>
+                              document.querySelector<HTMLElement>(
+                                  '[data-slot=sheet-content] [data-step-focus]',
+                              ) ?? titleRef.current
+                        : undefined
+                }
+                finalFocus={finalFocus}
+            >
+                <div
+                    className={
+                        flow
+                            ? 'flex items-start gap-3 px-6 pt-6'
+                            : 'flex items-start gap-3 border-b border-border-subtle px-6 pt-5 pb-4.5'
+                    }
+                >
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <SheetTitle>{title}</SheetTitle>
+                        {eyebrow !== undefined && (
+                            <p className="text-xs font-medium text-brand-subtle-foreground">
+                                {eyebrow}
+                            </p>
+                        )}
+                        <SheetTitle
+                            ref={titleRef}
+                            tabIndex={-1}
+                            className={
+                                flow ? 'text-xl outline-none' : 'outline-none'
+                            }
+                        >
+                            {title}
+                        </SheetTitle>
                         {subtitle !== undefined && (
                             <SheetDescription className="text-xs text-muted-foreground">
                                 {subtitle}
@@ -70,7 +123,7 @@ export function DetailSheet({
                             />
                         }
                     >
-                        <Icon icon={Cancel01Icon} size="sm" />
+                        <Icon icon={Cancel01Icon} size={flow ? 18 : 'sm'} />
                     </SheetClose>
                 </div>
                 <SheetBody>

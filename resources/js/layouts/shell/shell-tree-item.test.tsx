@@ -31,6 +31,7 @@ function renderItem(count: number) {
                 openSearch: () => undefined,
                 requestSignOut: () => undefined,
                 createNew: () => undefined,
+                createRequest: 0,
             }}
         >
             <ShellTreeItem

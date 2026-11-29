@@ -4,32 +4,39 @@ import {
     HourglassIcon,
     InformationCircleIcon,
 } from '@hugeicons/core-free-icons';
-import { Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
 import { DetailSheet } from '@/components/detail-sheet';
 import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button, buttonVariants } from '@/components/ui/button';
 import { formatMoney } from '@/lib/format';
-import merchant from '@/routes/merchant';
 
-import { customerName, saleSummary } from './sale-summary';
+import { SaleOutcomeActions } from './sale-outcome-actions';
+import { customerName, pendingSummary, saleSummary } from './sale-summary';
 import type { SaleDetails } from './types';
+
+export type SaleOutcomeKind = 'confirmed' | 'over_limit' | 'pending';
 
 type SaleOutcomeSheetProps = {
     sale: SaleDetails;
-    kind: 'confirmed' | 'over_limit' | 'pending';
+    kind: SaleOutcomeKind;
     onNewSale: () => void;
     onCancel: () => void;
     onClose: () => void;
 };
 
+const icons = {
+    confirmed: CheckmarkCircle02Icon,
+    pending: HourglassIcon,
+    over_limit: Alert02Icon,
+} as const;
+
 /**
  * The sale's panel after the check or the customer's answer (MW-1.2): «الزبون أكّد» (4113:19691) the order is accepted
  * and handed over with the pickup code; «فوق متاح الزبون» (4113:19198) only the monthly difference, with a limit
- * increase when allowed; «الزبون قيد التفعيل» (4113:19447) nothing is sent until the bank activates the customer.
+ * increase when allowed; «الزبون قيد التفعيل» (4113:19447) the cart is saved for the named customer and sent to them as
+ * soon as the bank activates them. Focus lands on the outcome's heading.
  */
 export function SaleOutcomeSheet({
     sale,
@@ -44,12 +51,18 @@ export function SaleOutcomeSheet({
 
     return (
         <DetailSheet
+            variant="flow"
+            focusTitle
             title={t(`${kind}.title`)}
             open
             onOpenChange={(open) => !open && onClose()}
         >
             {kind === 'over_limit' && (
-                <Alert tone="warning" icon={InformationCircleIcon}>
+                <Alert
+                    tone="warning"
+                    icon={InformationCircleIcon}
+                    role={undefined}
+                >
                     <AlertDescription className="text-xs text-warning-subtle-foreground">
                         {difference === null
                             ? t('over_limit.alert_plain')
@@ -63,24 +76,20 @@ export function SaleOutcomeSheet({
                 </Alert>
             )}
             <ResultPanel
-                icon={
-                    kind === 'confirmed'
-                        ? CheckmarkCircle02Icon
-                        : kind === 'pending'
-                          ? HourglassIcon
-                          : Alert02Icon
-                }
+                icon={icons[kind]}
                 tone={kind === 'confirmed' ? 'success' : 'warning'}
                 title={
                     kind === 'pending'
                         ? undefined
-                        : t(`${kind}.heading`, { name })
+                        : t(`${kind}.heading`, {
+                              name: sale.customer?.first_name ?? name,
+                          })
                 }
-                description={t(`${kind}.description`)}
+                description={t(`${kind}.description`, { name })}
                 className="pt-10"
             />
             {kind === 'confirmed' ? (
-                <Alert tone="warning">
+                <Alert tone="warning" role={undefined}>
                     <AlertTitle>{t('confirmed.alert_title')}</AlertTitle>
                     <AlertDescription>
                         {t('confirmed.alert_description')}
@@ -90,70 +99,17 @@ export function SaleOutcomeSheet({
                 <SummaryList
                     entries={
                         kind === 'pending'
-                            ? [
-                                  ...saleSummary(t, sale, ['customer']),
-                                  {
-                                      id: 'activation',
-                                      label: t('rows.activation'),
-                                      value: t('pending.activation'),
-                                  },
-                                  {
-                                      id: 'cart',
-                                      label: t('rows.cart'),
-                                      value: t('pending.cart_saved', {
-                                          reference: sale.reference,
-                                      }),
-                                      emphasis: true,
-                                  },
-                              ]
+                            ? pendingSummary(t, sale, i18n.language)
                             : saleSummary(t, sale)
                     }
                 />
             )}
-            <div className="flex flex-col gap-2.5 pt-3">
-                {kind === 'confirmed' && sale.order !== null && (
-                    <Link
-                        href={merchant.orders.url({
-                            query: { order: sale.order.public_id },
-                        })}
-                        className={buttonVariants({ size: 'xl' })}
-                    >
-                        {t('confirmed.details')}
-                    </Link>
-                )}
-                <Button
-                    size="xl"
-                    variant={
-                        kind === 'over_limit'
-                            ? 'tinted'
-                            : kind === 'pending'
-                              ? 'default'
-                              : 'ghost'
-                    }
-                    onClick={onNewSale}
-                >
-                    {t('new_sale')}
-                </Button>
-                {kind === 'over_limit' &&
-                    sale.check?.can_request_limit_increase === true && (
-                        <Link
-                            href={merchant.limitRequests.url({
-                                query: { sale_session: sale.public_id },
-                            })}
-                            className={buttonVariants({
-                                size: 'xl',
-                                variant: 'ghost',
-                            })}
-                        >
-                            {t('over_limit.limit_increase')}
-                        </Link>
-                    )}
-                {kind === 'over_limit' && (
-                    <Button size="xl" variant="ghost" onClick={onCancel}>
-                        {t('cancel_order')}
-                    </Button>
-                )}
-            </div>
+            <SaleOutcomeActions
+                sale={sale}
+                kind={kind}
+                onNewSale={onNewSale}
+                onCancel={onCancel}
+            />
         </DetailSheet>
     );
 }

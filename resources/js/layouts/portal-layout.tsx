@@ -1,11 +1,13 @@
 import { router, usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { PageHeaderExtrasContext } from '@/components/page-header';
 import { useIdleSignOut } from '@/hooks/use-idle-sign-out';
 import { AppShell } from '@/layouts/shell/app-shell';
 import { IdleWarningDialog } from '@/layouts/shell/idle-warning-dialog';
 import { PageChangeAnnouncer } from '@/layouts/shell/page-change-announcer';
+import { PageHelpContext, type PageHelp } from '@/layouts/shell/page-help';
+import type { ShellExtras } from '@/layouts/shell/shell-context';
 import type { PortalKey } from '@/types';
 
 type PortalLayoutProps = {
@@ -13,8 +15,12 @@ type PortalLayoutProps = {
     homeUrl: string;
     logoutUrl: string;
     keepAliveUrl: string;
-    /** Header actions every page of the portal shows (merchant: needs action and handover). */
+    /** Header actions every page of the portal shows (bank and admin: needs action). */
     extras?: ReactNode;
+    /** The portal's create menu and context switcher in the shell (merchant: sale, handover, branch). */
+    shellExtras?: Omit<ShellExtras, 'pageHelp'>;
+    /** Shown over every page of the portal (merchant: the offline window). */
+    overlays?: ReactNode;
     children: ReactNode;
 };
 
@@ -29,8 +35,11 @@ export function PortalLayout({
     logoutUrl,
     keepAliveUrl,
     extras = null,
+    shellExtras = {},
+    overlays = null,
     children,
 }: PortalLayoutProps) {
+    const [pageHelp, setPageHelp] = useState<PageHelp | null>(null);
     const { auth, shell, shell_counts: counts, portal: info } = usePage().props;
     const idle = useIdleSignOut(
         info?.idle_timeout_minutes ?? null,
@@ -50,11 +59,16 @@ export function PortalLayout({
                 user={auth.user}
                 homeUrl={homeUrl}
                 logoutUrl={logoutUrl}
+                {...shellExtras}
+                pageHelp={pageHelp?.open ?? null}
             >
                 <PageHeaderExtrasContext value={extras}>
-                    {children}
+                    <PageHelpContext value={setPageHelp}>
+                        {children}
+                    </PageHelpContext>
                 </PageHeaderExtrasContext>
             </AppShell>
+            {overlays}
             <PageChangeAnnouncer />
             <IdleWarningDialog
                 endsAt={idle.endsAt}

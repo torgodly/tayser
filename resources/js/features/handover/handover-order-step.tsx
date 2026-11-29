@@ -11,6 +11,7 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { formatMoney } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
+import { handoverRows } from './handover-rows';
 import type { HandoverOrder } from './use-handover';
 
 type HandoverOrderStepProps = {
@@ -22,8 +23,9 @@ type HandoverOrderStepProps = {
 };
 
 /**
- * «الرمز صحيح» (4113:20116) and «تم التسليم» (4132:43253): the order and product to check, then the confirmation.
- * A cash order asks the seller to confirm they took the amount before «إتمام التسليم».
+ * «الرمز صحيح» (4113:20116: الطلب / المنتج / الحالة «جاهز للتسليم») and «تم التسليم» (4132:43253: الطلب / المنتج /
+ * «أول تحويل» in brand). A cash order shows the amount and asks the seller to confirm they took it before «إتمام
+ * التسليم».
  */
 export function HandoverOrderStep({
     order,
@@ -36,8 +38,8 @@ export function HandoverOrderStep({
     const cashId = useId();
     const [cashReceived, setCashReceived] = useState(false);
     const cash = order.cash_to_collect_amount;
-    const product = order.items.map((item) => item.name).join('، ');
     const prefix = done ? 'done' : 'preview';
+    const entries = handoverRows(t, order, done, i18n.language);
 
     return (
         <>
@@ -49,48 +51,12 @@ export function HandoverOrderStep({
                     cash === null
                         ? `${prefix}.description`
                         : `${prefix}.cash_description`,
-                    { customer: order.customer.name },
+                    {
+                        customer: order.customer.name,
+                    },
                 )}
             />
-            <SummaryList
-                entries={[
-                    {
-                        id: 'order',
-                        label: t('rows.order'),
-                        value: <bdi>{order.reference}</bdi>,
-                    },
-                    {
-                        id: 'product',
-                        label: t('rows.product'),
-                        value: <bdi>{product}</bdi>,
-                    },
-                    cash === null
-                        ? {
-                              id: 'payment',
-                              label: t('rows.payment'),
-                              value: t('payment.installment', {
-                                  months: order.plan_months ?? 0,
-                              }),
-                              emphasis: done,
-                          }
-                        : {
-                              id: 'cash',
-                              label: t('rows.cash'),
-                              value: formatMoney(cash, i18n.language),
-                              emphasis: true,
-                          },
-                    ...(done
-                        ? []
-                        : [
-                              {
-                                  id: 'status',
-                                  label: t('rows.status'),
-                                  value: order.status_label,
-                                  emphasis: true,
-                              },
-                          ]),
-                ]}
-            />
+            <SummaryList entries={entries} />
             {!done && cash !== null && (
                 <Field orientation="horizontal">
                     <Checkbox

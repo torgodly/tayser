@@ -28,6 +28,7 @@ return [
         'already_rated' => 'You already rated this order.',
         'stars_invalid' => 'Choose from 1 to 5 stars.',
         'comment_too_long' => 'The comment is longer than 500 characters.',
+        'transfer_unavailable' => 'The order\'s product is not in stock at your branch, so it cannot be moved here. Hand it over from its branch.',
     ],
     'sms' => [
         'driver_assignment' => 'Tayser: deliver order :reference from :store (:branch) to :address. Customer :customer, phone :phone. :items. Ask the customer for the handover code and tell the branch.',

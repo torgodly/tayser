@@ -31,7 +31,7 @@ final class PickupCodeCheck
 
     public static function isWellFormed(string $code): bool
     {
-        return preg_match('/^\d{'.PickupCode::DIGITS.'}$/', $code) === 1;
+        return preg_match('/^\d{'.PickupCode::length().'}$/', $code) === 1;
     }
 
     /**
@@ -95,7 +95,7 @@ final class PickupCodeCheck
         }
 
         if ($pickup->isLocked(now())) {
-            return self::locked((int) now()->diffInSeconds($pickup->locked_until));
+            return self::locked((int) now()->diffInSeconds($pickup->locked_until), $order->reference);
         }
 
         if ($pickup->matches($code)) {
@@ -107,13 +107,19 @@ final class PickupCodeCheck
 
     /**
      * A code that exists but cannot be handed over here: counted against the staff member, who
-     * learned that the code is real.
+     * learned that the code is real. On their first suspicious entry in the window the order is
+     * named with its status, for «تعذّر التسليم» (MW-1.4 4113:20896); unnamed once entries look
+     * like a sweep.
      */
-    public static function notHandoverable(User $actor): FulfilmentRefusal
+    public static function notHandoverable(User $actor, ?Order $order = null): FulfilmentRefusal
     {
-        RateLimiter::hit(self::throttleKey($actor), PickupCode::LOCK_MINUTES * 60);
+        $key = self::throttleKey($actor);
+        $firstHit = RateLimiter::attempts($key) === 0;
+        RateLimiter::hit($key, PickupCode::LOCK_MINUTES * 60);
 
-        return new FulfilmentRefusal(FulfilmentRefusalReason::NotHandoverable);
+        return new FulfilmentRefusal(FulfilmentRefusalReason::NotHandoverable, $firstHit && $order !== null
+            ? ['status' => $order->status->label(), ...self::orderDetails($order)]
+            : []);
     }
 
     /**
@@ -127,7 +133,7 @@ final class PickupCodeCheck
         RateLimiter::hit($key, PickupCode::LOCK_MINUTES * 60);
 
         return $firstHit
-            ? new FulfilmentRefusal(FulfilmentRefusalReason::OtherBranch, ['branch' => $order->branch->name])
+            ? new FulfilmentRefusal(FulfilmentRefusalReason::OtherBranch, ['branch' => $order->branch->name, ...self::orderDetails($order)])
             : new FulfilmentRefusal(FulfilmentRefusalReason::OtherBranchUnnamed);
     }
 
@@ -144,7 +150,7 @@ final class PickupCodeCheck
         OrderTimeline::record($order, OrderEventType::PickupCodeLocked, $actor, ['until' => $pickup->locked_until?->toIso8601String()]);
         FulfilmentAudit::order(AuditEvent::PickupCodeLocked, $actor, $order, ['locked_until' => $pickup->locked_until?->toIso8601String()]);
 
-        return self::locked(PickupCode::LOCK_MINUTES * 60);
+        return self::locked(PickupCode::LOCK_MINUTES * 60, $order->reference);
     }
 
     private static function throttleKey(User $actor): string
@@ -157,8 +163,34 @@ final class PickupCodeCheck
         return 'pickup-code-store:'.$branch->merchant_id;
     }
 
-    private static function locked(int $seconds): FulfilmentRefusal
+    /**
+     * A handover proven by the customer's code clears the staff member's suspicious-entry count: the wrong entries
+     * before it were typos at the counter, and the 3-per-order lock still guards the order itself (MW-1.4).
+     */
+    public static function cleared(User $actor): void
     {
-        return new FulfilmentRefusal(FulfilmentRefusalReason::CodeLocked, ['minutes' => max(1, (int) ceil($seconds / 60))]);
+        RateLimiter::clear(self::throttleKey($actor));
+    }
+
+    /**
+     * The order's code: named (its reference and first product) on the staff member's first suspicious entry in the
+     * window, like its branch, so the window can offer to transfer it (MW-1.4 4113:20696).
+     *
+     * @return array<string, string>
+     */
+    private static function orderDetails(Order $order): array
+    {
+        return array_filter([
+            'reference' => $order->reference,
+            'product' => $order->items()->orderBy('id')->value('name'),
+        ], fn (mixed $value): bool => is_string($value) && $value !== '');
+    }
+
+    private static function locked(int $seconds, ?string $reference = null): FulfilmentRefusal
+    {
+        return new FulfilmentRefusal(FulfilmentRefusalReason::CodeLocked, array_filter([
+            'minutes' => max(1, (int) ceil($seconds / 60)),
+            'reference' => $reference,
+        ], fn (int|string|null $value): bool => $value !== null));
     }
 }

@@ -66,6 +66,8 @@ export function useNotificationFeed(feedUrl: string | null) {
     return {
         load,
         days,
+        items: feed?.items ?? [],
+        loaded: feed !== null,
         unread: feed?.unread ?? null,
         loading: http.processing && feed === null,
         failed,

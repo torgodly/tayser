@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Sales;
 
+use App\Data\Sales\SaleSessionFilter;
 use App\Http\Portals\PortalContext;
 use App\Models\Branch;
 use App\Models\Merchant;
@@ -11,8 +12,8 @@ use App\Models\ProductVariant;
 use App\Models\SaleSession;
 use App\Models\User;
 use App\States\Sales\SaleSessionStatus\Cart;
+use App\Support\Sales\SaleCounts;
 use App\Support\Sales\SalePresenter;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -34,22 +35,28 @@ class ShowInStoreSales
     public const string CHECKS = 'sales.checks';
 
     /**
-     * @return array{branch: array{public_id: string, name: string}, branches: list<array{public_id: string, name: string}>, counts: array<string, int>, sessions: list<array<string, mixed>>}
+     * @return array{branch: array{public_id: string, name: string}, branches: list<array{public_id: string, name: string}>, counts: array<string, int>, sessions: array{data: list<array<string, mixed>>, meta: array{current_page: int, last_page: int, per_page: int, total: int}}}
      */
-    public function handle(User $seller, Merchant $merchant, Branch $branch): array
+    public function handle(User $seller, Merchant $merchant, SaleSessionFilter $filter): array
     {
+        $branch = $filter->branch;
         Gate::forUser($seller)->authorize('create', [SaleSession::class, $branch]);
         $today = ListTodaySaleSessions::run($seller, $merchant);
-        $sessions = (new EloquentCollection($today['sessions']->filter(fn (SaleSession $session): bool => $session->branch_id === $branch->id)->values()->all()))->load('order');
+        $page = ListSaleSessions::run($seller, $merchant, $filter);
+        $sessions = $page->getCollection();
         $variants = $this->variants($sessions);
+        $counts = $today['sessions']->filter(fn (SaleSession $session): bool => $session->branch_id === $branch->id);
 
         return [
             'branch' => ['public_id' => $branch->public_id, 'name' => $branch->name],
             'branches' => $seller->branch_id === null
                 ? array_values($merchant->branches()->orderBy('id')->get(['public_id', 'name'])->map(fn (Branch $each): array => ['public_id' => $each->public_id, 'name' => $each->name])->all())
                 : [],
-            'counts' => $today['counts'],
-            'sessions' => array_values($sessions->map(fn (SaleSession $session): array => SalePresenter::row($session, $variants))->all()),
+            'counts' => SaleCounts::of($counts),
+            'sessions' => [
+                'data' => array_values($sessions->map(fn (SaleSession $session): array => SalePresenter::row($session, $variants))->all()),
+                'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
+            ],
         ];
     }
 
@@ -64,7 +71,8 @@ class ShowInStoreSales
         $sessionId = $request->query('session');
 
         return Inertia::render('merchant/sales', [
-            ...$this->handle($seller, $merchant, $branch),
+            ...$this->handle($seller, $merchant, SaleSessionFilter::fromQuery($branch, $request->query())),
+            'filters' => array_filter($request->only(['search', 'pickup', 'from', 'to', 'branch', 'page']), is_string(...)),
             'current' => is_string($sessionId) ? $this->current($request, $seller, $sessionId) : null,
             'catalog' => Inertia::optional(fn (): array => SearchSellableVariants::run($seller, $branch, (string) $request->query('q', ''))),
         ]);
@@ -97,6 +105,6 @@ class ShowInStoreSales
     {
         $ids = $sessions->flatMap(fn (SaleSession $session): array => array_column($session->cart, 'variant_id'))->unique()->values()->all();
 
-        return ProductVariant::query()->with('product')->findMany($ids)->keyBy('id');
+        return ProductVariant::query()->with(['product.category', 'product.media'])->findMany($ids)->keyBy('id');
     }
 }

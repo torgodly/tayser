@@ -1,71 +1,87 @@
-import { QrCodeIcon } from '@hugeicons/core-free-icons';
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ResultDialog } from '@/components/result-dialog';
-import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
 
-import { HandoverEntry } from './handover-entry';
-import { HandoverOrderStep } from './handover-order-step';
-import { HandoverRefusalStep } from './handover-refusal-step';
+import { HandoverSteps } from './handover-steps';
 import { useHandover } from './use-handover';
 
+type HandoverDialogProps = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    /** Digits of the pickup code (config `fulfilment.pickup_code_length`). */
+    codeLength: number;
+};
+
+const titles = {
+    done: 'handover:done_title',
+    camera_unavailable: 'handover:camera.title',
+} as const;
+
 /**
- * The global «سلّم برمز الاستلام» (MW-1.4): the header's primary button opens the pickup-code window from any page;
- * the window walks entry → the order to check → handed over, or a refusal. Closing resets it.
+ * The global «سلّم برمز الاستلام» window (MW-1.4), opened from the shell's «إنشاء جديد» on any page: entry (typed,
+ * read by a barcode reader, or scanned by the camera) → the order to check → handed over, or a refusal. After every
+ * step change focus moves to the step's heading (or its first control) and the step is announced politely. Closing
+ * resets it.
  */
-export function HandoverDialog() {
+export function HandoverDialog({
+    open,
+    onOpenChange,
+    codeLength,
+}: HandoverDialogProps) {
     const { t } = useTranslation(['shell', 'handover']);
-    const [open, setOpen] = useState(false);
     const handover = useHandover(t('handover:entry.network_error'));
     const { step } = handover;
+    const stepRef = useRef<HTMLDivElement>(null);
+    const notReady =
+        step.name === 'refused' && step.refusal.reason === 'not_handoverable';
+    const title = t(
+        notReady
+            ? 'handover:not_handoverable.title'
+            : step.name in titles
+              ? titles[step.name as keyof typeof titles]
+              : 'handover:title',
+    );
     const close = () => {
-        setOpen(false);
+        onOpenChange(false);
         handover.restart();
     };
 
+    useEffect(() => {
+        const container = stepRef.current;
+
+        if (container === null || step.name === 'entry') {
+            return;
+        }
+
+        const target =
+            container.querySelector<HTMLElement>('[data-step-focus]') ??
+            container.querySelector<HTMLElement>(
+                'button:not([disabled]), a[href], input',
+            );
+        // After the dialog's own focus guard, which reacts to the step's button leaving the page.
+        const frame = window.requestAnimationFrame(() => target?.focus());
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [step]);
+
     return (
-        <>
-            <Button onClick={() => setOpen(true)}>
-                <Icon icon={QrCodeIcon} />
-                {t('shell:handover')}
-            </Button>
-            <ResultDialog
-                open={open}
-                onOpenChange={(next) => (next ? setOpen(true) : close())}
-                title={t(
-                    step.name === 'done'
-                        ? 'handover:done_title'
-                        : 'handover:title',
-                )}
+        <ResultDialog
+            title={title}
+            open={open}
+            onOpenChange={(next) => (next ? onOpenChange(true) : close())}
+        >
+            <div
+                ref={stepRef}
+                aria-live="polite"
+                className="flex flex-col gap-4"
             >
-                {step.name === 'entry' && (
-                    <HandoverEntry
-                        code={handover.code}
-                        error={handover.error ?? step.error}
-                        processing={handover.processing}
-                        onChange={handover.setCode}
-                        onSubmit={handover.preview}
-                    />
-                )}
-                {(step.name === 'preview' || step.name === 'done') && (
-                    <HandoverOrderStep
-                        order={step.order}
-                        done={step.name === 'done'}
-                        processing={handover.processing}
-                        onComplete={handover.complete}
-                        onClose={close}
-                    />
-                )}
-                {step.name === 'refused' && (
-                    <HandoverRefusalStep
-                        refusal={step.refusal}
-                        onRetry={handover.restart}
-                        onClose={close}
-                    />
-                )}
-            </ResultDialog>
-        </>
+                <HandoverSteps
+                    handover={handover}
+                    codeLength={codeLength}
+                    onClose={close}
+                />
+            </div>
+        </ResultDialog>
     );
 }

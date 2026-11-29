@@ -13,7 +13,7 @@ import { ShellTopBar } from './shell-top-bar';
 
 type AppShellProps = Omit<
     ShellData,
-    'openSearch' | 'requestSignOut' | 'createNew'
+    'openSearch' | 'requestSignOut' | 'createNew' | 'createRequest'
 > & {
     children: ReactNode;
     className?: string;
@@ -34,15 +34,21 @@ function isPlainKey(event: KeyboardEvent): boolean {
  * Web · App Shell (566:1935) with the portals' Sidebar · Tree: Shell/Bg with the ambient brand glow; ≥1280 the full
  * 296 px sidebar, 1024–1279 the 64 px rail, below 1024 the 64 px top bar and a drawer. The panel card sits 16 px from
  * the edges (radius 20, Shell/Card-Border, Shell/Shadow). Breakpoints are container queries on the shell itself.
- * Keys: ⌘K / Ctrl+K opens the search; N opens «إنشاء جديد» (outside fields and open dialogs).
+ * Keys: ⌘K / Ctrl+K opens the search; N opens «إنشاء جديد» (outside fields and open dialogs): the portal's create
+ * menu when it has one.
  */
 export function AppShell({ children, className, ...data }: AppShellProps) {
     const { t } = useTranslation('shell');
     const [searchOpen, setSearchOpen] = useState(false);
     const [signOutOpen, setSignOutOpen] = useState(false);
     const [signingOut, setSigningOut] = useState(false);
+    const [createRequest, setCreateRequest] = useState(0);
+    const hasCreateActions = (data.createActions ?? []).length > 0;
 
-    const createNew = () => toast.info(t('create_soon'));
+    const createNew = () =>
+        hasCreateActions
+            ? setCreateRequest((request) => request + 1)
+            : toast.info(t('create_soon'));
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -59,19 +65,25 @@ export function AppShell({ children, className, ...data }: AppShellProps) {
                     null
             ) {
                 event.preventDefault();
-                toast.info(t('create_soon'));
+
+                if (hasCreateActions) {
+                    setCreateRequest((request) => request + 1);
+                } else {
+                    toast.info(t('create_soon'));
+                }
             }
         };
         window.addEventListener('keydown', onKeyDown);
 
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [t]);
+    }, [t, hasCreateActions]);
 
     const value: ShellData = {
         ...data,
         openSearch: () => setSearchOpen(true),
         requestSignOut: () => setSignOutOpen(true),
         createNew,
+        createRequest,
     };
 
     return (

@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import type { ShellNavGroup } from '@/types';
 
 import { useShell } from './shell-context';
+import { ShellCreateMenu } from './shell-create-menu';
 import { ShellTreeHeader } from './shell-tree-header';
 import { ShellTreeItem } from './shell-tree-item';
 import { ShellUserRow } from './shell-user-row';
@@ -42,7 +43,7 @@ export function ShellTreePanel({
     className,
 }: ShellTreePanelProps) {
     const { t } = useTranslation('shell');
-    const { portal, shell, counts, createNew } = useShell();
+    const { portal, shell, counts } = useShell();
     const shortcuts = shell.navigation.shortcuts;
     const id = useId();
     const pagesRef = useRef<HTMLElement>(null);
@@ -120,22 +121,28 @@ export function ShellTreePanel({
                 </nav>
             )}
             <div className="flex-1" />
-            <button
-                type="button"
-                onClick={createNew}
-                aria-keyshortcuts="N"
-                className="flex h-10 shrink-0 items-center gap-2 rounded-[10px] border border-dashed border-border-strong px-2.5 text-xs font-bold text-brand-subtle-foreground outline-none hover:bg-nav-hover focus-visible:shadow-focus"
-            >
-                <Icon
-                    icon={PlusSignIcon}
-                    size="sm"
-                    className="text-icon-brand"
-                />
-                <span className="flex-1 text-start">{t('create_new')}</span>
-                <Kbd className="h-auto rounded-sm border-0 bg-shell-field px-1.5 py-px text-2xs font-bold text-muted-foreground">
-                    {'N'}
-                </Kbd>
-            </button>
+            <ShellCreateMenu
+                opensOnKey
+                trigger={
+                    <button
+                        type="button"
+                        aria-keyshortcuts="N"
+                        className="flex h-10 shrink-0 items-center gap-2 rounded-[10px] border border-dashed border-border-strong px-2.5 text-xs font-bold text-brand-subtle-foreground outline-none hover:bg-nav-hover focus-visible:shadow-focus"
+                    >
+                        <Icon
+                            icon={PlusSignIcon}
+                            size="sm"
+                            className="text-icon-brand"
+                        />
+                        <span className="flex-1 text-start">
+                            {t('create_new')}
+                        </span>
+                        <Kbd className="h-auto rounded-sm border-0 bg-shell-field px-1.5 py-px text-2xs font-bold text-muted-foreground">
+                            {'N'}
+                        </Kbd>
+                    </button>
+                }
+            />
             <ShellUserRow />
         </div>
     );

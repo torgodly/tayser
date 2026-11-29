@@ -40,7 +40,7 @@ it('greets the branch manager and loads the KPIs, tasks, today\'s orders and sal
                 ->where('tasks.0.count', 1)
                 ->where('today_orders.total', 1)
                 ->has('today_orders.rows.0', fn (Assert $row): Assert => $row
-                    ->hasAll(['public_id', 'reference', 'product', 'customer', 'amount', 'status'])
+                    ->hasAll(['public_id', 'reference', 'product', 'customer', 'amount', 'status', 'respond_by'])
                     ->where('status', 'new')
                     ->missing('id')))
             ->loadDeferredProps('charts', fn (Assert $reload): Assert => $reload

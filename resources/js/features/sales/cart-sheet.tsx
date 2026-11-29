@@ -1,6 +1,5 @@
-import { BarCode01Icon } from '@hugeicons/core-free-icons';
-import { router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { BarcodeScanIcon } from '@hugeicons/core-free-icons';
+import { usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
 import { DetailSheet } from '@/components/detail-sheet';
@@ -8,11 +7,10 @@ import { EmptyState } from '@/components/empty-state';
 import { MoneyText } from '@/components/money-text';
 import { SummaryList } from '@/components/summary-list';
 import { Button } from '@/components/ui/button';
-import merchant from '@/routes/merchant';
 
 import { CartLineCard, type CartItem } from './cart-line-card';
 import { CartSearch } from './cart-search';
-import { useSaleNavigation } from './use-sale-navigation';
+import { useCart } from './use-cart';
 
 type CartSheetProps = {
     /** The sale being edited; null starts a new one. */
@@ -22,111 +20,37 @@ type CartSheetProps = {
 };
 
 /**
- * «بيع جديد · السلة» (MW-1.2 4113:18228, empty 4132:43922): search or scan to add eligible products, adjust quantities,
- * the totals (the customer picks the plan in their app), then «متابعة إلى الزبون» saves the cart and links the customer.
+ * «بيع جديد · السلة» (MW-1.2 4113:18228, empty 4132:43922): search or scan to add eligible products, «السلة · منتج
+ * واحد» (Heading/SM, pt16 pb8), the products, the totals (the customer picks the plan in their app), then «متابعة إلى
+ * الزبون» saves the cart and links the customer.
  */
 export function CartSheet({ session, initial, onClose }: CartSheetProps) {
     const { t } = useTranslation('sales');
-    const { branchQuery } = useSaleNavigation();
-    const [items, setItems] = useState<CartItem[]>(initial);
-    const [processing, setProcessing] = useState(false);
+    const cart = useCart(session, initial);
     const error = Object.values(usePage().props.errors)[0];
-    const total = items.reduce(
-        (sum, item) => sum + item.unit_amount * item.quantity,
-        0,
-    );
-    const count = items.reduce((sum, item) => sum + item.quantity, 0);
-    const setQuantity = (variant: string, quantity: number) =>
-        setItems((current) =>
-            quantity <= 0
-                ? current.filter((item) => item.variant !== variant)
-                : current.map((item) =>
-                      item.variant === variant ? { ...item, quantity } : item,
-                  ),
-        );
-    const submit = () => {
-        const lines = items.map((item) => ({
-            variant: item.variant,
-            quantity: item.quantity,
-        }));
-        const options = {
-            preserveScroll: true,
-            onStart: () => setProcessing(true),
-            onFinish: () => setProcessing(false),
-        };
-
-        if (session === null) {
-            router.post(
-                merchant.sales.store.url(),
-                { lines, ...branchQuery },
-                options,
-            );
-        } else {
-            router.put(
-                merchant.sales.cart.update.url(session),
-                { lines },
-                options,
-            );
-        }
-    };
 
     return (
         <DetailSheet
+            variant="flow"
             title={t('cart.title')}
             open
             onOpenChange={(open) => !open && onClose()}
         >
-            <CartSearch
-                onAdd={(found) =>
-                    setItems((current) =>
-                        current.some((item) => item.variant === found.public_id)
-                            ? current.map((item) =>
-                                  item.variant === found.public_id
-                                      ? {
-                                            ...item,
-                                            quantity: Math.min(
-                                                item.quantity + 1,
-                                                found.available,
-                                            ),
-                                        }
-                                      : item,
-                              )
-                            : [
-                                  ...current,
-                                  {
-                                      variant: found.public_id,
-                                      name: found.name,
-                                      options: found.options,
-                                      sku: found.sku,
-                                      category: found.category,
-                                      unit_amount: found.unit_amount,
-                                      quantity: 1,
-                                      available: found.available,
-                                  },
-                              ],
-                    )
-                }
-            />
-            {items.length === 0 ? (
+            <CartSearch onAdd={cart.add} />
+            {cart.items.length === 0 ? (
                 <EmptyState
-                    icon={BarCode01Icon}
+                    icon={BarcodeScanIcon}
                     title={t('cart.empty_title')}
                     description={t('cart.empty_description')}
                 />
             ) : (
                 <>
-                    <h3 className="pt-2 text-base font-bold text-foreground">
-                        {t('cart.heading', { count })}
+                    <h3 className="pt-4 pb-2 text-lg font-bold text-foreground">
+                        {t('cart.heading', { count: cart.count })}
                     </h3>
                     <ul className="flex flex-col gap-3">
-                        {items.map((item) => (
-                            <CartLineCard
-                                key={item.variant}
-                                item={item}
-                                onQuantity={(quantity) =>
-                                    setQuantity(item.variant, quantity)
-                                }
-                            />
+                        {cart.items.map((item) => (
+                            <CartLineCard key={item.variant} item={item} />
                         ))}
                     </ul>
                     <SummaryList
@@ -134,7 +58,7 @@ export function CartSheet({ session, initial, onClose }: CartSheetProps) {
                             {
                                 id: 'products',
                                 label: t('cart.products'),
-                                value: <MoneyText dirham={total} />,
+                                value: <MoneyText dirham={cart.total} />,
                             },
                             {
                                 id: 'plan',
@@ -144,7 +68,7 @@ export function CartSheet({ session, initial, onClose }: CartSheetProps) {
                             {
                                 id: 'total',
                                 label: t('cart.total'),
-                                value: <MoneyText dirham={total} />,
+                                value: <MoneyText dirham={cart.total} />,
                             },
                         ]}
                     />
@@ -156,7 +80,11 @@ export function CartSheet({ session, initial, onClose }: CartSheetProps) {
                             {error}
                         </p>
                     )}
-                    <Button size="xl" onClick={submit} loading={processing}>
+                    <Button
+                        size="xl"
+                        onClick={cart.submit}
+                        loading={cart.processing}
+                    >
                         {t('cart.continue')}
                     </Button>
                 </>

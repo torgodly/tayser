@@ -9,6 +9,9 @@ import {
     formatNumber,
     formatPercent,
     formatRelativeDateTime,
+    formatRelativeTime,
+    formatShortMonth,
+    formatWeekdayDate,
 } from './format';
 
 describe('format', () => {
@@ -78,5 +81,34 @@ describe('format', () => {
                 timeZone: 'UTC',
             }),
         ).toBe('Jan 15, 2026');
+    });
+
+    it('shortens months to three letters for tight axes (MW-1.0 chart)', () => {
+        expect(formatShortMonth('2026-11', 'ar')).toBe('نوف');
+        expect(formatShortMonth('2026-09', 'ar')).toBe('سبت');
+        expect(formatShortMonth('2026-11', 'en')).toBe('Nov');
+    });
+
+    it('says how long ago, short, as the lists draw it', () => {
+        const now = new Date('2026-11-29T10:00:00Z').getTime();
+
+        expect(formatRelativeTime('2026-11-29T09:57:00Z', 'ar', now)).toBe(
+            'قبل 3 د',
+        );
+        expect(formatRelativeTime('2026-11-29T08:00:00Z', 'ar', now)).toBe(
+            'قبل 2 س',
+        );
+        expect(formatRelativeTime('2026-11-27T10:00:00Z', 'ar', now)).toBe(
+            'قبل 2 ي',
+        );
+        expect(formatRelativeTime('2026-11-29T09:57:00Z', 'en', now)).toMatch(
+            /3/,
+        );
+    });
+
+    it('writes the weekday and the date without a comma between them', () => {
+        expect(formatWeekdayDate('2026-10-21T12:00:00Z', 'ar')).toBe(
+            'الأربعاء 21 أكتوبر',
+        );
     });
 });

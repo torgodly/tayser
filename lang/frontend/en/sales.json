@@ -9,12 +9,12 @@
         "confirmed": "Confirmed by the customer",
         "confirmed_sub": "Today",
         "awaiting": "Awaiting the customer",
-        "awaiting_sub": "Request sent",
+        "awaiting_sub": "Code sent",
         "expired": "Expired",
-        "expired_sub": "30 minutes to confirm"
+        "expired_sub": "Codes last 10 minutes"
     },
     "table": {
-        "search": "Search by sale number or customer phone…",
+        "search": "Search by order number or customer…",
         "summary": "{{open}} open · {{today}} today",
         "session": "Sale",
         "customer": "Customer",
@@ -29,7 +29,18 @@
         "empty_title": "No in-store sales today yet",
         "empty_description": "Start a new sale: add the products, then link the customer with a QR code or their phone number.",
         "no_results_title": "No sale matches this search",
-        "no_results_description": "Try the sale number or the last digits of the customer's phone."
+        "no_results_description": "Try the order number or the last digits of the customer's phone, or change the period.",
+        "branch": "Branch",
+        "pickup": "Pickup",
+        "pickup_handed_over": "Handed over",
+        "pickup_awaiting_pickup": "Awaiting pickup",
+        "all": "All",
+        "period": "Period",
+        "today": "Today",
+        "no_customer": "—",
+        "not_scanned": "Code not scanned",
+        "open_action": "Open the sale",
+        "noun": "sale"
     },
     "cart": {
         "title": "New sale",
@@ -51,7 +62,10 @@
         "continue": "Continue to the customer",
         "empty_title": "The cart is empty",
         "empty_description": "Search for the product by name or scan its barcode to add it. You can add more than one product to an order.",
-        "search_error": "Search is unavailable right now. Try again."
+        "search_error": "Search is unavailable right now. Try again.",
+        "sku": "SKU {{sku}}",
+        "eligible_quantity": "Quantity {{quantity}} · eligible for installments · stock {{count}}",
+        "clear": "Clear the search"
     },
     "link": {
         "title": "Link the customer",
@@ -69,7 +83,8 @@
         "phone_title": "The customer gets a link request in the Tayser Shop app",
         "phone_caption": "They confirm cart {{reference}} · {{amount}} on their phone · the request is valid 30 minutes",
         "country_code": "+218",
-        "send": "Send link request"
+        "send": "Send link request",
+        "phone_required": "Enter the customer's phone number."
     },
     "rows": {
         "order": "Order",
@@ -105,9 +120,10 @@
     },
     "pending": {
         "title": "Customer account pending activation",
-        "description": "The customer registered with Tayser Shop but their bank has not activated the account yet. Ask them to complete activation, then link them again; the cart is kept here.",
+        "description": "{{name}} registered with Tayser Shop, but the bank has not activated the account yet. Tell them the cart is saved for them and the order is sent as soon as they are activated.",
         "activation": "Awaiting the bank",
-        "cart_saved": "{{reference}} · saved"
+        "cart_saved": "Saved · {{reference}}",
+        "activation_day": "Day {{day}} of {{of}}"
     },
     "not_registered": {
         "title": "Customer not registered",
@@ -148,5 +164,18 @@
         "back": "Go back"
     },
     "new_sale": "New sale",
-    "cancel_order": "Cancel the order"
+    "cancel_order": "Cancel the order",
+    "filter": "Filter",
+    "bulk": {
+        "label": "Actions on the selected sales",
+        "selected": "{{formatted}} selected",
+        "clear": "Clear selection",
+        "print": "Print handover receipts"
+    },
+    "receipt": {
+        "title": "Handover receipt {{number}}",
+        "customer": "Customer: {{name}}",
+        "amount": "Amount:",
+        "signature": "Customer's signature: ____________"
+    }
 }

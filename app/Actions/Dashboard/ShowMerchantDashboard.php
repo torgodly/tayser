@@ -12,12 +12,15 @@ use App\Actions\Plans\ListMerchantInstallments;
 use App\Data\Catalog\ProductFilter;
 use App\Data\Orders\OrderListFilter;
 use App\Enums\Identity\Permissions\MerchantPermission as Can;
+use App\Enums\Organizations\MerchantStatus;
 use App\Http\Portals\PortalContext;
 use App\Models\Branch;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\User;
 use App\States\Orders\OrderStatus\NewOrder;
+use App\Support\Dashboard\HomeTrends;
+use App\Support\Dashboard\StoreActivationSteps;
 use Carbon\CarbonImmutable;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -51,6 +54,7 @@ class ShowMerchantDashboard
                 'today' => CarbonImmutable::now(OrderListFilter::TIMEZONE)->toDateString(),
             ],
             'store' => ['status' => $merchant->status->value, 'suspension_reason' => $merchant->suspension_reason],
+            'activation' => $merchant->status === MerchantStatus::PendingActivation ? StoreActivationSteps::for($merchant) : null,
             'is_first_day' => $merchant->isActive() && Order::query()->whereBelongsTo($merchant)->doesntExist(),
             'branches' => $this->branches($user, $merchant),
             'selected_branch' => $branch?->public_id,
@@ -77,11 +81,30 @@ class ShowMerchantDashboard
 
         return [
             'new' => $orders['new'],
+            'new_yesterday' => $this->waitingAt($user, $branch, CarbonImmutable::now()->subDay()),
             'ready' => $orders['ready'],
             'ready_today' => Order::query()->visibleTo($user)->when($branch !== null, fn ($scoped) => $scoped->whereBelongsTo($branch))
                 ->where('ready_at', '>=', CarbonImmutable::now(OrderListFilter::TIMEZONE)->startOfDay()->utc())->count(),
             'installments' => $installments,
+            'trend' => [
+                ...HomeTrends::orders($user, $branch),
+                'sales' => $user->hasPermissionTo(Can::OrdersViewFinancials) ? HomeTrends::sales($user, $branch) : null,
+                'installments' => $installments === null ? null : HomeTrends::installments($user, $branch),
+            ],
         ];
+    }
+
+    /**
+     * Orders that were waiting for an answer at a moment (received by then, not yet accepted or closed), so «من أمس»
+     * compares the same metric as the «طلبات جديدة» card: waiting now against waiting this time yesterday.
+     */
+    private function waitingAt(User $user, ?Branch $branch, CarbonImmutable $moment): int
+    {
+        return Order::query()->visibleTo($user)->when($branch !== null, fn ($scoped) => $scoped->whereBelongsTo($branch))
+            ->where('created_at', '<=', $moment)
+            ->where(fn ($open) => $open->whereNull('accepted_at')->orWhere('accepted_at', '>', $moment))
+            ->where(fn ($open) => $open->whereNull('closed_at')->orWhere('closed_at', '>', $moment))
+            ->count();
     }
 
     /**
@@ -139,6 +162,8 @@ class ShowMerchantDashboard
                 'customer' => $order->customer->shopperDisplayName(),
                 'amount' => $financials ? $order->merchant_total_amount : null,
                 'status' => $order->status->getValue(),
+                // The offline window's «اقبله خلال 23 ساعة» (MW-1.0 4113:18031) for orders waiting for a reply.
+                'respond_by' => $order->status instanceof NewOrder ? $order->respond_by->toIso8601String() : null,
             ])->all()),
         ];
     }

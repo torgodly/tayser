@@ -1,17 +1,11 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import merchant from '@/routes/merchant';
 
 import { CancelSaleDialog } from './cancel-sale-dialog';
-import { CartSheet } from './cart-sheet';
-import { LinkSheet } from './link-sheet';
-import { SaleOutcomeSheet } from './sale-outcome-sheet';
-import { SaleResultDialog } from './sale-result-dialog';
-import { SaleWaitingSheet } from './sale-waiting-sheet';
+import { SalePanelView, type SaleOverride } from './sale-panel-view';
 import type { SaleDetails } from './types';
-
-type Override = 'cart' | 'link' | 'link-phone' | 'cancel' | 'bank' | null;
 
 type SalePanelProps = {
     sale: SaleDetails;
@@ -23,9 +17,9 @@ type SalePanelProps = {
 };
 
 /**
- * The open sale's panel (MW-1.2), chosen from its status and the link outcome: the link step, waiting for the
- * customer, confirmed, over the limit, pending activation, and the windows for not registered, refused, expired,
- * declined, bank unreachable and cancel. Keyed by status and outcome, so a new answer resets the local step.
+ * The open sale's panel (MW-1.2): the view for its status and link outcome, a local step (edit the cart, link again,
+ * bank unreachable) and «إلغاء الطلب؟» over it. The confirm opens on top of the sheet, so closing it (Escape or
+ * «تراجع») puts focus back on the button that opened it. Keyed by status and outcome by the page.
  */
 export function SalePanel({
     sale,
@@ -34,7 +28,9 @@ export function SalePanel({
     onNewSale,
     onClose,
 }: SalePanelProps) {
-    const [override, setOverride] = useState<Override>(null);
+    const [override, setOverride] = useState<SaleOverride>(null);
+    const [cancelling, setCancelling] = useState(false);
+    const cancelTrigger = useRef<HTMLElement | null>(null);
     const [processing, setProcessing] = useState(false);
     const post = (url: string, data: Record<string, string> = {}) =>
         router.post(url, data, {
@@ -48,104 +44,46 @@ export function SalePanel({
                 return false;
             },
         });
-    const relink = () =>
-        lastPhone === null
-            ? setOverride('link-phone')
-            : post(merchant.sales.link.store.url(sale.public_id), {
-                  phone: lastPhone,
-              });
-    const common = {
-        sale,
-        onNewSale,
-        onClose,
-        onCancel: () => setOverride('cancel'),
-    };
-    const result = (
-        kind: Parameters<typeof SaleResultDialog>[0]['kind'],
-        onPrimary: () => void,
-        onSecondary: () => void = onNewSale,
-    ) => (
-        <SaleResultDialog
-            sale={sale}
-            kind={kind}
-            processing={processing}
-            onPrimary={onPrimary}
-            onSecondary={onSecondary}
-            onClose={onClose}
-        />
-    );
 
-    if (override === 'cancel') {
-        return (
-            <CancelSaleDialog sale={sale} onClose={() => setOverride(null)} />
-        );
-    }
-
-    if (override === 'bank') {
-        return result('bank', relink, onClose);
-    }
-
-    if (override === 'cart') {
-        const initial = sale.lines.map((line) => ({
-            ...line,
-            name: line.name ?? '',
-            variant: line.variant,
-            category: null,
-            available: null,
-        }));
-
-        return (
-            <CartSheet
-                session={sale.public_id}
-                initial={initial}
-                onClose={onClose}
-            />
-        );
-    }
-
-    if (
-        override === 'link' ||
-        override === 'link-phone' ||
-        (sale.status === 'cart' && sale.outcome === null)
-    ) {
-        return (
-            <LinkSheet
+    return (
+        <>
+            <SalePanelView
                 sale={sale}
-                initialMethod={override === 'link-phone' ? 'phone' : 'qr'}
+                override={override}
+                lastPhone={lastPhone}
+                processing={processing}
+                onOverride={setOverride}
+                onPost={post}
+                onRelink={() =>
+                    lastPhone === null
+                        ? setOverride('link-phone')
+                        : post(merchant.sales.link.store.url(sale.public_id), {
+                              phone: lastPhone,
+                          })
+                }
                 onPhone={onPhone}
-                onUnreachable={() => setOverride('bank')}
+                onNewSale={onNewSale}
+                onCancel={() => {
+                    cancelTrigger.current =
+                        document.activeElement instanceof HTMLElement
+                            ? document.activeElement
+                            : null;
+                    setCancelling(true);
+                }}
                 onClose={onClose}
             />
-        );
-    }
-
-    switch (sale.status) {
-        case 'awaiting_customer':
-            return <SaleWaitingSheet {...common} />;
-        case 'confirmed':
-            return <SaleOutcomeSheet {...common} kind="confirmed" />;
-        case 'expired':
-            return result('expired', () =>
-                post(merchant.sales.resend.store.url(sale.public_id)),
-            );
-        case 'rejected_by_customer':
-            return result('rejected', () => setOverride('cart'));
-        case 'cancelled':
-            return null;
-        default:
-            break;
-    }
-
-    switch (sale.outcome) {
-        case 'over_limit':
-            return <SaleOutcomeSheet {...common} kind="over_limit" />;
-        case 'pending_activation':
-            return <SaleOutcomeSheet {...common} kind="pending" />;
-        case 'not_registered':
-            return result('not_registered', relink, () =>
-                setOverride('link-phone'),
-            );
-        default:
-            return result('refused', () => setOverride('link-phone'));
-    }
+            {cancelling && (
+                <CancelSaleDialog
+                    sale={sale}
+                    onClose={() => {
+                        setCancelling(false);
+                        window.setTimeout(
+                            () => cancelTrigger.current?.focus(),
+                            0,
+                        );
+                    }}
+                />
+            )}
+        </>
+    );
 }

@@ -39,6 +39,8 @@ export function SaleWaitingSheet({
 
     return (
         <DetailSheet
+            variant="flow"
+            focusTitle
             title={t('waiting.title')}
             open
             onOpenChange={(open) => !open && onClose()}
@@ -48,6 +50,8 @@ export function SaleWaitingSheet({
                     tone="success"
                     layout="inline"
                     icon={CheckmarkCircle02Icon}
+                    role={undefined}
+                    className="border-0 px-3 py-2.5"
                 >
                     <AlertTitle className="text-xs font-medium text-success-subtle-foreground">
                         {t('waiting.within_limit', {
@@ -59,9 +63,11 @@ export function SaleWaitingSheet({
             <ResultPanel
                 icon={HourglassIcon}
                 tone="info"
-                title={t('waiting.heading', { name: customerName(t, sale) })}
+                title={t('waiting.heading', {
+                    name: sale.customer?.first_name ?? customerName(t, sale),
+                })}
                 description={t('waiting.description')}
-                className="pt-10"
+                className="pt-24"
             />
             <p
                 role="timer"

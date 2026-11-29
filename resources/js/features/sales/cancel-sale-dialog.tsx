@@ -11,7 +11,7 @@ import type { SaleDetails } from './types';
 
 /**
  * «إلغاء الطلب · تأكيد» (MW-1.2 4132:41966): before the customer confirms, the seller may cancel; the customer is told
- * in their app, nothing is reserved, and it cannot be undone.
+ * in their app, nothing is reserved, and it cannot be undone. The rows are a divided list; «تراجع» has focus.
  */
 export function CancelSaleDialog({
     sale,
@@ -24,7 +24,9 @@ export function CancelSaleDialog({
 
     return (
         <ResultDialog
-            title={t('cancel.title', { name: customerName(t, sale) })}
+            title={t('cancel.title', {
+                name: sale.customer?.first_name ?? customerName(t, sale),
+            })}
             open
             onOpenChange={(open) => !open && onClose()}
         >
@@ -32,8 +34,8 @@ export function CancelSaleDialog({
                 {t('cancel.description')}
             </p>
             <SummaryList
+                divided
                 entries={saleSummary(t, sale, ['order', 'amount'])}
-                className="bg-transparent p-0"
             />
             <Form
                 {...merchant.sales.cancellation.store.form(sale.public_id)}

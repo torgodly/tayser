@@ -6,7 +6,7 @@ return [
     'refusals' => [
         'code_invalid' => 'الرمز غير مطابق. بقيت :attempts محاولات.',
         'code_locked' => 'الرمز مقفول بعد 3 محاولات خاطئة. حاول بعد :minutes دقيقة.',
-        'other_branch' => 'هذا الرمز لطلب في :branch. حوّل الطلب أو سلّمه من فرعه.',
+        'other_branch' => 'هذا الرمز لطلب في :branch. حوّله إلى فرعك ثم سلّمه.',
         'other_branch_unnamed' => 'هذا الرمز لطلب في فرع آخر. سلّمه من فرعه.',
         'not_handoverable' => 'الطلب ليس جاهزاً للتسليم الآن.',
         'transition_not_allowed' => 'لا يمكن تنفيذ هذا الإجراء والتسليم في حالة «:status».',
@@ -28,6 +28,7 @@ return [
         'already_rated' => 'قيّمت هذا الطلب من قبل.',
         'stars_invalid' => 'اختر من نجمة إلى 5 نجوم.',
         'comment_too_long' => 'التعليق أطول من 500 حرف.',
+        'transfer_unavailable' => 'لا يتوفر منتج الطلب في فرعك، فلا يمكن تحويله إليه. سلّمه من فرعه.',
     ],
     'sms' => [
         'driver_assignment' => 'تيسير: توصيل طلب :reference من :store (:branch) إلى :address. الزبون :customer، هاتف :phone. :items. اطلب من الزبون رمز التسليم وبلّغه للفرع.',

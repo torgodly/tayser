@@ -19,7 +19,8 @@
         "ready_sub": "Pickup and delivery",
         "ready_tail": "today",
         "installments": "This month's installments",
-        "installments_sub": "The bank collects them on the 25th"
+        "installments_sub": "The bank transfers them on the 25th",
+        "no_change": "—"
     },
     "tasks": {
         "title": "Needs action",
@@ -42,7 +43,8 @@
             "title_one": "1 product running low",
             "title_other": "{{count}} products running low",
             "description": "Check the stock before orders stop."
-        }
+        },
+        "open_label": "Open: {{title}}"
     },
     "chart": {
         "title": "Installment sales",
@@ -72,7 +74,8 @@
         "statuses": {
             "new": "Awaiting your reply",
             "ready": "Ready for pickup"
-        }
+        },
+        "no_price": "—"
     },
     "store": {
         "pending_title": "Your store is pending activation",
@@ -98,5 +101,83 @@
         "sale_sub": "Two minutes to learn the flow"
     },
     "error": "This part could not load. Refresh the page.",
-    "loading": "Loading the home page"
+    "loading": "Loading the home page",
+    "all_branches_combined": "All branches · combined figures",
+    "choose_branch_current": "Showing {{branch}}. Choose another branch",
+    "activation": {
+        "title": "Activation steps",
+        "sub": "{{done}} of {{total}} · reviewed within 2 working days",
+        "badge": "Under review",
+        "done": "Done",
+        "waiting": "Waiting",
+        "by": {
+            "tayser": "Tayser Shop",
+            "you": "You"
+        },
+        "steps": {
+            "commercial_register": {
+                "title": "Commercial register",
+                "detail_done": "Read automatically · valid until {{year}}",
+                "detail_waiting": "Under review"
+            },
+            "documents": {
+                "title": "Documents and branches",
+                "detail_done": "{{documents}} documents · {{branches}} branches",
+                "detail_waiting": "{{documents}} documents · {{branches}} branches · under review"
+            },
+            "transfer_account": {
+                "title": "Transfer account",
+                "detail_done": "{{bank}} · verified",
+                "detail_waiting": "{{bank}} · being verified"
+            },
+            "agreement": {
+                "title": "Merchant agreement",
+                "detail_done": "Confirmed with your code",
+                "detail_waiting": "You confirm it with a code after the review"
+            }
+        }
+    },
+    "tour": {
+        "step": "Step {{current}} of {{total}}",
+        "next": "Next",
+        "start": "Start",
+        "skip": "Skip the tour",
+        "tasks": {
+            "title": "«Needs action», by deadline",
+            "body": "Accept a new order within 24 hours or it is rejected automatically, or turn on automatic acceptance. From an order across two stores you receive only your part."
+        },
+        "help": {
+            "title": "«?» explains any page",
+            "body": "Need help? Press «?» to see the current page explained in 3 steps."
+        }
+    },
+    "explainer": {
+        "eyebrow": "About this page",
+        "title": "Home",
+        "points": {
+            "kpis": "The indicators at the top: installment sales, new orders, orders ready to hand over, and this month's installments.",
+            "tasks": "«Needs action» is sorted by deadline: accepting orders within 24 hours, and installments not collected.",
+            "split": "From an order across two stores you receive only your part; its handover and installments are separate."
+        },
+        "faq": "Common questions",
+        "questions": {
+            "no_reply": "What happens if I do not accept an order within 24 hours?",
+            "transfer_day": "When does the bank transfer the installments?",
+            "price_change": "When does a price change show to customers?"
+        },
+        "replay": "Show the tour again",
+        "got_it": "Got it",
+        "sketch_rounds": "Rounds ·",
+        "sketch_plan": "Plan length"
+    },
+    "offline": {
+        "title": "No connection",
+        "alert_title": "No internet connection",
+        "alert_description": "Do not hand over any product before the pickup code is verified. Selling resumes as soon as the connection is back.",
+        "ready": "Ready to hand over today",
+        "all": "All",
+        "waiting": "Awaiting your reply",
+        "ready_detail": "Ready for handover",
+        "respond_within": "accept within {{hours}} h"
+    }
 }

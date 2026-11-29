@@ -43,7 +43,7 @@ export function ShellRail({ selected, onSelect, onEnterTree }: ShellRailProps) {
     const { t } = useTranslation('shell');
     const navRef = useRef<HTMLElement>(null);
     const roving = useRovingFocus(navRef, { onInlineEnd: onEnterTree });
-    const { portal, shell, counts, homeUrl } = useShell();
+    const { portal, shell, counts, homeUrl, pageHelp } = useShell();
     const groups = shell.navigation.groups;
     const current = shell.navigation.current.group;
     const hasNews = (group: ShellNavGroup) =>
@@ -64,7 +64,12 @@ export function ShellRail({ selected, onSelect, onEnterTree }: ShellRailProps) {
                             current === group.key ? 'location' : undefined
                         }
                         aria-label={t(`groups.${portal}.${group.key}`)}
-                        onClick={() => onSelect(group.key)}
+                        data-tour={group.key}
+                        onClick={() =>
+                            group.key === 'help' && pageHelp
+                                ? pageHelp()
+                                : onSelect(group.key)
+                        }
                         className={railItemClasses}
                     />
                 }

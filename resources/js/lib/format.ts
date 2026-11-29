@@ -151,3 +151,79 @@ export function formatAmountParts(
         ? { whole: join(0), decimals: '' }
         : { whole: join(0, decimalAt), decimals: join(decimalAt) };
 }
+
+/** Arabic three-letter month labels for tight axes (MW-1.0 chart: «نوف ديس ينا …»); Intl's short Arabic month is the full name. */
+const ARABIC_SHORT_MONTHS = [
+    'ينا',
+    'فبر',
+    'مار',
+    'أبر',
+    'ماي',
+    'يون',
+    'يول',
+    'أغس',
+    'سبت',
+    'أكت',
+    'نوف',
+    'ديس',
+] as const;
+
+/** A month ("2026-11") as a three-letter axis label: «نوف» in Arabic, "Nov" elsewhere. */
+export function formatShortMonth(month: string, locale: string): string {
+    const index = Number(month.slice(5, 7)) - 1;
+    const language = locale.split('-')[0] ?? locale;
+
+    return language === 'ar'
+        ? (ARABIC_SHORT_MONTHS[index] ?? month)
+        : formatDate(`${month.slice(0, 7)}-01T00:00:00`, locale, {
+              month: 'short',
+          });
+}
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Abbreviated Arabic units, as the lists draw them («قبل 3 د», «قبل 2 س»). */
+const ARABIC_UNITS = { minute: 'د', hour: 'س', day: 'ي' } as const;
+
+/**
+ * How long ago an ISO time was, short («قبل 3 د», "3m ago"): minutes, then hours, then days; under a minute is
+ * «الآن» / "now". `now` is injectable for tests.
+ */
+export function formatRelativeTime(
+    value: string,
+    locale: string,
+    now: number = Date.now(),
+): string {
+    const elapsed = Math.max(0, now - new Date(value).getTime());
+    const [amount, unit] =
+        elapsed < HOUR
+            ? [Math.floor(elapsed / MINUTE), 'minute' as const]
+            : elapsed < DAY
+              ? [Math.floor(elapsed / HOUR), 'hour' as const]
+              : [Math.floor(elapsed / DAY), 'day' as const];
+    const language = locale.split('-')[0] ?? locale;
+
+    if (unit === 'minute' && amount === 0) {
+        return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
+            0,
+            'second',
+        );
+    }
+
+    return language === 'ar'
+        ? `قبل ${formatNumber(amount, locale)} ${ARABIC_UNITS[unit]}`
+        : new Intl.RelativeTimeFormat(locale, { style: 'narrow' }).format(
+              -amount,
+              unit,
+          );
+}
+
+/** «الأربعاء 22 أكتوبر»: the weekday, then the day and month, without the locale's comma between them. */
+export function formatWeekdayDate(value: string, locale: string): string {
+    const weekday = formatDate(value, locale, { weekday: 'long' });
+    const date = formatDate(value, locale, { day: 'numeric', month: 'long' });
+
+    return `${weekday} ${date}`;
+}

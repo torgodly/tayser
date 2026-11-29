@@ -73,8 +73,10 @@ final readonly class SaleLinking
 
         if (! $check->sentToCustomer()) {
             // Over the limit, the cart stays with the seller but names the customer, so a limit
-            // increase can be requested for this sale (MW-1.2 → MW-8.1).
-            $session->customer()->associate($check->outcome === SaleSessionOutcome::OverLimit ? $customer : null);
+            // increase can be requested for this sale (MW-1.2 → MW-8.1). A customer waiting for
+            // activation is named too: the seller sees who it is, and the cart is sent to them
+            // once the bank activates them (SendSalesAwaitingActivation).
+            $session->customer()->associate(in_array($check->outcome, [SaleSessionOutcome::OverLimit, SaleSessionOutcome::PendingActivation], true) ? $customer : null);
             $session->save();
 
             return $session;

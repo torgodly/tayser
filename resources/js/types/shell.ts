@@ -36,6 +36,8 @@ export type Shell = {
     };
     /** The bell's feed (JSON) and the notifications page, once the portal has them (MW-1.3). */
     notifications: { feed_url: string; page_url: string } | null;
+    /** Digits of a pickup code (merchant staff only; config `fulfilment.pickup_code_length`). */
+    pickup_code_length: number | null;
 };
 
 /** The deferred shell counters (`shell_counts`): unread notifications, "تحتاج إجراء", and nav count pills. */

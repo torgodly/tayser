@@ -18,15 +18,24 @@ const wideColumns = {
  */
 export function StatCardRow({
     cards,
+    label,
     className,
 }: {
     cards: StatCardEntry[];
+    /** Names the strip as a section with a visually hidden h2, so the cards' h3 titles sit under it. */
+    label?: string;
     className?: string;
 }) {
     const columns = Math.min(Math.max(cards.length, 2), 4) as 2 | 3 | 4;
 
     return (
-        <div data-slot="stat-card-row" className={cn('@container', className)}>
+        <div
+            data-slot="stat-card-row"
+            role={label === undefined ? undefined : 'region'}
+            aria-label={label}
+            className={cn('@container', className)}
+        >
+            {label !== undefined && <h2 className="sr-only">{label}</h2>}
             <div
                 className={cn(
                     'grid grid-cols-1 gap-4 @min-[30rem]:grid-cols-2',

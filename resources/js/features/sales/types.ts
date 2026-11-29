@@ -1,3 +1,5 @@
+import type { PageMeta } from '@/components/server-pagination';
+
 /** The in-store sale as the page receives it (SalePresenter): allow-listed fields only. */
 export type SaleStatus =
     | 'cart'
@@ -23,7 +25,11 @@ export type SaleRow = {
     reference: string;
     status: SaleStatus;
     outcome: SaleOutcome | null;
-    customer: { name: string | null; phone: string } | null;
+    customer: {
+        name: string | null;
+        first_name: string | null;
+        phone: string;
+    } | null;
     items: { count: number; names: string[] };
     amount: number;
     confirm_by: string | null;
@@ -36,6 +42,8 @@ export type SaleLine = {
     name: string | null;
     options: string | null;
     sku: string | null;
+    category: string | null;
+    image: string | null;
     quantity: number;
     unit_amount: number;
 };
@@ -49,6 +57,8 @@ export type SaleDetails = SaleRow & {
         difference_amount: number | null;
         can_request_limit_increase: boolean;
     } | null;
+    /** A customer waiting for the bank: the day of its review («اليوم 2 من 3»). */
+    activation: { day: number; of: number } | null;
 };
 
 /** A product the seller can add (SearchSellableVariants). */
@@ -58,6 +68,7 @@ export type CatalogItem = {
     options: string | null;
     sku: string | null;
     category: string | null;
+    image: string | null;
     unit_amount: number;
     available: number;
 };
@@ -72,7 +83,8 @@ export type SalesPageProps = {
         expired: number;
         open: number;
     };
-    sessions: SaleRow[];
+    sessions: { data: SaleRow[]; meta: PageMeta };
+    filters: Record<string, string>;
     current: SaleDetails | null;
     catalog?: CatalogItem[];
 };

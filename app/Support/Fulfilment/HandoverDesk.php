@@ -7,6 +7,7 @@ namespace App\Support\Fulfilment;
 use App\Exceptions\Fulfilment\FulfilmentRefusal;
 use App\Models\Branch;
 use App\Models\Merchant;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
@@ -33,6 +34,19 @@ final class HandoverDesk
         $pickup = PickupCodeCheck::isWellFormed(trim($code)) ? PickupCodeCheck::find($any, trim($code), null) : null;
 
         return $pickup?->loadMissing('order.branch')->order->branch ?? $any;
+    }
+
+    /**
+     * «أول تحويل 22 ديسمبر 2026» on «تم التسليم» (MW-1.4 4132:43253): the first installment's month on the bank's
+     * transfer day (when the store is first paid), once the delivery has created the plan; null for cash, or before
+     * the plan exists.
+     */
+    public static function firstTransfer(Order $order): ?string
+    {
+        $plan = $order->installmentPlan()->with('bank')->first();
+        $first = $plan?->installments()->orderBy('sequence')->first(['due_month']);
+
+        return $plan === null || $first === null ? null : $first->due_month->copy()->day(min($plan->bank->transfer_day, $first->due_month->daysInMonth))->toDateString();
     }
 
     public static function refusal(FulfilmentRefusal $refusal): JsonResponse

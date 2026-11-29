@@ -1,5 +1,6 @@
 import { useId } from 'react';
 
+import { monotonePath } from '@/lib/monotone-path';
 import { cn } from '@/lib/utils';
 
 const toneStyles = {
@@ -18,8 +19,14 @@ type SparklineProps = {
 
 const WIDTH = 84;
 const HEIGHT = 52;
+/** Room above the highest point and below the lowest, so the stroke never clips and a flat series sits low. */
+const TOP = 6;
+const BOTTOM = 10;
 
-/** The Figma Sparkline: a tone line over a fading tone area (Chart/*-Area → *-Fade), time running left to right. */
+/**
+ * The Figma Sparkline (KPI Card · Shell): a smooth (monotone cubic) tone line over a fading tone area
+ * (Chart/*-Area → *-Fade), time running left to right. A flat series draws a low flat line.
+ */
 export function Sparkline({
     values,
     tone = 'brand',
@@ -28,13 +35,16 @@ export function Sparkline({
     const gradientId = useId();
     const max = Math.max(...values);
     const min = Math.min(...values);
-    const range = max - min || 1;
+    const range = max - min;
     const step = values.length > 1 ? WIDTH / (values.length - 1) : 0;
-    const points = values.map(
-        (value, index) =>
-            `${(index * step).toFixed(1)},${(4 + (1 - (value - min) / range) * (HEIGHT - 8)).toFixed(1)}`,
-    );
-    const line = `M${points.join(' L')}`;
+    const points = values.map((value, index) => ({
+        x: index * step,
+        y:
+            range === 0
+                ? HEIGHT - BOTTOM
+                : TOP + (1 - (value - min) / range) * (HEIGHT - TOP - BOTTOM),
+    }));
+    const line = monotonePath(points);
 
     return (
         <svg
@@ -59,6 +69,7 @@ export function Sparkline({
                 stroke="currentColor"
                 strokeWidth="1.5"
                 strokeLinejoin="round"
+                strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
             />
         </svg>
