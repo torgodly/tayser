@@ -38,16 +38,8 @@ final readonly class PricingTerms
     public static function forVariant(ProductVariant $variant, CashPurchaseMode $mode): self
     {
         $product = $variant->product;
-        $category = $product->category;
 
-        return new self(
-            merchant: $product->merchant,
-            merchantInstallmentPrice: $variant->merchantInstallmentPrice(),
-            merchantCashPrice: $variant->merchantCashPrice(),
-            allowedMonths: $product->allowedPlanDurations(),
-            installmentsAllowed: $category->is_active && $category->installments_allowed,
-            cashAllowed: $category->is_active && $category->cash_allowed && $product->merchant->acceptsCash($mode),
-        );
+        return self::forPrices($product->merchant, [$product->category], $variant->merchantInstallmentPrice(), $variant->merchantCashPrice(), $product->allowedPlanDurations(), $mode);
     }
 
     /**
@@ -56,16 +48,29 @@ final readonly class PricingTerms
      */
     public static function forBundle(Bundle $bundle, CashPurchaseMode $mode): self
     {
-        $categories = $bundle->products->map(fn (Product $product): Category => $product->category);
+        $categories = array_values($bundle->products->map(fn (Product $product): Category => $product->category)->all());
+
+        return self::forPrices($bundle->merchant, $categories, $bundle->merchantInstallmentPrice(), $bundle->merchantCashPrice(), $bundle->planDurations(), $mode);
+    }
+
+    /**
+     * Terms of prices the merchant is still typing (MW-2.2 and MW-2.4 previews): each way of
+     * paying needs every given category to allow it.
+     *
+     * @param  list<Category>  $categories
+     * @param  list<PlanDuration>  $months
+     */
+    public static function forPrices(Merchant $merchant, array $categories, ?Lyd $installment, ?Lyd $cash, array $months, CashPurchaseMode $mode): self
+    {
+        $allow = fn (string $way): bool => array_filter($categories, fn (Category $category): bool => ! ($category->is_active && $category->{$way})) === [];
 
         return new self(
-            merchant: $bundle->merchant,
-            merchantInstallmentPrice: $bundle->merchantInstallmentPrice(),
-            merchantCashPrice: $bundle->merchantCashPrice(),
-            allowedMonths: $bundle->planDurations(),
-            installmentsAllowed: $categories->every(fn (Category $category): bool => $category->is_active && $category->installments_allowed),
-            cashAllowed: $bundle->merchant->acceptsCash($mode)
-                && $categories->every(fn (Category $category): bool => $category->is_active && $category->cash_allowed),
+            merchant: $merchant,
+            merchantInstallmentPrice: $installment,
+            merchantCashPrice: $cash,
+            allowedMonths: $months,
+            installmentsAllowed: $allow('installments_allowed'),
+            cashAllowed: $merchant->acceptsCash($mode) && $allow('cash_allowed'),
         );
     }
 }

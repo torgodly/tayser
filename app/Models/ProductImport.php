@@ -33,7 +33,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property int $error_rows
  * @property int $created_count
  * @property int $updated_count
- * @property list<array{row: int, messages: list<string>}>|null $row_errors
+ * @property list<array{row: int, name?: string|null, messages: list<string>}>|null $row_errors
  * @property ProductImportFailure|null $failure_reason
  * @property Carbon|null $finished_at
  * @property bool $confirm_large_price_changes

@@ -2,6 +2,27 @@
 
 declare(strict_types=1);
 
+use App\Actions\Catalog\AddProductImage;
+use App\Actions\Catalog\ArchiveProduct;
+use App\Actions\Catalog\ArchiveProducts;
+use App\Actions\Catalog\ChangeProductPrices;
+use App\Actions\Catalog\DownloadProductImportErrors;
+use App\Actions\Catalog\DownloadProductImportTemplate;
+use App\Actions\Catalog\PreviewBundlePrice;
+use App\Actions\Catalog\PreviewCustomerPrice;
+use App\Actions\Catalog\PublishProduct;
+use App\Actions\Catalog\QuickEditProduct;
+use App\Actions\Catalog\RemoveProductImage;
+use App\Actions\Catalog\SaveMerchantBundle;
+use App\Actions\Catalog\SaveMerchantProduct;
+use App\Actions\Catalog\SaveProductOptions;
+use App\Actions\Catalog\ShowMerchantProducts;
+use App\Actions\Catalog\ShowProductImage;
+use App\Actions\Catalog\ShowProductImport;
+use App\Actions\Catalog\StartProductImport;
+use App\Actions\Catalog\StopBundle;
+use App\Actions\Catalog\StoreMerchantBundle;
+use App\Actions\Catalog\StoreMerchantProduct;
 use App\Actions\Dashboard\ShowMerchantDashboard;
 use App\Actions\Fulfilment\HandOverOrder;
 use App\Actions\Fulfilment\PreviewHandover;
@@ -59,6 +80,35 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
         Route::middleware('can:'.MerchantPermission::FulfilmentHandover->value)->group(function (): void {
             Route::post('handover/preview', PreviewHandover::class)->name('handover.preview');
             Route::post('handover', HandOverOrder::class)->name('handover.store');
+        });
+
+        // MW-2 products and bundles: the list with its panels; every change below needs «products.manage»,
+        // except stock (per branch) which the domain actions authorize.
+        Route::middleware('can:'.MerchantPermission::ProductsView->value)->group(function (): void {
+            Route::get('products', ShowMerchantProducts::class)->name('products');
+            Route::get('products/{product}/images/{media}', ShowProductImage::class)->whereUuid('media')->name('products.images.show');
+        });
+
+        Route::middleware('can:'.MerchantPermission::ProductsManage->value)->group(function (): void {
+            Route::post('products', StoreMerchantProduct::class)->name('products.store');
+            Route::post('products/quote', PreviewCustomerPrice::class)->name('products.quote');
+            Route::post('products/prices', ChangeProductPrices::class)->name('products.prices.store');
+            Route::post('products/archive', ArchiveProducts::class)->name('products.archive-many.store');
+            Route::get('products/import/template', DownloadProductImportTemplate::class)->name('products.import-template');
+            Route::post('products/imports', StartProductImport::class)->name('products.imports.store');
+            Route::get('products/imports/{import}', ShowProductImport::class)->name('products.imports.show');
+            Route::get('products/imports/{import}/errors', DownloadProductImportErrors::class)->name('products.imports.errors');
+            Route::put('products/{product}', SaveMerchantProduct::class)->name('products.update');
+            Route::put('products/{product}/quick', QuickEditProduct::class)->name('products.quick.update');
+            Route::put('products/{product}/options', SaveProductOptions::class)->name('products.options.update');
+            Route::post('products/{product}/publication', PublishProduct::class)->name('products.publication.store');
+            Route::post('products/{product}/archive', ArchiveProduct::class)->name('products.archive.store');
+            Route::post('products/{product}/images', AddProductImage::class)->name('products.images.store');
+            Route::delete('products/{product}/images/{media}', RemoveProductImage::class)->whereUuid('media')->name('products.images.destroy');
+            Route::post('bundles', StoreMerchantBundle::class)->name('bundles.store');
+            Route::post('bundles/quote', PreviewBundlePrice::class)->name('bundles.quote');
+            Route::put('bundles/{bundle}', SaveMerchantBundle::class)->name('bundles.update');
+            Route::post('bundles/{bundle}/stop', StopBundle::class)->name('bundles.stop');
         });
 
         // Nav pages not built yet: the registry in App\Support\Navigation\MerchantNavigation.

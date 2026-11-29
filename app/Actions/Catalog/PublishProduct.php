@@ -9,11 +9,14 @@ use App\Data\Governance\AuditRecord;
 use App\Enums\Catalog\CatalogRefusalReason;
 use App\Enums\Governance\AuditEvent;
 use App\Exceptions\Catalog\CatalogRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Product;
 use App\Models\User;
 use App\States\Catalog\ProductStatus\Published;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -58,5 +61,15 @@ class PublishProduct
 
             return $product;
         });
+    }
+
+    /**
+     * «انشر المنتج» from the pre-publish review, or «استعادة» of an archived product.
+     */
+    public function asController(ActionRequest $request, Product $product): RedirectResponse
+    {
+        $this->handle(PortalContext::staff($request), $product);
+
+        return to_route('merchant.products', array_filter(['tab' => $request->string('tab')->toString()]))->with('status', 'product_published');
     }
 }

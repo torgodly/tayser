@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Actions\Catalog;
 
+use App\Http\Portals\PortalContext;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Catalog\CatalogRules;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -35,5 +38,24 @@ class AddProductImage
         $product->forceFill(['last_edited_at' => now()])->save();
 
         return $media;
+    }
+
+    /**
+     * @return array<string, list<mixed>>
+     */
+    public function rules(): array
+    {
+        return ['image' => ['required', 'file']];
+    }
+
+    public function asController(ActionRequest $request, Product $product): RedirectResponse
+    {
+        $image = $request->file('image');
+
+        if ($image instanceof UploadedFile) {
+            $this->handle(PortalContext::staff($request), $product, $image);
+        }
+
+        return back();
     }
 }

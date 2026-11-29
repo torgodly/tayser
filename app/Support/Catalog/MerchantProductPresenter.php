@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Catalog;
+
+use App\Models\BranchStock;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\States\Catalog\ProductStatus\Archived;
+use App\States\Catalog\ProductStatus\Draft;
+use Illuminate\Support\Collection;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
+
+/**
+ * The MW-2.0 product table rows: what a merchant sees of each product, in explicit fields. The
+ * price is the merchant's own (the installment price, or the cash price in a cash-only category);
+ * stock is the available quantity after reservations, in the branch scope the list loaded.
+ */
+final class MerchantProductPresenter
+{
+    /**
+     * Needs category, media and variants.stocks loaded.
+     *
+     * @return array<string, mixed>
+     */
+    public static function row(Product $product, bool $storeActive): array
+    {
+        $stocks = self::stocks($product);
+        $first = $product->variants->first();
+
+        return [
+            'public_id' => $product->public_id,
+            'name' => $product->name,
+            'sku' => $product->sku,
+            'options' => $product->variants->count() === 1 && $first !== null && $first->options !== [] ? $first->optionsLabel() : null,
+            'variants_count' => $product->variants->count(),
+            'image' => self::images($product)[0]['url'] ?? null,
+            'category' => ['public_id' => $product->category->public_id, 'name' => $product->category->name()],
+            'price' => $product->category->installments_allowed ? $product->merchant_installment_amount : $product->merchant_cash_amount,
+            'status' => $product->status->getValue(),
+            'visibility' => self::visibility($product, $storeActive, $stocks),
+            'installments' => $product->category->is_active && $product->category->installments_allowed,
+            'stock' => [
+                'available' => $stocks->sum(fn (BranchStock $stock): int => $stock->available()),
+                'reserved' => $stocks->sum('reserved'),
+                'tracked' => $stocks->isNotEmpty(),
+            ],
+        ];
+    }
+
+    /**
+     * The product's images with their authorized URLs (merchant.products.images.show).
+     *
+     * @return list<array{uuid: string, name: string, size: int, url: string}>
+     */
+    public static function images(Product $product): array
+    {
+        return array_values($product->getMedia(Product::IMAGES)->map(fn (Media $media): array => [
+            'uuid' => $media->uuid,
+            'name' => ProductImportPresenter::originalName($media) ?? $media->file_name,
+            'size' => $media->size,
+            'url' => route('merchant.products.images.show', [$product, $media->uuid]),
+        ])->all());
+    }
+
+    /**
+     * What customers see of the product: a draft or archive, Tayser's hiding, a published product
+     * waiting for the store's activation, or one hidden because it sold out everywhere.
+     *
+     * @param  Collection<int, BranchStock>  $stocks
+     */
+    public static function visibility(Product $product, bool $storeActive, Collection $stocks): string
+    {
+        return match (true) {
+            $product->status->equals(Draft::class) => 'draft',
+            $product->status->equals(Archived::class) => 'archived',
+            $product->isHiddenByTayser() => 'hidden',
+            ! $storeActive => 'after_activation',
+            $stocks->sum(fn (BranchStock $stock): int => $stock->available()) === 0 => 'auto_hidden',
+            default => 'published',
+        };
+    }
+
+    /**
+     * @return Collection<int, BranchStock>
+     */
+    public static function stocks(Product $product): Collection
+    {
+        return $product->variants->flatMap(fn (ProductVariant $variant): Collection => $variant->stocks)->values();
+    }
+}

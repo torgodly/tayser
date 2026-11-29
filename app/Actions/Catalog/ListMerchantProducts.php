@@ -14,8 +14,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * The store's product table (MW-2.0) for one KPI tab and search, with categories, variants,
- * their stock (only the actor's branch for branch-bound staff) and images in a fixed number of
- * queries. "All" leaves archived products out; they have their own tab.
+ * their stock (only the actor's branch for branch-bound staff, or the branch the owner picked)
+ * and images in a fixed number of queries. "All" leaves archived products out; they have their own tab.
  */
 class ListMerchantProducts
 {
@@ -28,11 +28,12 @@ class ListMerchantProducts
     {
         Gate::forUser($actor)->authorize('viewAny', [Product::class, $merchant]);
 
-        $branchId = $actor->branch_id;
+        $branchId = $actor->branch_id ?? $filter->branch?->id;
 
         return $merchant->products()
             ->inCatalogTab($filter->tab, $branchId)
             ->matching($filter->search)
+            ->when($filter->category !== null, fn ($scoped) => $scoped->whereBelongsTo($filter->category))
             ->with([
                 'category',
                 'lastEditedBy',
