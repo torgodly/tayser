@@ -4,5 +4,7 @@ import admin from '@/routes/admin';
 export default function InvitationUnavailable(props: {
     reason: 'expired' | 'accepted';
 }) {
-    return <InvitationUnavailableScreen routes={admin} {...props} />;
+    return (
+        <InvitationUnavailableScreen {...props} portal="admin" routes={admin} />
+    );
 }

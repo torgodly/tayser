@@ -69,6 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return $request->expectsJson()
                 ? response()->json(['message' => $refusal->userMessage(), 'errors' => $errors], 422)
-                : back()->withErrors($errors)->withInput($request->except(['password', 'password_confirmation', 'code']));
+                : back()->withErrors($errors)->withInput($request->except(['password', 'password_confirmation', 'code']))
+                    ->with($refusal->status() === null ? [] : ['status' => $refusal->status()]);
         });
     })->create();

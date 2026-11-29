@@ -61,4 +61,14 @@ final class LibyanPhone
 
         return substr($digits, 0, 3).' ••• '.substr($digits, -4);
     }
+
+    /**
+     * The national form grouped as drawn on screens: `091 234 5678`.
+     */
+    public static function display(PhoneNumber $phone): string
+    {
+        $digits = (string) preg_replace('/\D/', '', $phone->formatNational());
+
+        return substr($digits, 0, 3).' '.substr($digits, 3, 3).' '.substr($digits, 6);
+    }
 }

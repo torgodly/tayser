@@ -21,7 +21,7 @@ class ShowInvitation
     use AsAction;
 
     /**
-     * @return array{organization: string, role: string, branch: string|null, phone: string, expires_at: string}|null
+     * @return array{organization: string, role: string, branch: string|null, phone: string, expires_at: string, inviter: array{name: string, role: string|null}}|null
      */
     public function handle(Invitation $invitation): ?array
     {
@@ -29,7 +29,7 @@ class ShowInvitation
             return null;
         }
 
-        $invitation->loadMissing(['organization', 'branch']);
+        $invitation->loadMissing(['organization', 'branch', 'invitedBy']);
 
         return [
             'organization' => $invitation->organization->displayName(),
@@ -37,6 +37,7 @@ class ShowInvitation
             'branch' => $invitation->branch?->name,
             'phone' => LibyanPhone::mask($invitation->phone),
             'expires_at' => $invitation->expires_at->toIso8601String(),
+            'inviter' => ['name' => $invitation->invitedBy->name, 'role' => $invitation->invitedBy->staffRole()?->roleName()],
         ];
     }
 

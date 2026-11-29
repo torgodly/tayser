@@ -40,6 +40,12 @@ class RateLimitServiceProvider extends ServiceProvider
         RateLimiter::for('invitations', fn (Request $request): Limit => Limit::perMinute(10)
             ->by('invitations:'.$request->ip()));
 
+        // The public store application (MW-0.4): steps, scans and uploads per session and per IP.
+        RateLimiter::for('applicant', fn (Request $request): array => [
+            Limit::perMinute(60)->by('applicant:'.$request->session()->getId()),
+            Limit::perMinute(120)->by('applicant-ip:'.$request->ip()),
+        ]);
+
         RateLimiter::for('keep-alive', fn (Request $request): Limit => Limit::perMinute(4)
             ->by('keep-alive:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 

@@ -25,4 +25,9 @@ final class AccountLocked extends DomainRefusal
     {
         return 'phone';
     }
+
+    public function status(): string
+    {
+        return 'account_locked';
+    }
 }

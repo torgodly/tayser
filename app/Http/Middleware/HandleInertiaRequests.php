@@ -61,6 +61,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $this->user($request->user()),
             ],
+            // Tayser support's phone for «تواصل مع الدعم» on public screens; null until configured.
+            'support_phone' => config('services.support.phone'),
             'flash' => [
                 'status' => $request->session()->get('status'),
             ],

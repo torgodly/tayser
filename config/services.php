@@ -42,4 +42,9 @@ return [
         'driver' => env('SMS_DRIVER', 'log'),
     ],
 
+    // Tayser support's public phone, offered on sign-in and application refusals («تواصل مع الدعم»).
+    'support' => [
+        'phone' => env('SUPPORT_PHONE'),
+    ],
+
 ];

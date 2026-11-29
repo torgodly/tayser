@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { Icon, type IconProps } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 
+export type ResultTone = 'success' | 'warning' | 'danger' | 'info' | 'brand';
+
 const circleVariants = cva(
     'flex size-22 shrink-0 items-center justify-center rounded-full',
     {
@@ -20,44 +22,74 @@ const circleVariants = cva(
     },
 );
 
-type ResultPanelProps = VariantProps<typeof circleVariants> & {
-    icon: IconProps['icon'];
-    /** Omitted when the window's title already says it («تم التسليم»). */
-    title?: string;
-    description?: ReactNode;
-    className?: string;
-};
+const blockVariants = cva(
+    'flex w-full flex-col items-center gap-3 text-center',
+    {
+        variants: {
+            /** `screen`: a public screen's main message (4128:40063, pt110 px24, h1); `inline`: inside a window (4132:41947, pt8). */
+            layout: { inline: 'pt-2', screen: 'px-6 pt-27.5' },
+        },
+        defaultVariants: { layout: 'inline' },
+    },
+);
+
+type ResultPanelProps = VariantProps<typeof circleVariants> &
+    VariantProps<typeof blockVariants> & {
+        icon: IconProps['icon'];
+        /** Omitted when the window's title already says it («تم التسليم»). */
+        title?: string;
+        description?: ReactNode;
+        /** Details between the text and the actions (an InfoRows card). */
+        children?: ReactNode;
+        /** One or two buttons; each takes an equal share of the row (gap 12). */
+        actions?: ReactNode;
+        /** Announce the message (role="alert") when it reports a failure. */
+        live?: boolean;
+        className?: string;
+    };
 
 /**
- * The centred outcome block of the result windows and panels (MW-1.2 / MW-1.4 «Result», 4132:41947): an 88 px tone
- * circle with a 40 px icon, a Heading/LG title and a Body/MD/Regular secondary description, gap 12, pt8.
+ * The centred «Result» block: an 88 px tone circle with a 40 px icon, a Heading/LG title and a Body/MD/Regular
+ * secondary description (gap 12), then optional details and an actions row.
  */
 export function ResultPanel({
     icon,
     tone,
+    layout,
     title,
     description,
+    children,
+    actions,
+    live = false,
     className,
 }: ResultPanelProps) {
+    const Title = layout === 'screen' ? 'h1' : 'p';
+
     return (
-        <div
-            data-slot="result-panel"
-            className={cn(
-                'flex flex-col items-center gap-3 pt-2 text-center',
-                className,
+        <>
+            <section
+                role={live ? 'alert' : undefined}
+                data-slot="result-panel"
+                className={cn(blockVariants({ layout }), className)}
+            >
+                <span aria-hidden="true" className={circleVariants({ tone })}>
+                    <Icon icon={icon} className="size-10" />
+                </span>
+                {title !== undefined && (
+                    <Title className="text-2xl font-bold text-foreground">
+                        {title}
+                    </Title>
+                )}
+                {description !== undefined && (
+                    <p className="text-sm text-foreground-secondary">
+                        {description}
+                    </p>
+                )}
+            </section>
+            {children}
+            {actions !== undefined && (
+                <div className="flex w-full gap-3 *:flex-1">{actions}</div>
             )}
-        >
-            <span aria-hidden="true" className={circleVariants({ tone })}>
-                <Icon icon={icon} className="size-10" />
-            </span>
-            {title !== undefined && (
-                <p className="text-2xl font-bold text-foreground">{title}</p>
-            )}
-            {description !== undefined && (
-                <p className="text-sm text-foreground-secondary">
-                    {description}
-                </p>
-            )}
-        </div>
+        </>
     );
 }

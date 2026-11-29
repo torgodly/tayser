@@ -1,7 +1,5 @@
-import {
-    AcceptInvitationScreen,
-    type InvitationDetails,
-} from '@/features/auth/accept-invitation-screen';
+import { AcceptInvitationScreen } from '@/features/auth/accept-invitation-screen';
+import type { InvitationDetails } from '@/features/auth/invitation-summary';
 import merchant from '@/routes/merchant';
 
 type AcceptInvitationProps = {
@@ -10,5 +8,11 @@ type AcceptInvitationProps = {
 };
 
 export default function AcceptInvitation(props: AcceptInvitationProps) {
-    return <AcceptInvitationScreen routes={merchant} {...props} />;
+    return (
+        <AcceptInvitationScreen
+            {...props}
+            portal="merchant"
+            routes={merchant}
+        />
+    );
 }

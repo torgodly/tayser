@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Contracts\StaffRole;
 use App\Models\Branch;
 use App\Models\Contracts\Organization;
+use App\Models\MerchantApplication;
 use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Support\Sms\ArraySmsGateway;
@@ -94,4 +95,16 @@ function trustedDeviceToken(User $user): string
     TrustedDevice::factory()->for($user)->withToken($token)->create();
 
     return $token;
+}
+
+/**
+ * The test case with a verified store applicant in the session (MW-0.4 step 0.2 done).
+ */
+function applicantSession(TestCase $test, MerchantApplication $application): TestCase
+{
+    return $test->withSession(['onboarding.applicant' => [
+        'phone' => $application->owner_phone,
+        'application' => $application->public_id,
+        'verified_at' => now()->getTimestamp(),
+    ]]);
 }
