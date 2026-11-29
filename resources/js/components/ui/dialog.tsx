@@ -1,11 +1,11 @@
-"use client"
-
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
-import { cn } from "cn"
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import { cva, type VariantProps } from "class-variance-authority"
+import { useTranslation } from "react-i18next"
 
-import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { Icon } from "@/components/ui/icon"
+import { cn } from "@/lib/utils"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -23,15 +23,13 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
-function DialogOverlay({
-  className,
-  ...props
-}: DialogPrimitive.Backdrop.Props) {
+/** Background/Overlay behind dialogs and sheets. */
+function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-overlay transition-opacity duration-250 ease-enter data-ending-style:opacity-0 data-starting-style:opacity-0",
         className
       )}
       {...props}
@@ -39,90 +37,123 @@ function DialogOverlay({
   )
 }
 
+/** The 20 px cancel-01 close button at the header's inline end. */
+function DialogCloseButton({ className }: { className?: string }) {
+  const { t } = useTranslation("ui")
+
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-close"
+      aria-label={t("close")}
+      className={cn(
+        "absolute end-6 top-5 flex rounded-xs text-icon-tertiary outline-none hover:text-icon focus-visible:shadow-focus",
+        className
+      )}
+    >
+      <Icon icon={Cancel01Icon} />
+    </DialogPrimitive.Close>
+  )
+}
+
+/** The Figma Dialog window: 480 wide, Surface, radius 16, Shadow/XL; fades and scales 0.96 → 1 (normal · enter). */
 function DialogContent({
   className,
   children,
   showCloseButton = true,
   ...props
-}: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean
-}) {
+}: DialogPrimitive.Popup.Props & { showCloseButton?: boolean }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-surface text-foreground shadow-xl outline-none ltr:-translate-x-1/2 rtl:translate-x-1/2",
+          "transition-[opacity,scale] duration-250 ease-enter data-ending-style:scale-96 data-ending-style:opacity-0 data-starting-style:scale-96 data-starting-style:opacity-0",
           className
         )}
         {...props}
       >
         {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-2 end-2"
-                size="icon-sm"
-              />
-            }
-          >
-            <XIcon
-            />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
-        )}
+        {showCloseButton && <DialogCloseButton />}
       </DialogPrimitive.Popup>
     </DialogPortal>
   )
 }
 
+/** Header: pt 20, px 24, gap 12; media at the start, text column, room for the close button. */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex items-start gap-3 px-6 pt-5 pe-14", className)}
       {...props}
     />
   )
 }
 
+const dialogMediaVariants = cva(
+  "flex size-11 shrink-0 items-center justify-center rounded-full [&_svg:not([class*='size-'])]:size-5.5",
+  {
+    variants: {
+      tone: {
+        brand: "bg-brand-subtle text-icon-brand",
+        success: "bg-success-subtle text-icon-success",
+        info: "bg-info-subtle text-icon-info",
+        danger: "bg-destructive-subtle text-icon-destructive",
+      },
+    },
+    defaultVariants: { tone: "info" },
+  }
+)
+
+/** The 44 px tone circle with a 22 px icon (Confirm: info, Destructive: danger, Success: success). */
+function DialogMedia({
+  className,
+  tone,
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof dialogMediaVariants>) {
+  return (
+    <div
+      data-slot="dialog-media"
+      className={cn(dialogMediaVariants({ tone }), className)}
+      {...props}
+    />
+  )
+}
+
+function DialogText({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-text"
+      className={cn("flex min-w-0 flex-1 flex-col gap-1.5", className)}
+      {...props}
+    />
+  )
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn("flex flex-col gap-4 overflow-y-auto px-6 pt-4", className)}
+      {...props}
+    />
+  )
+}
+
+/** Footer: pt 16, pb 20, px 24, gap 12; the primary action comes first, at the inline start. */
 function DialogFooter({
   className,
-  showCloseButton = false,
-  children,
+  bordered = false,
   ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean
-}) {
+}: React.ComponentProps<"div"> & { bordered?: boolean }) {
   return (
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
-        </DialogPrimitive.Close>
-      )}
-    </div>
-  )
-}
-
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      className={cn(
-        "font-heading text-base leading-none font-medium",
+        "flex flex-wrap items-center gap-3 px-6 pt-4 pb-5",
+        bordered && "mt-4 border-t border-border-subtle",
         className
       )}
       {...props}
@@ -130,17 +161,23 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   )
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: DialogPrimitive.Description.Props) {
+/** Heading/SM, Text/Primary. */
+function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+  return (
+    <DialogPrimitive.Title
+      data-slot="dialog-title"
+      className={cn("text-lg font-bold text-foreground", className)}
+      {...props}
+    />
+  )
+}
+
+/** Body/MD/Regular, Text/Secondary. */
+function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-        className
-      )}
+      className={cn("text-sm text-foreground-secondary", className)}
       {...props}
     />
   )
@@ -148,13 +185,17 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
+  DialogCloseButton,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogMedia,
   DialogOverlay,
   DialogPortal,
+  DialogText,
   DialogTitle,
   DialogTrigger,
 }

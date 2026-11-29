@@ -1,0 +1,77 @@
+/*
+ * Primitive palette (Figma collection "Primitives": Color/<Ramp>/<Step>, Base/White, Alpha/*).
+ * Single mode. Only semantic roles (roles.css) read these; components never do.
+ * Mapping table: docs/design-system.md.
+ */
+:root {
+    --palette-white: #ffffff;
+    --palette-black: #000000;
+
+    --palette-green-50: #f1faf6;
+    --palette-green-100: #dff3e9;
+    --palette-green-200: #bae5d0;
+    --palette-green-300: #8cd4b1;
+    --palette-green-400: #52be8a;
+    --palette-green-500: #19a863;
+    --palette-green-600: #168c53;
+    --palette-green-700: #137144;
+    --palette-green-800: #105836;
+    --palette-green-900: #0e422a;
+    --palette-green-950: #082a1a;
+
+    --palette-ink-50: #f6f7f7;
+    --palette-ink-100: #eeeff0;
+    --palette-ink-200: #dddfe1;
+    --palette-ink-300: #bfc4c6;
+    --palette-ink-400: #98a0a4;
+    --palette-ink-500: #768085;
+    --palette-ink-600: #58656b;
+    --palette-ink-700: #3e4d54;
+    --palette-ink-800: #293941;
+    --palette-ink-900: #1a2629;
+    --palette-ink-950: #0f171a;
+
+    --palette-red-50: #fef3f2;
+    --palette-red-100: #fee4e2;
+    --palette-red-200: #fecdca;
+    --palette-red-300: #fda29b;
+    --palette-red-400: #f97066;
+    --palette-red-500: #f04438;
+    --palette-red-600: #d92d20;
+    --palette-red-700: #b42318;
+    --palette-red-800: #912018;
+    --palette-red-900: #7a271a;
+    --palette-red-950: #55160c;
+
+    --palette-amber-50: #fffaeb;
+    --palette-amber-100: #fef0c7;
+    --palette-amber-200: #fedf89;
+    --palette-amber-300: #fec84b;
+    --palette-amber-400: #fdb022;
+    --palette-amber-500: #f79009;
+    --palette-amber-600: #dc6803;
+    --palette-amber-700: #b54708;
+    --palette-amber-800: #93370d;
+    --palette-amber-900: #7a2e0e;
+    --palette-amber-950: #4e1d09;
+
+    --palette-blue-50: #eff8ff;
+    --palette-blue-100: #d1e9ff;
+    --palette-blue-200: #b2ddff;
+    --palette-blue-300: #84caff;
+    --palette-blue-400: #53b1fd;
+    --palette-blue-500: #2e90fa;
+    --palette-blue-600: #1570ef;
+    --palette-blue-700: #175cd3;
+    --palette-blue-800: #1849a9;
+    --palette-blue-900: #194185;
+    --palette-blue-950: #102a56;
+
+    /* Alpha/* */
+    --palette-black-64: #000000a3;
+    --palette-ink-48: #1a26297a;
+    --palette-ink-8: #1a262914;
+    --palette-ink-4: #1a26290a;
+    --palette-green-24: #19a8633d;
+    --palette-red-24: #f045383d;
+}

@@ -1,0 +1,167 @@
+/*
+ * Semantic roles, Light mode (Figma "Semantic" collection, mode Light).
+ * Same names are redefined for Dark in roles-dark.css; tokens/theme.css exposes them as utilities.
+ * Figma variable -> role map: docs/design-system.md.
+ */
+:root {
+    /* Background/* */
+    --background: var(--palette-white); /* Page */
+    --surface: var(--palette-white);
+    --card: var(--surface);
+    --popover: var(--surface);
+    --subtle: var(--palette-ink-50);
+    --muted: var(--palette-ink-100);
+    --hover: var(--palette-ink-50);
+    --accent: var(--hover);
+    --pressed: var(--palette-ink-100);
+    --inverse: var(--palette-ink-900);
+    --disabled: var(--palette-ink-100);
+    --overlay: var(--palette-ink-48);
+    --primary: var(--palette-green-700); /* Brand */
+    --primary-hover: var(--palette-green-800);
+    --primary-pressed: var(--palette-green-900);
+    --brand-subtle: var(--palette-green-50);
+    --brand-muted: var(--palette-green-100);
+    --success: var(--palette-green-600);
+    --success-subtle: var(--palette-green-50);
+    --warning: var(--palette-amber-500);
+    --warning-subtle: var(--palette-amber-50);
+    --destructive: var(--palette-red-600); /* Danger */
+    --destructive-hover: var(--palette-red-700);
+    --destructive-subtle: var(--palette-red-50);
+    --info: var(--palette-blue-600);
+    --info-subtle: var(--palette-blue-50);
+
+    /* Text/* (Text/Primary is bound to Ink/700 in the file; gap G1) */
+    --foreground: var(--palette-ink-700);
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --foreground-secondary: var(--palette-ink-700);
+    --muted-foreground: var(--palette-ink-600); /* Tertiary */
+    --placeholder: var(--palette-ink-500);
+    --disabled-foreground: var(--palette-ink-300);
+    --inverse-foreground: var(--palette-white);
+    --primary-foreground: var(--palette-white); /* On-Brand */
+    --brand-subtle-foreground: var(--palette-green-700); /* Text/Brand */
+    --success-foreground: var(--palette-white);
+    --success-subtle-foreground: var(--palette-green-700);
+    --warning-foreground: var(
+        --foreground
+    ); /* Badge Solid Warning binds Text/Primary */
+    --warning-subtle-foreground: var(--palette-amber-700);
+    --destructive-foreground: var(--palette-white);
+    --destructive-subtle-foreground: var(--palette-red-700);
+    --info-foreground: var(--palette-white);
+    --info-subtle-foreground: var(--palette-blue-700);
+
+    /* Border/* */
+    --border: var(--palette-ink-200);
+    --border-strong: var(--palette-ink-300);
+    --border-subtle: var(--palette-ink-100);
+    --border-inverse: var(--palette-ink-900);
+    --border-brand: var(--palette-green-600);
+    --ring: var(--palette-green-600); /* Border/Focus */
+    --border-success: var(--palette-green-200);
+    --border-warning: var(--palette-amber-200);
+    --border-destructive: var(--palette-red-500);
+    --border-destructive-subtle: var(--palette-red-200);
+    --border-info: var(--palette-blue-200);
+
+    /* Icon/* */
+    --icon: var(--palette-ink-700);
+    --icon-secondary: var(--palette-ink-500);
+    --icon-tertiary: var(--palette-ink-400);
+    --icon-disabled: var(--palette-ink-300);
+    --icon-inverse: var(--palette-white);
+    --icon-brand: var(--palette-green-600);
+    --icon-success: var(--palette-green-600);
+    --icon-warning: var(--palette-amber-500);
+    --icon-destructive: var(--palette-red-600);
+    --icon-info: var(--palette-blue-600);
+
+    /* Effect/* */
+    --effect-shadow: var(--palette-ink-8);
+    --effect-shadow-soft: var(--palette-ink-4);
+    --effect-focus: var(--palette-green-24);
+    --effect-focus-danger: var(--palette-red-24);
+
+    /* Component/* */
+    --secondary: var(--palette-ink-100);
+    --secondary-hover: var(--palette-ink-200);
+    --secondary-foreground: var(--foreground);
+    --outline: var(--palette-white);
+    --outline-hover: var(--palette-ink-50);
+    --tinted: var(--palette-green-100);
+    --tinted-hover: var(--palette-green-200);
+    --tinted-foreground: var(--palette-green-800);
+    --primary-disabled: var(--palette-green-100);
+    --primary-disabled-foreground: var(--palette-green-400);
+    --field: var(--palette-white); /* Input/Bg */
+    --field-disabled: var(--palette-ink-50);
+    --input: var(--palette-ink-200); /* Input/Border */
+    --input-hover: var(--palette-ink-300);
+    --toggle-track: var(--palette-ink-200);
+    --toggle-knob: var(--palette-white);
+    --table-header: var(--palette-ink-50);
+    --table-row-hover: var(--palette-ink-50);
+    --table-row-selected: var(--palette-green-50);
+    --nav-active: var(--palette-green-50);
+    --nav-active-foreground: var(--palette-green-700);
+    --nav-hover: var(--palette-ink-50);
+    --tooltip: var(--palette-ink-900);
+    --tooltip-foreground: var(--palette-white);
+    --skeleton: var(--palette-ink-100);
+    --skeleton-shine: var(--palette-ink-50);
+    --segmented-track: var(--palette-ink-100);
+    --segmented-active-foreground: var(--palette-white);
+    --chip: var(--palette-ink-50);
+    --chip-hover: var(--palette-ink-100);
+    --chip-selected: var(--palette-green-50);
+    --chip-selected-foreground: var(--palette-green-700);
+    --chip-selected-border: var(--palette-green-600);
+    --currency: var(--palette-green-50);
+    --currency-foreground: var(--palette-green-700);
+    --circle-button: var(--palette-ink-50);
+    --circle-button-floating: var(--palette-white);
+    --toast-icon-success: var(
+        --palette-green-400
+    ); /* Toast binds the primitive */
+    --toast-icon-destructive: var(--palette-red-400);
+
+    /* Component/Chart/* */
+    --chart-1: var(--palette-green-500); /* Chart/Highlight */
+    --chart-2: var(--palette-ink-200); /* Chart/Muted */
+    --chart-grid: var(--palette-ink-100);
+    --chart-brand-area: #13714447;
+    --chart-brand-fade: #13714400;
+    --chart-brand-glow: #13714438;
+    --chart-info-area: #1570ef47;
+    --chart-info-fade: #1570ef00;
+    --chart-info-glow: #1570ef38;
+    --chart-warning-area: #f7900947;
+    --chart-warning-fade: #f7900900;
+    --chart-warning-glow: #f7900938;
+    --chart-danger-area: #d92d2047;
+    --chart-danger-fade: #d92d2000;
+    --chart-danger-glow: #d92d2038;
+
+    /* Component/Shell/* (used by the app shell step; dark gaps in docs) */
+    --shell: var(--palette-ink-50);
+    --shell-panel: var(--palette-white);
+    --shell-card: var(--palette-white);
+    --shell-card-border: var(--palette-ink-200);
+    --shell-field: var(--palette-white);
+    --shell-frame-stroke: var(--palette-ink-200);
+    --shell-ambient: #13714414;
+    --shell-shadow: #0f171a14;
+
+    /* shadcn sidebar roles, mapped onto the Nav tokens */
+    --sidebar: var(--surface);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--nav-active);
+    --sidebar-primary-foreground: var(--nav-active-foreground);
+    --sidebar-accent: var(--nav-hover);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+}

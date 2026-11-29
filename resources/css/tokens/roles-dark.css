@@ -1,0 +1,136 @@
+/*
+ * Semantic roles, Dark mode (Figma "Semantic" collection, mode Dark), applied by the `.dark` class.
+ * Aliases that only point at another role (card, accent, sidebar-*, ...) follow automatically.
+ */
+.dark {
+    /* Background/* */
+    --background: var(--palette-ink-950);
+    --surface: var(--palette-ink-900);
+    --subtle: var(--palette-ink-800);
+    --muted: var(--palette-ink-700);
+    --hover: var(--palette-ink-800);
+    --pressed: var(--palette-ink-700);
+    --inverse: var(--palette-white);
+    --disabled: var(--palette-ink-800);
+    --overlay: var(--palette-black-64);
+    --primary: var(--palette-green-500);
+    --primary-hover: var(--palette-green-400);
+    --primary-pressed: var(--palette-green-300);
+    --brand-subtle: var(--palette-green-950);
+    --brand-muted: var(--palette-green-900);
+    --success: var(--palette-green-500);
+    --success-subtle: var(--palette-green-950);
+    --warning: var(--palette-amber-400);
+    --warning-subtle: var(--palette-amber-950);
+    --destructive: var(--palette-red-500);
+    --destructive-hover: var(--palette-red-400);
+    --destructive-subtle: var(--palette-red-950);
+    --info: var(--palette-blue-500);
+    --info-subtle: var(--palette-blue-950);
+
+    /* Text/* */
+    --foreground: var(--palette-ink-50);
+    --foreground-secondary: var(--palette-ink-300);
+    --muted-foreground: var(--palette-ink-400);
+    --placeholder: var(--palette-ink-500);
+    --disabled-foreground: var(--palette-ink-600);
+    --inverse-foreground: var(--palette-ink-900);
+    --primary-foreground: var(--palette-ink-950);
+    --brand-subtle-foreground: var(--palette-green-400);
+    --success-foreground: var(--palette-ink-950);
+    --success-subtle-foreground: var(--palette-green-400);
+    --warning-subtle-foreground: var(--palette-amber-300);
+    --destructive-foreground: var(--palette-ink-950);
+    --destructive-subtle-foreground: var(--palette-red-400);
+    --info-foreground: var(--palette-ink-950);
+    --info-subtle-foreground: var(--palette-blue-400);
+
+    /* Border/* */
+    --border: var(--palette-ink-700);
+    --border-strong: var(--palette-ink-600);
+    --border-subtle: var(--palette-ink-800);
+    --border-inverse: var(--palette-white);
+    --border-brand: var(--palette-green-500);
+    --ring: var(--palette-green-400);
+    --border-success: var(--palette-green-800);
+    --border-warning: var(--palette-amber-800);
+    --border-destructive: var(--palette-red-400);
+    --border-destructive-subtle: var(--palette-red-800);
+    --border-info: var(--palette-blue-800);
+
+    /* Icon/* */
+    --icon: var(--palette-ink-50);
+    --icon-secondary: var(--palette-ink-400);
+    --icon-tertiary: var(--palette-ink-500);
+    --icon-disabled: var(--palette-ink-600);
+    --icon-inverse: var(--palette-ink-900);
+    --icon-brand: var(--palette-green-400);
+    --icon-success: var(--palette-green-400);
+    --icon-warning: var(--palette-amber-400);
+    --icon-destructive: var(--palette-red-400);
+    --icon-info: var(--palette-blue-400);
+
+    /* Effect/* */
+    --effect-shadow: var(--palette-black-64);
+    --effect-shadow-soft: var(--palette-black-64);
+
+    /* Component/* */
+    --secondary: var(--palette-ink-800);
+    --secondary-hover: var(--palette-ink-700);
+    --outline: var(--palette-ink-900);
+    --outline-hover: var(--palette-ink-800);
+    --tinted: var(--palette-green-900);
+    --tinted-hover: var(--palette-green-900);
+    --tinted-foreground: var(--palette-green-400);
+    --primary-disabled: var(--palette-ink-800);
+    --primary-disabled-foreground: var(--palette-ink-600);
+    --field: var(--palette-ink-900);
+    --field-disabled: var(--palette-ink-800);
+    --input: var(--palette-ink-700);
+    --input-hover: var(--palette-ink-600);
+    --toggle-track: var(--palette-ink-700);
+    --table-header: var(--palette-ink-800);
+    --table-row-hover: var(--palette-ink-800);
+    --table-row-selected: var(--palette-green-950);
+    --nav-active: var(--palette-green-950);
+    --nav-active-foreground: var(--palette-green-400);
+    --nav-hover: var(--palette-ink-800);
+    --tooltip: var(--palette-ink-50);
+    --tooltip-foreground: var(--palette-ink-900);
+    --skeleton: var(--palette-ink-800);
+    --skeleton-shine: var(--palette-ink-700);
+    --segmented-track: var(--palette-ink-700);
+    --segmented-active-foreground: var(--palette-ink-900);
+    --chip: var(--palette-ink-800);
+    --chip-hover: var(--palette-ink-700);
+    --chip-selected: var(--palette-green-950);
+    --chip-selected-foreground: var(--palette-green-400);
+    --chip-selected-border: var(--palette-green-500);
+    --currency: var(--palette-green-950);
+    --currency-foreground: var(--palette-green-400);
+    --circle-button: var(--palette-ink-800);
+    --circle-button-floating: var(--palette-ink-900);
+
+    /* Component/Chart/* */
+    --chart-1: var(--palette-green-400);
+    --chart-2: var(--palette-ink-700);
+    --chart-grid: var(--palette-ink-800);
+    --chart-brand-area: #19a86361;
+    --chart-brand-fade: #19a86300;
+    --chart-brand-glow: #19a86399;
+    --chart-info-area: #2e90fa61;
+    --chart-info-fade: #2e90fa00;
+    --chart-info-glow: #2e90fa99;
+    --chart-warning-area: #fdb02261;
+    --chart-warning-fade: #fdb02200;
+    --chart-warning-glow: #fdb02299;
+    --chart-danger-area: #f0443861;
+    --chart-danger-fade: #f0443800;
+    --chart-danger-glow: #f0443899;
+
+    /* Component/Shell/* (Bg, Field, Frame-Stroke, Ambient: dark value not in the file, gap DS-G9) */
+    --shell-panel: var(--palette-ink-900);
+    --shell-card: #0f171a8c;
+    --shell-card-border: #3e4d54b2;
+    --shell-shadow: #19a86329;
+}

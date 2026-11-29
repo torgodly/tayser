@@ -1,37 +1,48 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+
+import { Spinner } from "@/components/ui/spinner"
+import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-standard outline-none select-none focus-visible:shadow-focus active:not-disabled:scale-98 motion-reduce:active:scale-100 disabled:pointer-events-none data-loading:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        default:
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed disabled:not-data-loading:bg-primary-disabled disabled:not-data-loading:text-primary-disabled-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary disabled:not-data-loading:bg-disabled disabled:not-data-loading:text-disabled-foreground aria-expanded:bg-secondary-hover",
+        tinted:
+          "bg-tinted text-tinted-foreground hover:bg-tinted-hover active:bg-tinted-hover disabled:not-data-loading:bg-disabled disabled:not-data-loading:text-disabled-foreground",
+        outline:
+          "border border-border bg-outline text-foreground shadow-xs hover:bg-outline-hover focus-visible:border-ring active:bg-pressed disabled:not-data-loading:border-transparent disabled:not-data-loading:bg-disabled disabled:not-data-loading:text-disabled-foreground disabled:not-data-loading:shadow-none aria-expanded:bg-outline-hover [&_svg:not([class*='text-'])]:text-icon-secondary disabled:[&_svg:not([class*='text-'])]:text-icon-disabled",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "text-foreground hover:bg-hover active:bg-pressed disabled:not-data-loading:text-disabled-foreground aria-expanded:bg-hover [&_svg:not([class*='text-'])]:text-icon-secondary disabled:[&_svg:not([class*='text-'])]:text-icon-disabled",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-hover disabled:not-data-loading:bg-disabled disabled:not-data-loading:text-disabled-foreground",
+        link: "px-0 text-brand-subtle-foreground disabled:not-data-loading:text-disabled-foreground",
       },
       size: {
+        sm: "h-8 gap-1 rounded-md px-2.5 text-xs [&_svg:not([class*='size-'])]:size-4",
         default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+          "h-9 gap-1.5 rounded-md px-3 text-sm [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-11 gap-2 rounded-lg px-4 text-base [&_svg:not([class*='size-'])]:size-5",
+        xl: "h-13 gap-2 rounded-xl px-5 text-base [&_svg:not([class*='size-'])]:size-5",
+        "icon-sm": "size-8 rounded-md [&_svg:not([class*='size-'])]:size-4",
+        icon: "size-9 rounded-md [&_svg:not([class*='size-'])]:size-5",
+        "icon-lg": "size-11 rounded-md [&_svg:not([class*='size-'])]:size-5",
       },
     },
+    compoundVariants: [
+      { variant: "link", className: "px-0" },
+      {
+        variant: "default",
+        size: ["icon-sm", "icon", "icon-lg"],
+        className:
+          "disabled:not-data-loading:bg-disabled disabled:not-data-loading:text-icon-disabled",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -39,19 +50,40 @@ const buttonVariants = cva(
   }
 )
 
+type ButtonProps = ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    loading?: boolean
+  }
+
+/** The Figma Button and Icon Button: 7 styles × sm/md/lg/xl (+ square icon sizes); `loading` shows loading-03 at the start and blocks presses. */
 function Button({
   className,
   variant = "default",
   size = "default",
+  loading = false,
+  disabled,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-loading={loading || undefined}
+      aria-busy={loading || undefined}
+      disabled={disabled === true || loading}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
-    />
+    >
+      {loading && (
+        <Spinner
+          aria-hidden="true"
+          className={cn(variant === "secondary" && "text-icon-secondary")}
+        />
+      )}
+      {children}
+    </ButtonPrimitive>
   )
 }
 
 export { Button, buttonVariants }
+export type { ButtonProps }
