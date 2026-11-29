@@ -7,6 +7,7 @@ return [
         'code_invalid' => 'The code does not match. :attempts attempt(s) left.',
         'code_locked' => 'The code is locked after 3 wrong attempts. Try again in :minutes minute(s).',
         'other_branch' => 'This code belongs to an order at :branch. Transfer the order or hand it over there.',
+        'other_branch_unnamed' => 'This code belongs to an order at another branch. Hand it over there.',
         'not_handoverable' => 'This order is not ready for handover yet.',
         'transition_not_allowed' => 'This cannot be done while the delivery is ":status".',
         'not_delivery_order' => 'This order is a branch pickup, not a delivery.',

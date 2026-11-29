@@ -61,7 +61,8 @@ final class LedgerPostings
 
     /**
      * The bank took the installment from the salary: the merchant's receivable moves to the bank,
-     * and the bank holds the money in clearing until the monthly transfer.
+     * and the bank holds the money in clearing until the monthly transfer. Paid in cash at a bank
+     * branch, the money comes from the branch's till (1201), not the customer's account (2201).
      *
      * @return list<JournalEntryData>
      */
@@ -69,7 +70,7 @@ final class LedgerPostings
     {
         $settled = $event->recoversArrears ? A::OverdueCustomerReceivables : A::CustomerReceivables;
         $bankLines = [
-            Line::debit(A::CustomerAccounts, $event->amount, $event->customer),
+            Line::debit($event->paidAtBranch ? A::BranchCash : A::CustomerAccounts, $event->amount, $event->customer),
             Line::credit(A::DeductionClearing, $event->amount, $event->merchant),
         ];
 

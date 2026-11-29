@@ -28,8 +28,10 @@ interface BankGateway
     /**
      * Pays the transfer into the account: the bank's reference when it pays at once (API), or null
      * when the bank's staff pay it in their own system and confirm it with a reference (manual).
+     * A live driver must time out and pass the idempotency key to the bank, which pays a key once
+     * and answers a replayed key with the first payment's reference (wave 3 M2).
      *
      * @throws BankIntegrationDown
      */
-    public function pay(MerchantTransfer $transfer, TransferAccount $account): ?string;
+    public function pay(MerchantTransfer $transfer, TransferAccount $account, string $idempotencyKey): ?string;
 }

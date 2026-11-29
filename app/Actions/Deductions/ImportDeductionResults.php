@@ -24,8 +24,10 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * Imports a manual bank's results file (B-5.1 «رفع ملف خصم», B5-02) and matches it to the batch
  * (B-5.2). A file that is unreadable or lacks the template's columns is refused before anything
  * changes (B5-04). Matched rows record their results; the rest become discrepancies for the
- * officer. Another file can follow until the batch is approved («رفع ملف ثاني»). Only .xlsx,
- * .xls or .csv up to 5 MB, kept on the private disk.
+ * officer. Another file can follow until the batch is approved («رفع ملف ثاني»). A file with no
+ * row that matches the batch with something new (another bank's or month's, or a repeat) is
+ * refused and nothing changes. Only .xlsx, .xls or .csv up to 5 MB (rules()), kept on the private
+ * disk.
  */
 class ImportDeductionResults
 {
@@ -34,27 +36,38 @@ class ImportDeductionResults
     public const int MAX_KILOBYTES = 5 * 1024;
 
     /**
+     * @return array<string, list<string>>
+     */
+    public function rules(): array
+    {
+        return ['file' => ['required', 'file', 'extensions:xlsx,xls,csv', 'max:'.self::MAX_KILOBYTES]];
+    }
+
+    /**
      * @return array<string, int> rows, matched, and the count of each discrepancy kind
      */
     public function handle(User $actor, DeductionBatch $batch, UploadedFile $file): array
     {
         Gate::forUser($actor)->authorize('manage', $batch);
 
-        Validator::make(['file' => $file], [
-            'file' => ['required', 'file', 'extensions:xlsx,xls,csv', 'max:'.self::MAX_KILOBYTES],
-        ])->validate();
+        Validator::make(['file' => $file], $this->rules())->validate();
 
         if (! $batch->status->acceptsResults()) {
             throw new CollectionRefused(CollectionRefusalReason::WrongStep);
         }
 
         $rows = DeductionResultsFile::rows((string) $file->getRealPath(), $file->getClientOriginalExtension());
-        $path = $file->storeAs("deductions/{$batch->public_id}", 'results-'.str()->ulid()->toBase32().'.'.strtolower($file->getClientOriginalExtension()), 'local');
 
-        return DB::transaction(function () use ($actor, $batch, $rows, $path): array {
+        return DB::transaction(function () use ($actor, $batch, $rows, $file): array {
             $locked = AttemptResults::lockAccepting($batch);
-            $tally = (new DeductionResultsMatcher($locked, AttemptResults::byReference($locked), $actor))->apply($rows);
+            $matcher = new DeductionResultsMatcher($locked, AttemptResults::byReference($locked), $actor);
+            $tally = $matcher->apply($rows);
 
+            if (! $matcher->hasNewResults()) {
+                throw new CollectionRefused(CollectionRefusalReason::NoRowMatchesBatch, ['batch' => $locked->reference]);
+            }
+
+            $path = $file->storeAs("deductions/{$locked->public_id}", 'results-'.str()->ulid()->toBase32().'.'.strtolower($file->getClientOriginalExtension()), 'local');
             $locked->forceFill(['result_path' => $path === false ? null : $path, 'results_imported_at' => now()])->importedBy()->associate($actor);
             AttemptResults::markImported($locked);
             $locked->save();

@@ -16,5 +16,6 @@ enum DiscrepancyDecision: string
 
     case RecordFailed = 'record_failed';
     case RecordDeducted = 'record_deducted';
+    case ReplaceResult = 'replace_result';
     case Exclude = 'exclude';
 }

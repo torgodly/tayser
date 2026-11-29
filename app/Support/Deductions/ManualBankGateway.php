@@ -27,7 +27,7 @@ final class ManualBankGateway implements BankGateway
         return new DeductionSubmission($path);
     }
 
-    public function pay(MerchantTransfer $transfer, TransferAccount $account): ?string
+    public function pay(MerchantTransfer $transfer, TransferAccount $account, string $idempotencyKey): ?string
     {
         return null;
     }

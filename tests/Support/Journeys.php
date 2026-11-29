@@ -52,7 +52,8 @@ final class Journeys
     }
 
     /**
-     * Whether every book's trial balance nets to zero and the given book types all posted.
+     * Whether every book's trial balance nets to zero, the given book types all posted, and the
+     * intermediate and clearing accounts agree across the books (wave 3 L5, see mirrorBreaks()).
      */
     public static function booksBalance(string ...$bookTypes): bool
     {
@@ -60,7 +61,64 @@ final class Journeys
         $posted = array_unique(array_map(fn (string $book): string => explode(':', $book)[0], array_keys($totals)));
 
         return array_diff($bookTypes, $posted) === []
-            && array_filter($totals, fn (array $sides): bool => $sides[0] !== $sides[1]) === [];
+            && array_filter($totals, fn (array $sides): bool => $sides[0] !== $sides[1]) === []
+            && self::mirrorBreaks() === [];
+    }
+
+    /**
+     * The intermediate and clearing accounts that disagree, per pair, with the account mirroring
+     * them in the other book (empty when all agree), at any point of a journey:
+     * - a merchant's receivable from a bank (1113) and that bank's deduction clearing for it (2202);
+     * - a merchant's share accrued and payable (2112, 2113) and Tayser's unbilled and invoiced
+     *   receivable from it (1311, 1312);
+     * - each bank's memorandum pair (1291 + 2291 nets to zero), and a customer's overdue
+     *   installments at the merchants (1112) and arrears at the banks (1291).
+     *
+     * @return array<string, int> each broken pair and its net
+     */
+    public static function mirrorBreaks(): array
+    {
+        $nets = [];
+
+        foreach (self::balancesByCounterparty() as $row) {
+            [$book, $code, $party] = [$row->book_type.':'.$row->book_id, $row->code, $row->counterparty_type.':'.$row->counterparty_id];
+            $pair = match (true) {
+                $code === '1113' => "receivable:{$book}|{$party}",
+                $code === '2202' => "receivable:{$party}|{$book}",
+                in_array($code, ['2112', '2113'], true) => "share:{$book}",
+                in_array($code, ['1311', '1312'], true) => "share:{$party}",
+                in_array($code, ['1291', '2291'], true) => "memorandum:{$book}",
+                default => null,
+            };
+            $arrears = match ($code) {
+                '1112' => "arrears:{$party}",
+                '1291' => "arrears:{$party}",
+                default => null,
+            };
+
+            foreach (array_filter([$pair, $arrears]) as $key) {
+                $nets[$key] = ($nets[$key] ?? 0) + ($code === '1291' && $key === $arrears ? -$row->balance : $row->balance);
+            }
+        }
+
+        return array_filter($nets, fn (int $net): bool => $net !== 0);
+    }
+
+    /**
+     * @return list<object{book_type: string, book_id: int, code: string, counterparty_type: string|null, counterparty_id: int|null, balance: int}>
+     */
+    private static function balancesByCounterparty(): array
+    {
+        return DB::table('journal_lines')->join('ledger_accounts', 'ledger_accounts.id', '=', 'journal_lines.ledger_account_id')
+            ->whereIn('ledger_accounts.code', ['1112', '1113', '2112', '2113', '1291', '2202', '2291', '1311', '1312'])
+            ->selectRaw('ledger_accounts.book_type, ledger_accounts.book_id, ledger_accounts.code, journal_lines.counterparty_type, journal_lines.counterparty_id, sum(debit_amount - credit_amount) as balance')
+            ->groupBy('ledger_accounts.book_type', 'ledger_accounts.book_id', 'ledger_accounts.code', 'journal_lines.counterparty_type', 'journal_lines.counterparty_id')
+            ->get()->map(function (object $row): object {
+                $row->balance = (int) $row->balance;
+                $row->code = (string) $row->code;
+
+                return $row;
+            })->all();
     }
 
     /**

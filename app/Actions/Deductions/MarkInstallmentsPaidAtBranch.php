@@ -66,6 +66,7 @@ class MarkInstallmentsPaidAtBranch
             throw new CollectionRefused(CollectionRefusalReason::ReceiptRequired, ['reference' => $payment->installment->reference]);
         }
 
+        InstallmentCollection::lockOpenBatches($payment->installment);
         $installment = Installment::query()->ofBank($bank)->with(['plan.customer', 'plan.merchant', 'plan.bank'])->lockForUpdate()->findOrFail($payment->installment->id);
 
         if (! $installment->awaitsRetry() && ! $installment->status instanceof Failed) {

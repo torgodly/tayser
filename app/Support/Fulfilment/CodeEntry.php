@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Fulfilment;
 
-use App\Enums\Fulfilment\FulfilmentRefusalReason;
 use App\Exceptions\Fulfilment\FulfilmentRefusal;
 use App\Models\Branch;
 use App\Models\Order;
@@ -35,12 +34,12 @@ final class CodeEntry
             throw (new ModelNotFoundException)->setModel(Order::class);
         }
 
-        PickupCodeCheck::ensureNotThrottled($actor);
+        PickupCodeCheck::ensureNotThrottled($actor, $branch, $order === null);
         $code = trim($code);
         $pickup = PickupCodeCheck::isWellFormed($code) || $order !== null ? PickupCodeCheck::find($branch, $code, $order) : null;
 
         if ($pickup === null) {
-            throw PickupCodeCheck::unknown($actor);
+            throw PickupCodeCheck::unknown($actor, $branch, $order === null);
         }
 
         [$result, $refusal] = DB::transaction(function () use ($actor, $branch, $code, $pickup, $onMatch): array {
@@ -48,7 +47,7 @@ final class CodeEntry
             $lockedCode = PickupCode::query()->lockForUpdate()->findOrFail($pickup->id);
 
             if ($lockedCode->used_at !== null || ! PickupCodes::isHandoverable($locked)) {
-                return [null, new FulfilmentRefusal(FulfilmentRefusalReason::NotHandoverable)];
+                return [null, PickupCodeCheck::notHandoverable($actor)];
             }
 
             $refusal = PickupCodeCheck::check($lockedCode, $locked, $branch, $code, $actor);

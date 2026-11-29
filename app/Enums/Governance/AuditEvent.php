@@ -130,6 +130,8 @@ enum AuditEvent: string
     case DeductionBatchApproved = 'deductions.batch_approved';
     case InstallmentPaidAtBranch = 'deductions.installment_paid_at_branch';
     case InstallmentMovedToEnd = 'deductions.installment_moved_to_end';
+    case InstallmentPostponed = 'deductions.installment_postponed';
+    case DeductionResultCorrected = 'deductions.result_corrected';
     case DeductionMonthClosed = 'deductions.month_closed';
     case CustomerFlagged = 'risk.customer_flagged';
     case CustomerFlagLifted = 'risk.customer_flag_lifted';

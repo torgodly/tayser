@@ -10,6 +10,7 @@ use App\Actions\Orders\MarkOrderReady;
 use App\Enums\Identity\BankRole;
 use App\Enums\Identity\MerchantRole;
 use App\Enums\Organizations\BankIntegrationMode;
+use App\Enums\Plans\PlanDuration;
 use App\Models\Bank;
 use App\Models\Branch;
 use App\Models\Customer;
@@ -50,17 +51,31 @@ final class Collections
 
     public static function deliver(Customer $customer, Branch $branch, ProductVariant ...$variants): Order
     {
-        $manager = User::query()->whereMorphedTo('organization', $branch->merchant)->where('branch_id', $branch->id)->holdingStaffRole([MerchantRole::BranchManager])->first()
-            ?? staffMember(MerchantRole::BranchManager, branch: $branch);
-        $order = Orders::place($customer, $branch, ...$variants);
-        MarkOrderReady::run($manager, AcceptOrder::run($manager, $order));
-
-        return MarkOrderDelivered::run($order->refresh());
+        return self::deliverOrder($branch, Orders::place($customer, $branch, ...$variants));
     }
 
     public static function plan(Customer $customer, Branch $branch, ProductVariant ...$variants): InstallmentPlan
     {
         return self::deliver($customer, $branch, ...$variants)->installmentPlan()->firstOrFail();
+    }
+
+    /**
+     * A delivered plan of the given length (the default checkout is 12 months).
+     */
+    public static function planOver(PlanDuration $duration, Customer $customer, Branch $branch, ProductVariant $variant): InstallmentPlan
+    {
+        $order = Orders::checkout($customer, Orders::cart([[$variant, $branch]], plans: [$branch->merchant_id => $duration]))->orders()->sole();
+
+        return self::deliverOrder($branch, $order)->installmentPlan()->firstOrFail();
+    }
+
+    private static function deliverOrder(Branch $branch, Order $order): Order
+    {
+        $manager = User::query()->whereMorphedTo('organization', $branch->merchant)->where('branch_id', $branch->id)->holdingStaffRole([MerchantRole::BranchManager])->first()
+            ?? staffMember(MerchantRole::BranchManager, branch: $branch);
+        MarkOrderReady::run($manager, AcceptOrder::run($manager, $order));
+
+        return MarkOrderDelivered::run($order->refresh());
     }
 
     public static function collector(Bank $bank): User

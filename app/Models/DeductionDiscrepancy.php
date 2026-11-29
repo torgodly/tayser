@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property DiscrepancyDecision|null $decision
  * @property int|null $decided_by_id
  * @property Carbon|null $decided_at
+ * @property string|null $decision_note
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read DeductionBatch $batch
@@ -61,6 +62,7 @@ class DeductionDiscrepancy extends Model
         'decision' => null,
         'decided_by_id' => null,
         'decided_at' => null,
+        'decision_note' => null,
     ];
 
     /**

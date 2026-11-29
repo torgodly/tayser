@@ -17,7 +17,9 @@ use App\Exceptions\Fulfilment\FulfilmentRefusal;
 use App\Models\AuditEntry;
 use App\Models\Branch;
 use App\Models\JournalEntry;
+use App\Models\Order;
 use App\Models\PickupCode;
+use App\States\Orders\OrderStatus\Accepted;
 use App\States\Orders\OrderStatus\Delivered;
 use App\States\Orders\OrderStatus\Ready;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -110,21 +112,57 @@ it('tells how many attempts are left', function (): void {
     }
 });
 
-it('refuses a code of another branch\'s order without counting it, naming that branch (GS6-03)', function (): void {
+// Updated for wave 3 L3: another branch's code used to count nothing and always name the branch.
+// It now counts against the staff member and names the branch only on their first suspicious entry.
+it('refuses a code of another branch\'s order, naming that branch only on the first entry, and counts it against the staff member (GS6-03, L3)', function (): void {
     $dahra = Branch::factory()->for($this->branch->merchant)->create(['name' => 'فرع الظهرة']);
     $owner = staffMember(MerchantRole::Owner, $this->branch->merchant);
     $code = Fulfilment::code($this->order);
 
-    expect(fn () => HandOverOrder::run($owner, $dahra, $code))->toThrow(FulfilmentRefusal::class, 'other_branch');
-
     try {
         PreviewHandover::run($owner, $dahra, $code);
     } catch (FulfilmentRefusal $refusal) {
-        expect($refusal->userMessage())->toContain('فرع قرجي');
+        expect($refusal->reason->value)->toBe('other_branch')->and($refusal->userMessage())->toContain('فرع قرجي');
     }
 
-    expect(PickupCode::query()->sole()->attempts)->toBe(0)
+    try {
+        HandOverOrder::run($owner, $dahra, $code);
+    } catch (FulfilmentRefusal $refusal) {
+        expect($refusal->reason->value)->toBe('other_branch_unnamed')->and($refusal->userMessage())->not->toContain('فرع قرجي')
+            ->and($refusal->details)->toBe([]);
+    }
+
+    expect(fn () => PreviewHandover::run($owner, $dahra, $code))->toThrow(FulfilmentRefusal::class, 'other_branch_unnamed')
+        ->and(fn () => PreviewHandover::run($owner, $dahra, $code))->toThrow(FulfilmentRefusal::class, 'code_locked')
+        ->and(PickupCode::query()->sole()->attempts)->toBe(0) // the order's own code is not locked by it
         ->and($this->order->refresh()->status)->toBeInstanceOf(Ready::class);
+});
+
+it('counts a code of an order not ready for handover against the staff member (L3)', function (): void {
+    $code = Fulfilment::code($this->order);
+    Order::query()->whereKey($this->order->id)->update(['status' => Accepted::$name]); // its code issued, then no longer ready
+
+    expect(fn () => HandOverOrder::run($this->seller, $this->branch, $code, $this->order))->toThrow(FulfilmentRefusal::class, 'not_handoverable')
+        ->and(fn () => HandOverOrder::run($this->seller, $this->branch, $code, $this->order))->toThrow(FulfilmentRefusal::class, 'not_handoverable')
+        ->and(fn () => HandOverOrder::run($this->seller, $this->branch, $code, $this->order))->toThrow(FulfilmentRefusal::class, 'not_handoverable')
+        ->and(fn () => HandOverOrder::run($this->seller, $this->branch, $code, $this->order))->toThrow(FulfilmentRefusal::class, 'code_locked');
+});
+
+it('limits unknown codes entered alone across the store\'s staff, while a code with its order still works (L3)', function (): void {
+    $code = Fulfilment::code($this->order);
+    $unused = collect(range(0, 9999))->map(fn (int $n): string => str_pad((string) $n, 4, '0', STR_PAD_LEFT))
+        ->first(fn (string $candidate): bool => ! PickupCode::query()->sole()->matches($candidate));
+
+    foreach ([3, 3, 3, 1] as $tries) {
+        $seller = staffMember(MerchantRole::Seller, branch: $this->branch);
+
+        foreach (range(1, $tries) as $try) {
+            expect(fn () => PreviewHandover::run($seller, $this->branch, $unused))->toThrow(FulfilmentRefusal::class);
+        }
+    }
+
+    expect(fn () => PreviewHandover::run($this->manager, $this->branch, $code))->toThrow(FulfilmentRefusal::class, 'code_locked')
+        ->and(PreviewHandover::run($this->manager, $this->branch, $code, $this->order)['reference'])->toBe($this->order->reference);
 });
 
 it('throttles unknown codes per staff member so the 10,000 codes cannot be swept', function (): void {

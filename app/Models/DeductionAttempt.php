@@ -13,9 +13,11 @@ use Database\Factories\DeductionAttemptFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -39,6 +41,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property-read Installment $installment
  * @property-read DeductionBatch $batch
+ * @property-read Collection<int, DeductionDiscrepancy> $discrepancies
  */
 #[Fillable(['attempt_no', 'amount'])]
 #[Hidden(['id', 'installment_id', 'deduction_batch_id', 'recorded_by_id'])]
@@ -100,6 +103,14 @@ class DeductionAttempt extends Model
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by_id');
+    }
+
+    /**
+     * @return HasMany<DeductionDiscrepancy, $this>
+     */
+    public function discrepancies(): HasMany
+    {
+        return $this->hasMany(DeductionDiscrepancy::class, 'deduction_attempt_id');
     }
 
     public function amount(): Lyd

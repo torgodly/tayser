@@ -10,6 +10,7 @@ use App\Data\Ledger\Events\InstallmentEvent;
 use App\Data\Ledger\Events\MerchantTransferEvent;
 use App\Data\Ledger\JournalEntryData;
 use App\Data\TayserShare\ShareAccrualData;
+use App\Enums\Deductions\DeductionMethod;
 use App\Enums\Ledger\SaleType;
 use App\Models\Installment;
 use App\Models\MerchantTransfer;
@@ -26,11 +27,21 @@ final class CollectionLedger
 {
     public static function deducted(Installment $installment, CarbonImmutable $at): void
     {
-        PostLedgerEvent::run(LedgerPostings::installmentDeducted(self::event($installment, $at, recovers: $installment->recoversArrears())));
+        PostLedgerEvent::run(LedgerPostings::installmentDeducted(self::event(
+            $installment, $at, recovers: $installment->recoversArrears(), atBranch: $installment->deduction_method === DeductionMethod::Branch,
+        )));
     }
 
+    /**
+     * A replacement installment is already in arrears (its original month posted the failure), so
+     * its own failure posts nothing: posting it again would count the arrears twice.
+     */
     public static function failed(Installment $installment, CarbonImmutable $at): void
     {
+        if ($installment->recoversArrears()) {
+            return;
+        }
+
         PostLedgerEvent::run(LedgerPostings::deductionFailed(self::event($installment, $at, key: $installment->due_month->format('Y-m'))));
     }
 
@@ -50,10 +61,10 @@ final class CollectionLedger
         });
     }
 
-    private static function event(Installment $installment, CarbonImmutable $at, string $key = JournalEntryData::DEFAULT_KEY, bool $recovers = false): InstallmentEvent
+    private static function event(Installment $installment, CarbonImmutable $at, string $key = JournalEntryData::DEFAULT_KEY, bool $recovers = false, bool $atBranch = false): InstallmentEvent
     {
         $plan = $installment->plan;
 
-        return new InstallmentEvent($plan->merchant, $plan->bank, $installment, $installment->amount(), $at, $plan->customer, $key, $recovers);
+        return new InstallmentEvent($plan->merchant, $plan->bank, $installment, $installment->amount(), $at, $plan->customer, $key, $recovers, $atBranch);
     }
 }

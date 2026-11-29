@@ -28,7 +28,8 @@ enum DiscrepancyKind: string
         return match ($this) {
             self::Partial => [DiscrepancyDecision::RecordFailed, DiscrepancyDecision::Exclude],
             self::HigherAmount => [DiscrepancyDecision::RecordDeducted, DiscrepancyDecision::Exclude],
-            self::Unknown, self::Duplicate => [DiscrepancyDecision::Exclude],
+            self::Duplicate => [DiscrepancyDecision::ReplaceResult, DiscrepancyDecision::Exclude],
+            self::Unknown => [DiscrepancyDecision::Exclude],
         };
     }
 }

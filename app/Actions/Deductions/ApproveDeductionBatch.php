@@ -13,9 +13,12 @@ use App\Enums\Governance\AuditEvent;
 use App\Exceptions\Deductions\CollectionRefused;
 use App\Models\DeductionAttempt;
 use App\Models\DeductionBatch;
+use App\Models\Installment;
 use App\Models\User;
 use App\States\Deductions\Approved;
 use App\States\Deductions\Reconciled;
+use App\States\Plans\InstallmentStatus\Due;
+use App\States\Plans\InstallmentStatus\PendingBankConfirmation;
 use App\Support\Deductions\CollectionNotifier;
 use App\Support\Deductions\InstallmentCollection;
 use Illuminate\Support\Collection;
@@ -68,7 +71,8 @@ class ApproveDeductionBatch
      */
     private function apply(DeductionBatch $batch): Collection
     {
-        $attempts = $batch->attempts()->with(['installment.plan.customer', 'installment.plan.merchant', 'installment.plan.bank'])->orderBy('id')->get();
+        $attempts = $batch->attempts()->with(['installment.plan.customer', 'installment.plan.merchant', 'installment.plan.bank'])->orderBy('id')->get()
+            ->filter(fn (DeductionAttempt $attempt): bool => $this->awaitsThisResult($batch, $attempt->installment))->values();
         $method = $batch->method === DeductionMethod::Api ? DeductionMethod::Api : DeductionMethod::File;
 
         foreach ($attempts as $attempt) {
@@ -83,6 +87,17 @@ class ApproveDeductionBatch
         }
 
         return $attempts->reject(fn (DeductionAttempt $attempt): bool => $attempt->succeeded())->values();
+    }
+
+    /**
+     * Only an installment still waiting for this batch's answer takes it: one paid at a branch or
+     * moved to the end meanwhile is left as it is (its pending attempt was cancelled, H1).
+     */
+    private function awaitsThisResult(DeductionBatch $batch, Installment $installment): bool
+    {
+        return $batch->isRetry()
+            ? $installment->awaitsRetry()
+            : $installment->attempts === 0 && ($installment->status instanceof Due || $installment->status instanceof PendingBankConfirmation);
     }
 
     /**

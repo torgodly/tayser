@@ -7,6 +7,7 @@ return [
         'code_invalid' => 'الرمز غير مطابق. بقيت :attempts محاولات.',
         'code_locked' => 'الرمز مقفول بعد 3 محاولات خاطئة. حاول بعد :minutes دقيقة.',
         'other_branch' => 'هذا الرمز لطلب في :branch. حوّل الطلب أو سلّمه من فرعه.',
+        'other_branch_unnamed' => 'هذا الرمز لطلب في فرع آخر. سلّمه من فرعه.',
         'not_handoverable' => 'الطلب ليس جاهزاً للتسليم الآن.',
         'transition_not_allowed' => 'لا يمكن تنفيذ هذا الإجراء والتسليم في حالة «:status».',
         'not_delivery_order' => 'هذا الطلب استلام من الفرع وليس توصيلاً.',

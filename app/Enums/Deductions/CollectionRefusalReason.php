@@ -24,6 +24,11 @@ enum CollectionRefusalReason: string
     case TransferPaused = 'transfer_paused';
     case ReferenceRequired = 'reference_required';
     case FlagNotActive = 'flag_not_active';
+    case RetryAlreadyAnswered = 'retry_already_answered';
+    case MonthHasUnsentInstallments = 'month_has_unsent_installments';
+    case ResultAlreadyRecorded = 'result_already_recorded';
+    case CorrectionReasonRequired = 'correction_reason_required';
+    case NoRowMatchesBatch = 'no_row_matches_batch';
 
     /**
      * @param  array<string, string>  $replace

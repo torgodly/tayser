@@ -39,6 +39,7 @@ use Spatie\ModelStates\HasStates;
  * @property string|null $bank_reference
  * @property int|null $executed_by_id
  * @property Carbon|null $sent_at
+ * @property Carbon|null $payment_attempted_at
  * @property int|null $confirmed_by_id
  * @property Carbon|null $received_at
  * @property Carbon $created_at
@@ -66,6 +67,7 @@ class MerchantTransfer extends Model
         'bank_reference' => null,
         'executed_by_id' => null,
         'sent_at' => null,
+        'payment_attempted_at' => null,
         'confirmed_by_id' => null,
         'received_at' => null,
     ];
@@ -83,6 +85,7 @@ class MerchantTransfer extends Model
             'status' => MerchantTransferStatus::class,
             'paused_reason' => TransferPauseReason::class,
             'sent_at' => 'datetime',
+            'payment_attempted_at' => 'datetime',
             'received_at' => 'datetime',
         ];
     }

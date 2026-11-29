@@ -16,6 +16,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\States\Orders\OrderStatus\Completed;
 use App\States\Orders\OrderStatus\Delivered;
+use App\Support\Customers\LockedCustomer;
 use App\Support\Deductions\DeductionCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * snapshot schedule (ADR 0002 §5, §7), the first installment on the bank's first deduction day
  * after delivery (R3.5). In the same transaction the order lines' capacity holds are released, so
  * the plan's committed installments replace them and capacity is never counted twice or not at all.
- * Lock order: the order, then the customer (as in Orders). Idempotent: one plan per order.
+ * Lock order: the customer, then the order (the Orders lock order). Idempotent: one plan per order.
  */
 class CreateInstallmentPlan
 {
@@ -40,6 +41,8 @@ class CreateInstallmentPlan
         }
 
         return DB::transaction(function () use ($order): InstallmentPlan {
+            // The Orders lock order (ADR 0006 Orders §6): the customer, then the order (wave 3 M4).
+            $customer = LockedCustomer::lock((int) Order::query()->whereKey($order->id)->value('customer_id'), ['bank']);
             $locked = Order::query()->with(['items', 'merchant'])->lockForUpdate()->findOrFail($order->id);
             $existing = $locked->installmentPlan()->first();
 
@@ -51,7 +54,6 @@ class CreateInstallmentPlan
                 throw new LogicException('A plan is created only for a delivered order.');
             }
 
-            $customer = Customer::query()->with('bank')->lockForUpdate()->findOrFail($locked->customer_id);
             $plan = $this->plan($locked, $customer);
             $locked->items->each(fn (OrderItem $item) => ReleaseCustomerCapacity::run($item));
 

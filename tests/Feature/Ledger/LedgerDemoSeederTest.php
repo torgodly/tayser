@@ -16,5 +16,5 @@ it('opens every organization\'s book once, however often it runs', function (): 
     $this->seed(LedgerDemoSeeder::class);
     $this->seed(LedgerDemoSeeder::class);
 
-    expect(LedgerAccount::query()->count())->toBe(6 + 6 + 2 * 15); // the merchant chart has 15 accounts (1115 receivable from drivers)
+    expect(LedgerAccount::query()->count())->toBe(6 + 7 + 2 * 15); // the merchant chart has 15 accounts (1115 receivable from drivers), the bank's 7 (1201 branch cash, wave 3 N2)
 });
