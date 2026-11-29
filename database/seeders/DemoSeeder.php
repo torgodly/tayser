@@ -23,9 +23,9 @@ use RuntimeException;
  * Local demo data: Tayser with one user per role, مصرف الجمهورية with one user per role, and two
  * merchants with branches and staff, plus demo customers at every activation step
  * (CustomerDemoSeeder), limit increases in every status (LimitIncreaseDemoSeeder), store applications in every state
- * (OnboardingDemoSeeder), orders in every state (OrderDemoSeeder) and drivers with deliveries in every
- * state (FulfilmentDemoSeeder). Every account signs in with DEMO_PASSWORD (.env).
- * (OnboardingDemoSeeder), orders in every state (OrderDemoSeeder) and Tayser share invoices and payments (BillingDemoSeeder). Every account signs in with DEMO_PASSWORD (.env).
+ * (OnboardingDemoSeeder), orders in every state (OrderDemoSeeder), drivers with deliveries in every
+ * state (FulfilmentDemoSeeder), two months of plans, deductions and transfers (CollectionDemoSeeder)
+ * and Tayser share invoices and payments (BillingDemoSeeder). Every account signs in with DEMO_PASSWORD (.env).
  */
 class DemoSeeder extends Seeder
 {
@@ -50,6 +50,7 @@ class DemoSeeder extends Seeder
         $this->call(OnboardingDemoSeeder::class);
         $this->call(OrderDemoSeeder::class);
         $this->call(FulfilmentDemoSeeder::class);
+        $this->call(CollectionDemoSeeder::class);
         $this->call(BillingDemoSeeder::class);
 
         $this->command?->info("Demo accounts (password: {$password}). The first sign-in on a browser asks for an SMS code: see storage/logs/sms.log.");

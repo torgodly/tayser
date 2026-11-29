@@ -31,3 +31,7 @@ Schedule::command('fulfilment:flag-lapsed-pickups')->hourly()->withoutOverlappin
 Schedule::command('billing:issue-invoices')->dailyAt('00:20')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
 Schedule::command('billing:run-dunning')->dailyAt('08:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
 Schedule::command('billing:collect-auto-debits')->dailyAt('09:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
+Schedule::command('plans:create-missing')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('deductions:run-days')->dailyAt('06:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
+Schedule::command('deductions:remind-batches')->dailyAt('09:20')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
+Schedule::command('transfers:run-transfer-day')->dailyAt('07:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();

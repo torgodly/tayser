@@ -121,4 +121,18 @@ enum AuditEvent: string
     case InstallmentSellingSuspended = 'billing.installment_selling_suspended';
     case InstallmentSellingRestored = 'billing.installment_selling_restored';
     case FinanceExportShared = 'billing.export_shared';
+    case InstallmentPlanCreated = 'plans.plan_created';
+    case InstallmentPlanCompleted = 'plans.plan_completed';
+    case DeductionFileExported = 'deductions.file_exported';
+    case DeductionResultsImported = 'deductions.results_imported';
+    case DeductionResultsMarked = 'deductions.results_marked';
+    case DeductionDiscrepancyDecided = 'deductions.discrepancy_decided';
+    case DeductionBatchApproved = 'deductions.batch_approved';
+    case InstallmentPaidAtBranch = 'deductions.installment_paid_at_branch';
+    case InstallmentMovedToEnd = 'deductions.installment_moved_to_end';
+    case DeductionMonthClosed = 'deductions.month_closed';
+    case CustomerFlagged = 'risk.customer_flagged';
+    case CustomerFlagLifted = 'risk.customer_flag_lifted';
+    case MerchantTransferExecuted = 'transfers.merchant_transfer_executed';
+    case MerchantTransferConfirmed = 'transfers.merchant_transfer_confirmed';
 }

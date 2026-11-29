@@ -16,8 +16,9 @@ it('seeds an order in each MW-3 state for الريادة idempotently', function
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
-    // FulfilmentDemoSeeder adds delivery orders and a handed-over pickup (with a code); these are the Orders seeder's own.
-    $statuses = Order::query()->where('fulfilment', 'pickup')->whereDoesntHave('pickupCode')->pluck('status')->map(fn ($status): string => (string) $status)->sort()->values()->all();
+    // FulfilmentDemoSeeder adds delivery orders and a handed-over pickup (with a code), and the delivered
+    // orders behind CollectionDemoSeeder's plans are its own; these are the Orders seeder's.
+    $statuses = Order::query()->where('fulfilment', 'pickup')->whereDoesntHave('pickupCode')->whereDoesntHave('installmentPlan')->pluck('status')->map(fn ($status): string => (string) $status)->sort()->values()->all();
 
     expect($statuses)->toBe([
         'accepted', 'auto_rejected', 'cancelled_by_customer', 'new', 'on_hold', 'partially_rejected', 'preparing', 'ready', 'rejected',

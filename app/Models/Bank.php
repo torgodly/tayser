@@ -135,4 +135,38 @@ class Bank extends Model implements Organization
     {
         return $this->hasMany(AccountChangeRequest::class);
     }
+
+    /**
+     * Plans whose installments this bank deducts (B-5).
+     *
+     * @return HasMany<InstallmentPlan, $this>
+     */
+    public function installmentPlans(): HasMany
+    {
+        return $this->hasMany(InstallmentPlan::class);
+    }
+
+    /**
+     * @return HasMany<DeductionBatch, $this>
+     */
+    public function deductionBatches(): HasMany
+    {
+        return $this->hasMany(DeductionBatch::class);
+    }
+
+    /**
+     * @return HasMany<MonthClose, $this>
+     */
+    public function monthCloses(): HasMany
+    {
+        return $this->hasMany(MonthClose::class);
+    }
+
+    /**
+     * @return HasMany<MerchantTransfer, $this>
+     */
+    public function merchantTransfers(): HasMany
+    {
+        return $this->hasMany(MerchantTransfer::class);
+    }
 }

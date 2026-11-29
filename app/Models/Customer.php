@@ -181,6 +181,22 @@ class Customer extends Model implements HasSensitiveFields, Shopper
     }
 
     /**
+     * @return HasMany<InstallmentPlan, $this>
+     */
+    public function installmentPlans(): HasMany
+    {
+        return $this->hasMany(InstallmentPlan::class);
+    }
+
+    /**
+     * @return HasMany<RiskFlag, $this>
+     */
+    public function riskFlags(): HasMany
+    {
+        return $this->hasMany(RiskFlag::class);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function activatedBy(): BelongsTo
