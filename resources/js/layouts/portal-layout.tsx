@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
+import { PageErrorBoundary } from '@/components/page-error-boundary';
 import { PageHeaderExtrasContext } from '@/components/page-header';
 import { useIdleSignOut } from '@/hooks/use-idle-sign-out';
 import { AppShell } from '@/layouts/shell/app-shell';
@@ -27,7 +28,7 @@ type PortalLayoutProps = {
 /**
  * The signed-in shell of a portal, persistent across visits: the AppShell built from the shared `shell` props (server
  * navigation, context) and the deferred `shell_counts`, the idle timer with its two-minute warning, and the focus move
- * and announcement after each page change.
+ * and announcement after each page change. A render error in the page shows an error panel inside the shell.
  */
 export function PortalLayout({
     portal,
@@ -40,14 +41,19 @@ export function PortalLayout({
     children,
 }: PortalLayoutProps) {
     const [pageHelp, setPageHelp] = useState<PageHelp | null>(null);
-    const { auth, shell, shell_counts: counts, portal: info } = usePage().props;
+    const page = usePage();
+    const { auth, shell, shell_counts: counts, portal: info } = page.props;
     const idle = useIdleSignOut(
         info?.idle_timeout_minutes ?? null,
         keepAliveUrl,
     );
 
     if (shell === null || auth.user === null) {
-        return children;
+        return (
+            <PageErrorBoundary resetKey={page.url}>
+                {children}
+            </PageErrorBoundary>
+        );
     }
 
     return (
@@ -64,7 +70,9 @@ export function PortalLayout({
             >
                 <PageHeaderExtrasContext value={extras}>
                     <PageHelpContext value={setPageHelp}>
-                        {children}
+                        <PageErrorBoundary resetKey={page.url}>
+                            {children}
+                        </PageErrorBoundary>
                     </PageHelpContext>
                 </PageHeaderExtrasContext>
             </AppShell>

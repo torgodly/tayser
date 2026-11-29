@@ -189,5 +189,10 @@
         "sign_out": "Sign out"
     },
     "page_changed": "Now on {{title}}",
-    "needs_action_loading": "Needs action, counting"
+    "needs_action_loading": "Needs action, counting",
+    "page_error": {
+        "title": "Something unexpected went wrong",
+        "description": "This page could not be shown. Try again; if it keeps failing, go to another page or contact support.",
+        "retry": "Try again"
+    }
 }

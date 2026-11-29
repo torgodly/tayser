@@ -89,6 +89,64 @@ describe('Field', () => {
     });
 });
 
+describe('Field parts outside a Field', () => {
+    it('render as plain markup a control can be wired to by id', () => {
+        renderWithProviders(
+            <div>
+                <FieldLabel htmlFor="months" required>
+                    Months
+                </FieldLabel>
+                <input
+                    id="months"
+                    aria-describedby="months-help months-error"
+                />
+                <FieldDescription id="months-help">
+                    Pick at least one
+                </FieldDescription>
+                <FieldError id="months-error">Choose a plan length</FieldError>
+            </div>,
+        );
+        const input = screen.getByRole('textbox', {
+            name: 'Months required',
+        });
+
+        expect(describedText(input)).toBe(
+            'Pick at least one Choose a plan length',
+        );
+    });
+
+    it('render nothing for an empty error', () => {
+        const { container } = renderWithProviders(
+            <FieldError>{undefined}</FieldError>,
+        );
+
+        expect(container.textContent).toBe('');
+    });
+
+    it('announce a standalone error only when it appears after the first render', async () => {
+        renderWithProviders(<StandaloneError />);
+
+        expect(screen.queryByRole('alert')).toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+        expect(screen.getByRole('alert').textContent).toBe('Pick a branch');
+    });
+});
+
+/** An error outside any Field that arrives after a submit. */
+function StandaloneError() {
+    const [error, setError] = useState<string | undefined>(undefined);
+
+    return (
+        <div>
+            <FieldError>{error}</FieldError>
+            <button type="button" onClick={() => setError('Pick a branch')}>
+                Submit
+            </button>
+        </div>
+    );
+}
+
 /** A field whose error arrives after a submit, as server validation errors do. */
 function SubmittableName() {
     const [error, setError] = useState<string | undefined>(undefined);
