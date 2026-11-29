@@ -139,6 +139,21 @@ Each phase ends at a **QA gate**: independent reviewer agents audit the work, fi
 - QA agents run independently with no knowledge of how the code was written: one checks visual fidelity against Figma, one functional behavior in the browser, one security, one code quality against the kit rules.
 - I integrate, resolve conflicts, and keep `main-rsda1b` green after every merge.
 
+**Staffing rule (owner instruction, 2026-11-29): every task goes to a specialist in exactly that job.** Specialists never do work outside their role.
+
+| Role                      | Does                                                                                                                                                                                                             | Never does     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Backend / domain engineer | Models, actions, rules, jobs, ledger, backend tests                                                                                                                                                              | UI             |
+| Design-systems engineer   | Tokens, kit components, shells; pixel-matched to Figma                                                                                                                                                           | Business logic |
+| Frontend / UI engineer    | Pages from Figma frames using the kit: every state, RTL, responsive, wiring to actions                                                                                                                           | Backend rules  |
+| Visual-fidelity QA        | Every screen vs its Figma frame at 2×: spacing, sizes, type, color, radius, icons, alignment, copy. Pixel-level notes.                                                                                           |                |
+| UX and interaction QA     | Every flow in a real browser: focus, keyboard, hover, pressed, disabled, loading, empty, error, success, validation messages, transitions, copy clarity, RTL, edge data (long names, large amounts, zero states) |                |
+| Accessibility QA          | Labels, roles, contrast, focus order, targets ≥ 24 px, reduced motion                                                                                                                                            |                |
+| Security QA               | Auth, authorization, data leaks, abuse                                                                                                                                                                           |                |
+| Domain / backend QA       | Money math, state machines, concurrency, PostgreSQL                                                                                                                                                              |                |
+
+QA findings are pixel- and step-precise. Each one names the screen, the element, the expected value (from Figma) and the actual value, and every one is fixed before the next step.
+
 ---
 
 ## 6. Definition of done for every page
