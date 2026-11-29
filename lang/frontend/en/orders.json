@@ -1,0 +1,372 @@
+{
+    "title": "Orders",
+    "description": {
+        "manual": "{{branch}} · manual acceptance within {{hours}} hours",
+        "auto": "{{branch}} · automatic acceptance is on",
+        "all": "All branches"
+    },
+    "actions": {
+        "acceptance": "Acceptance settings",
+        "export": "Export"
+    },
+    "notices": {
+        "due_soon_one": "One order's deadline ends within two hours",
+        "due_soon_other": "{{formatted}} orders' deadlines end within two hours",
+        "auto": "Automatic acceptance is on for {{branch}} · change it in «Acceptance settings»"
+    },
+    "kpis": {
+        "new": "New",
+        "new_sub": "Waiting for your reply",
+        "delivered": "Delivered",
+        "delivered_sub": "This month",
+        "preparing": "Preparing",
+        "preparing_sub": "Accepted",
+        "ready": "Ready",
+        "ready_sub": "For pickup-code handover",
+        "label": "Orders summary"
+    },
+    "table": {
+        "label": "Orders table",
+        "search": "Search by order number or customer name…",
+        "noun": "orders",
+        "order": "Order",
+        "customer": "Customer",
+        "amount": "Amount",
+        "deadline": "Deadline",
+        "status": "Status",
+        "actions": "Actions",
+        "open": "Open order {{reference}}",
+        "count_new": "{{formatted}} new",
+        "count_needs_action": "{{formatted}} need action",
+        "count_preparing": "{{formatted}} preparing",
+        "count_ready": "{{formatted}} ready",
+        "count_delivered": "{{formatted}} delivered",
+        "count_closed": "{{formatted}} cancelled",
+        "count_all": "{{formatted}} orders",
+        "items_more": "{{first}} + {{second}}",
+        "cash_suffix": "{{items}} · cash",
+        "split_suffix": "{{items}} · two stores"
+    },
+    "deadline": {
+        "hours_one": "1 hour left",
+        "hours_other": "{{count}} hours left",
+        "minutes": "{{count}} min left",
+        "passed": "Deadline passed",
+        "paused": "Deadline paused",
+        "accepted": "You accepted {{day}}",
+        "auto_accepted": "Accepted automatically · {{day}}",
+        "ready_hours_one": "Ready for an hour",
+        "ready_hours_other": "Ready for {{count}} hours",
+        "ready_minutes": "Ready for {{count}} min",
+        "delivered": "Delivered {{date}}",
+        "with_driver": "With the driver",
+        "partial": "Waiting for the customer",
+        "closed": {
+            "no_reply": "No reply in time",
+            "cancelled": "Cancelled before preparing",
+            "out_of_stock": "Out of stock",
+            "no_delivery_area": "No delivery to the area",
+            "defective": "Defective product",
+            "other": "Other reason",
+            "customer_suspended": "Customer suspended by the bank"
+        },
+        "ready_days_one": "Ready for a day",
+        "ready_days_other": "Ready for {{count}} days"
+    },
+    "status": {
+        "new": "New",
+        "new_cash": "New · cash",
+        "accepted": "Preparing",
+        "preparing": "Preparing",
+        "ready": "Ready",
+        "with_driver": "With the driver",
+        "delivered": "Delivered",
+        "completed": "Delivered",
+        "rejected": "You rejected",
+        "partially_rejected": "Partly accepted",
+        "auto_rejected": "Rejected automatically",
+        "cancelled_by_customer": "Cancelled by the customer",
+        "on_hold": "On hold",
+        "delivery_failed": "Delivery failed"
+    },
+    "filters": {
+        "branch": "Branch",
+        "all_branches": "All branches",
+        "fulfilment": "Collection",
+        "all": "All",
+        "pickup": "At the branch",
+        "delivery": "Delivery",
+        "period": "Period",
+        "payment": "Payment",
+        "installment": "Installments",
+        "cash": "Cash",
+        "source": "Source",
+        "app": "App",
+        "in_store": "In store",
+        "status": "Status",
+        "tabs": {
+            "needs_action": "Need action",
+            "new": "New",
+            "preparing": "Preparing",
+            "ready": "Ready",
+            "delivered": "Delivered",
+            "closed": "Cancelled"
+        }
+    },
+    "empty": {
+        "title": "No new orders right now",
+        "description": "Tayser Shop customers' orders reach you after their available amount is checked automatically. Add products and bundles to be seen more.",
+        "tab_title": "No orders here right now",
+        "tab_description": "Orders show here when they reach this stage.",
+        "no_results_title": "No order with this number",
+        "no_results_description": "Check the order number, or search by the customer's name. Orders older than 90 days are in the reports."
+    },
+    "offline": {
+        "title": "Offline",
+        "heading": "No connection",
+        "description": "Showing the last saved orders. Accepting and rejecting need a connection, and the deadline keeps running.",
+        "retry": "Try again"
+    },
+    "row_menu": {
+        "open": "View details",
+        "accept": "Accept order",
+        "reject": "Reject order",
+        "ready": "Ready for handover",
+        "transfer": "Transfer to another branch"
+    },
+    "panel": {
+        "title": {
+            "new": "New order from {{name}}",
+            "cash": "Cash order from {{name}}",
+            "split": "Your store's part of {{name}}'s order",
+            "preparing": "Prepare {{name}}'s order",
+            "ready": "The order is ready for handover",
+            "with_driver": "The order is with the driver",
+            "delivered": "Order delivered",
+            "partial": "Waiting for {{name}}'s decision",
+            "delivery_failed": "Delivery failed"
+        },
+        "sub": {
+            "new": "Check the products and confirm they are available. The price is locked as the customer saw it.",
+            "cash": "The customer pays on collection in cash or by card. No installments, and it does not touch their available amount.",
+            "split": "The customer ordered from two stores. You get your part only; the other store prepares and hands over its own.",
+            "preparing": "Prepare, check and pack the product, then mark it «Ready» so the customer is told and a driver assigned.",
+            "ready": "Hand it over at the branch after entering the pickup code from the customer's app. Installments start after handover.",
+            "with_driver": "The order left with the driver and is handed over with the pickup code the driver relays to the branch.",
+            "delivered": "The order was handed over; the bank's transfers reach you with the installments.",
+            "partial": "You rejected part of the order. The customer has until {{time}} to continue or cancel; with no reply it continues.",
+            "delivery_failed": "The delivery did not complete. Send it again with a driver or hand it over at the branch."
+        },
+        "tag": {
+            "new": "New · {{left}}",
+            "cash": "Cash · {{left}}",
+            "split": "Two-store order · {{status}}"
+        },
+        "item": {
+            "meta": "{{category}} · your price {{price}}",
+            "meta_cash": "{{category}} · your cash price {{price}}",
+            "quantity": "Quantity {{quantity}} · {{branch}}",
+            "rejected": "Rejected · {{reason}}",
+            "bundle": "Bundle: {{items}}",
+            "no_image": "No photo"
+        },
+        "rows": {
+            "customer": "Customer",
+            "customer_value": "{{name}} · {{phone}}",
+            "plan": "Plan",
+            "plan_value": "{{months}} × {{amount}}",
+            "your_plan": "Your part of the plan",
+            "total": "Order value",
+            "due": "Amount due",
+            "payment": "Payment",
+            "payment_cash": "On collection · cash or card",
+            "whole_order": "Whole order",
+            "whole_order_value": "Two stores · {{reference}}",
+            "fulfilment": "Collection",
+            "pickup_value": "From {{branch}}",
+            "delivery_value": "Delivery · {{address}}",
+            "share": "Tayser Shop's share",
+            "net": "Your net"
+        },
+        "timeline": {
+            "title": "Order stages",
+            "placed": "Customer's order",
+            "decide": "Your acceptance and availability",
+            "accepted": "You accepted",
+            "auto_accepted": "Accepted automatically",
+            "auto_accepted_time": "After checking the available amount and stock",
+            "partial": "Partly accepted · waiting for the customer",
+            "preparing": "Preparation",
+            "at_branch": "At {{branch}}",
+            "handover": "Handover with the pickup code",
+            "installments": "Installments from the bank",
+            "installments_time": "{{months}} × {{amount}} a month",
+            "cash_title": "Payment",
+            "cash_time": "Cash on collection"
+        },
+        "notes": {
+            "decide": "The customer is told your decision at once",
+            "cash": "Do not hand over before collecting the full amount",
+            "ready": "The customer is told when it is ready",
+            "handover": "Needs the pickup code",
+            "deadline_passed": "The deadline to answer this order has passed; it closes for no reply.",
+            "view_only": "Accepting and rejecting are for the branch manager"
+        },
+        "buttons": {
+            "accept": "Accept order",
+            "reject_or_partial": "Reject or partly reject",
+            "reject": "Reject order",
+            "ready": "Ready for handover",
+            "handover": "Hand over with pickup code"
+        }
+    },
+    "accept": {
+        "title": "Confirm availability",
+        "description": "We reserve the products from {{branch}}'s stock, tell the customer it is accepted, and preparation starts.",
+        "available": "Available · {{count}}",
+        "branch": "Branch",
+        "confirm": "Confirm acceptance"
+    },
+    "reasons": {
+        "title": "Why are you rejecting the order?",
+        "out_of_stock": "The product is out of stock",
+        "no_delivery_area": "We do not deliver to this area",
+        "defective": "The product is defective or incomplete",
+        "partial": "Reject one product only (partial rejection)",
+        "other": "Another reason"
+    },
+    "reject": {
+        "title": "Reject {{name}}'s order?",
+        "description": "We tell the customer the reason, their available amount comes back at once, and the reservation is cancelled. This cannot be undone.",
+        "order": "Order",
+        "reason": "Reason",
+        "note": "Write the reason",
+        "note_placeholder": "This reason reaches the customer",
+        "note_error": "Write the reason in at least 5 characters.",
+        "confirm": "Reject order"
+    },
+    "partial": {
+        "title": "Partial rejection",
+        "description": "We reject the chosen product and accept the rest. The customer's installment is recalculated, and they may cancel the whole order within 24 hours.",
+        "rejected": "Rejected",
+        "reason": "Reason",
+        "new_installment": "New installment",
+        "new_total": "New amount",
+        "confirm": "Reject {{item}} and accept the rest"
+    },
+    "ready": {
+        "title": "Is the order ready?",
+        "description": "We tell the customer their order is ready, and it moves to «Ready» for handover or a driver. Make sure the product is checked and packed.",
+        "confirm": "Yes, the order is ready",
+        "back": "Not yet"
+    },
+    "transfer": {
+        "title": "Transfer order",
+        "description": "The order and its reservation move to the chosen branch, whose manager is told. The deadline stays as it is.",
+        "branch": "New branch",
+        "confirm": "Transfer order",
+        "done_heading": "You transferred the order to {{branch}}",
+        "done_description": "We told {{branch}}'s manager and the customer. The branch prepares and hands it over; the deadline stays as it is.",
+        "new_branch": "New branch",
+        "deadline": "Deadline"
+    },
+    "results": {
+        "back_to_orders": "Back to orders",
+        "start_preparing": "Start preparing",
+        "order": "Order",
+        "status": "Status",
+        "fulfilment": "Collection",
+        "reason": "Reason",
+        "product": "Product",
+        "accepted_title": "Accepted",
+        "accepted_heading": "You accepted {{name}}'s order",
+        "accepted_description": "We reserved the products and told the customer. Prepare the order, then mark it «Ready» to hand it over with the pickup code.",
+        "partial_title": "Partly accepted",
+        "partial_heading": "You partly accepted the order",
+        "partial_description": "We rejected {{rejected}}, accepted {{kept}} and told the customer their new installment. If they cancel within 24 hours you are notified.",
+        "kept": "Accepted",
+        "rejected_title": "Rejected",
+        "rejected_heading": "You rejected the order",
+        "rejected_description": "We told {{name}} the reason, their available amount came back at once, and the reservation was cancelled. The order shows under «Cancelled».",
+        "auto_rejected_title": "Automatic rejection",
+        "auto_rejected_heading": "The order was rejected automatically",
+        "auto_rejected_description": "Nobody answered within {{hours}} hours, so we rejected it and gave the customer their available amount back. Turn on automatic acceptance in the settings to avoid this.",
+        "deadline_ended": "Deadline ended",
+        "cancelled_title": "Cancelled by the customer",
+        "cancelled_heading": "{{name}} cancelled the order",
+        "cancelled_description": "The customer cancelled before preparation, so we gave back their available amount and released the reservation. Put the product back in stock if you took it out.",
+        "cancelled_at": "Cancelled at",
+        "preparing": "Preparation started",
+        "ready": "The order is ready and the customer was told",
+        "resumed": "The order is new again. Accept it now.",
+        "new_installment": "New installment",
+        "bulk_accepted": "You accepted {{accepted}} of the selected orders; {{held}} were not accepted."
+    },
+    "holds": {
+        "back": "Back to orders",
+        "order": "Order",
+        "capacity_changed": {
+            "title": "Available amount changed",
+            "heading": "The customer's available amount changed before you accepted",
+            "description": "The installment is now {{difference}} a month above the customer's available amount. We offered a longer plan or cash, and the order waits for their answer within {{hours}} hours.",
+            "difference": "Difference",
+            "difference_value": "{{amount}} a month",
+            "customer_deadline": "Customer's deadline",
+            "hours": "{{hours}} hours",
+            "action": "Request a limit increase"
+        },
+        "out_of_stock": {
+            "title": "Out of stock",
+            "heading": "The product sold out at {{branch}}",
+            "description": "{{item}} is available at {{other}} ({{count}}). Transfer the order there to prepare it, or reject it with this reason so the customer is told.",
+            "description_none": "{{item}} is not available at your other branches. Reject the order with this reason so the customer is told.",
+            "product": "Product",
+            "available_at": "Available at",
+            "available_value": "{{branch}} · {{count}}",
+            "transfer": "Transfer to {{branch}}",
+            "reject": "Reject order"
+        },
+        "bank_unreachable": {
+            "title": "Could not accept",
+            "heading": "The bank could not pin the plan",
+            "description": "The bank's system is not answering. Nothing changed in the order, and we paused the deadline. Try again shortly.",
+            "deadline": "Deadline",
+            "paused": "Paused",
+            "retry": "Try again now"
+        },
+        "other": {
+            "title": "Order on hold",
+            "heading": "The order cannot be accepted now",
+            "reason": "Reason",
+            "reject": "Reject order"
+        }
+    },
+    "errors": {
+        "network": "Could not reach the server. Check the connection and try again."
+    },
+    "common": {
+        "back": "Back"
+    },
+    "bulk": {
+        "label": "Selected orders",
+        "selected": "{{formatted}} selected",
+        "clear": "Clear selection",
+        "print": "Print handover receipts",
+        "accept": "Accept selected"
+    },
+    "receipt": {
+        "title": "Handover receipt {{reference}}",
+        "customer": "Customer: {{name}} · {{phone}}",
+        "amount": "Amount:",
+        "signature": "Received by: ________________"
+    },
+    "hold_reasons": {
+        "capacity_changed": "Available amount changed",
+        "out_of_stock": "Sold out before acceptance",
+        "customer_suspended": "Customer suspended",
+        "bank_unreachable": "Bank not answering",
+        "not_on_sale": "No longer on sale",
+        "store_suspended": "Store suspended",
+        "installment_selling_suspended": "Installments paused at the store"
+    }
+}

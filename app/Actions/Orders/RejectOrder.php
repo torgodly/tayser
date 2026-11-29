@@ -10,6 +10,7 @@ use App\Enums\Orders\OrderMessage;
 use App\Enums\Orders\OrderRefusalReason;
 use App\Enums\Orders\OrderRejectionReason;
 use App\Exceptions\Orders\OrderRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Order;
 use App\Models\User;
 use App\States\Orders\OrderStatus\NewOrder;
@@ -18,8 +19,12 @@ use App\States\Orders\OrderStatus\Rejected;
 use App\Support\Orders\OrderAudit;
 use App\Support\Orders\OrderLifecycle;
 use App\Support\Orders\ResponseDeadline;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -63,5 +68,37 @@ class RejectOrder
 
             return $locked;
         });
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'reason' => ['required', 'string', Rule::in(array_map(fn (OrderRejectionReason $reason): string => $reason->value, OrderRejectionReason::merchantChoices()))],
+            'note' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationAttributes(): array
+    {
+        return ['reason' => __('orders.attributes.reason'), 'note' => __('orders.attributes.note')];
+    }
+
+    /**
+     * «رفض الطلب» (MW-3.2 «تأكيد الرفض»); «تم الرفض» opens over the list.
+     */
+    public function asController(ActionRequest $request, Order $order): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $note = $request->validated('note');
+        $this->handle($actor, $order, OrderRejectionReason::from($request->string('reason')->toString()), is_string($note) ? $note : null);
+        Inertia::flash('order_result', ['kind' => 'rejected']);
+
+        return back();
     }
 }

@@ -10,6 +10,7 @@ use App\Enums\Orders\OrderHoldReason;
 use App\Enums\Orders\OrderRefusalReason;
 use App\Enums\Organizations\BranchStatus;
 use App\Exceptions\Orders\OrderRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Branch;
 use App\Models\Order;
 use App\Models\User;
@@ -20,8 +21,11 @@ use App\Support\Orders\OrderLifecycle;
 use App\Support\Orders\OrderStock;
 use App\Support\Orders\OrderTimeline;
 use App\Support\Orders\ResponseDeadline;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -70,5 +74,40 @@ class TransferOrderToBranch
 
             return $locked;
         });
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        return ['branch' => ['required', 'string', 'max:26']];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationAttributes(): array
+    {
+        return ['branch' => __('orders.attributes.branch')];
+    }
+
+    /**
+     * «تحويل إلى فرع …» (MW-3.4): the order may now belong to a branch the actor cannot see, so the
+     * list opens without it and «تم تحويل الطلب» carries what it shows.
+     */
+    public function asController(ActionRequest $request, Order $order): RedirectResponse
+    {
+        [$actor, $merchant] = PortalContext::merchantStaff($request);
+        $branch = $merchant->branches()->where('public_id', $request->string('branch')->toString())->firstOrFail();
+        $moved = $this->handle($actor, $order, $branch);
+        Inertia::flash('order_result', [
+            'kind' => 'transferred',
+            'reference' => $moved->reference,
+            'branch' => $branch->name,
+            'respond_by' => $moved->respond_by->toIso8601String(),
+        ]);
+
+        return to_route('merchant.orders', array_filter(['order' => Gate::forUser($actor)->allows('view', $moved) ? $moved->public_id : null]));
     }
 }

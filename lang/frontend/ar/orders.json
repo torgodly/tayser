@@ -1,0 +1,384 @@
+{
+    "title": "الطلبات",
+    "description": {
+        "manual": "{{branch}} · قبول يدوي خلال {{hours}} ساعة",
+        "auto": "{{branch}} · القبول التلقائي مفعّل",
+        "all": "كل الفروع"
+    },
+    "actions": {
+        "acceptance": "إعدادات القبول",
+        "export": "تصدير"
+    },
+    "notices": {
+        "due_soon_one": "طلب واحد تنتهي مهلته خلال ساعتين",
+        "due_soon_two": "طلبان تنتهي مهلتهما خلال ساعتين",
+        "due_soon_few": "{{formatted}} طلبات تنتهي مهلتها خلال ساعتين",
+        "due_soon_many": "{{formatted}} طلباً تنتهي مهلتها خلال ساعتين",
+        "due_soon_other": "{{formatted}} طلب تنتهي مهلتها خلال ساعتين",
+        "auto": "القبول التلقائي مفعّل لـ{{branch}} · تغييره من «إعدادات القبول»"
+    },
+    "kpis": {
+        "new": "جديدة",
+        "new_sub": "بانتظار ردك",
+        "delivered": "مسلّمة",
+        "delivered_sub": "هذا الشهر",
+        "preparing": "قيد التجهيز",
+        "preparing_sub": "مقبولة",
+        "ready": "جاهزة",
+        "ready_sub": "للتسليم برمز الاستلام",
+        "label": "ملخص الطلبات"
+    },
+    "table": {
+        "label": "جدول الطلبات",
+        "search": "ابحث برقم الطلب أو اسم الزبون…",
+        "noun": "طلب",
+        "order": "الطلب",
+        "customer": "الزبون",
+        "amount": "القيمة",
+        "deadline": "المهلة",
+        "status": "الحالة",
+        "actions": "إجراءات",
+        "open": "فتح الطلب {{reference}}",
+        "count_new": "{{formatted}} جديدة",
+        "count_needs_action": "{{formatted}} تحتاج إجراء",
+        "count_preparing": "{{formatted}} قيد التجهيز",
+        "count_ready": "{{formatted}} جاهزة",
+        "count_delivered": "{{formatted}} مسلّمة",
+        "count_closed": "{{formatted}} ملغاة",
+        "count_all": "{{formatted}} طلب",
+        "items_more": "{{first}} + {{second}}",
+        "cash_suffix": "{{items}} · كاش",
+        "split_suffix": "{{items}} · من محلين"
+    },
+    "deadline": {
+        "hours_one": "يتبقى ساعة",
+        "hours_two": "يتبقى ساعتان",
+        "hours_few": "يتبقى {{count}} ساعات",
+        "hours_many": "يتبقى {{count}} ساعة",
+        "hours_other": "يتبقى {{count}} ساعة",
+        "minutes": "يتبقى {{count}} د",
+        "passed": "انتهت المهلة",
+        "paused": "المهلة متوقفة",
+        "accepted": "قبلته {{day}}",
+        "auto_accepted": "قُبل تلقائياً · {{day}}",
+        "ready_hours_one": "جاهز منذ ساعة",
+        "ready_hours_two": "جاهز منذ ساعتين",
+        "ready_hours_few": "جاهز منذ {{count}} ساعات",
+        "ready_hours_many": "جاهز منذ {{count}} ساعة",
+        "ready_hours_other": "جاهز منذ {{count}} ساعة",
+        "ready_minutes": "جاهز منذ {{count}} د",
+        "delivered": "سلّم {{date}}",
+        "with_driver": "مع السائق",
+        "partial": "بانتظار قرار الزبون",
+        "closed": {
+            "no_reply": "انتهت مهلة الرد",
+            "cancelled": "ألغاه قبل التجهيز",
+            "out_of_stock": "المنتج نفد",
+            "no_delivery_area": "لا نوصل للمنطقة",
+            "defective": "المنتج معيب",
+            "other": "سبب آخر",
+            "customer_suspended": "أوقف المصرف الزبون"
+        },
+        "ready_days_one": "جاهز منذ يوم",
+        "ready_days_two": "جاهز منذ يومين",
+        "ready_days_few": "جاهز منذ {{count}} أيام",
+        "ready_days_many": "جاهز منذ {{count}} يوماً",
+        "ready_days_other": "جاهز منذ {{count}} يوم"
+    },
+    "status": {
+        "new": "جديد",
+        "new_cash": "جديد · كاش",
+        "accepted": "قيد التجهيز",
+        "preparing": "قيد التجهيز",
+        "ready": "جاهز",
+        "with_driver": "مع السائق",
+        "delivered": "مسلّم",
+        "completed": "مسلّم",
+        "rejected": "رفضته",
+        "partially_rejected": "قبول جزئي",
+        "auto_rejected": "مرفوض تلقائياً",
+        "cancelled_by_customer": "ألغاه الزبون",
+        "on_hold": "معلّق",
+        "delivery_failed": "تعذّر التسليم"
+    },
+    "filters": {
+        "branch": "الفرع",
+        "all_branches": "كل الفروع",
+        "fulfilment": "الاستلام",
+        "all": "الكل",
+        "pickup": "من الفرع",
+        "delivery": "توصيل",
+        "period": "الفترة",
+        "payment": "الدفع",
+        "installment": "تقسيط",
+        "cash": "كاش",
+        "source": "المصدر",
+        "app": "التطبيق",
+        "in_store": "في المحل",
+        "status": "الحالة",
+        "tabs": {
+            "needs_action": "تحتاج إجراء",
+            "new": "جديدة",
+            "preparing": "قيد التجهيز",
+            "ready": "جاهزة",
+            "delivered": "مسلّمة",
+            "closed": "ملغاة"
+        }
+    },
+    "empty": {
+        "title": "لا طلبات جديدة الآن",
+        "description": "تصلك طلبات زبائن تيسير شوب بعد فحص متاحهم تلقائياً. أضف منتجات وباقات لتظهر لهم أكثر.",
+        "tab_title": "لا طلبات هنا الآن",
+        "tab_description": "تظهر الطلبات هنا حين تصل إلى هذه المرحلة.",
+        "no_results_title": "لا يوجد طلب بهذا الرقم",
+        "no_results_description": "تأكد من رقم الطلب، أو ابحث باسم الزبون. الطلبات الأقدم من 90 يوماً في التقارير."
+    },
+    "offline": {
+        "title": "بدون اتصال",
+        "heading": "لا يوجد اتصال",
+        "description": "تعرض آخر طلبات محفوظة. القبول والرفض يحتاجان اتصالاً والمهلة مستمرة.",
+        "retry": "إعادة المحاولة"
+    },
+    "row_menu": {
+        "open": "عرض التفاصيل",
+        "accept": "قبول الطلب",
+        "reject": "رفض الطلب",
+        "ready": "جاهز للتسليم",
+        "transfer": "تحويل لفرع آخر"
+    },
+    "panel": {
+        "title": {
+            "new": "طلب جديد من {{name}}",
+            "cash": "طلب كاش من {{name}}",
+            "split": "جزء متجرك من طلب {{name}}",
+            "preparing": "جهّز طلب {{name}}",
+            "ready": "الطلب جاهز للتسليم",
+            "with_driver": "الطلب مع السائق",
+            "delivered": "تم تسليم الطلب",
+            "partial": "بانتظار قرار {{name}}",
+            "delivery_failed": "تعذّر توصيل الطلب"
+        },
+        "sub": {
+            "new": "راجع المنتجات وأكّد توفرها. السعر مقفل على الطلب كما رآه الزبون عند الطلب.",
+            "cash": "يدفع الزبون عند الاستلام نقداً أو ببطاقة. لا أقساط، ولا يمس متاحه لدى المصرف.",
+            "split": "طلب الزبون من متجرين. يصلك جزؤك فقط، والمتجر الآخر يجهز جزءه ويسلّمه بنفسه.",
+            "preparing": "حضّر المنتج وافحصه وغلّفه، ثم علّمه «جاهز» ليُبلَّغ الزبون ويُعيَّن السائق.",
+            "ready": "سلّمه في الفرع بعد إدخال رمز الاستلام من تطبيق الزبون. تبدأ الأقساط بعد التسليم.",
+            "with_driver": "خرج الطلب مع السائق، ويُسلَّم برمز الاستلام الذي ينقله السائق للفرع.",
+            "delivered": "سُلّم الطلب للزبون، وتصلك تحويلات المصرف مع الأقساط.",
+            "partial": "رفضت جزءاً من الطلب. للزبون حتى {{time}} ليكمل بالباقي أو يلغي؛ إن لم يرد يُكمل تلقائياً.",
+            "delivery_failed": "لم يكتمل التوصيل. أعد إرسال الطلب مع السائق أو سلّمه في الفرع."
+        },
+        "tag": {
+            "new": "جديد · {{left}}",
+            "cash": "كاش · {{left}}",
+            "split": "طلب من محلين · {{status}}"
+        },
+        "item": {
+            "meta": "{{category}} · سعرك {{price}}",
+            "meta_cash": "{{category}} · سعر الكاش لك {{price}}",
+            "quantity": "الكمية {{quantity}} · {{branch}}",
+            "rejected": "مرفوض · {{reason}}",
+            "bundle": "باقة: {{items}}",
+            "no_image": "بلا صورة"
+        },
+        "rows": {
+            "customer": "الزبون",
+            "customer_value": "{{name}} · {{phone}}",
+            "plan": "الخطة",
+            "plan_value": "{{months}} × {{amount}}",
+            "your_plan": "جزؤك من الخطة",
+            "total": "قيمة الطلب",
+            "due": "المبلغ المطلوب",
+            "payment": "الدفع",
+            "payment_cash": "عند الاستلام · كاش أو بطاقة",
+            "whole_order": "الطلب الكامل",
+            "whole_order_value": "متجران · {{reference}}",
+            "fulfilment": "الاستلام",
+            "pickup_value": "من {{branch}}",
+            "delivery_value": "توصيل · {{address}}",
+            "share": "حصة تيسير شوب",
+            "net": "صافيك"
+        },
+        "timeline": {
+            "title": "مراحل الطلب",
+            "placed": "طلب الزبون",
+            "decide": "قبولك وتأكيد التوفر",
+            "accepted": "قبلته",
+            "auto_accepted": "قُبل تلقائياً",
+            "auto_accepted_time": "بعد فحص المتاح والمخزون",
+            "partial": "قبول جزئي · بانتظار الزبون",
+            "preparing": "التجهيز",
+            "at_branch": "في {{branch}}",
+            "handover": "التسليم برمز الاستلام",
+            "installments": "الأقساط من المصرف",
+            "installments_time": "{{months}} × {{amount}} شهرياً",
+            "cash_title": "الدفع",
+            "cash_time": "كاش عند الاستلام"
+        },
+        "notes": {
+            "decide": "يُبلَّغ الزبون بقرارك فوراً",
+            "cash": "لا تسلّم قبل تحصيل المبلغ كاملاً",
+            "ready": "يُبلَّغ الزبون عند الجاهزية",
+            "handover": "يتطلب رمز الاستلام",
+            "deadline_passed": "انتهت مهلة الرد على هذا الطلب، ويُغلق لعدم الرد.",
+            "view_only": "القبول والرفض لمدير الفرع"
+        },
+        "buttons": {
+            "accept": "قبول الطلب",
+            "reject_or_partial": "رفض أو رفض جزئي",
+            "reject": "رفض الطلب",
+            "ready": "جاهز للتسليم",
+            "handover": "تسليم برمز الاستلام"
+        }
+    },
+    "accept": {
+        "title": "تأكيد توفر الطلب",
+        "description": "نحجز المنتجات من مخزون {{branch}} ونُبلغ الزبون بالقبول، ويبدأ التجهيز.",
+        "available": "متوفر · {{count}}",
+        "branch": "الفرع",
+        "confirm": "تأكيد القبول"
+    },
+    "reasons": {
+        "title": "لماذا ترفض الطلب؟",
+        "out_of_stock": "المنتج نفد من المخزون",
+        "no_delivery_area": "لا نوصل إلى هذه المنطقة",
+        "defective": "المنتج معيب أو ناقص",
+        "partial": "أرفض منتجاً واحداً فقط (رفض جزئي)",
+        "other": "سبب آخر"
+    },
+    "reject": {
+        "title": "رفض طلب {{name}}؟",
+        "description": "نُبلغ الزبون بالسبب، ويعود له المتاح فوراً، ويُلغى حجز المنتجات. لا يمكن التراجع.",
+        "order": "الطلب",
+        "reason": "السبب",
+        "note": "اكتب السبب",
+        "note_placeholder": "يصل هذا السبب للزبون",
+        "note_error": "اكتب السبب في 5 أحرف على الأقل.",
+        "confirm": "رفض الطلب"
+    },
+    "partial": {
+        "title": "رفض جزئي",
+        "description": "نرفض المنتج المختار ونقبل الباقي. يُعاد حساب قسط الزبون، ويمكنه إلغاء الطلب كاملاً خلال 24 ساعة.",
+        "rejected": "يُرفض",
+        "reason": "السبب",
+        "new_installment": "القسط الجديد",
+        "new_total": "المبلغ الجديد",
+        "confirm": "رفض {{item}} وقبول الباقي"
+    },
+    "ready": {
+        "title": "الطلب جاهز؟",
+        "description": "نُبلغ الزبون أن طلبه جاهز، وينتقل إلى «جاهزة» للتسليم أو تعيين سائق. تأكد من فحص المنتج وتغليفه.",
+        "confirm": "نعم، الطلب جاهز",
+        "back": "ليس بعد"
+    },
+    "transfer": {
+        "title": "تحويل الطلب",
+        "description": "ينتقل الطلب وحجز منتجاته إلى الفرع المختار، ويُبلَّغ مدير الفرع. تبقى المهلة كما هي.",
+        "branch": "الفرع الجديد",
+        "confirm": "تحويل الطلب",
+        "done_heading": "حوّلت الطلب إلى {{branch}}",
+        "done_description": "أبلغنا مدير {{branch}} والزبون. يجهز الفرع الطلب ويسلّمه، وتبقى المهلة كما هي.",
+        "new_branch": "الفرع الجديد",
+        "deadline": "المهلة"
+    },
+    "results": {
+        "back_to_orders": "العودة إلى الطلبات",
+        "start_preparing": "بدء التجهيز",
+        "order": "الطلب",
+        "status": "الحالة",
+        "fulfilment": "الاستلام",
+        "reason": "السبب",
+        "product": "المنتج",
+        "accepted_title": "تم القبول",
+        "accepted_heading": "قبلت طلب {{name}}",
+        "accepted_description": "حجزنا المنتجات وأبلغنا الزبون. جهّز الطلب ثم علّمه «جاهز» ليُسلَّم برمز الاستلام.",
+        "partial_title": "قبول جزئي",
+        "partial_heading": "قبلت الطلب جزئياً",
+        "partial_description": "رفضنا {{rejected}} وقبلنا {{kept}}، وأبلغنا الزبون بقسطه الجديد. إن ألغى الطلب خلال 24 ساعة يصلك إشعار.",
+        "kept": "المقبول",
+        "rejected_title": "تم الرفض",
+        "rejected_heading": "رفضت الطلب",
+        "rejected_description": "أبلغنا {{name}} بالسبب، وعاد له المتاح فوراً، وأُلغي حجز المنتجات. يظهر الطلب في «ملغاة».",
+        "auto_rejected_title": "رفض تلقائي",
+        "auto_rejected_heading": "رُفض الطلب تلقائياً",
+        "auto_rejected_description": "لم يُرد على الطلب خلال {{hours}} ساعة، فرفضناه وأعدنا المتاح للزبون. فعّل القبول التلقائي من الإعدادات لتجنب ذلك.",
+        "deadline_ended": "انتهت المهلة",
+        "cancelled_title": "إلغاء من الزبون",
+        "cancelled_heading": "ألغى {{name}} الطلب",
+        "cancelled_description": "ألغى الزبون الطلب قبل التجهيز، فأعدنا له المتاح وفككنا حجز المنتج. أعده إلى المخزون إن كنت أخرجته.",
+        "cancelled_at": "وقت الإلغاء",
+        "preparing": "بدأ تجهيز الطلب",
+        "ready": "الطلب جاهز للتسليم، وأبلغنا الزبون",
+        "resumed": "عاد الطلب جديداً. أعد قبوله الآن.",
+        "new_installment": "القسط الجديد",
+        "bulk_accepted": "قبلت {{accepted}} من الطلبات المحددة، و{{held}} لم تُقبل."
+    },
+    "holds": {
+        "back": "العودة إلى الطلبات",
+        "order": "الطلب",
+        "capacity_changed": {
+            "title": "تغيّر المتاح",
+            "heading": "تغيّر متاح الزبون قبل قبولك",
+            "description": "أصبح قسط الطلب أعلى من متاح الزبون بـ {{difference}} شهرياً. عرضنا عليه مدة أطول أو الدفع كاش، والطلب معلّق حتى يرد خلال {{hours}} ساعة.",
+            "difference": "الفرق",
+            "difference_value": "{{amount}} شهرياً",
+            "customer_deadline": "مهلة الزبون",
+            "hours": "{{hours}} ساعة",
+            "action": "اطلب رفع حد للزبون"
+        },
+        "out_of_stock": {
+            "title": "نفد المخزون",
+            "heading": "نفد المنتج في {{branch}}",
+            "description": "{{item}} متوفر في {{other}} ({{count}}). حوّل الطلب إلى الفرع ليجهزه، أو ارفضه بهذا السبب ليُبلَّغ الزبون.",
+            "description_none": "{{item}} غير متوفر في فروعك الأخرى. ارفض الطلب بهذا السبب ليُبلَّغ الزبون.",
+            "product": "المنتج",
+            "available_at": "متوفر في",
+            "available_value": "{{branch}} · {{count}}",
+            "transfer": "تحويل إلى {{branch}}",
+            "reject": "رفض الطلب"
+        },
+        "bank_unreachable": {
+            "title": "تعذّر القبول",
+            "heading": "تعذّر تثبيت الخطة لدى المصرف",
+            "description": "نظام المصرف لا يستجيب الآن. لم يتغير شيء في الطلب، وأوقفنا المهلة. أعد المحاولة بعد قليل.",
+            "deadline": "المهلة",
+            "paused": "متوقفة",
+            "retry": "إعادة المحاولة الآن"
+        },
+        "other": {
+            "title": "الطلب معلّق",
+            "heading": "لا يمكن قبول الطلب الآن",
+            "reason": "السبب",
+            "reject": "رفض الطلب"
+        }
+    },
+    "errors": {
+        "network": "تعذّر الوصول إلى الخادم. تحقق من الاتصال وأعد المحاولة."
+    },
+    "common": {
+        "back": "تراجع"
+    },
+    "bulk": {
+        "label": "الطلبات المحددة",
+        "selected": "{{formatted}} محددة",
+        "clear": "إلغاء التحديد",
+        "print": "طباعة إيصالات التسليم",
+        "accept": "قبول المحدد"
+    },
+    "receipt": {
+        "title": "إيصال تسليم {{reference}}",
+        "customer": "الزبون: {{name}} · {{phone}}",
+        "amount": "المبلغ:",
+        "signature": "توقيع المستلم: ________________"
+    },
+    "hold_reasons": {
+        "capacity_changed": "المتاح تغيّر",
+        "out_of_stock": "المنتج نفد قبل القبول",
+        "customer_suspended": "الزبون موقوف",
+        "bank_unreachable": "المصرف لا يستجيب",
+        "not_on_sale": "لم يعد معروضاً للبيع",
+        "store_suspended": "المتجر موقوف",
+        "installment_selling_suspended": "التقسيط متوقف عند المتجر"
+    }
+}

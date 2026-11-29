@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Orders;
 
 use App\Enums\Governance\AuditEvent;
+use App\Http\Portals\PortalContext;
 use App\Models\Order;
 use App\Models\User;
 use App\States\Orders\OrderStatus\OnHold;
@@ -12,8 +13,11 @@ use App\Support\Orders\OrderAudit;
 use App\Support\Orders\OrderHolds;
 use App\Support\Orders\OrderLifecycle;
 use App\Support\Orders\ResponseDeadline;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -41,5 +45,17 @@ class ResumeHeldOrder
 
             return $locked;
         });
+    }
+
+    /**
+     * «إعادة المحاولة الآن» (MW-3.4 «تعذّر القبول»): the order is back to new and can be accepted again.
+     */
+    public function asController(ActionRequest $request, Order $order): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $this->handle($actor, $order);
+        Inertia::flash('order_result', ['kind' => 'resumed']);
+
+        return back();
     }
 }

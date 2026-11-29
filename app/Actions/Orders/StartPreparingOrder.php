@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Actions\Orders;
 
 use App\Enums\Orders\OrderEventType;
+use App\Http\Portals\PortalContext;
 use App\Models\Order;
 use App\Models\User;
 use App\States\Orders\OrderStatus\Accepted;
 use App\States\Orders\OrderStatus\Preparing;
 use App\Support\Orders\OrderLifecycle;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -32,5 +36,17 @@ class StartPreparingOrder
 
             return OrderLifecycle::move($locked, Preparing::class, OrderEventType::Preparing, $actor);
         });
+    }
+
+    /**
+     * «بدء التجهيز» from the acceptance window: the panel then shows the order in preparation.
+     */
+    public function asController(ActionRequest $request, Order $order): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $this->handle($actor, $order);
+        Inertia::flash('order_result', ['kind' => 'preparing']);
+
+        return back();
     }
 }

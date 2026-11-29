@@ -120,13 +120,13 @@ it('refuses a partial acceptance that keeps or rejects everything, or names anot
 it('rejects the whole order with a reason: stock and capacity come back and the sale is not posted (GS5-04)', function (): void {
     $order = Orders::place($this->customer, $this->branch, $this->phone);
 
-    $rejected = RejectOrder::run($this->manager, $order, OrderRejectionReason::PriceError);
+    $rejected = RejectOrder::run($this->manager, $order, OrderRejectionReason::NoDeliveryArea);
 
     expect($rejected->status)->toBeInstanceOf(Rejected::class)
-        ->and($rejected->rejection_reason)->toBe(OrderRejectionReason::PriceError)
+        ->and($rejected->rejection_reason)->toBe(OrderRejectionReason::NoDeliveryArea)
         ->and(Orders::stock($this->phone, $this->branch)->reserved)->toBe(0)
         ->and(app(CustomerCapacity::class)->available($this->customer)->dirham())->toBe(792_000)
-        ->and(sms()->lastMessageTo($this->customer->phone->formatE164()))->toContain('خطأ في السعر')
+        ->and(sms()->lastMessageTo($this->customer->phone->formatE164()))->toContain('لا نوصل إلى هذه المنطقة')
         ->and(AuditEntry::query()->where('event', AuditEvent::OrderRejected->value)->count())->toBe(1);
 });
 

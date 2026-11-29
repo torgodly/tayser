@@ -22,7 +22,7 @@ final class MerchantNavigation implements PortalNavigation
                 NavItem::placeholder('reports', 'reports', Can::ReportsView),
             ]),
             new NavGroup('sales', [
-                NavItem::placeholder('orders', 'orders', Can::OrdersView),
+                NavItem::page('orders', 'orders', Can::OrdersView),
                 NavItem::placeholder('delivery', 'delivery', Can::FulfilmentHandover),
                 NavItem::placeholder('exchanges', 'exchanges', Can::ReplacementsManage),
                 NavItem::placeholder('limit_requests', 'limit-requests', Can::LimitRequestsCreate),

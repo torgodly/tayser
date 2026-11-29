@@ -104,7 +104,7 @@ final class OrderPresenter
     /**
      * @return array<string, mixed>
      */
-    private static function item(OrderItem $item): array
+    public static function item(OrderItem $item): array
     {
         return [
             'public_id' => $item->public_id,

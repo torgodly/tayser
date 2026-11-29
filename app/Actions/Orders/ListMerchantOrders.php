@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Gate;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * The store's orders (MW-3.0), filtered by status tab, branch, date, way of paying, source and a
+ * The store's orders (MW-3.0), filtered by status tab, branch, date, way of paying, source, pickup
+ * or delivery and a
  * search by reference or customer name; new orders first by deadline. Branch-bound staff see only
  * their branch, and each store only its own part of a multi-store checkout (GS3-03).
  */
@@ -40,6 +41,7 @@ class ListMerchantOrders
             source: $filter->source,
             search: $filter->search,
             merchant: $merchant,
+            fulfilment: $filter->fulfilment,
         ))->paginate(min(max($filter->perPage, 1), 100));
     }
 }

@@ -106,7 +106,6 @@ it('registers every placeholder page behind its portal guard', function (string 
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->component("{$portal}/placeholder"));
 })->with([
-    'merchant orders' => ['merchant', MerchantRole::Owner, 'orders'],
     'merchant settings' => ['merchant', MerchantRole::Owner, 'settings.transfer-account'],
     'bank deductions' => ['bank', BankRole::CollectionOfficer, 'deductions'],
     'admin team' => ['admin', TayserRole::GeneralManager, 'settings.team'],

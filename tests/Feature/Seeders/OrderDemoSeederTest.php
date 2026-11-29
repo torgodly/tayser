@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\SaleSession;
 use Database\Seeders\DatabaseSeeder;
@@ -12,18 +13,18 @@ beforeEach(function (): void {
     Notification::fake();
 });
 
-it('seeds an order in each MW-3 state for الريادة idempotently', function (): void {
+it('seeds the MW-3 orders examples in every state for الريادة idempotently', function (): void {
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
-    // FulfilmentDemoSeeder adds delivery orders and a handed-over pickup (with a code), and the delivered
-    // orders behind CollectionDemoSeeder's plans are its own, and MerchantHomeDemoSeeder's month of history is dated
-    // before today; these are the Orders seeder's.
-    $statuses = Order::query()->where('fulfilment', 'pickup')->where('created_at', '>=', now()->startOfDay())->whereDoesntHave('pickupCode')->whereDoesntHave('installmentPlan')->pluck('status')->map(fn ($status): string => (string) $status)->sort()->values()->all();
+    $riyada = Merchant::query()->where('trade_name', 'الريادة للإلكترونيات')->sole();
+    $statuses = Order::query()->whereBelongsTo($riyada)->pluck('status')->map(fn ($status): string => (string) $status)->unique();
 
-    expect($statuses)->toBe([
-        'accepted', 'auto_rejected', 'cancelled_by_customer', 'new', 'on_hold', 'partially_rejected', 'preparing', 'ready', 'rejected',
-    ])
+    expect($statuses->intersect(['new', 'accepted', 'preparing', 'ready', 'partially_rejected', 'rejected', 'auto_rejected', 'cancelled_by_customer', 'on_hold'])->count())->toBe(9)
+        ->and(Order::query()->whereBelongsTo($riyada)->whereNotNull('hold_reason')->pluck('hold_reason')->map->value->sort()->values()->all())->toBe(['bank_unreachable', 'capacity_changed'])
+        // the washer's deadline ends within two hours (MW-3.0 «مهلة تقترب»), and one order is part of a two-store checkout
+        ->and(Order::query()->whereBelongsTo($riyada)->where('status', 'new')->where('respond_by', '<=', now()->addHours(2))->count())->toBe(1)
+        ->and(Order::query()->whereNotNull('checkout_id')->whereHas('checkout', fn ($checkout) => $checkout->has('orders', 2))->count())->toBe(2)
         ->and(Order::query()->whereNull('reference')->count())->toBe(0)
         ->and(SaleSession::query()->count())->toBe(4); // the open cart, and MerchantHomeDemoSeeder's three linked sales
 });

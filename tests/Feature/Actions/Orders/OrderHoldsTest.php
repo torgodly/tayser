@@ -118,7 +118,7 @@ it('holds the customer\'s open installment orders when the bank suspends them; t
         ->and($accepted->held_from)->toBe(Accepted::$name)
         ->and(fn () => ResumeHeldOrder::run($this->owner, $order))->toThrow(OrderRefusal::class, 'hold_not_cleared');
 
-    RejectOrder::run($this->owner, $accepted, OrderRejectionReason::CannotFulfil);
+    RejectOrder::run($this->owner, $accepted, OrderRejectionReason::Defective);
     expect(JournalEntry::query()->where('event_type', 'reversal')->count())->toBe(1);
 });
 

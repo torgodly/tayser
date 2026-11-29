@@ -1,5 +1,5 @@
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,7 @@ type ResultDialogProps = {
     children: ReactNode;
     /** Full-width xl buttons, the primary first. */
     actions?: ReactNode;
-    /** On open, focus the outcome's heading (a ResultPanel title, `data-step-focus`) instead of the first control. */
+    /** On open, focus the outcome's heading (a ResultPanel title, `data-step-focus`), else the window's title, instead of the first control. */
     focusStep?: boolean;
 };
 
@@ -36,6 +36,7 @@ export function ResultDialog({
     focusStep = false,
 }: ResultDialogProps) {
     const { t } = useTranslation('ui');
+    const titleRef = useRef<HTMLHeadingElement>(null);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -46,13 +47,21 @@ export function ResultDialog({
                         ? () =>
                               document.querySelector<HTMLElement>(
                                   '[data-slot=dialog-content] [data-step-focus]',
-                              ) ?? true
+                              ) ??
+                              titleRef.current ??
+                              true
                         : undefined
                 }
                 className="max-w-130 gap-4 overflow-y-auto rounded-2xl p-6"
             >
                 <div className="flex items-center justify-between gap-3">
-                    <DialogTitle className="text-xl">{title}</DialogTitle>
+                    <DialogTitle
+                        ref={titleRef}
+                        tabIndex={-1}
+                        className="text-xl outline-none"
+                    >
+                        {title}
+                    </DialogTitle>
                     <DialogClose
                         render={
                             <Button

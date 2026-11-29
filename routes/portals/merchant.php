@@ -39,6 +39,16 @@ use App\Actions\Notifications\MarkNotificationsRead;
 use App\Actions\Notifications\OpenNotification;
 use App\Actions\Notifications\ShowNotificationFeed;
 use App\Actions\Notifications\ShowNotifications;
+use App\Actions\Orders\AcceptOrder;
+use App\Actions\Orders\AcceptSelectedOrders;
+use App\Actions\Orders\ExportMerchantOrders;
+use App\Actions\Orders\MarkOrderReady;
+use App\Actions\Orders\PartiallyAcceptOrder;
+use App\Actions\Orders\RejectOrder;
+use App\Actions\Orders\ResumeHeldOrder;
+use App\Actions\Orders\ShowMerchantOrders;
+use App\Actions\Orders\StartPreparingOrder;
+use App\Actions\Orders\TransferOrderToBranch;
 use App\Actions\Sales\CancelSaleSession;
 use App\Actions\Sales\IssueSaleSessionLinkCode;
 use App\Actions\Sales\LinkSaleSessionCustomer;
@@ -89,6 +99,21 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
             Route::post('handover/preview', PreviewHandover::class)->name('handover.preview');
             Route::post('handover', HandOverOrder::class)->name('handover.store');
             Route::post('handover/transfer', TransferOrderForHandover::class)->name('handover.transfer');
+        });
+
+        // MW-3 orders: the list with its side panel and export; each decision needs «orders.respond», which the
+        // domain actions authorize per order (other store 404, wrong role 403).
+        Route::middleware('can:'.MerchantPermission::OrdersView->value)->group(function (): void {
+            Route::get('orders', ShowMerchantOrders::class)->name('orders');
+            Route::get('orders/export', ExportMerchantOrders::class)->name('orders.export');
+            Route::post('orders/acceptances', AcceptSelectedOrders::class)->name('orders.acceptances.store');
+            Route::post('orders/{order}/acceptance', AcceptOrder::class)->name('orders.acceptance.store');
+            Route::post('orders/{order}/partial-acceptance', PartiallyAcceptOrder::class)->name('orders.partial-acceptance.store');
+            Route::post('orders/{order}/rejection', RejectOrder::class)->name('orders.rejection.store');
+            Route::post('orders/{order}/preparation', StartPreparingOrder::class)->name('orders.preparation.store');
+            Route::post('orders/{order}/ready', MarkOrderReady::class)->name('orders.ready.store');
+            Route::post('orders/{order}/transfer', TransferOrderToBranch::class)->name('orders.transfer.store');
+            Route::post('orders/{order}/resumption', ResumeHeldOrder::class)->name('orders.resumption.store');
         });
 
         // MW-2 products and bundles: the list with its panels; every change below needs «products.manage»,

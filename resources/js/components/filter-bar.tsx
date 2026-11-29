@@ -62,7 +62,9 @@ export function FilterBar({
     const [added, setAdded] = useState<string[]>([]);
     const shown = moreFilters.filter(
         (filter) =>
-            added.includes(filter.key) || query[filter.key] !== undefined,
+            added.includes(filter.key) ||
+            (query[filter.key] !== undefined &&
+                !(filter.idleValues ?? []).includes(query[filter.key] ?? '')),
     );
     const addable = moreFilters.filter((filter) => !shown.includes(filter));
 

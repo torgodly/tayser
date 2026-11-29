@@ -13,7 +13,7 @@ import { ProductRow } from './product-row';
 import { ProductsNoResults } from './products-no-results';
 import { ProductsTableHead } from './products-table-head';
 import type { ProductsPageProps } from './types';
-import { useListLoading } from './use-list-loading';
+import { useListLoading } from '@/hooks/use-list-loading';
 import { useProductFilters } from './use-product-filters';
 
 const ONLY = ['products', 'filters'];

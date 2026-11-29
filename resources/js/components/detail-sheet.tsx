@@ -44,6 +44,8 @@ type DetailSheetProps = {
     focusTitle?: boolean;
     /** Where focus returns on close (default: the element that opened it). */
     finalFocus?: RefObject<HTMLElement | null>;
+    /** A decision bar drawn without the line above it (MW-3.1 4148:54423: py12, gap10, stacked buttons). */
+    footerClassName?: string;
 };
 
 /**
@@ -65,6 +67,7 @@ export function DetailSheet({
     eyebrow,
     focusTitle = false,
     finalFocus,
+    footerClassName,
 }: DetailSheetProps) {
     const { t } = useTranslation('ui');
     const titleRef = useRef<HTMLHeadingElement>(null);
@@ -134,7 +137,11 @@ export function DetailSheet({
                     )}
                     {children}
                 </SheetBody>
-                {actions !== undefined && <SheetFooter>{actions}</SheetFooter>}
+                {actions !== undefined && (
+                    <SheetFooter className={footerClassName}>
+                        {actions}
+                    </SheetFooter>
+                )}
             </SheetContent>
         </Sheet>
     );

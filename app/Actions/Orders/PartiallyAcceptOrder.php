@@ -12,6 +12,7 @@ use App\Enums\Orders\OrderMessage;
 use App\Enums\Orders\OrderRefusalReason;
 use App\Enums\Orders\OrderRejectionReason;
 use App\Exceptions\Orders\OrderRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
@@ -22,7 +23,11 @@ use App\Support\Orders\OrderAcceptance;
 use App\Support\Orders\OrderAudit;
 use App\Support\Orders\OrderLifecycle;
 use App\Support\Orders\OrderPlacement;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -107,5 +112,44 @@ class PartiallyAcceptOrder
             'total' => $order->total()->format(),
             'monthly' => Lyd::ofDirham((int) $order->monthly_amount)->format(),
         ]);
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'items' => ['required', 'array', 'min:1', 'max:50'],
+            'items.*.item' => ['required', 'string', 'max:26'],
+            'items.*.reason' => ['required', 'string', Rule::in(array_map(fn (OrderRejectionReason $reason): string => $reason->value, OrderRejectionReason::merchantChoices()))],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationAttributes(): array
+    {
+        return ['items' => __('orders.attributes.items'), 'items.*.item' => __('orders.attributes.item'), 'items.*.reason' => __('orders.attributes.reason')];
+    }
+
+    /**
+     * «رفض … وقبول الباقي» (MW-3.2 «رفض جزئي»); «قبول جزئي» opens over the list.
+     */
+    public function asController(ActionRequest $request, Order $order): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+
+        /** @var list<array{item: string, reason: string}> $lines */
+        $lines = $request->validated('items');
+        $rejections = array_map(fn (array $line): ItemRejection => new ItemRejection(
+            $order->items()->where('public_id', $line['item'])->firstOrFail(),
+            OrderRejectionReason::from($line['reason']),
+        ), $lines);
+        $this->handle($actor, $order, $rejections);
+        Inertia::flash('order_result', ['kind' => 'partial']);
+
+        return back();
     }
 }

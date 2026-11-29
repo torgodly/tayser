@@ -21,6 +21,8 @@ export type FilterDefinition = {
     options: FilterOption[];
     /** Shown while no value is chosen ("الكل"). */
     allLabel: string;
+    /** Behind «+», values that do not bring the chip out (MW-3.0: the tab a KPI card already shows). */
+    idleValues?: string[];
 };
 
 /** The chip's trigger fills the whole 32 px chip (2.5.8): the chip is one control, as drawn. */

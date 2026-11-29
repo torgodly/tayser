@@ -38,6 +38,14 @@ class CustomerDemoSeeder extends Seeder
         ['name' => 'هالة الككلي', 'phone' => '+218925550106', 'national_id' => '205100001106', 'account' => '001200001106', 'declared' => '2200', 'file' => null, 'step' => 'submit'],
         ['name' => 'خالد الترهوني', 'phone' => '+218925550107', 'national_id' => '205100001107', 'account' => '001200001107', 'declared' => '3300', 'file' => ['salary_amount' => 3_300_000], 'step' => 'document'],
         ['name' => 'رحاب السويحلي', 'phone' => '+218925550108', 'national_id' => '205100001108', 'account' => '001200001108', 'declared' => '1800', 'file' => null, 'step' => 'register'],
+        // The customers of the MW-3 orders examples (OrderDemoSeeder).
+        ['name' => 'هدى الككلي', 'phone' => '+218923003318', 'national_id' => '205100001109', 'account' => '001200001109', 'declared' => '3200', 'file' => ['salary_amount' => 3_200_000], 'step' => 'activate'],
+        ['name' => 'سالم الورفلي', 'phone' => '+218910005678', 'national_id' => '205100001110', 'account' => '001200001110', 'declared' => '3200', 'file' => ['salary_amount' => 3_200_000], 'step' => 'activate'],
+        ['name' => 'أسامة العبيدي', 'phone' => '+218940002210', 'national_id' => '205100001111', 'account' => '001200001111', 'declared' => '3200', 'file' => ['salary_amount' => 3_200_000], 'step' => 'activate'],
+        ['name' => 'مريم العريبي', 'phone' => '+218910003304', 'national_id' => '205100001112', 'account' => '001200001112', 'declared' => '3200', 'file' => ['salary_amount' => 3_200_000], 'step' => 'activate'],
+        ['name' => 'خالد البرعصي', 'phone' => '+218920007781', 'national_id' => '205100001113', 'account' => '001200001113', 'declared' => '3200', 'file' => ['salary_amount' => 3_200_000], 'step' => 'activate'],
+        ['name' => 'وليد الزوي', 'phone' => '+218910004417', 'national_id' => '205100001114', 'account' => '001200001114', 'declared' => '3200', 'file' => ['salary_amount' => 3_200_000], 'step' => 'activate'],
+        ['name' => 'رحاب المقريف', 'phone' => '+218920005520', 'national_id' => '205100001115', 'account' => '001200001115', 'declared' => '3200', 'file' => ['salary_amount' => 3_200_000], 'step' => 'activate'],
     ];
 
     public function run(): void

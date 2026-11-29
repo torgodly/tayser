@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data\Orders;
 
+use App\Enums\Orders\FulfilmentMethod;
 use App\Enums\Orders\OrderSource;
 use App\Enums\Orders\PaymentType;
 use App\Models\Branch;
@@ -24,8 +25,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Filters of the orders lists (MW-3.0, A-5.0): a status tab, the branch, a date range (Tripoli
- * calendar days), the way of paying, the source, a search by reference or customer name, and,
- * for Tayser, the store.
+ * calendar days), the way of paying, the source, pickup or delivery («الاستلام»), a search by
+ * reference or customer name, and, for Tayser, the store.
  */
 final readonly class OrderListFilter
 {
@@ -51,6 +52,7 @@ final readonly class OrderListFilter
         public ?string $search = null,
         public ?Merchant $merchant = null,
         public int $perPage = 20,
+        public ?FulfilmentMethod $fulfilment = null,
     ) {}
 
     /**

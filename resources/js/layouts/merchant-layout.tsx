@@ -10,8 +10,8 @@ import { PortalLayout } from '@/layouts/portal-layout';
 import type { ShellCreateAction } from '@/layouts/shell/shell-context';
 import merchant from '@/routes/merchant';
 
-/** Pages that draw their own «بدون اتصال» window (MW-2.0 4234:128064), so the shell's (4113:18031) stays out. */
-const OWN_OFFLINE = ['merchant/products'];
+/** Pages that draw their own «بدون اتصال» window (MW-2.0 4234:128064, MW-3.0 4234:128343), so the shell's (4113:18031) stays out. */
+const OWN_OFFLINE = ['merchant/products', 'merchant/orders'];
 
 type BranchProps = {
     branches?: { public_id: string; name: string }[];
