@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -12,9 +12,10 @@ type CheckOptionProps = {
     name: string;
     value?: string;
     label: string;
-    description?: string;
+    description?: ReactNode;
     defaultChecked?: boolean;
     checked?: boolean;
+    disabled?: boolean;
     onCheckedChange?: (checked: boolean) => void;
 };
 
@@ -29,6 +30,7 @@ export function CheckOption({
     description,
     defaultChecked,
     checked,
+    disabled,
     onCheckedChange,
 }: CheckOptionProps) {
     const id = useId();
@@ -41,6 +43,7 @@ export function CheckOption({
                 value={value}
                 defaultChecked={defaultChecked}
                 checked={checked}
+                disabled={disabled}
                 onCheckedChange={onCheckedChange}
             />
             <FieldContent>

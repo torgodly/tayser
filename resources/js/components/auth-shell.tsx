@@ -1,8 +1,9 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { BrandLogo } from '@/components/brand-logo';
+import { FormMessage } from '@/components/form-message';
 import { cn } from '@/lib/utils';
 
 export type AuthBrand = {
@@ -22,9 +23,12 @@ type AuthShellProps = {
 
 /**
  * The public screens' frame (MW-0.1…0.6, B-0.x, A-0.x): Component/Shell/Bg with the ambient brand glow, the form
- * column (logo 120 × 42, gap 16) 124 from the top and 184 from the inline start at ≥1280, and the 640-wide Brand panel
- * (Background/Brand, radius 24, px56 py64, gap 20, content at the bottom) at the inline end. 1024–1279: the panel takes
- * 40 %; below 1024 it is hidden and the column is centred at 520 (merchant-web.md §0 «Size»).
+ * column (logo 120 × 42, gap 16) 124 from the top, and the 640-wide Brand panel (Background/Brand, radius 24, px56
+ * py64, gap 20, content at the bottom) at the inline end. The column is centred in the white area at every width, as
+ * at 1440 in Figma (420 at x 838, 182 on each side): the area runs from the panel to the window edge (`lg:-ms-4`
+ * takes back the page gutter), and the 480 column keeps the 420 column's inline-start edge (778) by hanging 60 px
+ * past the centred box (`xl:-me-15`). 1024–1279: the panel takes 40 %; below 1024 it is hidden and the column is
+ * centred at 520 (merchant-web.md §0 «Size»). A throttled request's message («محاولات كثيرة…») shows under the logo.
  */
 export function AuthShell({
     title,
@@ -33,6 +37,7 @@ export function AuthShell({
     children,
 }: AuthShellProps) {
     const { t } = useTranslation('auth');
+    const throttled = usePage().props.errors.throttle;
 
     return (
         <div className="relative isolate flex min-h-dvh overflow-x-clip bg-shell p-4 text-foreground">
@@ -41,14 +46,19 @@ export function AuthShell({
                 aria-hidden="true"
                 className="pointer-events-none absolute -start-35 -top-65 -z-10 h-105 w-175 rounded-full bg-shell-ambient blur-[70px]"
             />
-            <main className="flex min-w-0 flex-1 justify-center pt-8 pb-12 md:pt-27 xl:justify-start xl:ps-42">
+            <main className="flex min-w-0 flex-1 justify-center pt-8 pb-12 md:pt-27 lg:-ms-4">
                 <div
                     className={cn(
                         'flex w-full max-w-130 flex-col items-start gap-4',
-                        width === 'narrow' ? 'xl:max-w-105' : 'xl:max-w-120',
+                        width === 'narrow'
+                            ? 'xl:max-w-105'
+                            : 'xl:-me-15 xl:max-w-120',
                     )}
                 >
                     <BrandLogo label={t('logo')} className="h-[42.33px] w-30" />
+                    {throttled !== undefined && (
+                        <FormMessage>{throttled}</FormMessage>
+                    )}
                     {children}
                 </div>
             </main>

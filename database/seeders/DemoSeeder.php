@@ -36,8 +36,8 @@ class DemoSeeder extends Seeder
     {
         $password = config('app.demo_password');
 
-        if (app()->isProduction() || ! is_string($password) || strlen($password) < 12) {
-            throw new RuntimeException('Demo data is local-only and needs DEMO_PASSWORD (12+ characters) in .env.');
+        if (app()->isProduction() || ! is_string($password) || strlen($password) < 6) {
+            throw new RuntimeException('Demo data is local-only and needs DEMO_PASSWORD (6+ characters, the staff password rule, D9) in .env.');
         }
 
         $this->seedTayser($password);

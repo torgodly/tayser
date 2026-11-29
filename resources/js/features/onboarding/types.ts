@@ -17,16 +17,17 @@ export type Application = {
     owner_phone_masked: string;
     commercial_register: {
         cr_number: string;
-        legal_name: string;
-        activity: string;
-        city: string;
         expires_on: string;
+        tax_number: string | null;
+        owner_name: string;
+        legal_name: string;
     } | null;
     business: {
         trade_name: string;
+        trade_name_en: string;
         category: string;
         city: string;
-        email: string | null;
+        store_phone: string;
         description: string | null;
     } | null;
     passport: {
@@ -72,6 +73,8 @@ export type ApplicationDocument = {
     required: boolean;
     uploaded: boolean;
     format: 'pdf' | 'image' | null;
+    /** The step whose photo this is (1 register, 3 passport), or null when uploaded in step 5. */
+    from_step: number | null;
 };
 
 /** The refusal a step came back with, and what its result screen names. */
@@ -81,6 +84,9 @@ export type StepRefusal = {
     expires_on?: string;
     holder_name?: string;
     legal_name?: string | null;
+    /** A refused transfer account keeps what was typed («تعديل الحساب»). */
+    bank?: string;
+    iban?: string;
 };
 
 export type StepPageProps = {

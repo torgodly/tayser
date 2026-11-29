@@ -32,7 +32,9 @@ class RateLimitServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('otp-send', fn (Request $request): array => array_filter([
-            Limit::perMinute(3)->by('otp-send:'.$request->ip()),
+            // Per session and IP, not bare IP: offices and carrier NAT share one address (QA MW0-4).
+            Limit::perMinute(3)->by('otp-send:'.$request->session()->getId().'|'.$request->ip()),
+            Limit::perMinute(20)->by('otp-send-ip:'.$request->ip()),
             Limit::perHour(10)->by('otp-send-session:'.$request->session()->getId()),
             $request->filled('phone') ? Limit::perHour(10)->by('otp-send-phone:'.$this->phoneKey($request)) : null,
         ]));

@@ -9,6 +9,7 @@ import { ResultPanel } from '@/components/result-panel';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { OnboardingFrame } from '@/features/onboarding/onboarding-frame';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 /**
  * MW-0.4 step 0.1 «رقم الهاتف» (4258:151402): the owner's phone, which gets a code. A number already linked to an
@@ -66,6 +67,8 @@ export function PhoneScreen({
                 description={t('phone.description')}
             />
             <Form
+                onError={() => focusFirstError()}
+                noValidate
                 {...merchant.apply.store.form()}
                 className="flex w-full flex-col gap-4"
             >

@@ -8,12 +8,9 @@ use App\Actions\Organizations\AcceptMerchantAgreement;
 use App\Actions\Organizations\PreviewMerchantAgreement;
 use App\Enums\Identity\OtpPurpose;
 use App\Http\Controllers\Controller;
-use App\Http\Onboarding\ApplicantContext;
 use App\Http\Onboarding\ApplicantSession;
 use App\Http\Onboarding\ResolvesApplicant;
 use App\Http\Requests\Auth\OtpCodeRequest;
-use App\States\Organizations\Approved;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -29,11 +26,12 @@ class AgreementController extends Controller
 
     public function show(Request $request): Response|RedirectResponse
     {
-        $context = $this->approved($request);
+        $context = $this->approvedApplicant($request);
 
         return Inertia::render('merchant/onboarding/agreement', [
             'application' => $this->applicationProps($context),
             'terms' => PreviewMerchantAgreement::run($context->applicant, $context->application),
+            'agreement_read' => ApplicantSession::hasReadAgreement($request->session()),
             'code_sent' => ApplicantSession::hasCode($request->session(), OtpPurpose::MerchantAgreement),
             'resend_in' => ApplicantSession::secondsUntilResend($request->session(), OtpPurpose::MerchantAgreement),
         ]);
@@ -41,23 +39,9 @@ class AgreementController extends Controller
 
     public function store(OtpCodeRequest $request): RedirectResponse
     {
-        $context = $this->approved($request);
+        $context = $this->approvedApplicant($request);
         AcceptMerchantAgreement::run($context->applicant, $context->application, $request->code());
 
         return redirect()->route('merchant.application.status');
-    }
-
-    /**
-     * The verified applicant of an approved application; any other state goes to the landing page.
-     */
-    private function approved(Request $request): ApplicantContext
-    {
-        $context = $this->applicant($request);
-
-        if (! $context->application->status instanceof Approved) {
-            throw new HttpResponseException(redirect()->route('merchant.application'));
-        }
-
-        return $context;
     }
 }

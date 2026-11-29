@@ -22,6 +22,10 @@ return [
         'merchant_not_active' => 'Only an active store can be suspended.',
         'merchant_not_suspended' => 'This store is not suspended.',
     ],
+    // MW-0.5: the code is sent only after the agreement was opened.
+    'onboarding' => [
+        'agreement_unread' => 'Open and read the merchant agreement first, then confirm it with the code.',
+    ],
     'sms' => [
         'submitted' => 'Tayser: we received your store application :reference. We will reply by :date.',
         'missing_info' => 'Tayser: your store application :reference needs: :items. Complete it from where you stopped.',
@@ -47,7 +51,7 @@ return [
             6 => 'Transfer account', 7 => 'Sales settings', 8 => 'Review and submit',
         ],
         'application_document_type' => [
-            'commercial_register' => 'Commercial register', 'owner_passport' => 'Owner passport',
+            'commercial_register' => 'Commercial register', 'trade_license' => 'Trade licence', 'owner_passport' => 'Owner passport',
             'lease' => 'Lease contract (or proof of the shop\'s address)', 'storefront_photo' => 'Photo of the shop front',
             'tax_certificate' => 'Tax certificate', 'other' => 'Another document',
         ],

@@ -1,0 +1,88 @@
+{
+    "placeholder": "Placeholder text: Tayser Shop replaces it with the approved legal text before launch.",
+    "print": "Print",
+    "terms": {
+        "title": "Tayser Shop terms for merchants",
+        "sections": [
+            {
+                "heading": "1. Who we are",
+                "body": "Tayser Shop connects stores in Libya with customers who buy on installments through partner banks. These terms govern your store joining and using the platform."
+            },
+            {
+                "heading": "2. Joining",
+                "body": "The store owner applies with the commercial register, the owner's passport and the transfer account. We review within two business days and may ask for more documents or refuse with a reason."
+            },
+            {
+                "heading": "3. Installment sales",
+                "body": "You list products at your price; the customer sees it with Tayser Shop's rate added. The bank approves and collects the installments and transfers what it collected to you every month."
+            },
+            {
+                "heading": "4. Tayser Shop rate",
+                "body": "The rate applies to collected installments only and is shown before you confirm the agreement. A rate change applies to new orders only."
+            },
+            {
+                "heading": "5. Your obligations",
+                "body": "Keep product and stock data accurate, hand every order over with the customer's pickup code, and answer orders within the set time."
+            },
+            {
+                "heading": "6. Suspension and termination",
+                "body": "Tayser Shop may suspend a store that breaches these terms or pays its share late, and tells you why."
+            }
+        ]
+    },
+    "privacy": {
+        "title": "Privacy policy",
+        "sections": [
+            {
+                "heading": "1. What we collect",
+                "body": "The owner's phone, the commercial register, the owner's passport data, the transfer account and the documents you upload."
+            },
+            {
+                "heading": "2. Why",
+                "body": "To verify the store and its owner with official bodies and partner banks, to transfer installments to you, and to contact you about your application."
+            },
+            {
+                "heading": "3. How we keep it",
+                "body": "Passport data and the account number are encrypted; documents sit in private storage that only authorised reviewers reach. Unfinished applications are deleted 30 days after the last save."
+            },
+            {
+                "heading": "4. Who we share it with",
+                "body": "The bank that transfers your installments and official bodies when verifying. We never sell your data."
+            },
+            {
+                "heading": "5. Your rights",
+                "body": "Ask Tayser Shop support for a copy of your data or to correct it."
+            }
+        ]
+    },
+    "agreement": {
+        "title": "Merchant agreement",
+        "parties": "Between Tayser Shop and {{legal}} (commercial register {{cr}}), the store “{{store}}”.",
+        "sections": [
+            {
+                "heading": "1. Subject",
+                "body": "The store sells on installments to Tayser Shop customers through the partner banks, under the basic terms below and the Tayser Shop terms for merchants."
+            },
+            {
+                "heading": "2. Tayser Shop rate",
+                "body": "A rate of {{rate}} is added to your price to make the customer price, and is charged on collected installments only."
+            },
+            {
+                "heading": "3. Installment transfers",
+                "body": "The bank transfers collected installments to the confirmed transfer account every month. Banks: {{banks}}."
+            },
+            {
+                "heading": "4. Paying the share",
+                "body": "Tayser Shop issues a monthly invoice for its share of collected installments, paid on time or debited automatically if you agree."
+            },
+            {
+                "heading": "5. Handover",
+                "body": "Every order is handed over with a pickup code the customer enters; without it the order is not delivered."
+            },
+            {
+                "heading": "6. Term",
+                "body": "The agreement runs from its confirmation by code until either party ends it with notice; open obligations remain until settled."
+            }
+        ]
+    }
+}

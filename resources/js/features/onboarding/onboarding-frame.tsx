@@ -12,10 +12,13 @@ const LINES = [
 
 type OnboardingFrameProps = {
     title: string;
-    /** The step being filled: steps up to it get a filled marker (●), the rest an empty one (○). */
+    /** The step being filled (●): the steps before it are done (✓), the rest still to come (○). */
     current?: number;
-    /** `review`: the application is with Tayser (MW-0.6, result screens): the panel says when we answer. */
-    variant?: 'steps' | 'review';
+    /**
+     * `review`: the application is with Tayser (MW-0.6, result screens): the panel says when we answer. `approved`:
+     * MW-0.5, «تم قبول طلبك · بقي تأكيد الاتفاقية بالرمز» (4107:17321).
+     */
+    variant?: 'steps' | 'review' | 'approved';
     children: ReactNode;
 };
 
@@ -31,16 +34,18 @@ export function OnboardingFrame({
 }: OnboardingFrameProps) {
     const { t } = useTranslation('onboarding');
     const lines =
-        variant === 'review'
+        variant !== 'steps'
             ? undefined
             : LINES.map((line) =>
                   line
                       .map((step) =>
                           t('brand.step', {
                               marker: t(
-                                  step <= current
-                                      ? 'brand.marker_on'
-                                      : 'brand.marker_off',
+                                  step < current
+                                      ? 'brand.marker_done'
+                                      : step === current
+                                        ? 'brand.marker_on'
+                                        : 'brand.marker_off',
                               ),
                               number: step,
                               label: t(`steps.${step}`),
@@ -54,11 +59,15 @@ export function OnboardingFrame({
             title={title}
             width="wide"
             brand={{
-                title: t('brand.title'),
+                title: t(
+                    variant === 'approved'
+                        ? 'brand.approved_title'
+                        : 'brand.title',
+                ),
                 description: t(
-                    variant === 'review'
-                        ? 'brand.review_description'
-                        : 'brand.description',
+                    variant === 'steps'
+                        ? 'brand.description'
+                        : `brand.${variant}_description`,
                 ),
                 lines,
             }}

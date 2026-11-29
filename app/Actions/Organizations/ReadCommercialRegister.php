@@ -31,7 +31,7 @@ class ReadCommercialRegister
         ApplicationDocuments::validate($image);
 
         $reading = $this->reader->readCommercialRegister($image);
-        UploadApplicationDocument::run($applicant, $application, ApplicationDocumentType::CommercialRegister, $image);
+        UploadApplicationDocument::run($applicant, $application, ApplicationDocumentType::CommercialRegister, $image, fromStep: 1);
 
         return $reading;
     }

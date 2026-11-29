@@ -63,7 +63,7 @@ class AcceptInvitation
      */
     public function rules(): array
     {
-        return ['password' => ['required', 'string', 'confirmed', Password::defaults()]];
+        return ['password' => ['required', 'string', Password::defaults()]];
     }
 
     public function asController(ActionRequest $request, string $token): RedirectResponse

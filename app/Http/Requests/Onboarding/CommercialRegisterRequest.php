@@ -29,10 +29,10 @@ class CommercialRegisterRequest extends FormRequest
     {
         return new CommercialRegisterDetails(
             $this->string('cr_number')->toString(),
-            $this->string('legal_name')->toString(),
-            $this->string('activity')->toString(),
-            $this->string('city')->toString(),
             $this->string('expires_on')->toString(),
+            $this->filled('tax_number') ? $this->string('tax_number')->toString() : null,
+            $this->string('owner_name')->toString(),
+            $this->string('legal_name')->toString(),
         );
     }
 }

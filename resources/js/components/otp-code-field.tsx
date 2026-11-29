@@ -29,9 +29,9 @@ type OtpCodeFieldProps = {
 
 /**
  * The 6-digit code of the public screens (OTP Input 306:198, lg): six 52 × 56 slots, left to right, gap 8, then one
- * centred Body/SM caption 12 below: the target and the resend countdown (Text/Tertiary), «لم يصلك الرمز؟ إعادة
- * الإرسال» once it ends (Text/Brand), or the error (Text/Danger). The value is submitted as `code` by the
- * surrounding form.
+ * centred Body/SM caption 12 below: the target and the resend countdown (Text/Tertiary), or «لم يصلك الرمز؟ إعادة
+ * الإرسال» once it ends (Text/Brand). An error (Text/Danger) goes above that line and never hides it, so the
+ * applicant still sees when a new code can be sent. The value is submitted as `code` by the surrounding form.
  */
 export function OtpCodeField({
     target,
@@ -61,7 +61,7 @@ export function OtpCodeField({
                 autoComplete="one-time-code"
                 autoFocus={autoFocus}
                 aria-invalid={error !== undefined || undefined}
-                containerClassName="justify-center"
+                containerClassName="w-fit! justify-center self-center"
             >
                 <InputOTPGroup>
                     {Array.from({ length: 6 }, (_, index) => (
@@ -69,34 +69,40 @@ export function OtpCodeField({
                     ))}
                 </InputOTPGroup>
             </InputOTP>
-            {error !== undefined ? (
-                <p
-                    role="alert"
-                    className="text-xs text-destructive-subtle-foreground"
-                >
-                    {error}
-                </p>
-            ) : left > 0 ? (
-                <p className="text-xs text-muted-foreground" aria-live="off">
-                    {t('otp.sent_wait', { phone: target, time: clock })}
-                </p>
-            ) : (
-                <p className="flex flex-wrap items-center justify-center gap-1 text-xs text-brand-subtle-foreground">
-                    {t('otp.no_code')}
-                    <Link
-                        href={resend}
-                        method="post"
-                        as="button"
-                        preserveScroll
-                        className={cn(
-                            buttonVariants({ variant: 'link', size: 'sm' }),
-                            'h-6 text-xs',
-                        )}
+            <div className="flex flex-col items-center gap-1">
+                {error !== undefined && (
+                    <p
+                        role="alert"
+                        className="text-xs text-destructive-subtle-foreground"
                     >
-                        {t('otp.resend')}
-                    </Link>
-                </p>
-            )}
+                        {error}
+                    </p>
+                )}
+                {left > 0 ? (
+                    <p
+                        className="text-xs text-muted-foreground"
+                        aria-live="off"
+                    >
+                        {t('otp.sent_wait', { phone: target, time: clock })}
+                    </p>
+                ) : (
+                    <p className="flex flex-wrap items-center justify-center gap-1 text-xs text-brand-subtle-foreground">
+                        {t('otp.no_code')}
+                        <Link
+                            href={resend}
+                            method="post"
+                            as="button"
+                            preserveScroll
+                            className={cn(
+                                buttonVariants({ variant: 'link', size: 'sm' }),
+                                'h-6 text-xs',
+                            )}
+                        >
+                            {t('otp.resend')}
+                        </Link>
+                    </p>
+                )}
+            </div>
         </Field>
     );
 }

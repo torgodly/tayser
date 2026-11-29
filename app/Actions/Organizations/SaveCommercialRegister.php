@@ -38,7 +38,7 @@ class SaveCommercialRegister
         return DB::transaction(function () use ($application, $register): MerchantApplication {
             $locked = LockedApplication::editable($application);
             $this->ensureNotRegistered($locked, $register['cr_number']);
-            $locked->forceFill(['cr_number' => $register['cr_number'], 'commercial_register' => $register]);
+            $locked->forceFill(['cr_number' => $register['cr_number'], 'owner_name' => $register['owner_name'], 'commercial_register' => $register]);
 
             return ApplicationProgress::save($locked, ApplicationStep::CommercialRegister);
         });

@@ -43,6 +43,10 @@ use Illuminate\Support\Collection;
  * @property int|null $min_installment_amount
  * @property int|null $max_installment_amount
  * @property string|null $cr_number
+ * @property string|null $trade_name_en
+ * @property string|null $phone
+ * @property string|null $tax_number
+ * @property string|null $owner_name
  * @property string|null $activity
  * @property string|null $city
  * @property bool $offers_pickup
@@ -58,6 +62,7 @@ use Illuminate\Support\Collection;
     'legal_name', 'trade_name', 'rate_bps', 'is_cash_enabled', 'status', 'suspension_reason',
     'installment_selling_suspended_at', 'offered_plan_months', 'min_installment_amount', 'max_installment_amount',
     'cr_number', 'activity', 'city', 'offers_pickup', 'offers_delivery',
+    'trade_name_en', 'phone', 'tax_number', 'owner_name',
 ])]
 #[RouteKey('public_id')]
 class Merchant extends Model implements Organization
@@ -77,6 +82,10 @@ class Merchant extends Model implements Organization
         'min_installment_amount' => null,
         'max_installment_amount' => null,
         'cr_number' => null,
+        'trade_name_en' => null,
+        'phone' => null,
+        'tax_number' => null,
+        'owner_name' => null,
         'activity' => null,
         'city' => null,
         'offers_pickup' => true,

@@ -10,6 +10,13 @@ import { UploadFailedNotice } from '@/features/onboarding/upload-failed-notice';
 import { useDocumentUpload } from '@/features/onboarding/use-document-upload';
 import merchant from '@/routes/merchant';
 
+/** Document names that are feminine in Arabic («الرخصة… غير واضحة»); the others take «غير واضح». */
+const FEMININE = new Set([
+    'trade_license',
+    'tax_certificate',
+    'storefront_photo',
+]);
+
 /**
  * MW-0.6 «حالة الطلب · نواقص» (4107:17205): exactly what is missing and why (Alert Warning), each item's Document Row
  * to upload it again, and one button, «أرسل النواقص», that confirms with a code and resubmits (GS1-04).
@@ -55,6 +62,9 @@ export function MissingItemsStatus({
                     <AlertTitle>
                         {t('status.missing_alert_title', {
                             document: first.label,
+                            context: FEMININE.has(first.document)
+                                ? 'female'
+                                : 'male',
                         })}
                     </AlertTitle>
                     <AlertDescription>
@@ -62,32 +72,41 @@ export function MissingItemsStatus({
                     </AlertDescription>
                 </Alert>
             )}
-            {items.map((item) => (
-                <DocumentRow
-                    key={item.document}
-                    label={item.label}
-                    detail={
-                        item.provided
-                            ? t('status.provided')
-                            : t('status.rejected_item', {
-                                  note:
-                                      item.note ??
-                                      t('status.missing_note_default'),
-                              })
-                    }
-                    state={item.provided ? 'uploaded' : 'error'}
-                    uploading={upload.uploading === item.document}
-                    onPick={(file) =>
-                        upload.upload(
-                            item.document,
-                            merchant.application.documents.upload(
+            {items.map((item) => {
+                const error = upload.errorFor(item.document);
+
+                return (
+                    <DocumentRow
+                        key={item.document}
+                        label={item.label}
+                        detail={
+                            error ??
+                            (item.provided
+                                ? t('status.provided')
+                                : t('status.rejected_item', {
+                                      note:
+                                          item.note ??
+                                          t('status.missing_note_default'),
+                                  }))
+                        }
+                        state={
+                            item.provided && error === null
+                                ? 'uploaded'
+                                : 'error'
+                        }
+                        uploading={upload.uploading === item.document}
+                        onPick={(file) =>
+                            upload.upload(
                                 item.document,
-                            ),
-                            file,
-                        )
-                    }
-                />
-            ))}
+                                merchant.application.documents.upload(
+                                    item.document,
+                                ),
+                                file,
+                            )
+                        }
+                    />
+                );
+            })}
             <Form {...merchant.application.sendCode.form()} className="w-full">
                 {({ processing }) => (
                     <Button

@@ -1,7 +1,6 @@
-import { router, usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
-import { FormMessage } from '@/components/form-message';
 import { DocumentRow } from '@/features/onboarding/document-row';
 import { StepActions, StepScreen } from '@/features/onboarding/step-screen';
 import { STEP_SLUGS } from '@/features/onboarding/step-slugs';
@@ -11,22 +10,16 @@ import type {
 } from '@/features/onboarding/types';
 import { UploadFailedNotice } from '@/features/onboarding/upload-failed-notice';
 import { useDocumentUpload } from '@/features/onboarding/use-document-upload';
+import { formatPercent } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
-/** Where the register and passport photos came from (steps 1 and 3). */
-const FROM_STEP: Record<string, number> = {
-    commercial_register: 1,
-    owner_passport: 3,
-};
-
 /**
- * MW-0.4 step 5 «المستندات» (4106:18882): one row per document; the register and passport arrive from steps 1 and 3,
- * the others are uploaded here. A dropped connection shows «تعذّر رفع المستند» (4128:40683) and loses nothing.
+ * MW-0.4 step 5 «المستندات» (4106:18882): the four drawn documents (register, trade licence, tax certificate,
+ * passport); a photo taken in step 1 or 3 says so («مرفوع من الخطوة 1»), the others are uploaded here with their
+ * progress. A refused file (type, size, unreadable) shows its reason inside its row with «إعادة التصوير». A dropped connection shows «تعذّر رفع المستند» (4128:40683) and loses nothing.
  */
 export function DocumentsStep({ application }: StepPageProps) {
-    const { t } = useTranslation('onboarding');
-    const { errors } = usePage().props;
-    const error = errors.onboarding ?? errors.file;
+    const { t, i18n } = useTranslation('onboarding');
     const upload = useDocumentUpload();
     const failed = application.documents.find(
         (document) => document.type === upload.failed,
@@ -43,6 +36,12 @@ export function DocumentsStep({ application }: StepPageProps) {
     }
 
     function detail(document: ApplicationDocument): string {
+        if (upload.uploading === document.type && upload.progress !== null) {
+            return t('documents.uploading', {
+                percent: formatPercent(upload.progress, i18n.language),
+            });
+        }
+
         if (!document.uploaded || document.format === null) {
             return t(
                 document.required ? 'documents.required' : 'documents.optional',
@@ -50,39 +49,43 @@ export function DocumentsStep({ application }: StepPageProps) {
         }
 
         const format = t(`documents.${document.format}`);
-        const step = FROM_STEP[document.type];
 
-        return step === undefined
-            ? t(
-                  document.format === 'pdf'
-                      ? 'documents.uploaded_pdf'
-                      : 'documents.uploaded_image',
-              )
-            : t('documents.from_step', { format, step });
+        return document.from_step === null
+            ? t('documents.uploaded', { format })
+            : t('documents.from_step', { format, step: document.from_step });
     }
 
     return (
         <StepScreen step={5}>
             <div className="flex w-full flex-col gap-2.5">
-                {application.documents.map((document) => (
-                    <DocumentRow
-                        key={document.type}
-                        label={document.label}
-                        detail={detail(document)}
-                        state={document.uploaded ? 'uploaded' : 'empty'}
-                        uploading={upload.uploading === document.type}
-                        onPick={(file) =>
-                            upload.upload(
-                                document.type,
-                                merchant.application.documents.upload(
+                {application.documents.map((document) => {
+                    const error = upload.errorFor(document.type);
+
+                    return (
+                        <DocumentRow
+                            key={document.type}
+                            label={document.label}
+                            detail={error ?? detail(document)}
+                            state={
+                                error !== null
+                                    ? 'error'
+                                    : document.uploaded
+                                      ? 'uploaded'
+                                      : 'empty'
+                            }
+                            uploading={upload.uploading === document.type}
+                            onPick={(file) =>
+                                upload.upload(
                                     document.type,
-                                ),
-                                file,
-                            )
-                        }
-                    />
-                ))}
-                {error !== undefined && <FormMessage>{error}</FormMessage>}
+                                    merchant.application.documents.upload(
+                                        document.type,
+                                    ),
+                                    file,
+                                )
+                            }
+                        />
+                    );
+                })}
             </div>
             <form
                 className="w-full"

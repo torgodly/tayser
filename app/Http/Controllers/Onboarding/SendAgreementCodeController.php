@@ -27,6 +27,11 @@ class SendAgreementCodeController extends Controller
             return redirect()->route('merchant.application');
         }
 
+        // The owner must open the agreement before confirming it (QA MW0-5).
+        if (! ApplicantSession::hasReadAgreement($request->session())) {
+            return back()->withErrors(['agreement' => __('organizations.onboarding.agreement_unread')]);
+        }
+
         $resent = ApplicantSession::hasCode($request->session(), OtpPurpose::MerchantAgreement);
         $this->issueCode($request, $context, OtpPurpose::MerchantAgreement);
 

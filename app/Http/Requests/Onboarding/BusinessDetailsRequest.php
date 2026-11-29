@@ -29,9 +29,10 @@ class BusinessDetailsRequest extends FormRequest
     {
         return new BusinessDetails(
             $this->string('trade_name')->toString(),
+            $this->string('trade_name_en')->toString(),
             $this->string('category')->toString(),
             $this->string('city')->toString(),
-            $this->filled('email') ? $this->string('email')->toString() : null,
+            $this->string('store_phone')->toString(),
             $this->filled('description') ? $this->string('description')->toString() : null,
         );
     }

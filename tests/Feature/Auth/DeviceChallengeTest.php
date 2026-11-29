@@ -32,7 +32,7 @@ it('shows the masked number and the resend countdown', function (): void {
     $this->get(route('bank.login.verify'))
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('bank/auth/verify-device')
-            ->where('phone', '092 ••• 4567')
+            ->where('phone', '092 *** 4567')
             ->where('resend_in', 45));
 });
 

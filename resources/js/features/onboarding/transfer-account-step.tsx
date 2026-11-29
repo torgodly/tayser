@@ -11,6 +11,7 @@ import { StepActions, StepScreen } from '@/features/onboarding/step-screen';
 import type { StepPageProps } from '@/features/onboarding/types';
 import { useStepRefusal } from '@/features/onboarding/use-step-refusal';
 import merchant from '@/routes/merchant';
+import { focusFirstError } from '@/lib/focus-first-error';
 
 /**
  * MW-0.4 step 6 «حساب التحويل» (4106:19037): the partner bank (Mobile Select), the IBAN and the holder name, which
@@ -26,6 +27,8 @@ export function TransferAccountStep({
     const notice = useStepRefusal(refusal);
     const status = usePage().props.flash.status;
     const saved = application.transfer_account;
+    // What was typed before a refusal («تعديل الحساب» returns to it, QA MW0-10).
+    const typed = refusal?.reason === 'holder_mismatch' ? refusal : null;
 
     if (notice.refusal !== null) {
         return (
@@ -40,6 +43,8 @@ export function TransferAccountStep({
     return (
         <StepScreen step={6}>
             <Form
+                onError={() => focusFirstError()}
+                noValidate
                 {...merchant.application.transferAccount.form()}
                 className="flex w-full flex-col gap-4"
             >
@@ -53,6 +58,7 @@ export function TransferAccountStep({
                                 label: bank.name,
                             }))}
                             defaultValue={
+                                typed?.bank ??
                                 saved?.bank?.public_id ??
                                 banks[0]?.public_id ??
                                 null
@@ -65,6 +71,7 @@ export function TransferAccountStep({
                             dir="ltr"
                             className="text-end"
                             autoComplete="off"
+                            defaultValue={typed?.iban ?? ''}
                             hint={
                                 saved === null
                                     ? undefined
@@ -78,6 +85,7 @@ export function TransferAccountStep({
                             name="holder_name"
                             label={t('account.holder')}
                             defaultValue={
+                                typed?.holder_name ??
                                 saved?.holder_name ??
                                 application.commercial_register?.legal_name ??
                                 ''

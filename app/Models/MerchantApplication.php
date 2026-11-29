@@ -41,7 +41,7 @@ use Spatie\ModelStates\HasStates;
  * @property MerchantApplicationStatus $status
  * @property ApplicationStep $step
  * @property string|null $cr_number
- * @property array<string, string>|null $commercial_register
+ * @property array<string, string|null>|null $commercial_register
  * @property array<string, string|null>|null $business
  * @property array<string, string>|null $passport
  * @property list<array{name: string, address: string, city: string}>|null $branches
@@ -160,9 +160,12 @@ class MerchantApplication extends Model implements HasMedia
         $query->whereNot('status', Activated::$name);
     }
 
+    /**
+     * The number the applicant quotes («رقم الطلب MA-2026-0318», MW-0.6): the year it was opened and the id.
+     */
     public function reference(): string
     {
-        return 'MA-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+        return sprintf('MA-%s-%04d', $this->created_at->format('Y'), $this->id);
     }
 
     public function hasDocument(ApplicationDocumentType $type): bool

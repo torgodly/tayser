@@ -24,7 +24,7 @@ it('texts a code to a new number and asks for it', function (): void {
 
     $this->get(route('merchant.apply.code'))->assertInertia(fn (Assert $page): Assert => $page
         ->component('merchant/onboarding/code')
-        ->where('phone', '091 ••• 4455')
+        ->where('phone', '091 *** 4455')
         ->where('resend_in', 45));
 });
 

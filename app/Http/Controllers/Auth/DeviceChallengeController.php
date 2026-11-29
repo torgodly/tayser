@@ -39,7 +39,7 @@ class DeviceChallengeController extends Controller
         }
 
         return Inertia::render("{$portal->value}/auth/verify-device", [
-            'phone' => LibyanPhone::mask($pending->user->phone),
+            'phone' => LibyanPhone::maskCodeTarget($pending->user->phone),
             'resend_in' => $pending->challenge->secondsUntilResend(now()),
         ]);
     }

@@ -10,6 +10,8 @@ type ReviewCellProps = {
     title: string;
     detail: string;
     href: RouteDefinition<'get'> | null;
+    /** Opens a document in a new tab (MW-0.5 «اتفاقية التاجر») instead of editing a step. */
+    newTab?: { label: string; onOpen: () => void };
 };
 
 /**
@@ -17,7 +19,13 @@ type ReviewCellProps = {
  * Background/Subtle tile with the step's icon, the title (Body/LG/Medium) over the summary (Body/SM/Regular,
  * Text/Tertiary), and the 18 px chevron that opens the step to edit it.
  */
-export function ReviewCell({ icon, title, detail, href }: ReviewCellProps) {
+export function ReviewCell({
+    icon,
+    title,
+    detail,
+    href,
+    newTab,
+}: ReviewCellProps) {
     const { t } = useTranslation('onboarding');
 
     const content = (
@@ -34,24 +42,42 @@ export function ReviewCell({ icon, title, detail, href }: ReviewCellProps) {
         </>
     );
 
+    const chevron = (
+        <Icon
+            icon={ArrowRight01Icon}
+            size={18}
+            className="text-icon-secondary"
+        />
+    );
+    const linkClass =
+        'flex w-full items-center gap-3 px-4 py-3 outline-none hover:bg-hover focus-visible:shadow-focus';
+
     return (
         <li className="border-b border-border-subtle last:border-b-0">
             {href === null ? (
                 <div className="flex w-full items-center gap-3 px-4 py-3">
                     {content}
                 </div>
+            ) : newTab !== undefined ? (
+                <a
+                    href={href.url}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={newTab.label}
+                    onClick={newTab.onOpen}
+                    className={linkClass}
+                >
+                    {content}
+                    {chevron}
+                </a>
             ) : (
                 <Link
                     href={href}
                     aria-label={t('review.edit', { step: title })}
-                    className="flex w-full items-center gap-3 px-4 py-3 outline-none hover:bg-hover focus-visible:shadow-focus"
+                    className={linkClass}
                 >
                     {content}
-                    <Icon
-                        icon={ArrowRight01Icon}
-                        size={18}
-                        className="text-icon-secondary"
-                    />
+                    {chevron}
                 </Link>
             )}
         </li>

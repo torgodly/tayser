@@ -22,6 +22,10 @@ return [
         'merchant_not_active' => 'لا يُوقف إلا متجر نشط.',
         'merchant_not_suspended' => 'المتجر غير موقوف.',
     ],
+    // MW-0.5: the code is sent only after the agreement was opened.
+    'onboarding' => [
+        'agreement_unread' => 'افتح اتفاقية التاجر واقرأها أولاً، ثم أكّدها بالرمز.',
+    ],
     'sms' => [
         'submitted' => 'تيسير: وصلنا طلب انضمام متجرك :reference. نرد عليك قبل :date.',
         'missing_info' => 'تيسير: طلب انضمام متجرك :reference ينقصه: :items. أكمله من حيث توقفت.',
@@ -47,9 +51,9 @@ return [
             6 => 'حساب التحويل', 7 => 'إعدادات البيع', 8 => 'المراجعة والإرسال',
         ],
         'application_document_type' => [
-            'commercial_register' => 'السجل التجاري', 'owner_passport' => 'جواز المالك',
+            'commercial_register' => 'السجل التجاري', 'trade_license' => 'الرخصة التجارية', 'owner_passport' => 'جواز المالك',
             'lease' => 'عقد الإيجار (أو ما يثبت مقر المحل)', 'storefront_photo' => 'صورة واجهة المحل',
-            'tax_certificate' => 'شهادة ضريبية', 'other' => 'مستند آخر',
+            'tax_certificate' => 'شهادة الضريبة', 'other' => 'مستند آخر',
         ],
         'application_consent' => [
             'terms' => 'أوافق على شروط تيسير للمتاجر',

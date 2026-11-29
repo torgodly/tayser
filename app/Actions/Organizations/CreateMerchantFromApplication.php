@@ -55,18 +55,24 @@ class CreateMerchantFromApplication
     }
 
     /**
-     * @param  array<string, string>  $register
+     * @param  array<string, string|null>  $register
      */
     private function merchant(MerchantApplication $application, array $register, int $rateBps): Merchant
     {
         $settings = $application->salesSettings();
 
+        $business = $application->business ?? [];
+
         return Merchant::query()->create([
             'legal_name' => $register['legal_name'],
-            'trade_name' => $application->business['trade_name'] ?? $register['legal_name'],
+            'trade_name' => $business['trade_name'] ?? $register['legal_name'],
+            'trade_name_en' => $business['trade_name_en'] ?? null,
+            'phone' => $business['store_phone'] ?? null,
+            'tax_number' => $register['tax_number'] ?? null,
+            'owner_name' => $register['owner_name'] ?? $application->owner_name,
             'cr_number' => $register['cr_number'],
-            'activity' => $application->business['category'] ?? $register['activity'],
-            'city' => $application->business['city'] ?? $register['city'],
+            'activity' => $business['category'] ?? null,
+            'city' => $business['city'] ?? null,
             'rate_bps' => $rateBps,
             'status' => MerchantStatus::PendingActivation,
             'offered_plan_months' => $settings?->planMonths,

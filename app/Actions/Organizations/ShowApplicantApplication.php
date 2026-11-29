@@ -25,11 +25,12 @@ class ShowApplicantApplication
     use AsAction;
 
     /**
-     * Documents offered in step 5, in order. «مستند آخر» is only uploaded when Tayser asks for it.
+     * Documents offered in step 5, in the drawn order (4106:18882). The lease, the shop-front photo and «مستند آخر» are
+     * only uploaded when Tayser asks for them (missing items, MW-0.6).
      */
     public const array STEP_DOCUMENTS = [
-        ApplicationDocumentType::CommercialRegister, ApplicationDocumentType::OwnerPassport,
-        ApplicationDocumentType::Lease, ApplicationDocumentType::StorefrontPhoto, ApplicationDocumentType::TaxCertificate,
+        ApplicationDocumentType::CommercialRegister, ApplicationDocumentType::TradeLicense,
+        ApplicationDocumentType::TaxCertificate, ApplicationDocumentType::OwnerPassport,
     ];
 
     /**
@@ -49,9 +50,9 @@ class ShowApplicantApplication
             'completed_steps' => count(array_filter(ApplicationStep::cases(), fn (ApplicationStep $step): bool => $step !== ApplicationStep::Review && $application->isStepComplete($step))),
             'ready_to_submit' => $application->isReadyToSubmit(),
             'owner_phone' => LibyanPhone::display(new PhoneNumber($application->owner_phone, LibyanPhone::COUNTRY)),
-            'owner_phone_masked' => LibyanPhone::mask(new PhoneNumber($application->owner_phone, LibyanPhone::COUNTRY)),
+            'owner_phone_masked' => LibyanPhone::maskCodeTarget(new PhoneNumber($application->owner_phone, LibyanPhone::COUNTRY)),
             'commercial_register' => $application->commercial_register,
-            'business' => $application->business,
+            'business' => $this->business($application),
             'passport' => $application->passport,
             'branches' => $application->branches ?? [],
             'documents' => $this->documents($application),
@@ -70,7 +71,7 @@ class ShowApplicantApplication
     }
 
     /**
-     * @return list<array{type: string, label: string, required: bool, uploaded: bool, format: string|null}>
+     * @return list<array{type: string, label: string, required: bool, uploaded: bool, format: string|null, from_step: int|null}>
      */
     private function documents(MerchantApplication $application): array
     {
@@ -83,8 +84,31 @@ class ShowApplicantApplication
                 'required' => $type->isRequired(),
                 'uploaded' => $media !== null,
                 'format' => $media === null ? null : ($media->mime_type === 'application/pdf' ? 'pdf' : 'image'),
+                'from_step' => $this->fromStep($media?->getCustomProperty('from_step')),
             ];
         }, self::STEP_DOCUMENTS);
+    }
+
+    /**
+     * Step 2 as entered, with the store phone in its national form as typed on screens (`021 334 8812`).
+     *
+     * @return array<string, string|null>|null
+     */
+    private function business(MerchantApplication $application): ?array
+    {
+        $business = $application->business;
+        $phone = $business['store_phone'] ?? null;
+
+        if ($business === null || $phone === null || ! str_starts_with($phone, '+')) {
+            return $business;
+        }
+
+        return [...$business, 'store_phone' => LibyanPhone::display(new PhoneNumber($phone, LibyanPhone::COUNTRY))];
+    }
+
+    private function fromStep(mixed $step): ?int
+    {
+        return is_int($step) ? $step : null;
     }
 
     /**

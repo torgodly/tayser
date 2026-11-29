@@ -16,7 +16,7 @@ beforeEach(function (): void {
 
 function registerInput(string $number = 'TR-60127'): array
 {
-    return ['cr_number' => $number, 'legal_name' => Onboarding::LEGAL_NAME, 'activity' => 'إلكترونيات', 'city' => 'طرابلس', 'expires_on' => now()->addYear()->toDateString()];
+    return ['cr_number' => $number, 'expires_on' => now()->addYear()->toDateString(), 'tax_number' => '', 'owner_name' => 'عبد الرحمن الريادي', 'legal_name' => Onboarding::LEGAL_NAME];
 }
 
 it('renders each step page with the application, never forward of the first unfinished step', function (): void {
@@ -43,10 +43,31 @@ it('saves the register and moves to step 2', function (): void {
     expect($this->application->refresh()->cr_number)->toBe('TR-60127');
 });
 
-it('validates the register fields at the boundary', function (): void {
-    applicantSession($this, $this->application)
-        ->post(route('merchant.application.commercial-register'), [...registerInput(), 'cr_number' => 'bad number!'])
-        ->assertSessionHasErrors('cr_number');
+it('validates the register fields at the boundary, in Arabic with Arabic field names (QA MW0-2)', function (): void {
+    applicantSession($this, $this->application)->withHeader('Accept-Language', 'ar')
+        ->post(route('merchant.application.commercial-register'), [...registerInput(), 'cr_number' => 'bad number!', 'owner_name' => ''])
+        ->assertSessionHasErrors([
+            'cr_number' => __('validation.custom.cr_number.regex'),
+            'owner_name' => 'حقل اسم المالك مطلوب.',
+        ]);
+});
+
+it('saves step 2 with the English name and the store phone in E.164 (D8)', function (): void {
+    $application = MerchantApplication::factory()->completed()->create(['business' => null]);
+    $input = ['trade_name' => 'الريادة للإلكترونيات', 'trade_name_en' => 'Al Riyada Electronics', 'category' => 'إلكترونيات', 'city' => 'طرابلس', 'store_phone' => '021 334 8812'];
+
+    applicantSession($this, $application)
+        ->post(route('merchant.application.business'), $input)
+        ->assertRedirect(route('merchant.application.step', 'owner-passport'));
+
+    expect($application->refresh()->business)->toMatchArray(['trade_name_en' => 'Al Riyada Electronics', 'store_phone' => '+218213348812']);
+
+    applicantSession($this, $application)->withHeader('Accept-Language', 'ar')
+        ->post(route('merchant.application.business'), [...$input, 'trade_name_en' => 'الريادة', 'store_phone' => '1234'])
+        ->assertSessionHasErrors([
+            'trade_name_en' => __('validation.custom.trade_name_en.regex'),
+            'store_phone' => __('validation.phone', ['attribute' => 'هاتف المتجر']),
+        ]);
 });
 
 it('shows «السجل مسجّل مسبقاً» for a register linked to a store', function (): void {
@@ -108,7 +129,8 @@ it('saves the transfer account and says it is being checked; a different holder 
 
     applicantSession($this, $application)
         ->post(route('merchant.application.transfer-account'), $input)
-        ->assertSessionHas('status', 'holder_mismatch');
+        ->assertSessionHas('status', 'holder_mismatch')
+        ->assertSessionHas('onboarding_refusal', fn (array $refusal): bool => $refusal['iban'] === Onboarding::iban('7') && $refusal['bank'] === $bank->public_id);
 
     applicantSession($this, $application)
         ->post(route('merchant.application.transfer-account'), [...$input, 'holder_name' => Onboarding::LEGAL_NAME])
@@ -148,4 +170,28 @@ it('never lets an applicant edit another phone\'s application', function (): voi
         ->post(route('merchant.application.commercial-register'), registerInput());
 
     expect($other->refresh()->cr_number)->toBeNull();
+});
+
+it('encrypts the steps\' history and clears it on every save, so browser Back reloads fresh data (QA MW0-10)', function (): void {
+    $page = applicantSession($this, $this->application)
+        ->get(route('merchant.application.step', 'commercial-register'))
+        ->viewData('page');
+    expect($page['encryptHistory'] ?? false)->toBeTrue()->and($page)->not->toHaveKey('clearHistory');
+
+    $this->post(route('merchant.application.commercial-register'), registerInput())->assertSessionHas('inertia.clear_history', true);
+
+    expect($this->get(route('merchant.application.step', 'business'))->viewData('page')['clearHistory'] ?? false)->toBeTrue();
+});
+
+it('lists the four drawn documents of step 5 and says which step a photo came from', function (): void {
+    Onboarding::fakeReader(new CommercialRegisterReading('TR-77001', Onboarding::LEGAL_NAME));
+    $application = MerchantApplication::factory()->completed()->create();
+    applicantSession($this, $application)->post(route('merchant.application.commercial-register.scan'), ['file' => Onboarding::image()]);
+    $this->post(route('merchant.application.documents.upload', 'trade_license'), ['file' => Onboarding::pdf()]);
+
+    $this->get(route('merchant.application.step', 'documents'))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('application.documents', fn ($documents): bool => collect($documents)->map(fn (array $d): array => [$d['type'], $d['uploaded'], $d['from_step']])->all() === [
+            ['commercial_register', true, 1], ['trade_license', true, null], ['tax_certificate', false, null], ['owner_passport', true, null],
+        ])
+        ->where('application.business.store_phone', '021 334 8812'));
 });

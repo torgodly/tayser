@@ -26,15 +26,19 @@ class UploadApplicationDocument
 {
     use AsAction;
 
-    public function handle(VerifiedApplicant $applicant, MerchantApplication $application, ApplicationDocumentType $type, UploadedFile $file): Media
+    /**
+     * @param  int|null  $fromStep  the step whose photo this is (1 register, 3 passport), shown in step 5 as «مرفوع من الخطوة N»
+     */
+    public function handle(VerifiedApplicant $applicant, MerchantApplication $application, ApplicationDocumentType $type, UploadedFile $file, ?int $fromStep = null): Media
     {
         Gate::forUser(null)->authorize('edit', [$application, $applicant]);
         ApplicationDocuments::validate($file);
 
-        return DB::transaction(function () use ($application, $type, $file): Media {
+        return DB::transaction(function () use ($application, $type, $file, $fromStep): Media {
             $locked = LockedApplication::editable($application);
             $media = $locked->addMedia($file)
                 ->usingFileName(str()->ulid()->toBase32().'.'.$file->guessExtension())
+                ->withCustomProperties(['from_step' => $fromStep])
                 ->toMediaCollection($type->collection());
 
             $locked->missing_items = array_map(

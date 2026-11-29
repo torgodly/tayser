@@ -134,8 +134,8 @@ class OnboardingDemoSeeder extends Seeder
 
         return [
             'step' => $upTo, 'cr_number' => $cr, 'owner_name' => 'مالك '.$trade,
-            'commercial_register' => ['cr_number' => $cr, 'legal_name' => $legal, 'activity' => 'تجارة عامة', 'city' => 'طرابلس', 'expires_on' => now()->addYear()->toDateString()],
-            'business' => ['trade_name' => $trade, 'category' => 'تجارة عامة', 'city' => 'طرابلس', 'email' => null, 'description' => null],
+            'commercial_register' => ['cr_number' => $cr, 'expires_on' => now()->addYear()->toDateString(), 'tax_number' => null, 'owner_name' => 'مالك '.$trade, 'legal_name' => $legal],
+            'business' => ['trade_name' => $trade, 'trade_name_en' => 'Demo Store '.substr($cr, 3), 'category' => 'تجارة عامة', 'city' => 'طرابلس', 'store_phone' => '+218213348812', 'description' => null],
             'passport' => $complete ? ['full_name' => 'مالك '.$trade, 'passport_number' => 'LY'.substr($cr, 3), 'nationality' => 'LBY', 'birth_date' => '1984-05-12', 'expires_on' => now()->addYears(4)->toDateString()] : null,
             'branches' => $complete ? [['name' => 'الفرع الرئيسي', 'address' => 'شارع عمر المختار', 'city' => 'طرابلس']] : null,
             'transfer_iban' => $complete ? Iban::fromBasicAccount('0020010000000'.substr($cr, 3).'000') : null,

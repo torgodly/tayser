@@ -84,7 +84,7 @@ final class PendingPasswordReset
     {
         $phone = LibyanPhone::parse($this->state['phone']);
 
-        return $phone === null ? '••• ••••' : LibyanPhone::mask($phone);
+        return $phone === null ? '*** ****' : LibyanPhone::maskCodeTarget($phone);
     }
 
     public function phone(): string

@@ -4,9 +4,12 @@
         "description": "8 short steps; save and finish later from any device.",
         "review_description": "We review your application within two business days and tell you about every update by phone and e-mail.",
         "step": "{{marker}}  {{number}} · {{label}}",
+        "marker_done": "✓",
         "marker_on": "●",
         "marker_off": "○",
-        "separator": "    "
+        "separator": "    ",
+        "approved_title": "Your application is accepted",
+        "approved_description": "Confirm the agreement with the code and your store goes live."
     },
     "steps": {
         "1": "Commercial register",
@@ -56,12 +59,14 @@
         "cr_number": "Commercial register number",
         "expires_on": "Register expiry date",
         "legal_name": "Legal name as on the register",
-        "activity": "Activity as on the register",
-        "city": "Register city",
         "unreadable_title": "We could not read the register",
         "unreadable_description": "The photo is blurry or has glare. Photograph it on a flat surface in good light, or enter the data yourself.",
         "duplicate_title": "This register is already on Tayser Shop",
-        "duplicate_description": "Register {{cr}} belongs to an existing store. If you are the owner, sign in; if this is a mistake, contact support."
+        "duplicate_description": "Register {{cr}} belongs to an existing store. If you are the owner, sign in; if this is a mistake, contact support.",
+        "tax_number": "Tax number",
+        "tax_number_hint": "Optional for small stores",
+        "owner_name": "Owner's name as on their ID",
+        "legal_name_hint": "The transfer account holder must match it"
     },
     "manual_entry": "Enter the data manually",
     "retake_photo": "Retake photo",
@@ -70,9 +75,9 @@
         "trade_name": "Store name in Arabic",
         "category": "Business type",
         "city": "City",
-        "email": "Store e-mail",
-        "email_hint": "Optional · we send application updates to it",
-        "choose": "Choose"
+        "choose": "Choose",
+        "trade_name_en": "Store name in English",
+        "store_phone": "Store phone"
     },
     "categories": {
         "electronics": "Electronics and phones",
@@ -120,7 +125,6 @@
         "main": "Main",
         "add": "Add branch",
         "edit": "Edit branch",
-        "empty": "Add at least one branch.",
         "name": "Branch name",
         "address": "Address",
         "city": "City",
@@ -131,8 +135,6 @@
         "required": "This field is required."
     },
     "documents": {
-        "uploaded_pdf": "PDF · uploaded",
-        "uploaded_image": "Image · uploaded",
         "from_step": "{{format}} · uploaded in step {{step}}",
         "pdf": "PDF",
         "image": "Image",
@@ -143,8 +145,11 @@
         "failed_description": "The connection dropped while uploading “{{document}}”. Your data is kept; try again when you are back online.",
         "later": "Later",
         "try_again": "Try again",
-        "uploaded": "Document uploaded.",
-        "stored": "We kept the photo. Enter the data as on the document."
+        "uploaded": "{{format}} · Uploaded",
+        "stored": "We kept the photo. Enter the data as on the document.",
+        "uploading": "Uploading · {{percent}}",
+        "wrong_type": "Only a PDF, JPG or PNG file is accepted. Choose another file.",
+        "too_large": "The file is larger than {{size}} MB. Retake it or choose a smaller file."
     },
     "account": {
         "bank": "Bank",
@@ -185,9 +190,9 @@
         "phone": "Phone number",
         "phone_value": "{{phone}} · confirmed",
         "cr_value": "{{cr}} · expires {{date}}",
-        "branches_value": "{{count}} branches · main {{main}}",
+        "branches_value": "{{count}} branches · {{main}}",
         "branches_value_one": "One branch · {{main}}",
-        "branches_value_two": "Two branches · main {{main}}",
+        "branches_value_two": "Two branches · {{main}}",
         "documents_value": "{{uploaded}} of {{total}} uploaded",
         "sales_value": "{{mode}} · {{months}} · {{methods}}",
         "months_list": "{{list}} months",
@@ -197,7 +202,8 @@
         "edit": "Edit {{step}}",
         "confirm": "I confirm the data is correct and matches the documents",
         "submit": "Continue to consents and confirmation",
-        "and": ", "
+        "and": ", ",
+        "main": "main"
     },
     "confirm": {
         "title": "Consents and confirmation",
@@ -229,7 +235,6 @@
         "missing_title_one": "One document is missing",
         "missing_title_other": "{{count}} documents are missing",
         "missing_title_two": "Two documents are missing",
-        "missing_alert_title": "{{document}} is not clear",
         "missing_note_default": "Photograph it in a bright place with all edges visible. The rest of the application is kept.",
         "rejected_item": "Rejected · {{note}}",
         "provided": "Uploaded",
@@ -244,7 +249,9 @@
         "account": "Transfer account",
         "account_value": "{{bank}} · {{iban}}",
         "invite": "Invite a staff member",
-        "first_product": "Add your first product"
+        "first_product": "Add your first product",
+        "missing_alert_title_male": "{{document}} is not clear",
+        "missing_alert_title_female": "{{document}} is not clear"
     },
     "agreement": {
         "tag": "Approved",
@@ -258,12 +265,13 @@
         "banks": "Banks",
         "share": "Tayser Shop share of a {{installment}} installment",
         "document": "Merchant agreement",
-        "document_hint": "A copy is sent to you after confirmation",
+        "document_hint": "Read it before you confirm",
         "consent": "I have read the agreement, the Tayser Shop rate and how the share is paid, and I agree",
         "send_code": "Confirm with a code",
         "code_title": "Enter the code sent to {{phone}}",
         "accept": "Confirm and activate the store",
-        "list_separator": " · "
+        "list_separator": " · ",
+        "open": "Open the merchant agreement to read it (new tab)"
     },
     "toasts": {
         "code_resent": "A new code was sent.",

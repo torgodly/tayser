@@ -25,6 +25,8 @@ final class ApplicantSession
 
     private const string CODES = 'onboarding.codes';
 
+    private const string AGREEMENT_READ = 'onboarding.agreement_read';
+
     private const int VERIFIED_FOR_SECONDS = 2 * 60 * 60;
 
     public static function startPending(Session $session, PhoneNumber $phone): void
@@ -104,8 +106,21 @@ final class ApplicantSession
         return is_int($resendAt) ? max(0, $resendAt - now()->getTimestamp()) : 0;
     }
 
+    /**
+     * The owner opened the merchant agreement (MW-0.5): only then may they tick «قرأت الاتفاقية» and ask for the code.
+     */
+    public static function agreementRead(Session $session): void
+    {
+        $session->put(self::AGREEMENT_READ, true);
+    }
+
+    public static function hasReadAgreement(Session $session): bool
+    {
+        return $session->get(self::AGREEMENT_READ) === true;
+    }
+
     public static function forget(Session $session): void
     {
-        $session->forget([self::PENDING, self::VERIFIED, self::CODES]);
+        $session->forget([self::PENDING, self::VERIFIED, self::CODES, self::AGREEMENT_READ]);
     }
 }
