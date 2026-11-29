@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Data\Catalog;
 
+use App\Models\Branch;
+use App\Models\Category;
+
 /**
- * The MW-2.0 list filters: a KPI tab and a search on name or SKU.
+ * The MW-2.0 list filters: a KPI tab, a search on name or SKU, a category, and the branch whose
+ * stock the owner looks at (branch-bound staff always see their own branch).
  */
 final readonly class ProductFilter
 {
@@ -27,5 +31,7 @@ final readonly class ProductFilter
         public string $tab = self::ALL,
         public ?string $search = null,
         public int $perPage = 25,
+        public ?Category $category = null,
+        public ?Branch $branch = null,
     ) {}
 }

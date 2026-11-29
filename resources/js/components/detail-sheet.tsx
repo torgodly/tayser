@@ -26,6 +26,8 @@ type DetailSheetProps = {
     trigger?: ReactElement;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    /** Widens the panel where a frame draws it wider (MW-2.1 «تعديل منتج» is 560). */
+    className?: string;
 };
 
 /**
@@ -42,13 +44,14 @@ export function DetailSheet({
     trigger,
     open,
     onOpenChange,
+    className,
 }: DetailSheetProps) {
     const { t } = useTranslation('ui');
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             {trigger !== undefined && <SheetTrigger render={trigger} />}
-            <SheetContent showCloseButton={false}>
+            <SheetContent showCloseButton={false} className={className}>
                 <div className="flex items-start gap-3 border-b border-border-subtle px-6 pt-5 pb-4.5">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <SheetTitle>{title}</SheetTitle>

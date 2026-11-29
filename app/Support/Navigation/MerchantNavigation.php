@@ -28,7 +28,7 @@ final class MerchantNavigation implements PortalNavigation
                 NavItem::placeholder('limit_requests', 'limit-requests', Can::LimitRequestsCreate),
             ]),
             new NavGroup('store', [
-                NavItem::placeholder('products', 'products', Can::ProductsView),
+                NavItem::page('products', 'products', Can::ProductsView)->activeOn('products.*'),
                 NavItem::placeholder('branches', 'branches', Can::UsersManage),
             ]),
             new NavGroup('finance', [

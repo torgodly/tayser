@@ -67,6 +67,11 @@ export function toWholeDinars(dirham: number): number {
     return Math.round(dirham / DIRHAM_PER_DINAR);
 }
 
+/** Integer dirham as a form field's plain dinar value ("4900.00"): no grouping or suffix, the server parses it. */
+export function formatAmountInput(dirham: number | null): string {
+    return dirham === null ? '' : (dirham / DIRHAM_PER_DINAR).toFixed(2);
+}
+
 /** "TS-10493 وTS-10494": a short list joined the locale's way. */
 export function formatList(values: string[], locale: string): string {
     return new Intl.ListFormat(locale, {

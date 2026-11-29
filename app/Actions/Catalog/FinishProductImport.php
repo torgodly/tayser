@@ -46,7 +46,7 @@ class FinishProductImport
                 'error_rows' => count($rejected),
                 'created_count' => $created,
                 'updated_count' => $updated,
-                'row_errors' => array_map(fn (array $row): array => ['row' => $row['row'], 'messages' => $row['messages']], $rejected),
+                'row_errors' => array_map(fn (array $row): array => ['row' => $row['row'], 'name' => $row['cells']['name'] ?? null, 'messages' => $row['messages']], $rejected),
                 'failure_reason' => $failure,
                 'finished_at' => now(),
             ])->save();

@@ -9,11 +9,14 @@ use App\Data\Governance\AuditRecord;
 use App\Enums\Catalog\CatalogRefusalReason;
 use App\Enums\Governance\AuditEvent;
 use App\Exceptions\Catalog\CatalogRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Product;
 use App\Models\User;
 use App\States\Catalog\ProductStatus\Archived;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -52,5 +55,12 @@ class ArchiveProduct
 
             return $product;
         });
+    }
+
+    public function asController(ActionRequest $request, Product $product): RedirectResponse
+    {
+        $this->handle(PortalContext::staff($request), $product);
+
+        return to_route('merchant.products')->with('status', 'product_archived');
     }
 }

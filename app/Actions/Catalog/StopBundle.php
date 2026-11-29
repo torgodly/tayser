@@ -7,11 +7,14 @@ namespace App\Actions\Catalog;
 use App\Enums\Catalog\BundleStatus;
 use App\Enums\Catalog\CatalogRefusalReason;
 use App\Exceptions\Catalog\CatalogRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Bundle;
 use App\Models\User;
 use App\Support\Catalog\BundleLifecycle;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -37,5 +40,12 @@ class StopBundle
 
             return $bundle;
         });
+    }
+
+    public function asController(ActionRequest $request, Bundle $bundle): RedirectResponse
+    {
+        $this->handle(PortalContext::staff($request), $bundle);
+
+        return back()->with('status', 'bundle_stopped');
     }
 }
