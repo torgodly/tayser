@@ -14,6 +14,7 @@ use App\Support\Governance\Handlers\LedgerAdjustmentHandler;
 use App\Support\Governance\Handlers\LimitIncreaseRecommendationHandler;
 use App\Support\Governance\Handlers\MerchantRateChangeHandler;
 use App\Support\Governance\Handlers\MerchantSuspensionHandler;
+use App\Support\Governance\Handlers\RiskFlagLiftHandler;
 
 /**
  * Changes that need a second person's approval (ADR 0003 §1). Phase 0 ships the two
@@ -29,6 +30,7 @@ enum ApprovalType: string
     case LimitIncreaseRecommendation = 'limit_increase_recommendation';
     case MerchantRateChange = 'merchant_rate_change';
     case MerchantSuspension = 'merchant_suspension';
+    case RiskFlagLift = 'risk_flag_lift';
 
     public function handler(): ApprovalHandler
     {
@@ -41,6 +43,7 @@ enum ApprovalType: string
             self::LimitIncreaseRecommendation => LimitIncreaseRecommendationHandler::class,
             self::MerchantRateChange => MerchantRateChangeHandler::class,
             self::MerchantSuspension => MerchantSuspensionHandler::class,
+            self::RiskFlagLift => RiskFlagLiftHandler::class,
         });
     }
 

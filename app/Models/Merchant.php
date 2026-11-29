@@ -190,6 +190,24 @@ class Merchant extends Model implements Organization
         return $this->hasMany(Order::class);
     }
 
+    /**
+     * @return HasMany<InstallmentPlan, $this>
+     */
+    public function installmentPlans(): HasMany
+    {
+        return $this->hasMany(InstallmentPlan::class);
+    }
+
+    /**
+     * The banks' monthly transfers of deducted installments (MW-6.3).
+     *
+     * @return HasMany<MerchantTransfer, $this>
+     */
+    public function merchantTransfers(): HasMany
+    {
+        return $this->hasMany(MerchantTransfer::class);
+    }
+
     public function rate(): Rate
     {
         return Rate::ofBasisPoints($this->rate_bps);

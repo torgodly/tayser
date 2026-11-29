@@ -16,7 +16,8 @@ it('seeds an order in each MW-3 state for الريادة idempotently', function
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
-    $statuses = Order::query()->pluck('status')->map(fn ($status): string => (string) $status)->sort()->values()->all();
+    // The delivered orders behind the collection demo's plans are CollectionDemoSeeder's.
+    $statuses = Order::query()->whereDoesntHave('installmentPlan')->pluck('status')->map(fn ($status): string => (string) $status)->sort()->values()->all();
 
     expect($statuses)->toBe([
         'accepted', 'auto_rejected', 'cancelled_by_customer', 'new', 'on_hold', 'partially_rejected', 'preparing', 'ready', 'rejected',
