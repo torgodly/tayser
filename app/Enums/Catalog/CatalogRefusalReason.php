@@ -13,6 +13,7 @@ enum CatalogRefusalReason: string
     case InsufficientStock = 'insufficient_stock';
     case QuantityBelowReserved = 'quantity_below_reserved';
     case NothingReserved = 'nothing_reserved';
+    case StockReferenceClosed = 'stock_reference_closed';
     case NotPublishable = 'not_publishable';
     case TransitionNotAllowed = 'transition_not_allowed';
     case LargePriceChange = 'large_price_change';

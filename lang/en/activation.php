@@ -16,6 +16,7 @@ return [
         'officer_not_eligible' => 'The selected staff member cannot review activation requests at this bank.',
         'document_already_extended' => 'This document\'s deadline was already extended once.',
         'reopen_window_closed' => 'A rejection can only be reopened within 7 days.',
+        'customer_changed_bank' => 'The customer has applied to another bank since this rejection, so it can no longer be reopened here.',
         'note_required' => 'Write the reason.',
         'invalid_document' => 'The file must be a PDF, JPG or PNG under 10 MB.',
     ],

@@ -34,7 +34,7 @@ class ExtendDocumentDeadline
         Gate::forUser($actor)->authorize('decide', $document->activationRequest);
 
         return DB::transaction(function () use ($actor, $document): DocumentRequest {
-            $request = LockedActivation::in($document->activationRequest, UnderReview::class);
+            $request = LockedActivation::decidableBy($actor, $document->activationRequest, UnderReview::class);
             $locked = $request->documentRequests()->lockForUpdate()->findOrFail($document->id);
 
             if ($locked->wasExtended()) {

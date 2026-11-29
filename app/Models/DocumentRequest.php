@@ -40,7 +40,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  */
 #[Fillable(['type', 'note', 'status', 'due_at'])]
-#[Hidden(['id', 'activation_request_id', 'requested_by_id', 'file_disk', 'file_path'])]
+#[Hidden(['id', 'activation_request_id', 'requested_by_id', 'file_disk', 'file_path', 'file_name'])]
 #[RouteKey('public_id')]
 class DocumentRequest extends Model
 {

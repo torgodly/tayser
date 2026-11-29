@@ -7,6 +7,7 @@ return [
         'insufficient_stock' => 'Not enough stock is available (:available available).',
         'quantity_below_reserved' => 'The quantity cannot drop below what open orders have reserved (:reserved).',
         'nothing_reserved' => 'That many pieces are not reserved.',
+        'stock_reference_closed' => 'This reservation was already released or sold; reserve again under a new reference.',
         'not_publishable' => 'The product does not meet the publishing conditions yet.',
         'transition_not_allowed' => 'This action is not possible in the current status.',
         'large_price_change' => 'The price changes by more than 30%. Confirm the change to continue.',
@@ -28,5 +29,6 @@ return [
     ],
     'import' => [
         'variant_sku_required' => 'This product has several options: give the option SKU to update its quantity.',
+        'large_price_change' => 'The price changes by more than 30% (from :old to :new). Upload the file again and confirm large price changes to apply it.',
     ],
 ];

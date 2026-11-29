@@ -8,6 +8,7 @@ use App\Data\Customers\CustomerListCriteria;
 use App\Enums\Identity\Portal;
 use App\Models\Customer;
 use App\Models\User;
+use App\Support\Database\ContainsText;
 use App\Support\Phone\LibyanPhone;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,7 +49,7 @@ class ListCustomers
         $phone = LibyanPhone::parse($term)?->formatE164();
 
         $query->where(fn (Builder $match) => $match
-            ->where('name', 'like', '%'.addcslashes($term, '%_\\').'%')
+            ->where(fn (Builder $byName) => ContainsText::where($byName, 'name', $term))
             ->when($phone !== null, fn (Builder $byPhone) => $byPhone->orWhere('phone', $phone))
             ->when(preg_match('/^\d{12}$/', $term) === 1, fn (Builder $byId) => $byId->orWhere('national_id_hash', Customer::hashNationalId($term))));
     }

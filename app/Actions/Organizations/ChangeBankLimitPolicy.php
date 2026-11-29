@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Organizations;
 
-use App\Actions\Customers\RecalculateCustomerAvailable;
+use App\Actions\Customers\RecalculateBankCustomerLimits;
 use App\Actions\Governance\RecordAuditEntry;
 use App\Data\Governance\AuditRecord;
 use App\Data\Organizations\BankLimitPolicyChange;
@@ -12,20 +12,19 @@ use App\Enums\Governance\AuditEvent;
 use App\Models\ApprovalRequest;
 use App\Models\Bank;
 use App\Models\User;
-use App\States\Customers\Active;
-use App\States\Customers\Frozen;
-use App\States\Customers\Suspended;
+use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Applies an approved limit policy inside the decision's transaction (GS12-01) and recalculates the
- * monthly limit of every customer of the bank who has one. Returns how many limits changed.
+ * Applies an approved limit policy inside the decision's transaction (GS12-01). The customers'
+ * monthly limits are recalculated once that transaction commits, by queued chunks
+ * (RecalculateBankCustomerLimits), so a large bank never holds one long transaction.
  */
 class ChangeBankLimitPolicy
 {
     use AsAction;
 
-    public function handle(Bank $bank, BankLimitPolicyChange $change, User $approver, ApprovalRequest $approval): int
+    public function handle(Bank $bank, BankLimitPolicyChange $change, User $approver, ApprovalRequest $approval): Bank
     {
         $before = (new BankLimitPolicyChange($bank->limit_policy, $bank->base_ratio_bps, $bank->officer_limit_ratio_bps))->toArray();
         $bank->forceFill([
@@ -44,24 +43,9 @@ class ChangeBankLimitPolicy
             after: $change->toArray(),
         ));
 
-        return $this->recalculate($bank, $approver, $approval);
-    }
-
-    private function recalculate(Bank $bank, User $approver, ApprovalRequest $approval): int
-    {
-        $changed = 0;
         $reason = "limit_policy:{$approval->public_id}";
+        DB::afterCommit(fn () => RecalculateBankCustomerLimits::dispatch($bank, $reason, $approver));
 
-        $bank->customers()
-            ->whereIn('status', [Active::$name, Suspended::$name, Frozen::$name])
-            ->whereNotNull('bank_salary_amount')
-            ->chunkById(200, function ($customers) use ($bank, $approver, $reason, &$changed): void {
-                foreach ($customers as $customer) {
-                    $customer->setRelation('bank', $bank);
-                    $changed += RecalculateCustomerAvailable::run($customer, $approver, $reason)->changed() ? 1 : 0;
-                }
-            });
-
-        return $changed;
+        return $bank;
     }
 }

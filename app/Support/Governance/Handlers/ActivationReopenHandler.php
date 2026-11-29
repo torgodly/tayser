@@ -72,6 +72,10 @@ final readonly class ActivationReopenHandler implements ApprovalHandler
         if ($request->customer->activationRequests()->open()->exists()) {
             throw new ActivationRefused(ActivationRefusalReason::RequestAlreadyOpen);
         }
+
+        if ($request->customer->bank_id !== $request->bank_id) {
+            throw new ActivationRefused(ActivationRefusalReason::CustomerChangedBank);
+        }
     }
 
     public function apply(ApprovalRequest $request, User $approver): void

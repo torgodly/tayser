@@ -20,7 +20,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 /**
  * Expires requested documents past their 5-day deadline and hands each request back to its officer
  * (B-2.3 «انتهت مهلة المستند»), who closes it as incomplete or extends once. Scheduled hourly;
- * idempotent, so a re-run finds nothing new.
+ * idempotent, so a re-run finds nothing new. Locks the request, then the document, in the same
+ * order as uploading and extending, so they cannot deadlock (QA L2).
  */
 class ExpireDocumentRequests
 {
@@ -54,14 +55,14 @@ class ExpireDocumentRequests
     private function expire(DocumentRequest $document): bool
     {
         return DB::transaction(function () use ($document): bool {
-            $updated = DocumentRequest::query()->whereKey($document->id)->where('status', DocumentRequestStatus::Requested)
-                ->update(['status' => DocumentRequestStatus::Expired, 'expired_at' => now()]);
+            $request = ActivationRequest::query()->with(['bank', 'customer', 'assignedTo'])->lockForUpdate()->findOrFail($document->activation_request_id);
+            $locked = $request->documentRequests()->lockForUpdate()->findOrFail($document->id);
 
-            if ($updated !== 1) {
+            if ($locked->status !== DocumentRequestStatus::Requested || $locked->due_at->isFuture()) {
                 return false;
             }
 
-            $request = ActivationRequest::query()->with(['bank', 'customer', 'assignedTo'])->lockForUpdate()->findOrFail($document->activation_request_id);
+            $locked->forceFill(['status' => DocumentRequestStatus::Expired, 'expired_at' => now()])->save();
 
             if ($request->status instanceof AwaitingDocument) {
                 $request->resumeDeadline();

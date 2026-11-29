@@ -8,7 +8,9 @@ use App\Actions\Catalog\StartProductImport;
 use App\Enums\Catalog\CatalogNotice;
 use App\Enums\Catalog\ProductImportFailure;
 use App\Enums\Catalog\ProductImportStatus;
+use App\Enums\Governance\AuditEvent;
 use App\Enums\Identity\MerchantRole;
+use App\Models\AuditEntry;
 use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Product;
@@ -55,15 +57,15 @@ function spreadsheet(array $rows): UploadedFile
     return UploadedFile::fake()->createWithContent('products.xlsx', (string) Excel::raw($export, ExcelType::XLSX));
 }
 
-function importInto(Branch $branch, UploadedFile $file): ProductImport
+function importInto(Branch $branch, UploadedFile $file, bool $confirmLargePriceChanges = false): ProductImport
 {
-    return StartProductImport::run(staffMember(MerchantRole::Owner, $branch->merchant), $branch, $file)->fresh() ?? throw new RuntimeException;
+    return StartProductImport::run(staffMember(MerchantRole::Owner, $branch->merchant), $branch, $file, $confirmLargePriceChanges)->fresh() ?? throw new RuntimeException;
 }
 
 it('creates new products as drafts, updates existing ones by name and sets the branch quantity', function (): void {
     Notification::fake();
     $branch = Catalog::branch();
-    $existing = Catalog::product($branch, 2, ['name' => 'سماعات JBL Tune', 'merchant_installment_amount' => 300_000]);
+    $existing = Catalog::product($branch, 2, ['name' => 'سماعات JBL Tune', 'merchant_installment_amount' => 300_000, 'merchant_cash_amount' => 290_000]);
 
     $import = importInto($branch, spreadsheet([
         ProductImportColumns::ALL,
@@ -158,4 +160,28 @@ it('offers the template with the expected columns', function (): void {
     expect($template)->toBeInstanceOf(ProductImportTemplate::class)
         ->and($template->headings())->toBe(ProductImportColumns::ALL)
         ->and(fn () => DownloadProductImportTemplate::run(staffMember(MerchantRole::Seller, $owner->organization), $owner->organization))->toThrow(AuthorizationException::class);
+});
+
+it('refuses a row whose price moves more than 30% unless the import confirmed large changes, and audits price changes (QA M7)', function (): void {
+    $branch = Catalog::branch();
+    $product = Catalog::product($branch, 2, ['name' => 'سماعات JBL Tune', 'merchant_installment_amount' => 300_000, 'merchant_cash_amount' => null]);
+    $row = [ProductImportColumns::ALL, ['سماعات JBL Tune', '', 'Phones', 500, '', 4, '', '']];
+
+    $refused = importInto($branch, spreadsheet([...$row, ['سامسونج A55', '', 'هواتف', 3750, 3600, 8, '', '']]));
+
+    expect($refused->status)->toBe(ProductImportStatus::Partial)
+        ->and($refused->row_errors[0]['row'] ?? null)->toBe(2)
+        ->and($refused->row_errors[0]['messages'][0] ?? '')->toContain('30%')
+        ->and($product->fresh()?->merchant_installment_amount)->toBe(300_000)
+        ->and(Catalog::stock($product, $branch)->quantity)->toBe(2);
+
+    $confirmed = importInto($branch, spreadsheet($row), confirmLargePriceChanges: true);
+    $audit = AuditEntry::query()->where('event', AuditEvent::ProductPricesChanged->value)->sole();
+
+    expect($confirmed->status)->toBe(ProductImportStatus::Completed)
+        ->and($product->fresh()?->merchant_installment_amount)->toBe(500_000)
+        ->and($audit->subject_id)->toBe($product->id)
+        ->and($audit->causer_id)->toBe($confirmed->uploaded_by_id)
+        ->and($audit->properties['before']['merchant_installment_amount'])->toBe(300_000)
+        ->and($audit->properties['after']['merchant_installment_amount'])->toBe(500_000);
 });

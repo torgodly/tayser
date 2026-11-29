@@ -15,13 +15,14 @@ use App\Support\Money\Rate;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use LogicException;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * Accrues Tayser's share and posts it to the merchant's and Tayser's books (rules.md R5.1–R5.3):
  * a transferred installment × p/(1+p), or a delivered cash sale × (p/2)/(1+p/2), rounded half-up
  * to the dirham. Called by the transfer and delivery domains; one accrual per source, so calling
- * it again returns the existing accrual and posts nothing.
+ * it again with the same terms returns the existing accrual and posts nothing; different terms throw.
  */
 class AccrueTayserShare
 {
@@ -36,7 +37,7 @@ class AccrueTayserShare
         $existing = $this->accrued($data);
 
         if ($existing !== null) {
-            return $existing;
+            return $this->replayed($existing, $data);
         }
 
         try {
@@ -47,7 +48,9 @@ class AccrueTayserShare
                 return $accrual;
             });
         } catch (UniqueConstraintViolationException $lostRace) {
-            return $this->accrued($data) ?? throw $lostRace;
+            $winner = $this->accrued($data) ?? throw $lostRace;
+
+            return $this->replayed($winner, $data);
         }
     }
 
@@ -67,6 +70,20 @@ class AccrueTayserShare
         $accrual->source()->associate($data->source)->save();
 
         return $accrual;
+    }
+
+    /**
+     * A replay must carry the same terms as the accrual already recorded for its source; anything
+     * else is a bug in the caller, never a silent no-op (like PostJournalEntry).
+     */
+    private function replayed(ShareAccrual $existing, ShareAccrualData $data): ShareAccrual
+    {
+        $same = $existing->merchant_id === $data->merchant->id
+            && $existing->sale_type === $data->saleType
+            && $existing->base_amount === $data->baseAmount->dirham()
+            && $existing->rate_bps === $data->rateBps;
+
+        return $same ? $existing : throw new LogicException('A share with different terms was already accrued for this source.');
     }
 
     private function accrued(ShareAccrualData $data): ?ShareAccrual

@@ -15,7 +15,7 @@ return new class extends Migration
     {
         match (DB::getDriverName()) {
             'pgsql' => DB::unprepared(<<<'SQL'
-                CREATE FUNCTION journal_append_only() RETURNS trigger AS $$
+                CREATE OR REPLACE FUNCTION journal_append_only() RETURNS trigger AS $$
                 BEGIN
                     RAISE EXCEPTION 'the journal is append-only (%)', TG_TABLE_NAME;
                 END;

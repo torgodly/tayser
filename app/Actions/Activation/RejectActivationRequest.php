@@ -42,7 +42,7 @@ class RejectActivationRequest
         }
 
         return DB::transaction(function () use ($actor, $request, $reason, $note): ActivationRequest {
-            $locked = LockedActivation::in($request, UnderReview::class);
+            $locked = LockedActivation::decidableBy($actor, $request, UnderReview::class);
             $locked->forceFill(['rejection_reason' => $reason, 'rejection_note' => $note, 'decided_at' => now()])
                 ->decidedBy()->associate($actor);
             $locked->status->transitionTo(Rejected::class);

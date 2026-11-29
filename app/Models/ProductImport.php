@@ -36,6 +36,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property list<array{row: int, messages: list<string>}>|null $row_errors
  * @property ProductImportFailure|null $failure_reason
  * @property Carbon|null $finished_at
+ * @property bool $confirm_large_price_changes
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Merchant $merchant
@@ -71,6 +72,7 @@ class ProductImport extends Model implements HasMedia
         'row_errors' => null,
         'failure_reason' => null,
         'finished_at' => null,
+        'confirm_large_price_changes' => false,
     ];
 
     /**
@@ -88,6 +90,7 @@ class ProductImport extends Model implements HasMedia
             'row_errors' => 'array',
             'failure_reason' => ProductImportFailure::class,
             'finished_at' => 'datetime',
+            'confirm_large_price_changes' => 'boolean',
         ];
     }
 

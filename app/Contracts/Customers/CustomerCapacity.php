@@ -33,6 +33,14 @@ interface CustomerCapacity
     public function hold(Customer $customer, Model $holder, Lyd $monthlyAmount): CapacityHold;
 
     /**
+     * Changes the holder's active hold to a new monthly amount, e.g. when part of an order is
+     * rejected. Raising it refuses with `over_limit` beyond what is available.
+     *
+     * @throws CustomerActionRefused
+     */
+    public function adjust(Model $holder, Lyd $monthlyAmount): CapacityHold;
+
+    /**
      * Releases the holder's hold; releasing twice, or a holder without one, does nothing.
      */
     public function release(Model $holder): void;

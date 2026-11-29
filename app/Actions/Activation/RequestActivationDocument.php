@@ -41,7 +41,7 @@ class RequestActivationDocument
         }
 
         return DB::transaction(function () use ($actor, $request, $type, $note): DocumentRequest {
-            $locked = LockedActivation::in($request, UnderReview::class);
+            $locked = LockedActivation::decidableBy($actor, $request, UnderReview::class);
 
             $document = new DocumentRequest([
                 'type' => $type,

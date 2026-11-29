@@ -8,6 +8,7 @@ use App\Data\Activation\ActivationListCriteria;
 use App\Enums\Identity\Portal;
 use App\Models\ActivationRequest;
 use App\Models\User;
+use App\Support\Database\ContainsText;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
@@ -31,7 +32,7 @@ class ListActivationRequests
 
         return ActivationRequest::query()
             ->with(['customer', 'bank', 'assignedTo'])
-            ->when($actor->portal() === Portal::Bank, fn (Builder $query) => $query->where('bank_id', $actor->organization_id))
+            ->when($actor->portal() === Portal::Bank, fn (Builder $query) => $query->whereBelongsTo($actor->organization, 'bank'))
             ->when($criteria->status !== null, fn (Builder $query) => $query->where('status', $criteria->status))
             ->when($criteria->outcome !== null, fn (Builder $query) => $query->where('match_outcome', $criteria->outcome))
             ->when($criteria->onlyMine, fn (Builder $query) => $query->whereBelongsTo($actor, 'assignedTo'))
@@ -48,6 +49,6 @@ class ListActivationRequests
     {
         $query->where(fn (Builder $match) => $match
             ->where('reference', strtoupper($term))
-            ->orWhereHas('customer', fn (Builder $customer) => $customer->where('name', 'like', '%'.addcslashes($term, '%_\\').'%')));
+            ->orWhereHas('customer', fn (Builder $customer) => ContainsText::where($customer, 'name', $term)));
     }
 }

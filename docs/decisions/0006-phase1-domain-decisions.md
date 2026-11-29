@@ -66,6 +66,11 @@ Status: accepted, 2026-11-28 (Phase 1). Each domain slice records the choices it
     - Demo journal entries: the business records that should be their sources (installments, orders, transfers, payments) do not exist yet. The domains that own them seed through `PostLedgerEvent`.
     - No HTTP routes or pages; these come with the UI phase.
 
+12. **QA fixes (wave 1 review).**
+    - **Reversing a share accrual.** `ReverseShareAccrual` reverses the accrual's `share_accrued` entries in both books (through `ReverseJournalEntry`) and writes an append-only `share_accrual_reversals` row, one per accrual; the accrual itself is never updated. `AccruedShareCharges` (so the statement and, later, invoices) skips reversed accruals. Idempotent: a second call returns the existing mark. Called by the transfer and delivery domains.
+    - **Replays with different terms throw.** `AccrueTayserShare` for a source already accrued returns the accrual only when merchant, sale type, base and rate match; otherwise it throws `LogicException`, like `PostJournalEntry` (§3).
+    - **Re-runnable triggers.** The append-only trigger functions are created with `CREATE OR REPLACE FUNCTION`, because `migrate:fresh` drops tables but not functions on PostgreSQL; `down()` drops them.
+
 ## Customers, Activation and bank limit policy
 
 1. **Bank file.** Activation matches against `bank_customer_records` (the bank's KYC and salary file, keyed by bank and national-ID hash) behind the `BankCustomerDirectory` contract. API banks sync it and manual banks import it later; a live API driver can replace the stored one per bank.
@@ -85,6 +90,17 @@ Status: accepted, 2026-11-28 (Phase 1). Each domain slice records the choices it
 15. **Documents** are stored on the private `local` disk (path on the row), PDF/JPG/PNG up to 10 MB; medialibrary was not used to avoid a shared `media` migration in parallel work.
 16. **Labels** live in per-domain lang files (`lang/{ar,en}/activation.php`, `customers.php` under `enums`), following the existing per-domain convention instead of a shared `enums.php`.
 17. **Policies** are `CustomerPolicy` and `ActivationRequestPolicy` (auto-discovered names). Tayser may view (with `admin.customers.view`) but every decision ability denies it; another bank or a merchant gets 404.
+18. **QA fixes (wave 1 review).**
+    - **One bank per customer.** `CompleteActivation` binds the customer to the bank of the request it completes. A reopen is refused with `customer_changed_bank` (when proposing and when applying, on the locked customer row) once the customer has applied to another bank since the rejection. Only `SubmitActivationRequest` moves `customers.bank_id`.
+    - **Freeze keeps the suspension** (amends §12). `customers.status_before_freeze` records active or suspended; clearing the freeze returns only there (frozen → active or frozen → suspended, transition classes `FreezeCustomer` and `ClearCustomerFreeze`).
+    - **Assignee checked on the locked row.** Activate, reject, request a document and extend re-authorize `decide` after locking (`LockedActivation::decidableBy`), so a request reassigned meanwhile is refused.
+    - **Deductions refreshed** (amends §8). `RecalculateCustomerAvailable` reloads `existing_deductions_amount` from `BankCustomerDirectory` on every recalculation (salary update, policy change, reinstatement); without a record on file the stored figure stays.
+    - **Activation uses the current policy.** `CompleteActivation` recomputes the available amount under the bank's policy at completion, so a customer accepting the bank's salary after a policy change gets the new policy.
+    - **Policy change recalculated after commit** (amends §9). The approval commits the policy and audit only; `RecalculateBankCustomerLimits` then runs as queued chunks of 200 by id, each customer in its own locked transaction, texted after that commit, the next chunk queued by the previous one. Idempotent.
+    - **Holds.** Holding again for a holder with a different amount throws `LogicException`. `AdjustCustomerCapacityHold` (and `CustomerCapacity::adjust()`) changes an active hold: lowering always succeeds, raising needs the difference available (`over_limit`), no active hold refuses with `no_active_hold`.
+    - **Lock order.** Document expiry locks the request, then the document, like upload and extend.
+    - **Hidden attributes.** Salary-derived and personal fields (available amount, deductions, ratio, phone; the request's approved salary and available amount; salary update amounts; the bank file's name, phone and deductions; hold amounts; document file names) are `#[Hidden]`.
+    - **Search** uses `ContainsText` (lower() on both sides, explicit `ESCAPE`), the same on PostgreSQL and SQLite; activation lists filter the bank through the relationship.
 
 ## Catalog
 
@@ -104,3 +120,9 @@ Status: accepted, 2026-11-28 (Phase 1). Each domain slice records the choices it
 14. **Customers are referenced by morph** (`asker`, `reporter`) through the `App\Models\Contracts\Shopper` contract (`shopperDisplayName()`). The Customers domain's `Customer` must implement it. The public Q&A shows only the stored abbreviated name. `ProductQuestionAnswered` is dispatched for the Customers/Notifications domain to tell the asker.
 15. **Banners.** Status is draft, published or withdrawn; "active" and "expired" come from the schedule. The reference `BN-nnnn` is derived from the id. Publishing needs an image (at least 1200×400) and a schedule that has not ended. A banner with cities shows only to customers in those cities.
 16. **Files.** Product images, banner images and import files are stored with medialibrary on the private `local` disk with random file names. Images must be JPEG, PNG or WebP, at most 5 MB. `ShowProductImage` serves the images of a customer-visible product to anyone, and any other product's images only to staff who may view that product.
+17. **QA fixes (wave 1 review).**
+    - **Stock references** (amends §10). A release or commit takes at most what its own reference still holds reserved (reserve − release − commit under that reference), otherwise `nothing_reserved`. A reference that was released or committed is closed: reserving under it again refuses with `stock_reference_closed`; a new reservation needs a new reference. `ReserveStockItems` reserves a multi-item order all or nothing, locking rows in branch stock id order.
+    - **Import price guard** (amends §12). A row moving a merchant price by more than 30% is refused with a per-row message naming both prices, unless the upload was confirmed for large changes (`product_imports.confirm_large_price_changes`). Price changes by import are audited as `ProductPricesChanged`, like `UpdateProduct`.
+    - **Variant of another product** throws `ModelNotFoundException` (still 404) instead of `abort()` inside the action.
+    - **Database checks and indexes.** `merchants` checks min installment ≤ max installment when both are set (a constraint on PostgreSQL, triggers on SQLite). New indexes: products (status, published_at) for the customer feed, products (merchant_id, updated_at) for the merchant list, stock_movements (branch_stock_id, reference).
+    - **Last installment** stays unchecked against the store's bounds (§4): the regular installment is rounded half-up to 0.01, so the last one differs from it by at most (months − 1) × 0.005 LYD (0.06 LYD over 12 months). The bounds are the store's selling terms, not a credit limit; capacity is checked separately by the hold.

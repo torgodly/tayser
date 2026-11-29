@@ -37,7 +37,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  */
 #[Fillable(['national_id_hash', 'name', 'account_number', 'account_type', 'salary_in_own_name', 'employer', 'salary_amount', 'existing_deductions_amount', 'phone', 'synced_at'])]
-#[Hidden(['id', 'bank_id', 'national_id_hash', 'account_number', 'salary_amount'])]
+#[Hidden(['id', 'bank_id', 'national_id_hash', 'name', 'phone', 'account_number', 'salary_amount', 'existing_deductions_amount'])]
 #[RouteKey('public_id')]
 class BankCustomerRecord extends Model
 {

@@ -38,7 +38,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  */
 #[Fillable(['source', 'status', 'previous_salary_amount', 'new_salary_amount'])]
-#[Hidden(['id', 'customer_id', 'decided_by_id', 'previous_salary_amount', 'new_salary_amount', 'confirmed_salary_amount'])]
+#[Hidden(['id', 'customer_id', 'decided_by_id', 'previous_salary_amount', 'new_salary_amount', 'confirmed_salary_amount', 'previous_available_amount', 'new_available_amount'])]
 #[RouteKey('public_id')]
 class SalaryUpdate extends Model
 {

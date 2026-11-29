@@ -36,7 +36,7 @@ class ActivateCustomer
         Gate::forUser($actor)->authorize('decide', $request);
 
         return DB::transaction(function () use ($actor, $request): ActivationRequest {
-            $locked = LockedActivation::in($request, UnderReview::class);
+            $locked = LockedActivation::decidableBy($actor, $request, UnderReview::class);
             $block = $locked->activationBlock();
             $salary = $locked->bankSalary();
 

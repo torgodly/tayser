@@ -89,7 +89,7 @@ class CustomerFactory extends Factory
 
     public function frozen(?Bank $bank = null): static
     {
-        return $this->active($bank)->state(['status' => Frozen::class]);
+        return $this->active($bank)->state(['status' => Frozen::class, 'status_before_freeze' => 'active']);
     }
 
     /**

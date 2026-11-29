@@ -19,8 +19,8 @@ use App\Models\Product;
 use App\States\Catalog\ProductStatus\Draft;
 use App\Support\Money\Lyd;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\Catalog;
 
 describe('CreateProduct', function (): void {
@@ -143,6 +143,6 @@ describe('SaveProductVariant', function (): void {
         $foreign = Product::factory()->withVariant()->for($owner->organization)->create();
 
         expect(fn () => SaveProductVariant::run($owner, $product, new VariantDetails([]), Catalog::variant($foreign)))
-            ->toThrow(NotFoundHttpException::class);
+            ->toThrow(ModelNotFoundException::class);
     });
 });

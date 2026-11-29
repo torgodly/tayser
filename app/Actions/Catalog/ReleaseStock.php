@@ -16,7 +16,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * Gives reserved pieces back when an accepted order is rejected, cancelled or expires
- * (docs/domain.md §8.3). Called by the Orders domain; idempotent per reference.
+ * (docs/domain.md §8.3). Called by the Orders domain; idempotent per reference, and never more than
+ * that reference still holds reserved.
  */
 class ReleaseStock
 {
@@ -28,8 +29,8 @@ class ReleaseStock
             throw new InvalidArgumentException('Release at least one piece.');
         }
 
-        return StockLedger::move($variant, $branch, StockMovementType::Release, $quantity, $reference, function (BranchStock $stock) use ($quantity): int {
-            if ($stock->reserved < $quantity) {
+        return StockLedger::move($variant, $branch, StockMovementType::Release, $quantity, $reference, function (BranchStock $stock, int $outstanding) use ($quantity): int {
+            if ($outstanding < $quantity || $stock->reserved < $quantity) {
                 throw new CatalogRefusal(CatalogRefusalReason::NothingReserved);
             }
 
