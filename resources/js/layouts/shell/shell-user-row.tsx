@@ -2,8 +2,9 @@ import { Logout03Icon } from '@hugeicons/core-free-icons';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/ui/icon';
+import { initialsOf } from '@/lib/person-name';
 
-import { initialsOf, useShell } from './shell-context';
+import { useShell } from './shell-context';
 import { ShellUserMenu } from './shell-user-menu';
 
 /**

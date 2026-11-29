@@ -66,8 +66,19 @@ export function MessagesPreview() {
                         <ChatBubble
                             side="me"
                             message="تمام، الزبون سالم الورفلي ينتظر الرد اليوم."
+                            sender="أنا · محل الريادة"
                             time="10:26 ص"
                             read
+                        />
+                        <ChatBubble
+                            side="them"
+                            message="نرفق نموذج الموافقة."
+                            time="10:25 ص"
+                            attachment={{
+                                name: 'موافقة-TS-10482.pdf',
+                                size: '180 ك.ب',
+                                href: '#',
+                            }}
                         />
                         <ChatBubble
                             side="me"
@@ -88,7 +99,8 @@ export function MessagesPreview() {
                             active
                             name="مصرف الجمهورية"
                             initials="م ج"
-                            party="فريق المصرف"
+                            party="bank"
+                            partyLabel="فريق المصرف"
                             context="TS-10482 · سالم الورفلي"
                             lastMessage="وصلنا كشف المرتب، نراجعه الآن."
                             time="10:24 ص"
@@ -98,10 +110,21 @@ export function MessagesPreview() {
                             href="#c2"
                             name="فريق تيسير"
                             initials="ت"
-                            party="تيسير"
+                            party="tayser"
+                            partyLabel="دعم تيسير"
                             context="TK-2026-0412"
                             lastMessage="تم تحديث نسبة المحل حسب الاتفاقية."
                             time="أمس"
+                        />
+                        <ConversationRow
+                            href="#c3"
+                            name="ليبيا للتأمين"
+                            initials="ل ت"
+                            party="insurance"
+                            partyLabel="التأمين"
+                            context="TS-10477 · وثيقة التأمين"
+                            lastMessage="أُصدرت الوثيقة، المرفق في الطلب."
+                            time="الأحد"
                         />
                     </div>
                 </PreviewRow>

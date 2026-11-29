@@ -1,11 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toast } from '@/components/ui/sonner';
 import { Icon } from '@/components/ui/icon';
 import { Kbd } from '@/components/ui/kbd';
+import { useRovingFocus } from '@/hooks/use-roving-focus';
 import { cn } from '@/lib/utils';
 import type { ShellNavGroup } from '@/types';
 
@@ -25,22 +25,40 @@ const groupLabel = 'ps-2.5 pt-3 pb-1 text-xs font-medium text-muted-foreground';
 type ShellTreePanelProps = {
     group: ShellNavGroup;
     onNavigate?: () => void;
+    /** The inline-start arrow: move focus back to the rail. */
+    onExitToRail?: () => void;
     className?: string;
 };
 
 /**
  * The tree panel of Sidebar · Tree (232 wide, px12, py16, gap4): header and context, «الصفحات» with the group's pages,
- * «اختصارات» with tone dots, the dashed «إنشاء جديد» (N) and the user row at the bottom.
+ * «اختصارات» with tone dots, the dashed «إنشاء جديد» (N) and the user row at the bottom. Pages and shortcuts are each
+ * one Tab stop (↑/↓, Home/End, Enter or Space opens; the inline-start arrow returns to the rail).
  */
 export function ShellTreePanel({
     group,
     onNavigate,
+    onExitToRail,
     className,
 }: ShellTreePanelProps) {
     const { t } = useTranslation('shell');
-    const { portal, shell } = useShell();
+    const { portal, shell, counts, createNew } = useShell();
     const shortcuts = shell.navigation.shortcuts;
     const id = useId();
+    const pagesRef = useRef<HTMLElement>(null);
+    const shortcutsRef = useRef<HTMLElement>(null);
+    const pagesRoving = useRovingFocus(pagesRef, {
+        onInlineStart: onExitToRail,
+    });
+    const shortcutsRoving = useRovingFocus(shortcutsRef, {
+        onInlineStart: onExitToRail,
+    });
+    const shortcutLabel = (key: string) =>
+        key === 'bank_link_late' && counts?.late_bank
+            ? t('shortcut.admin.bank_link_late_named', {
+                  bank: counts.late_bank,
+              })
+            : t(`shortcut.${portal}.${key}`);
 
     return (
         <div
@@ -50,7 +68,13 @@ export function ShellTreePanel({
             )}
         >
             <ShellTreeHeader group={group.key} />
-            <nav aria-labelledby={`${id}-pages`} className="flex flex-col">
+            <nav
+                ref={pagesRef}
+                {...pagesRoving}
+                aria-labelledby={`${id}-pages`}
+                data-shell-tree=""
+                className="flex flex-col"
+            >
                 <p id={`${id}-pages`} className={groupLabel}>
                     {t('pages')}
                 </p>
@@ -65,7 +89,11 @@ export function ShellTreePanel({
                 </div>
             </nav>
             {shortcuts.length > 0 && (
-                <nav aria-labelledby={`${id}-shortcuts`}>
+                <nav
+                    ref={shortcutsRef}
+                    {...shortcutsRoving}
+                    aria-labelledby={`${id}-shortcuts`}
+                >
                     <p id={`${id}-shortcuts`} className={groupLabel}>
                         {t('shortcuts')}
                     </p>
@@ -74,6 +102,7 @@ export function ShellTreePanel({
                             key={shortcut.key}
                             href={shortcut.href}
                             onClick={onNavigate}
+                            data-roving-item=""
                             className="flex h-8 items-center gap-2.5 rounded-md ps-3 pe-2.5 text-xs font-medium text-foreground-secondary outline-none hover:bg-nav-hover focus-visible:shadow-focus"
                         >
                             <span
@@ -83,7 +112,9 @@ export function ShellTreePanel({
                                     toneDots[shortcut.tone],
                                 )}
                             />
-                            {t(`shortcut.${portal}.${shortcut.key}`)}
+                            <span className="truncate">
+                                {shortcutLabel(shortcut.key)}
+                            </span>
                         </Link>
                     ))}
                 </nav>
@@ -91,7 +122,7 @@ export function ShellTreePanel({
             <div className="flex-1" />
             <button
                 type="button"
-                onClick={() => toast.info(t('create_soon'))}
+                onClick={createNew}
                 aria-keyshortcuts="N"
                 className="flex h-10 shrink-0 items-center gap-2 rounded-[10px] border border-dashed border-border-strong px-2.5 text-xs font-bold text-brand-subtle-foreground outline-none hover:bg-nav-hover focus-visible:shadow-focus"
             >

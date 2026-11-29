@@ -279,7 +279,10 @@
         "confirm_open": "تأكيد القبول",
         "reject_open": "رفض بسبب",
         "review": "راجع الاقتراح",
-        "open_notifications": "فتح الإشعارات"
+        "open_notifications": "فتح الإشعارات",
+        "filter_period": "الفترة",
+        "draft_label": "ملاحظة الطلب",
+        "draft_hint": "اكتب ثم أعد تحميل الصفحة: تبقى الملاحظة كما لو انتهت الجلسة ثم عدت."
     },
     "sides": {
         "top": "أعلى",

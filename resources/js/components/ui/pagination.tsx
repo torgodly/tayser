@@ -39,15 +39,22 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
   return <li data-slot="pagination-item" {...props} />
 }
 
-type PaginationLinkProps = useRender.ComponentProps<"a"> & { isActive?: boolean }
+type PaginationLinkProps = useRender.ComponentProps<"a"> & {
+  isActive?: boolean
+  /** The page number as shown; names the link «صفحة N» so it is not read as a bare number. */
+  page?: string
+}
 
 /** .Page Number: 36×36, radius 8, Body/MD/Medium Text/Secondary; Current = Brand-Subtle, 1 px Border/Brand, Text/Brand. Pass `render` for an Inertia Link. */
-function PaginationLink({ className, isActive = false, render, ...props }: PaginationLinkProps) {
+function PaginationLink({ className, isActive = false, page, render, ...props }: PaginationLinkProps) {
+  const { t } = useTranslation("ui")
+
   return useRender({
     defaultTagName: "a",
     props: mergeProps<"a">(
       {
         "aria-current": isActive ? "page" : undefined,
+        "aria-label": page === undefined ? undefined : t("pagination.page", { page }),
         className: cn(
           "inline-flex size-9 items-center justify-center rounded-md border border-transparent text-sm font-medium text-foreground-secondary transition-colors duration-150 ease-standard outline-none hover:bg-hover focus-visible:shadow-focus aria-[current=page]:border-border-brand aria-[current=page]:bg-brand-subtle aria-[current=page]:text-brand-subtle-foreground",
           className

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Navigation\NavGroup;
 use App\Support\Navigation\NavItem;
 use App\Support\Navigation\NavShortcut;
+use Illuminate\Support\Str;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -33,8 +34,9 @@ class BuildNavigation
             ->map(fn (NavGroup $group): NavGroup => new NavGroup($group->key, $this->visibleItems($user, $group), $group->bottom))
             ->reject(fn (NavGroup $group): bool => $group->items === [])
             ->values();
-        $currentGroup = $groups->first(fn (NavGroup $group): bool => collect($group->items)
-            ->contains(fn (NavItem $item): bool => ! $item->link && $this->isCurrent($portal, $item, $currentRoute)));
+        $holds = fn (bool $owner): ?NavGroup => $groups->first(fn (NavGroup $group): bool => collect($group->items)
+            ->contains(fn (NavItem $item): bool => ($item->link !== $owner) && $this->isCurrent($portal, $item, $currentRoute)));
+        $currentGroup = $holds(true) ?? $holds(false);
         $currentItem = $currentGroup === null ? null : collect($currentGroup->items)
             ->first(fn (NavItem $item): bool => $this->isCurrent($portal, $item, $currentRoute));
 
@@ -86,7 +88,12 @@ class BuildNavigation
 
     private function isCurrent(Portal $portal, NavItem $item, ?string $currentRoute): bool
     {
-        return $currentRoute !== null && $currentRoute === $this->routeName($portal, $item);
+        if ($currentRoute === null) {
+            return false;
+        }
+
+        return $currentRoute === $this->routeName($portal, $item)
+            || ($item->activeOn !== null && Str::is("{$portal->value}.{$item->activeOn}", $currentRoute));
     }
 
     private function routeName(Portal $portal, NavItem $item): string

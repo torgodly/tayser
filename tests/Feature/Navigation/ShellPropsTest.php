@@ -27,7 +27,7 @@ it('shares the shell with explicit fields only', function (): void {
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->has('shell', fn (Assert $shell): Assert => $shell
-                ->where('context', ['organization' => $branch->merchant->trade_name, 'branch' => 'فرع قرجي'])
+                ->where('context', ['organization' => $branch->merchant->trade_name, 'branch' => 'فرع قرجي', 'team' => null])
                 ->where('notifications', ['feed_url' => '/merchant/notifications/feed', 'page_url' => '/merchant/notifications'])
                 ->has('navigation', fn (Assert $navigation): Assert => $navigation
                     ->where('current', ['group' => 'home', 'item' => 'dashboard'])
@@ -81,6 +81,18 @@ it('opens the group of the current page and marks only that page', function (): 
             ->where('shell.navigation.groups', fn ($groups): bool => collect($groups)->flatMap(fn (array $group): array => $group['items'])->where('current', true)->pluck('key')->all() === ['activations']));
 });
 
+it('marks الحوكمة › الإعدادات as current on every admin settings page', function (string $route): void {
+    $this->actingAs(staffMember(TayserRole::GeneralManager))->get(route($route))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('shell.navigation.current', ['group' => 'governance', 'item' => 'settings'])
+            ->where('shell.context.team', 'general_manager'));
+})->with(['admin.settings.team', 'admin.settings.policies']);
+
+it('shows bank staff as bank-wide on the context card', function (): void {
+    $this->actingAs(staffMember(BankRole::Manager))->get(route('bank.dashboard'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('shell.context.branch', null)->where('shell.context.team', 'all_branches'));
+});
+
 it('refuses a placeholder page without its permission', function (): void {
     $seller = staffMember(MerchantRole::Seller, branch: Branch::factory()->create());
 
@@ -110,7 +122,7 @@ it('loads the counters after the page, scoped to the user\'s branch', function (
         ->assertInertia(fn (Assert $page): Assert => $page
             ->missing('shell_counts')
             ->loadDeferredProps('shell', fn (Assert $reload): Assert => $reload
-                ->where('shell_counts', ['notifications' => 0, 'needs_action' => 2, 'items' => ['orders' => 2]])));
+                ->where('shell_counts', ['notifications' => 0, 'needs_action' => 2, 'items' => ['orders' => 2, 'limit_requests' => 0, 'conversations' => 0], 'late_bank' => null])));
 });
 
 it('shares no shell to guests or outside a portal', function (): void {

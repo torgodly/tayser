@@ -41,6 +41,10 @@ type ConfirmDialogProps = {
     trigger?: ReactElement;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    /** A failure of the confirmed action (shown in the dialog, announced), e.g. a request that did not go through. */
+    error?: string | null;
+    /** Where focus goes when the dialog closes (default: back to the trigger). */
+    finalFocus?: () => HTMLElement | null;
 };
 
 /**
@@ -60,6 +64,8 @@ export function ConfirmDialog({
     trigger,
     open,
     onOpenChange,
+    error = null,
+    finalFocus,
 }: ConfirmDialogProps) {
     const reasonId = useId();
     const [text, setText] = useState('');
@@ -88,7 +94,11 @@ export function ConfirmDialog({
             }}
         >
             {trigger !== undefined && <AlertDialogTrigger render={trigger} />}
-            <AlertDialogContent>
+            <AlertDialogContent
+                finalFocus={
+                    finalFocus === undefined ? undefined : () => finalFocus()
+                }
+            >
                 <form onSubmit={submit} noValidate>
                     <DialogHeader>
                         <DialogMedia tone={tone}>
@@ -125,6 +135,16 @@ export function ConfirmDialog({
                                     <FieldError>{reason.error}</FieldError>
                                 )}
                             </Field>
+                        </DialogBody>
+                    )}
+                    {error !== null && (
+                        <DialogBody>
+                            <p
+                                role="alert"
+                                className="text-xs text-destructive-subtle-foreground"
+                            >
+                                {error}
+                            </p>
                         </DialogBody>
                     )}
                     <DialogFooter>

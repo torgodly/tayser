@@ -14,6 +14,7 @@ import {
 } from '@/features/kit-preview/lib/sample-composites';
 import { sampleShells } from '@/features/kit-preview/lib/sample-shell';
 import { formatMoney } from '@/lib/format';
+import { givenName } from '@/lib/person-name';
 import type { PortalKey } from '@/types';
 
 /** A dashboard-like page for the shell frames: Panel Header, the KPI row and the annual bar chart card. */
@@ -23,11 +24,21 @@ export function ShellSampleContent({ portal }: { portal: PortalKey }) {
 
     return (
         <PanelPage
+            documentTitle={false}
             title={t('shell:dashboard.greeting', {
-                name: user.name.split(' ')[0],
+                name: givenName(user.name),
             })}
             icon={DashboardSquare01Icon}
-            description={`${shell.context.organization} · ${shell.context.branch ?? ''} · ${t('kit:sample.shell_date')}`}
+            description={[
+                shell.context.organization,
+                shell.context.branch ??
+                    (shell.context.team === null
+                        ? null
+                        : t(`shell:context.${shell.context.team}`)),
+                t('kit:sample.shell_date'),
+            ]
+                .filter((part) => part !== null)
+                .join(' · ')}
             actions={
                 <Button variant="outline">
                     <Icon icon={File02Icon} />

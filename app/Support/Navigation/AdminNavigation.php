@@ -8,7 +8,8 @@ use App\Enums\Identity\Permissions\AdminPermission as Can;
 
 /**
  * Tayser admin sidebar (docs/spec/admin-web.md §2): الرئيسية · الأطراف · التشغيل · الحوكمة, then help and
- * settings (الحوكمة › الإعدادات links to the same pages). Replace a `placeholder()` with `page()` when its
+ * settings. The settings pages belong to الحوكمة › الإعدادات (current on every settings page); ⚙ lists the
+ * same pages as link entries. Replace a `placeholder()` with `page()` when its
  * screen is built.
  */
 final class AdminNavigation implements PortalNavigation
@@ -35,14 +36,14 @@ final class AdminNavigation implements PortalNavigation
                 NavItem::placeholder('risk', 'risk', Can::RiskManage),
                 NavItem::placeholder('reports', 'reports', Can::ReportsView),
                 NavItem::placeholder('audit', 'audit', Can::AuditView),
-                NavItem::link('settings', 'settings.team', Can::UsersManage),
+                NavItem::page('settings', 'settings.team', Can::UsersManage)->activeOn('settings.*'),
             ]),
             new NavGroup('help', [
                 NavItem::placeholder('help', 'help', null),
             ], bottom: true),
             new NavGroup('settings', [
-                NavItem::placeholder('team', 'settings/team', Can::UsersManage),
-                NavItem::placeholder('policies', 'settings/policies', Can::PoliciesPropose),
+                NavItem::placeholder('team', 'settings/team', Can::UsersManage)->asLink(),
+                NavItem::placeholder('policies', 'settings/policies', Can::PoliciesPropose)->asLink(),
             ], bottom: true),
         ];
     }

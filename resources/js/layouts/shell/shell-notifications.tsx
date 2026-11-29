@@ -8,7 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useNotificationFeed } from '@/features/notifications/use-notification-feed';
-import { formatNumber } from '@/lib/format';
+import { formatCount } from '@/lib/format';
 
 import { useShell } from './shell-context';
 
@@ -55,7 +55,7 @@ export function ShellNotifications({
                 unread > 0
                     ? t('notifications.unread', {
                           count: unread,
-                          formattedCount: formatNumber(unread, i18n.language),
+                          formattedCount: formatCount(unread, i18n.language),
                       })
                     : undefined
             }
@@ -91,7 +91,12 @@ export function ShellNotifications({
                 )
             }
             trigger={
-                <button type="button" aria-label={label} className={className}>
+                <button
+                    type="button"
+                    aria-label={label}
+                    className={className}
+                    data-roving-item=""
+                >
                     <Icon icon={Notification03Icon} size="md" />
                     {unread > 0 && (
                         <span aria-hidden="true" className={dotClassName} />

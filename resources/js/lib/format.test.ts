@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { formatDate, formatMoney, formatNumber, formatPercent } from './format';
+import {
+    formatCount,
+    formatDate,
+    formatMoney,
+    formatNumber,
+    formatPercent,
+} from './format';
 
 describe('format', () => {
     it('uses the chosen numbering system', () => {
         expect(formatNumber(1234.5, 'en')).toBe('1,234.5');
         expect(formatNumber(1234.5, 'ar')).not.toMatch(/[٠-٩]/);
+    });
+
+    it('caps large counts at 99+', () => {
+        expect(formatCount(7, 'ar')).toBe('7');
+        expect(formatCount(99, 'en')).toBe('99');
+        expect(formatCount(100, 'en')).toBe('99+');
+        expect(formatCount(12_345, 'ar')).toBe('99+');
     });
 
     it('formats percentages without direction marks', () => {

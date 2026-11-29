@@ -39,12 +39,14 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
             notifications: 3,
             needs_action: 13,
             items: { orders: 3, conversations: 2, limit_requests: 1 },
+            late_bank: null,
         },
         shell: {
             notifications: null,
             context: {
                 organization: 'الريادة للإلكترونيات',
                 branch: 'فرع قرجي',
+                team: null,
             },
             navigation: {
                 current: { group: 'home', item: 'dashboard' },
@@ -96,11 +98,20 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
                 conversations: 1,
                 activations: 14,
                 limit_requests: 4,
+                risk: 7,
+                deduction_files: 1,
+                failed_deductions: 12,
+                account_changes: 1,
             },
+            late_bank: null,
         },
         shell: {
             notifications: null,
-            context: { organization: 'مصرف الجمهورية', branch: 'فرع طرابلس' },
+            context: {
+                organization: 'مصرف الجمهورية',
+                branch: 'فرع طرابلس',
+                team: null,
+            },
             navigation: {
                 current: { group: 'customers', item: 'activations' },
                 shortcuts: [
@@ -150,11 +161,24 @@ export const sampleShells: Record<PortalKey, SamplePortal> = {
         counts: {
             notifications: 0,
             needs_action: 14,
-            items: { tasks: 14, tickets: 6 },
+            items: {
+                tasks: 14,
+                tickets: 6,
+                merchants: 3,
+                banks: 1,
+                finance: 5,
+                risk: 4,
+                settings: 1,
+            },
+            late_bank: 'مصرف الوحدة',
         },
         shell: {
             notifications: null,
-            context: { organization: 'تيسير', branch: 'فريق العمليات' },
+            context: {
+                organization: 'تيسير',
+                branch: null,
+                team: 'operations',
+            },
             navigation: {
                 current: { group: 'home', item: 'dashboard' },
                 shortcuts: [

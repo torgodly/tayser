@@ -10,9 +10,12 @@ use App\Enums\Organizations\BankStatus;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\IsOrganization;
 use App\Models\Contracts\Organization;
+use App\States\Deductions\Approved;
+use App\States\Deductions\Closed;
 use Database\Factories\BankFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -168,5 +171,17 @@ class Bank extends Model implements Organization
     public function merchantTransfers(): HasMany
     {
         return $this->hasMany(MerchantTransfer::class);
+    }
+
+    /**
+     * Banks whose integration is down on a deduction batch still in progress (the «الربط متأخر» shortcut).
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeLinkLate(Builder $query): void
+    {
+        $query->whereHas('deductionBatches', fn (Builder $batch) => $batch
+            ->whereNotNull('integration_down_at')
+            ->whereNotState('status', [Approved::class, Closed::class]));
     }
 }

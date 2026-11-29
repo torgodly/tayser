@@ -83,6 +83,7 @@ export function ServerPagination({
                                     <PaginationLink
                                         render={<button type="button" />}
                                         isActive={page === meta.current_page}
+                                        page={number(page)}
                                         onClick={() => go(page)}
                                     >
                                         {number(page)}

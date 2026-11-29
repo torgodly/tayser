@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { rovingStop } from '@/hooks/use-roving-focus';
 import { cn } from '@/lib/utils';
 
 import { useShell } from './shell-context';
@@ -31,6 +32,7 @@ export function ShellSidebar({
     const [shownFor, setShownFor] = useState(current.group);
     const [flyoutOpen, setFlyoutOpen] = useState(false);
     const treeRef = useRef<HTMLDivElement>(null);
+    const railRef = useRef<HTMLDivElement>(null);
 
     if (shownFor !== current.group) {
         // A visit changed the current page: reopen the group that holds it.
@@ -53,9 +55,30 @@ export function ShellSidebar({
         onNavigate?.();
     };
 
+    const enterTree = () => {
+        const tree = treeRef.current;
+
+        if (tree !== null && tree.offsetParent !== null) {
+            rovingStop(tree.querySelector('[data-shell-tree]'))?.focus();
+        } else if (selected !== null) {
+            select(selected);
+        }
+    };
+
+    const exitToRail = () => {
+        setFlyoutOpen(false);
+        rovingStop(railRef.current?.querySelector('nav') ?? null)?.focus();
+    };
+
     return (
         <div className="flex h-full bg-shell">
-            <ShellRail selected={selected} onSelect={select} />
+            <div ref={railRef} className="contents">
+                <ShellRail
+                    selected={selected}
+                    onSelect={select}
+                    onEnterTree={enterTree}
+                />
+            </div>
             {group !== undefined && (
                 <div
                     ref={treeRef}
@@ -64,7 +87,11 @@ export function ShellSidebar({
                         !inDrawer && 'hidden @min-[80rem]/shell:flex',
                     )}
                 >
-                    <ShellTreePanel group={group} onNavigate={onNavigate} />
+                    <ShellTreePanel
+                        group={group}
+                        onNavigate={onNavigate}
+                        onExitToRail={exitToRail}
+                    />
                 </div>
             )}
             {!inDrawer && group !== undefined && (
@@ -80,6 +107,7 @@ export function ShellSidebar({
                         <ShellTreePanel
                             group={group}
                             onNavigate={close}
+                            onExitToRail={exitToRail}
                             className="h-full"
                         />
                     </SheetContent>

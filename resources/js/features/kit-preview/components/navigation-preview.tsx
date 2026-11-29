@@ -175,6 +175,7 @@ function PaginationSection() {
                                 <PaginationLink
                                     href="#kit-pagination"
                                     isActive={page === 1}
+                                    page={String(page)}
                                 >
                                     {page}
                                 </PaginationLink>
@@ -185,7 +186,10 @@ function PaginationSection() {
                         </PaginationItem>
                         {[10, 11, 12].map((page) => (
                             <PaginationItem key={page}>
-                                <PaginationLink href="#kit-pagination">
+                                <PaginationLink
+                                    href="#kit-pagination"
+                                    page={String(page)}
+                                >
                                     {page}
                                 </PaginationLink>
                             </PaginationItem>

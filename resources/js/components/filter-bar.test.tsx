@@ -122,4 +122,65 @@ describe('FilterBar', () => {
             visit,
         );
     });
+
+    it('adds a filter from the «+» chip and shows it as a chip', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(
+            <FilterBar
+                url="/merchant/orders"
+                query={{}}
+                only={['orders']}
+                searchPlaceholder="Search orders"
+                moreFilters={[
+                    { ...filters[0], key: 'method', label: 'Method' },
+                ]}
+            />,
+        );
+
+        expect(screen.queryByRole('button', { name: /Method/ })).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'Add a filter' }));
+        await user.click(
+            await screen.findByRole('menuitem', { name: 'Method' }),
+        );
+
+        expect(screen.getByRole('button', { name: /Method/ })).toBeTruthy();
+        expect(
+            screen.queryByRole('button', { name: 'Add a filter' }),
+        ).toBeNull();
+        expect(get).not.toHaveBeenCalled();
+    });
+
+    it('shows an added filter that already has a value, and clears the period chip', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(
+            <FilterBar
+                url="/merchant/orders"
+                query={{
+                    method: 'gurji',
+                    from: '2026-11-01',
+                    to: '2026-11-30',
+                }}
+                only={['orders']}
+                searchPlaceholder="Search orders"
+                moreFilters={[
+                    { ...filters[0], key: 'method', label: 'Method' },
+                ]}
+                period={{ label: 'Period', allLabel: 'All' }}
+            />,
+        );
+
+        expect(screen.getByRole('button', { name: /^Method/ })).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: /^Period/ }).textContent,
+        ).toBe('PeriodNovember');
+        await user.click(
+            screen.getByRole('button', { name: 'Remove the Period filter' }),
+        );
+
+        expect(get).toHaveBeenCalledWith(
+            '/merchant/orders',
+            { method: 'gurji' },
+            visit,
+        );
+    });
 });

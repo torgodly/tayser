@@ -34,7 +34,7 @@ export function ListPreview() {
         <PreviewSection
             id="list"
             title={t('sections.list')}
-            figmaNode="2110:646"
+            figmaNode="4277:124522"
         >
             <SegmentedControl
                 className="w-80"
@@ -70,6 +70,8 @@ export function ListPreview() {
                             allLabel: t('sample.all'),
                             options: options(['gurji', 'dahra']),
                         },
+                    ]}
+                    moreFilters={[
                         {
                             key: 'method',
                             label: t('sample.filter_method'),
@@ -78,7 +80,10 @@ export function ListPreview() {
                             options: options(['pickup', 'delivery']),
                         },
                     ]}
-                    dateRange={{ placeholder: t('sample.period') }}
+                    period={{
+                        label: t('sample.filter_period'),
+                        allLabel: t('sample.all'),
+                    }}
                     onExport={() => undefined}
                     summary={t('sample.list_summary')}
                 />

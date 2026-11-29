@@ -3,8 +3,9 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { useTranslation } from 'react-i18next';
 
-import { DateRangePicker } from '@/components/date-range-picker';
+import { AddFilterChip } from '@/components/add-filter-chip';
 import { FilterChip, type FilterDefinition } from '@/components/filter-chip';
+import { PeriodFilterChip } from '@/components/period-filter-chip';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { useUrlQuery, type UrlQuery } from '@/hooks/use-url-query';
@@ -17,8 +18,10 @@ type FilterBarProps = {
     only?: string[];
     searchPlaceholder: string;
     filters?: FilterDefinition[];
-    /** Date range filter kept as `from` / `to` (YYYY-MM-DD) in the URL. */
-    dateRange?: { placeholder: string };
+    /** Filters behind the leading «+» chip; one shows as a chip once added or while it has a value in the URL. */
+    moreFilters?: FilterDefinition[];
+    /** The period chip («الفترة»), kept as `from` / `to` (YYYY-MM-DD) in the URL. */
+    period?: { label: string; allLabel: string };
     onExport?: () => void;
     /** Result line at the inline end ("3 جديدة", "عرض 1–10 من 118"). */
     summary?: ReactNode;
@@ -26,9 +29,19 @@ type FilterBarProps = {
 
 const isoDay = (date: Date) => date.toLocaleDateString('en-CA');
 
+function rangeFrom(query: UrlQuery): DateRange | undefined {
+    return query.from === undefined
+        ? undefined
+        : {
+              from: new Date(query.from),
+              to: query.to === undefined ? undefined : new Date(query.to),
+          };
+}
+
 /**
- * Data Table/Toolbar (2110:646): a search row (px24, py20, Body/LG placeholder, 20 px search-01, Border/Subtle below)
- * and a filter row (px24, py12, gap8) of filter chips, an optional date range and export, and a result summary.
+ * The list screens' table toolbar (B-1.1 4277:124522; canonical over Data Table/Toolbar 2110:646, owner decision): a
+ * search row (px20, py14, gap12, Body/LG placeholder, 20 px search-01, Border/Subtle below) and a filter row (px20,
+ * py10, gap8, Border/Subtle below) with the «+» add-filter chip, filter chips, the period chip, export and a summary.
  * Every change goes to the URL (`router.get` with preserved state); search waits 300 ms after typing stops.
  */
 export function FilterBar({
@@ -37,7 +50,8 @@ export function FilterBar({
     only,
     searchPlaceholder,
     filters = [],
-    dateRange,
+    moreFilters = [],
+    period,
     onExport,
     summary,
 }: FilterBarProps) {
@@ -45,6 +59,12 @@ export function FilterBar({
     const searchId = useId();
     const apply = useUrlQuery({ url, query, only });
     const [search, setSearch] = useState(query.search ?? '');
+    const [added, setAdded] = useState<string[]>([]);
+    const shown = moreFilters.filter(
+        (filter) =>
+            added.includes(filter.key) || query[filter.key] !== undefined,
+    );
+    const addable = moreFilters.filter((filter) => !shown.includes(filter));
 
     useEffect(() => {
         if (search === (query.search ?? '')) {
@@ -59,17 +79,9 @@ export function FilterBar({
         return () => window.clearTimeout(timer);
     }, [search, query.search, apply]);
 
-    const range: DateRange | undefined =
-        query.from === undefined
-            ? undefined
-            : {
-                  from: new Date(query.from),
-                  to: query.to === undefined ? undefined : new Date(query.to),
-              };
-
     return (
         <div data-slot="filter-bar" className="flex flex-col bg-surface">
-            <div className="flex items-center gap-3 border-b border-border-subtle px-6 py-5">
+            <div className="flex items-center gap-3 border-b border-border-subtle px-5 py-3.5">
                 <Icon
                     icon={Search01Icon}
                     size="md"
@@ -87,8 +99,14 @@ export function FilterBar({
                     className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-placeholder [&::-webkit-search-cancel-button]:hidden"
                 />
             </div>
-            <div className="flex flex-wrap items-center gap-2 px-6 py-3">
-                {filters.map((filter) => (
+            <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-5 py-2.5">
+                {addable.length > 0 && (
+                    <AddFilterChip
+                        filters={addable}
+                        onAdd={(key) => setAdded([...added, key])}
+                    />
+                )}
+                {[...filters, ...shown].map((filter) => (
                     <FilterChip
                         key={filter.key}
                         filter={filter}
@@ -96,11 +114,11 @@ export function FilterBar({
                         onChange={(value) => apply({ [filter.key]: value })}
                     />
                 ))}
-                {dateRange !== undefined && (
-                    <DateRangePicker
-                        className="h-8 w-auto"
-                        placeholder={dateRange.placeholder}
-                        value={range}
+                {period !== undefined && (
+                    <PeriodFilterChip
+                        label={period.label}
+                        allLabel={period.allLabel}
+                        value={rangeFrom(query)}
                         onChange={(next) =>
                             apply({
                                 from:
