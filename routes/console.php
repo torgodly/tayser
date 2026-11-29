@@ -19,3 +19,4 @@ Schedule::command('activation:expire-documents')->hourly()->withoutOverlapping()
 Schedule::command('activation:escalate-overdue')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('limit-increase:remind-customers')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('limit-increase:expire')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('onboarding:expire-drafts')->dailyAt('03:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();

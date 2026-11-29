@@ -117,4 +117,22 @@ class Bank extends Model implements Organization
     {
         return $this->hasMany(LimitIncreaseRequest::class);
     }
+
+    /**
+     * Merchant accounts held at this bank, whose beneficiary it confirms (B-6.2).
+     *
+     * @return HasMany<TransferAccount, $this>
+     */
+    public function transferAccounts(): HasMany
+    {
+        return $this->hasMany(TransferAccount::class);
+    }
+
+    /**
+     * @return HasMany<AccountChangeRequest, $this>
+     */
+    public function accountChangeRequests(): HasMany
+    {
+        return $this->hasMany(AccountChangeRequest::class);
+    }
 }

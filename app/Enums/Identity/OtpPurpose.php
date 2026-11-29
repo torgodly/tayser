@@ -11,4 +11,8 @@ enum OtpPurpose: string
 {
     case NewDeviceSignIn = 'new_device_sign_in';
     case PasswordReset = 'password_reset';
+    case MerchantApplication = 'merchant_application';
+    case MerchantApplicationSubmit = 'merchant_application_submit';
+    case MerchantAgreement = 'merchant_agreement';
+    case AccountChange = 'account_change';
 }

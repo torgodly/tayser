@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -37,12 +38,20 @@ use Illuminate\Support\Collection;
  * @property Collection<int, PlanDuration>|null $offered_plan_months
  * @property int|null $min_installment_amount
  * @property int|null $max_installment_amount
+ * @property string|null $cr_number
+ * @property string|null $activity
+ * @property string|null $city
+ * @property bool $offers_pickup
+ * @property bool $offers_delivery
+ * @property Carbon|null $agreement_accepted_at
+ * @property Carbon|null $suspended_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
 #[Fillable([
     'legal_name', 'trade_name', 'rate_bps', 'is_cash_enabled', 'status', 'suspension_reason',
     'installment_selling_suspended_at', 'offered_plan_months', 'min_installment_amount', 'max_installment_amount',
+    'cr_number', 'activity', 'city', 'offers_pickup', 'offers_delivery',
 ])]
 #[RouteKey('public_id')]
 class Merchant extends Model implements Organization
@@ -61,6 +70,13 @@ class Merchant extends Model implements Organization
         'offered_plan_months' => null,
         'min_installment_amount' => null,
         'max_installment_amount' => null,
+        'cr_number' => null,
+        'activity' => null,
+        'city' => null,
+        'offers_pickup' => true,
+        'offers_delivery' => false,
+        'agreement_accepted_at' => null,
+        'suspended_at' => null,
     ];
 
     /**
@@ -76,6 +92,10 @@ class Merchant extends Model implements Organization
             'offered_plan_months' => AsEnumCollection::of(PlanDuration::class),
             'min_installment_amount' => 'integer',
             'max_installment_amount' => 'integer',
+            'offers_pickup' => 'boolean',
+            'offers_delivery' => 'boolean',
+            'agreement_accepted_at' => 'datetime',
+            'suspended_at' => 'datetime',
         ];
     }
 
@@ -124,6 +144,42 @@ class Merchant extends Model implements Organization
     public function productImports(): HasMany
     {
         return $this->hasMany(ProductImport::class);
+    }
+
+    /**
+     * The application this store was created from.
+     *
+     * @return HasOne<MerchantApplication, $this>
+     */
+    public function application(): HasOne
+    {
+        return $this->hasOne(MerchantApplication::class);
+    }
+
+    /**
+     * @return HasMany<TransferAccount, $this>
+     */
+    public function transferAccounts(): HasMany
+    {
+        return $this->hasMany(TransferAccount::class);
+    }
+
+    /**
+     * The account transfers currently go to (at most one).
+     *
+     * @return HasOne<TransferAccount, $this>
+     */
+    public function activeTransferAccount(): HasOne
+    {
+        return $this->hasOne(TransferAccount::class)->where('is_active', true);
+    }
+
+    /**
+     * @return HasMany<AccountChangeRequest, $this>
+     */
+    public function accountChangeRequests(): HasMany
+    {
+        return $this->hasMany(AccountChangeRequest::class);
     }
 
     public function rate(): Rate

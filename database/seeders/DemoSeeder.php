@@ -23,6 +23,7 @@ use RuntimeException;
  * Local demo data: Tayser with one user per role, مصرف الجمهورية with one user per role, and two
  * merchants with branches and staff, plus demo customers at every activation step
  * (CustomerDemoSeeder) and limit increases in every status (LimitIncreaseDemoSeeder). Every account signs in with DEMO_PASSWORD (.env).
+ * (CustomerDemoSeeder) and store applications in every state (OnboardingDemoSeeder). Every account signs in with DEMO_PASSWORD (.env).
  */
 class DemoSeeder extends Seeder
 {
@@ -44,6 +45,7 @@ class DemoSeeder extends Seeder
         $this->call(CustomerDemoSeeder::class);
         $this->call(CatalogDemoSeeder::class);
         $this->call(LimitIncreaseDemoSeeder::class);
+        $this->call(OnboardingDemoSeeder::class);
 
         $this->command?->info("Demo accounts (password: {$password}). The first sign-in on a browser asks for an SMS code: see storage/logs/sms.log.");
         $this->command?->table(['Portal', 'Organization', 'Role', 'Name', 'Phone'], $this->credentials);

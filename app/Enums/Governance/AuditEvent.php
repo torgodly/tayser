@@ -74,4 +74,21 @@ enum AuditEvent: string
     case LimitIncreaseApproved = 'limit_increase.approved';
     case LimitIncreaseRejected = 'limit_increase.rejected';
     case LimitIncreaseExpired = 'limit_increase.expired';
+    case MerchantApplicationSubmitted = 'organizations.application_submitted';
+    case MerchantApplicationMissingInfo = 'organizations.application_missing_info';
+    case MerchantApplicationRejected = 'organizations.application_rejected';
+    case MerchantApplicationReopened = 'organizations.application_reopened';
+    case MerchantApplicationApproved = 'organizations.application_approved';
+    case MerchantAgreementAccepted = 'organizations.agreement_accepted';
+    case MerchantRateChanged = 'organizations.merchant_rate_changed';
+    case MerchantSuspended = 'organizations.merchant_suspended';
+    case MerchantReinstated = 'organizations.merchant_reinstated';
+    case BranchCreated = 'organizations.branch_created';
+    case BranchUpdated = 'organizations.branch_updated';
+    case BranchStatusChanged = 'organizations.branch_status_changed';
+    case BranchDeleted = 'organizations.branch_deleted';
+    case AccountChangeRequested = 'transfers.account_change_requested';
+    case AccountOwnershipVerified = 'transfers.account_ownership_verified';
+    case AccountBeneficiaryConfirmed = 'transfers.account_beneficiary_confirmed';
+    case AccountChangeRejected = 'transfers.account_change_rejected';
 }

@@ -12,4 +12,9 @@ enum BranchStatus: string
     case SettingUp = 'setting_up';
     case Active = 'active';
     case Inactive = 'inactive';
+
+    public function label(?string $locale = null): string
+    {
+        return __('organizations.enums.branch_status.'.$this->value, [], $locale);
+    }
 }

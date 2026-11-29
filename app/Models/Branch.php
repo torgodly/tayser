@@ -24,13 +24,17 @@ use Illuminate\Support\Carbon;
  * @property int $merchant_id
  * @property string $name
  * @property string|null $address
+ * @property string|null $city
+ * @property array<int, array{opens: string, closes: string}|null>|null $working_hours
+ * @property bool $after_hours_reply_enabled
+ * @property string|null $after_hours_reply
  * @property BranchAcceptanceMode $acceptance_mode
  * @property int $response_hours
  * @property BranchStatus $status
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
-#[Fillable(['name', 'address', 'acceptance_mode', 'response_hours', 'status'])]
+#[Fillable(['name', 'address', 'city', 'working_hours', 'after_hours_reply_enabled', 'after_hours_reply', 'acceptance_mode', 'response_hours', 'status'])]
 #[RouteKey('public_id')]
 class Branch extends Model
 {
@@ -42,6 +46,10 @@ class Branch extends Model
      */
     protected $attributes = [
         'address' => null,
+        'city' => null,
+        'working_hours' => null,
+        'after_hours_reply_enabled' => false,
+        'after_hours_reply' => null,
         'acceptance_mode' => 'manual',
         'response_hours' => 24,
         'status' => 'setting_up',
@@ -56,6 +64,8 @@ class Branch extends Model
             'acceptance_mode' => BranchAcceptanceMode::class,
             'status' => BranchStatus::class,
             'response_hours' => 'integer',
+            'working_hours' => 'array',
+            'after_hours_reply_enabled' => 'boolean',
         ];
     }
 
