@@ -193,13 +193,16 @@ These are open questions in the design. I'll take the most consistent reading an
 
 ## 9. Owner decisions (answered 2026-11-28)
 
-| #     | Decision                                                                                                                                                                             |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| D1    | The owner moves the Figma file into the NeaMatrix Dev team (Full seat on Pro) and sends the new link. P2 onward waits for it.                                                        |
-| D2    | All listed packages approved.                                                                                                                                                        |
-| D3    | No Thmanyah Sans files: use the closest free font, self-hosted. Chosen: **IBM Plex Sans Arabic** via `@fontsource/ibm-plex-sans-arabic` (400/500/700; Figma's 900 maps to 700).      |
-| D4    | Money stored as integer **dirham (1/1000 LYD)**, displayed with 2 decimals.                                                                                                          |
-| D5/D6 | Not answered explicitly. `docs/` is in use, because the kit requires it. Dark tokens and English strings are built because the design defines them, unless the owner says otherwise. |
+| #               | Decision                                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1              | The owner moves the Figma file into the NeaMatrix Dev team (Full seat on Pro) and sends the new link. P2 onward waits for it.                                                        |
+| D2              | All listed packages approved.                                                                                                                                                        |
+| D3              | No Thmanyah Sans files: use the closest free font, self-hosted. Chosen: **IBM Plex Sans Arabic** via `@fontsource/ibm-plex-sans-arabic` (400/500/700; Figma's 900 maps to 700).      |
+| D4              | Money stored as integer **dirham (1/1000 LYD)**, displayed with 2 decimals.                                                                                                          |
+| D5/D6           | Not answered explicitly. `docs/` is in use, because the kit requires it. Dark tokens and English strings are built because the design defines them, unless the owner says otherwise. |
+| D7 (2026-11-29) | Colour contrast: keep **exact Figma colours**; WCAG shortfalls are listed in docs/design-system.md for the designer.                                                                 |
+| D8 (2026-11-29) | Merchant application: **add the 4 Figma fields** the backend lacked: tax number, owner name, store English name, store phone.                                                        |
+| D9 (2026-11-29) | Staff passwords: **minimum 6 characters, no composition rules** (overrides ADR 0005's 12; the new-device SMS code remains the second factor).                                        |
 
 ### Original questions
 
