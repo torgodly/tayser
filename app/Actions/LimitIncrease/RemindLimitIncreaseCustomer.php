@@ -34,10 +34,6 @@ class RemindLimitIncreaseCustomer
         return DB::transaction(function () use ($request): LimitIncreaseRequest {
             $locked = LockedLimitIncrease::in($request, AwaitingCustomer::class);
 
-            if (! $locked->customer_deadline_at->isFuture()) {
-                throw new LimitIncreaseRefused(LimitIncreaseRefusalReason::DeadlinePassed);
-            }
-
             if ($locked->nextReminderAt()->isFuture()) {
                 throw new LimitIncreaseRefused(LimitIncreaseRefusalReason::ReminderTooSoon, availableAt: $locked->nextReminderAt());
             }

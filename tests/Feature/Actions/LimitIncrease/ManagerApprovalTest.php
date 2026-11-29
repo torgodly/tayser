@@ -12,6 +12,7 @@ use App\Actions\LimitIncrease\RejectLimitIncrease;
 use App\Data\LimitIncrease\ManagerLimitDecision;
 use App\Enums\Governance\ApprovalDecision;
 use App\Enums\Governance\ApprovalStatus;
+use App\Enums\Governance\AuditEvent;
 use App\Enums\Identity\BankRole;
 use App\Enums\Identity\TayserRole;
 use App\Enums\LimitIncrease\LimitIncreaseAlert;
@@ -20,8 +21,10 @@ use App\Enums\LimitIncrease\LimitIncreaseRejectionReason;
 use App\Enums\LimitIncrease\LimitIncreaseStage;
 use App\Exceptions\Governance\SelfApprovalNotAllowed;
 use App\Models\ApprovalRequest;
+use App\Models\AuditEntry;
 use App\Notifications\LimitIncrease\LimitIncreaseNotification;
 use App\States\LimitIncrease\Approved;
+use App\States\LimitIncrease\AtBank;
 use App\States\LimitIncrease\AwaitingBankManager;
 use App\States\LimitIncrease\Expired;
 use App\States\LimitIncrease\PartiallyApproved;
@@ -138,9 +141,40 @@ it('expires a request at the bank without a recommendation too', function (): vo
         ->and(ApprovalRequest::query()->pending()->count())->toBe(0);
 });
 
-it('leaves the request with the manager when the recommender withdraws the approval, until the deadline', function (): void {
+it('returns the request to the officers when the recommender withdraws the approval, under the same deadline (M2)', function (): void {
+    $deadline = $this->request->refresh()->bank_deadline_at;
     CancelApproval::run($this->s->officer, $this->approval);
 
-    expect(fn () => DecideLimitIncreaseRecommendation::run($this->s->manager, $this->request, ManagerLimitDecision::approve()))->toThrow(LimitIncreaseScenario::refused(Reason::WrongStep))
-        ->and($this->request->refresh()->status)->toBeInstanceOf(AwaitingBankManager::class);
+    $returned = $this->request->refresh();
+    expect($returned->status)->toBeInstanceOf(AtBank::class)
+        ->and($returned->recommended_amount)->toBeNull()
+        ->and($returned->recommended_by_id)->toBeNull()
+        ->and($returned->bank_deadline_at?->equalTo($deadline))->toBeTrue()
+        ->and(AuditEntry::query()->where('event', AuditEvent::LimitIncreaseRecommendationWithdrawn->value)->count())->toBe(1)
+        ->and(fn () => DecideLimitIncreaseRecommendation::run($this->s->manager, $this->request, ManagerLimitDecision::approve()))->toThrow(LimitIncreaseScenario::refused(Reason::WrongStep))
+        ->and(ApproveLimitIncrease::run($this->s->officer, $returned, Lyd::of('500'))->status)->toBeInstanceOf(PartiallyApproved::class);
+});
+
+it('closes the request as rejected by the bank when the manager rejects the recommendation from the approvals inbox (M2)', function (): void {
+    $this->freezeSecond();
+    DecideApproval::run($this->s->manager, $this->approval, ApprovalDecision::Reject, 'النسبة مرتفعة');
+
+    $rejected = $this->request->refresh();
+    expect($rejected->status)->toBeInstanceOf(Rejected::class)
+        ->and($rejected->rejection_reason)->toBe(LimitIncreaseRejectionReason::Other)
+        ->and($rejected->rejection_note)->toBe('النسبة مرتفعة')
+        ->and($rejected->decided_by_id)->toBe($this->s->manager->id)
+        ->and($rejected->next_allowed_at?->equalTo(now()->addDays(30)))->toBeTrue()
+        ->and(sms()->lastMessageTo($this->s->customerPhone()))->toContain('رفض مصرفك')
+        ->and(fn () => $this->s->requested())->toThrow(LimitIncreaseScenario::refused(Reason::RecentlyRejected));
+    Notification::assertSentTo($this->s->seller, LimitIncreaseNotification::class, fn ($n) => $n->alert === LimitIncreaseAlert::Rejected);
+});
+
+it('refuses the manager\'s decision at the bank deadline itself and leaves it to the expiry (M1)', function (): void {
+    $this->travelTo($this->request->refresh()->bank_deadline_at);
+
+    expect(fn () => DecideLimitIncreaseRecommendation::run($this->s->manager, $this->request, ManagerLimitDecision::approve()))->toThrow(LimitIncreaseScenario::refused(Reason::DeadlinePassed))
+        ->and(fn () => DecideApproval::run($this->s->manager, $this->approval, ApprovalDecision::Approve))->toThrow(LimitIncreaseScenario::refused(Reason::DeadlinePassed))
+        ->and($this->s->customer->refresh()->limit_ratio_bps)->toBeNull()
+        ->and(ExpireLimitIncreaseRequests::run())->toBe(1);
 });

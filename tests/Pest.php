@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use Tests\Support\Concurrency;
 use Tests\TestCase;
 
 /*
@@ -33,6 +34,19 @@ pest()->extend(TestCase::class)
         Sleep::fake(syncWithCarbon: true);
     })
     ->in('Feature');
+
+/*
+| PostgreSQL concurrency tests run forked processes against committed data, so they cannot use
+| the transactional refresh; they are skipped on SQLite (tests/Support/Concurrency.php).
+*/
+pest()->extend(TestCase::class)
+    ->group('pg-concurrency')
+    ->beforeEach(function (): void {
+        Http::preventStrayRequests();
+        Concurrency::prepare();
+    })
+    ->afterEach(fn () => Concurrency::cleanUp())
+    ->in('Concurrency');
 
 /*
 |--------------------------------------------------------------------------

@@ -18,6 +18,7 @@ return [
         'above_officer_authority' => 'الزيادة فوق صلاحيتك. ارفعها للمدير بتوصية أو ارفض الطلب.',
         'within_officer_authority' => 'الزيادة ضمن صلاحية الموظف، فلا تحتاج موافقة المدير.',
     ],
+    'manager_rejected' => 'رفض مدير المصرف توصية الموظف.',
     'sms' => [
         'consent_requested' => 'تيسير: :name، طلب :store رفع حدك الشهري بـ :increase. افتح التطبيق ووافق خلال 48 ساعة ليصل الطلب لمصرفك.',
         'consent_reminder' => 'تيسير: :name، تذكير: طلب :store رفع حدك بـ :increase ينتظر موافقتك في التطبيق.',

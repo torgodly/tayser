@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\Customers\SuspendCustomer;
 use App\Actions\Orders\AcceptOrder;
 use App\Actions\Orders\ChangeBranchAcceptanceMode;
+use App\Actions\Orders\HoldOrdersOfSuspendedCustomer;
 use App\Actions\Orders\RejectOrder;
 use App\Actions\Orders\ResumeHeldOrder;
 use App\Actions\Orders\TransferOrderToBranch;
@@ -15,11 +16,14 @@ use App\Enums\Identity\MerchantRole;
 use App\Enums\Orders\OrderHoldReason;
 use App\Enums\Orders\OrderRejectionReason;
 use App\Enums\Organizations\BranchAcceptanceMode;
+use App\Enums\Organizations\MerchantStatus;
 use App\Exceptions\Orders\BankUnreachable;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\BranchStock;
 use App\Models\JournalEntry;
+use App\Models\Merchant;
 use App\Models\Order;
+use App\Models\Product;
 use App\States\Orders\OrderStatus\Accepted;
 use App\States\Orders\OrderStatus\NewOrder;
 use App\States\Orders\OrderStatus\OnHold;
@@ -117,6 +121,52 @@ it('holds the customer\'s open installment orders when the bank suspends them; t
     RejectOrder::run($this->owner, $accepted, OrderRejectionReason::CannotFulfil);
     expect(JournalEntry::query()->where('event_type', 'reversal')->count())->toBe(1);
 });
+
+it('skips an order that moved on between the selection and its lock, and counts only the orders held (L1)', function (): void {
+    $moved = AcceptOrder::run($this->owner, Orders::place($this->customer, $this->branch, $this->phone));
+    $this->travel(1)->minutes();
+    $waiting = Orders::place($this->customer, $this->branch, Orders::headphones($this->branch));
+    $handedOver = false;
+    Order::retrieved(function (Order $order) use ($moved, &$handedOver): void {
+        if (! $handedOver && $order->id === $moved->id) {
+            $handedOver = true;
+            Order::query()->whereKey($moved->id)->update(['status' => 'with_driver']);
+        }
+    });
+
+    expect(HoldOrdersOfSuspendedCustomer::run($this->customer))->toBe(1)
+        ->and($moved->refresh()->status->getValue())->toBe('with_driver')
+        ->and($waiting->refresh()->status)->toBeInstanceOf(OnHold::class);
+});
+
+it('holds an order whose product or store is no longer on sale at acceptance, and keeps it held until it is again (L7)', function (Closure $stopSelling, Closure $resell): void {
+    $order = Orders::place($this->customer, $this->branch, $this->phone);
+    $stopSelling($this->phone->product, $this->branch->merchant);
+
+    expect(fn () => AcceptOrder::run($this->owner, $order))->toThrow(OrderRefusal::class, 'order_on_hold')
+        ->and($order->refresh()->hold_reason)->toBe(OrderHoldReason::NotOnSale)
+        ->and(fn () => ResumeHeldOrder::run($this->owner, $order))->toThrow(OrderRefusal::class, 'hold_not_cleared');
+
+    $resell($this->phone->product, $this->branch->merchant);
+    expect(ResumeHeldOrder::run($this->owner, $order)->status)->toBeInstanceOf(NewOrder::class);
+})->with([
+    'product archived' => [
+        fn (Product $product) => Product::query()->whereKey($product->id)->update(['status' => 'archived']),
+        fn (Product $product) => Product::query()->whereKey($product->id)->update(['status' => 'published']),
+    ],
+    'product hidden by Tayser' => [
+        fn (Product $product) => Product::query()->whereKey($product->id)->update(['hidden_by_tayser_at' => now()]),
+        fn (Product $product) => Product::query()->whereKey($product->id)->update(['hidden_by_tayser_at' => null]),
+    ],
+    'store suspended' => [
+        fn (Product $product, Merchant $merchant) => $merchant->forceFill(['status' => MerchantStatus::Suspended])->save(),
+        fn (Product $product, Merchant $merchant) => $merchant->forceFill(['status' => MerchantStatus::Active])->save(),
+    ],
+    'installment selling suspended' => [
+        fn (Product $product, Merchant $merchant) => $merchant->forceFill(['installment_selling_suspended_at' => now()])->save(),
+        fn (Product $product, Merchant $merchant) => $merchant->forceFill(['installment_selling_suspended_at' => null])->save(),
+    ],
+]);
 
 it('accepts automatically at a branch on automatic acceptance, from the next order on (GS5-07)', function (): void {
     $waiting = Orders::place($this->customer, $this->branch, $this->phone);

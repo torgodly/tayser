@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace App\Actions\Transfers;
 
-use App\Actions\Identity\VerifyPhoneCode;
+use App\Actions\Identity\ConsumeOtpChallenge;
+use App\Actions\Identity\VerifyOtpChallenge;
 use App\Actions\Organizations\NotifyMerchantOwners;
 use App\Actions\Organizations\NotifyOrganizationTeam;
 use App\Enums\Governance\AuditEvent;
-use App\Enums\Identity\OtpPurpose;
 use App\Enums\Identity\Permissions\AdminPermission;
 use App\Enums\Organizations\MerchantMessage;
 use App\Enums\Organizations\OnboardingAlert;
 use App\Enums\Transfers\TransferRefusalReason;
+use App\Exceptions\Identity\OtpExpired;
 use App\Exceptions\Transfers\TransferRefused;
 use App\Models\AccountChangeRequest;
 use App\Models\User;
@@ -28,7 +29,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 /**
  * The owner confirms the change with the code on their phone (MW-11.4 «رمز على هاتف المالك قبل
  * المراجعة»). The request goes to Tayser's ownership check and the merchant's transfers wait
- * until it is resolved (GS9-01).
+ * until it is resolved (GS9-01). Only the code sent for the request's current details confirms
+ * it, and it is consumed in the same transaction as the confirmation.
  */
 class ConfirmAccountChangeCode
 {
@@ -37,15 +39,23 @@ class ConfirmAccountChangeCode
     public function handle(User $owner, AccountChangeRequest $request, string $code): AccountChangeRequest
     {
         Gate::forUser($owner)->authorize('request', [AccountChangeRequest::class, $request->merchant]);
+        $request->refresh();
 
         if (! $request->status instanceof PendingOtp) {
             throw new TransferRefused(TransferRefusalReason::WrongStep);
         }
 
-        VerifyPhoneCode::run($owner->phone, OtpPurpose::AccountChange, $code);
+        $challenge = $request->otpChallenge ?? throw new TransferRefused(TransferRefusalReason::WrongStep);
+        VerifyOtpChallenge::run($challenge, $code, consume: false);
 
-        return DB::transaction(function () use ($owner, $request): AccountChangeRequest {
+        return DB::transaction(function () use ($owner, $request, $challenge): AccountChangeRequest {
             $locked = LockedAccountChange::in($request, PendingOtp::class);
+
+            if ($locked->otp_challenge_id !== $challenge->id) {
+                throw new OtpExpired;
+            }
+
+            ConsumeOtpChallenge::run($challenge);
             $locked->forceFill(['owner_confirmed_at' => now()]);
             $locked->status->transitionTo(TayserReview::class);
 

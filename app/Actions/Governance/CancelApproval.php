@@ -18,7 +18,8 @@ use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * The requester withdraws their own pending request.
+ * The requester withdraws their own pending request; the type's handler undoes, in the same
+ * transaction, whatever the proposal had put in motion (a limit increase goes back to the officer).
  */
 class CancelApproval
 {
@@ -37,6 +38,7 @@ class CancelApproval
 
             $locked->fill(['status' => ApprovalStatus::Cancelled, 'decided_at' => now(), 'decision_note' => $note]);
             $locked->decidedBy()->associate($actor)->save();
+            $locked->type->handler()->onCancelled($locked, $actor);
 
             RecordAuditEntry::run(new AuditRecord(
                 event: AuditEvent::ApprovalCancelled,

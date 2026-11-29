@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\Orders\PlaceCheckoutOrders;
 use App\Actions\Orders\PlaceCheckoutsAwaitingActivation;
 use App\Contracts\Customers\CustomerCapacity;
 use App\Enums\Governance\CashPurchaseMode;
@@ -10,9 +11,11 @@ use App\Enums\Orders\PaymentType;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\CapacityHold;
 use App\Models\Category;
+use App\Models\Checkout;
 use App\Models\Customer;
 use App\States\Customers\Active;
 use App\States\Customers\Rejected;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Notification;
 use Tests\Support\Catalog;
 use Tests\Support\Orders;
@@ -97,3 +100,32 @@ it('cancels a waiting checkout the bank rejected or that no longer fits, and tel
         ->and($checkout->orders()->count())->toBe(0)
         ->and(sms()->lastMessageTo($customer->phone->formatE164()))->toContain('راجع سلتك');
 })->with(['rejected', 'over limit']);
+
+it('settles every waiting checkout on its own: retries a deadlock, leaves a failure waiting and cancels the rest (L2)', function (): void {
+    $branch = Orders::branch();
+    $headphones = Orders::headphones($branch);
+    [$retried, $failing, $rejected] = array_map(
+        fn (): Checkout => Orders::checkout(Customer::factory()->pendingActivation()->create(), Orders::cart([[$headphones, $branch]])),
+        range(1, 3),
+    );
+    Customer::query()->whereKey([$retried->customer_id, $failing->customer_id])
+        ->update(['bank_salary_amount' => 2_400_000, 'available_amount' => 792_000, 'status' => Active::$name]);
+    Customer::query()->whereKey($rejected->customer_id)->update(['status' => Rejected::$name]);
+    $real = app(PlaceCheckoutOrders::class);
+    $deadlocked = false;
+    PlaceCheckoutOrders::partialMock()->shouldReceive('handle')->andReturnUsing(function (Checkout $checkout) use ($real, $retried, $failing, &$deadlocked) {
+        if ($checkout->is($retried) && ! $deadlocked) {
+            $deadlocked = true;
+
+            throw new QueryException('pgsql', 'insert into orders', [], new PDOException('SQLSTATE[40P01]: deadlock detected'));
+        }
+
+        return $checkout->is($failing) ? throw new RuntimeException('bank file unavailable') : $real->handle($checkout);
+    });
+
+    expect(PlaceCheckoutsAwaitingActivation::run())->toBe(2)
+        ->and($retried->refresh()->status)->toBe(CheckoutStatus::Placed)
+        ->and($failing->refresh()->status)->toBe(CheckoutStatus::AwaitingActivation)
+        ->and($rejected->refresh()->status)->toBe(CheckoutStatus::Cancelled)
+        ->and(Orders::stock($headphones, $branch)->reserved)->toBe(1);
+});

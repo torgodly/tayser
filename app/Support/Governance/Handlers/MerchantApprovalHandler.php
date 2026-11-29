@@ -22,6 +22,8 @@ use InvalidArgumentException;
  */
 abstract readonly class MerchantApprovalHandler
 {
+    use IgnoresClosedProposals;
+
     abstract protected function proposePermission(): AdminPermission;
 
     abstract protected function approvePermission(): AdminPermission;

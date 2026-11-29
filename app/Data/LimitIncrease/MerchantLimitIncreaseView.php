@@ -34,7 +34,7 @@ final readonly class MerchantLimitIncreaseView
 
     public static function details(LimitIncreaseRequest $request): self
     {
-        return new self($request, LimitIncreaseTimeline::for($request));
+        return new self($request, LimitIncreaseTimeline::for($request, showsBankSteps: false));
     }
 
     public function outcome(): ?MerchantOutcome

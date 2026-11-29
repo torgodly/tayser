@@ -14,7 +14,9 @@ use App\Enums\Orders\OrderRefusalReason;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\User;
+use App\States\Catalog\ProductStatus\Published;
 use App\States\Customers\Frozen;
 use App\States\Orders\OrderStatus\OnHold;
 use App\States\Orders\OrderStatus\OrderStatus;
@@ -22,7 +24,7 @@ use App\Support\Money\Lyd;
 
 /**
  * Something changed before the order could go on (GS5-06, MW-3.4): the customer's capacity, the
- * stock, the customer's standing, or the bank. The order waits on hold, both sides are told why,
+ * customer's standing, the store or a product no longer on sale, the stock, or the bank. The order waits on hold, both sides are told why,
  * and it resumes into the status it was held from once the cause is gone. Only an unreachable
  * bank pauses the response deadline; resuming moves the deadline by the pause.
  */
@@ -47,7 +49,27 @@ final readonly class OrderHolds
             return OrderHoldReason::CapacityChanged;
         }
 
+        if (ResponseDeadline::awaitsResponse($order) && ! self::onSale($order)) {
+            return OrderHoldReason::NotOnSale;
+        }
+
         return OrderStock::allAvailable(OrderLifecycle::openItems($order), $order->branch) ? null : OrderHoldReason::OutOfStock;
+    }
+
+    /**
+     * Before acceptance only: the store still sells this way of paying, and every open line's
+     * product is still published and not hidden by Tayser. An accepted sale is not undone by it.
+     */
+    private static function onSale(Order $order): bool
+    {
+        $merchant = $order->merchant;
+
+        if (! $merchant->isActive() || ($order->isInstallment() && ! $merchant->sellsOnInstallments())) {
+            return false;
+        }
+
+        return OrderLifecycle::openItems($order)->every(fn (OrderItem $item): bool => $item->variant->product->status instanceof Published
+            && $item->variant->product->hidden_by_tayser_at === null);
     }
 
     public function hold(Order $order, OrderHoldReason $reason, User|Customer|null $actor = null): Order

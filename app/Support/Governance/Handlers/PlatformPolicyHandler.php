@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract readonly class PlatformPolicyHandler
 {
+    use IgnoresClosedProposals;
+
     abstract protected function proposePermission(): AdminPermission;
 
     abstract protected function approvePermission(): AdminPermission;

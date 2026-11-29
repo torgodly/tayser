@@ -15,18 +15,20 @@ use Carbon\CarbonInterface;
  * The steps of a request as both portals draw them (MW-8.2 details, B-4.1 «طلب الرفع ← موافقة
  * الزبون ← مراجعة الموظف ← تطبيق الحد الجديد»), from the request's own timestamps: each step is
  * done (with its time), current, upcoming or skipped. A manager step appears only when an officer
- * recommended. Labels are translated keys under `limit_increase.timeline`.
+ * recommended, and only on the bank's side: the store's timeline shows the bank's work as one
+ * generic step (the officer's recommendation is internal to the bank). Labels are translated keys
+ * under `limit_increase.timeline`.
  */
 final class LimitIncreaseTimeline
 {
     /**
      * @return list<array{step: string, state: string, at: string|null}>
      */
-    public static function for(LimitIncreaseRequest $request): array
+    public static function for(LimitIncreaseRequest $request, bool $showsBankSteps = true): array
     {
         $steps = [self::step('requested', $request->created_at), self::customerStep($request)];
 
-        if ($request->recommended_at !== null) {
+        if ($showsBankSteps && $request->recommended_at !== null) {
             $steps[] = self::step('recommended', $request->recommended_at);
         }
 

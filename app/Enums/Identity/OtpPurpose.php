@@ -17,4 +17,5 @@ enum OtpPurpose: string
     case AccountChange = 'account_change';
     case OrderConfirmation = 'order_confirmation';
     case AutoDebitMandate = 'auto_debit_mandate';
+    case SaleConfirmation = 'sale_confirmation';
 }

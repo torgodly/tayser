@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Support\Governance\Handlers;
 
 use App\Actions\LimitIncrease\ApplyLimitIncrease;
+use App\Actions\LimitIncrease\CloseRejectedLimitIncrease;
+use App\Actions\LimitIncrease\ReturnLimitIncreaseToOfficer;
 use App\Data\LimitIncrease\LimitIncreaseRecommendation;
 use App\Enums\Governance\ApprovalAbility;
 use App\Enums\Identity\Permissions\BankPermission;
 use App\Enums\LimitIncrease\LimitIncreaseRefusalReason;
+use App\Enums\LimitIncrease\LimitIncreaseRejectionReason;
 use App\Exceptions\LimitIncrease\LimitIncreaseRefused;
 use App\Models\ApprovalRequest;
 use App\Models\Bank;
@@ -85,7 +88,41 @@ final readonly class LimitIncreaseRecommendationHandler implements ApprovalHandl
 
         $locked = LockedLimitIncrease::in($this->request($request->subject), AwaitingBankManager::class);
 
-        ApplyLimitIncrease::run($locked, $approver, $locked->approvedIncrease() ?? $recommended);
+        ApplyLimitIncrease::run($locked, $approver, $locked->approvedIncrease() ?? $recommended, managerApproved: true);
+    }
+
+    /**
+     * The manager rejected the recommendation from the approvals inbox: the bank rejected the
+     * request (30-day block, the customer texted, the store told). A request already closed by
+     * DecideLimitIncreaseRecommendation, or past its bank deadline (the expiry closes it), is left.
+     */
+    public function onRejected(ApprovalRequest $request, User $decider): void
+    {
+        $locked = $this->awaitingManager($request);
+        $note = $request->decision_note === null || trim($request->decision_note) === '' ? __('limit_increase.manager_rejected') : $request->decision_note;
+
+        if ($locked !== null) {
+            CloseRejectedLimitIncrease::run($locked, $decider, LimitIncreaseRejectionReason::Other, $note);
+        }
+    }
+
+    /**
+     * The officer withdrew the recommendation: the request goes back to the bank's officers.
+     */
+    public function onCancelled(ApprovalRequest $request, User $requester): void
+    {
+        $locked = $this->awaitingManager($request);
+
+        if ($locked !== null) {
+            ReturnLimitIncreaseToOfficer::run($locked, $requester);
+        }
+    }
+
+    private function awaitingManager(ApprovalRequest $approval): ?LimitIncreaseRequest
+    {
+        $locked = LockedLimitIncrease::lock($this->request($approval->subject));
+
+        return $locked->status instanceof AwaitingBankManager && ! LockedLimitIncrease::deadlinePassed($locked) ? $locked : null;
     }
 
     private function request(?Model $subject): LimitIncreaseRequest

@@ -21,7 +21,9 @@ use Lorisleiva\Actions\Concerns\AsAction;
 /**
  * The owner asks to be paid into a new account in the store's name (MW-11.4, GS9-01) and receives a
  * code to confirm it. Nothing changes before both Tayser and the bank confirm. Only one change may
- * be under way; an unconfirmed request is replaced by the new details.
+ * be under way; an unconfirmed request is replaced by the new details. The code is issued in the
+ * same transaction and kept on the request, so a refused code (sent too soon) leaves the details
+ * unchanged, and a code sent for earlier details never confirms new ones.
  */
 class RequestAccountChange
 {
@@ -48,10 +50,11 @@ class RequestAccountChange
                 throw new TransferRefused(TransferRefusalReason::AccountChangeOpen);
             }
 
-            return $open === null ? OpenTransferAccount::run($locked, $details, $owner) : $this->replace($open, $details, $owner);
-        });
+            $request = $open === null ? OpenTransferAccount::run($locked, $details, $owner) : $this->replace($open, $details, $owner);
+            $request->otpChallenge()->associate(IssueOtpChallenge::run($owner->phone, OtpPurpose::AccountChange, $owner->preferredLocale()))->save();
 
-        IssueOtpChallenge::run($owner->phone, OtpPurpose::AccountChange, $owner->preferredLocale());
+            return $request;
+        });
 
         return $request;
     }

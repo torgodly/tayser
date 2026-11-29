@@ -16,6 +16,7 @@ use App\Enums\Identity\TayserRole;
 use App\Enums\Transfers\AccountChangeRejectionReason;
 use App\Enums\Transfers\TransferPauseReason;
 use App\Exceptions\Identity\OtpInvalid;
+use App\Exceptions\Identity\OtpResendTooSoon;
 use App\Exceptions\Transfers\TransferRefused;
 use App\Models\AccountChangeRequest;
 use App\Models\AuditEntry;
@@ -129,6 +130,30 @@ it('replaces an unconfirmed request with new details, and refuses a wrong code',
         ->and($second->account->refresh()->isSameAccountAs(Onboarding::iban('88')))->toBeTrue()
         ->and(fn () => ConfirmAccountChangeCode::run($this->owner, $second, '000000'))->toThrow(OtpInvalid::class)
         ->and($second->refresh()->status)->toBeInstanceOf(PendingOtp::class);
+});
+
+it('keeps the first details when new ones are sent before a new code may go out, so the first code never confirms them (L3)', function (): void {
+    $first = RequestAccountChange::run($this->owner, $this->merchant, newAccount($this->newBank));
+    $code = lastSmsCode($this->owner->phone->formatE164());
+
+    expect(fn () => RequestAccountChange::run($this->owner, $this->merchant, newAccount($this->newBank, seed: '88')))->toThrow(OtpResendTooSoon::class)
+        ->and($first->account->refresh()->isSameAccountAs(Onboarding::iban('77')))->toBeTrue();
+
+    $confirmed = ConfirmAccountChangeCode::run($this->owner, $first, $code);
+    expect($confirmed->status)->toBeInstanceOf(TayserReview::class)
+        ->and($confirmed->account->refresh()->isSameAccountAs(Onboarding::iban('77')))->toBeTrue();
+});
+
+it('confirms replaced details only with the code sent for them (L3)', function (): void {
+    $first = RequestAccountChange::run($this->owner, $this->merchant, newAccount($this->newBank));
+    $oldCode = lastSmsCode($this->owner->phone->formatE164());
+    $this->travel(1)->minutes();
+    $second = RequestAccountChange::run($this->owner, $this->merchant, newAccount($this->newBank, seed: '88'));
+    $newCode = lastSmsCode($this->owner->phone->formatE164());
+
+    expect($second->otp_challenge_id)->not->toBe($first->otp_challenge_id)
+        ->and(fn () => ConfirmAccountChangeCode::run($this->owner, $first, $oldCode === $newCode ? '000000' : $oldCode))->toThrow(OtpInvalid::class)
+        ->and(ConfirmAccountChangeCode::run($this->owner, $first, $newCode)->status)->toBeInstanceOf(TayserReview::class);
 });
 
 it('refuses steps out of order', function (): void {

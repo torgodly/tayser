@@ -11,7 +11,6 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\States\Orders\OrderStatus\Accepted;
 use App\States\Orders\OrderStatus\NewOrder;
-use App\States\Orders\OrderStatus\OnHold;
 use App\States\Orders\OrderStatus\PartiallyRejected;
 use App\States\Orders\OrderStatus\Preparing;
 use App\States\Orders\OrderStatus\Ready;
@@ -24,7 +23,9 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * The bank suspended a customer (GS11-03, B-3.3): every open installment order not yet handed
  * over goes on hold with `customer_suspended`, so it cannot be accepted, prepared or handed over,
  * and both sides are told (GS5-06). The merchant may reject it, or resume it once the bank
- * reinstates the customer. Cash orders are not financed by the bank and carry on.
+ * reinstates the customer. Cash orders are not financed by the bank and carry on. Each order is
+ * checked again under its lock (it may have moved on since it was selected); only the orders
+ * actually held are counted.
  */
 class HoldOrdersOfSuspendedCustomer
 {
@@ -38,15 +39,18 @@ class HoldOrdersOfSuspendedCustomer
         $held = 0;
 
         $customer->orders()->whereIn('status', $open)->where('payment_type', PaymentType::Installment)
-            ->each(function (Order $order) use (&$held): void {
-                DB::transaction(function () use ($order): void {
+            ->lazyById()->each(function (Order $order) use (&$held, $open): void {
+                $held += DB::transaction(function () use ($order, $open): int {
                     $locked = OrderLifecycle::lock($order);
 
-                    if (! $locked->status->isClosed() && ! $locked->status instanceof OnHold) {
-                        $this->holds->hold($locked, OrderHoldReason::CustomerSuspended);
+                    if (! in_array($locked->status->getValue(), $open, true)) {
+                        return 0;
                     }
+
+                    $this->holds->hold($locked, OrderHoldReason::CustomerSuspended);
+
+                    return 1;
                 });
-                $held++;
             });
 
         return $held;

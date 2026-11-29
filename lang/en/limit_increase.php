@@ -18,6 +18,7 @@ return [
         'above_officer_authority' => 'This increase is above your authority. Send it to the manager with a recommendation, or reject it.',
         'within_officer_authority' => 'This increase is within the officer\'s authority and needs no manager approval.',
     ],
+    'manager_rejected' => "The bank manager rejected the officer's recommendation.",
     'sms' => [
         'consent_requested' => 'Tayser: :name, :store asked to raise your monthly limit by :increase. Open the app and consent within 48 hours to send it to your bank.',
         'consent_reminder' => 'Tayser: :name, reminder: :store\'s request to raise your limit by :increase is waiting for you in the app.',

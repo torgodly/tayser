@@ -6,8 +6,6 @@ namespace App\Actions\LimitIncrease;
 
 use App\Enums\Governance\AuditEvent;
 use App\Enums\LimitIncrease\LimitIncreaseAlert;
-use App\Enums\LimitIncrease\LimitIncreaseRefusalReason;
-use App\Exceptions\LimitIncrease\LimitIncreaseRefused;
 use App\Models\Customer;
 use App\Models\LimitIncreaseRequest;
 use App\States\LimitIncrease\AtBank;
@@ -35,10 +33,6 @@ class ConsentToLimitIncrease
 
         return DB::transaction(function () use ($request): LimitIncreaseRequest {
             $locked = LockedLimitIncrease::in($request, AwaitingCustomer::class);
-
-            if (! $locked->customer_deadline_at->isFuture()) {
-                throw new LimitIncreaseRefused(LimitIncreaseRefusalReason::DeadlinePassed);
-            }
 
             $locked->forceFill(['customer_responded_at' => now(), 'bank_deadline_at' => now()->addHours(LimitIncreaseRequest::BANK_HOURS)]);
             $locked->status->transitionTo(AtBank::class);

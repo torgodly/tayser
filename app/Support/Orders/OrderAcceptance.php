@@ -27,7 +27,8 @@ use Illuminate\Support\Facades\DB;
  * The merchant's answer to a new order (MW-3.2), whole or partial, by hand or automatically
  * (GS5-07). The bank pins the plan first; then, under the order lock, anything that changed since
  * the order was placed puts it on hold instead (GS5-06), and a staff member is told why. The
- * stock reservation and the capacity hold taken at confirmation stay in place.
+ * stock reservation and the capacity hold taken at confirmation stay in place. Once the response
+ * window is over the order is refused with `deadline_passed` (the auto-rejection closes it).
  */
 final readonly class OrderAcceptance
 {
@@ -44,6 +45,7 @@ final readonly class OrderAcceptance
         [$result, $held] = DB::transaction(function () use ($order, $actor, $to, $decide, $pinned): array {
             $locked = OrderLifecycle::lock($order);
             OrderLifecycle::ensureIn($locked, [NewOrder::class], $to);
+            ResponseDeadline::ensureOpen($locked);
             $reason = $pinned ? $this->holds->blocker($locked) : OrderHoldReason::BankUnreachable;
 
             if ($reason !== null) {

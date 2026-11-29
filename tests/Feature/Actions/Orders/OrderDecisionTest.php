@@ -52,7 +52,7 @@ it('accepts the whole order: keeps the reservation and hold, posts the sale, tex
         ->and(AuditEntry::query()->where('event', AuditEvent::OrderAccepted->value)->count())->toBe(1);
 
     $sale = JournalEntry::query()->whereMorphedTo('source', $order)->where('event_type', LedgerEventType::Sale)->sole();
-    expect($sale->lines()->sum('debit_amount'))->toBe(4_500_000);
+    expect((int) $sale->lines()->sum('debit_amount'))->toBe(4_500_000);
 });
 
 it('refuses accepting twice and other illegal moves', function (): void {
@@ -82,7 +82,7 @@ it('partly accepts: releases the rejected line and recalculates the installment 
 
     $continued = ContinuePartialOrder::run($this->customer, $partial);
     expect($continued->status)->toBeInstanceOf(Accepted::class)
-        ->and(JournalEntry::query()->whereMorphedTo('source', $order)->sole()->lines()->sum('debit_amount'))->toBe(4_500_000);
+        ->and((int) JournalEntry::query()->whereMorphedTo('source', $order)->sole()->lines()->sum('debit_amount'))->toBe(4_500_000);
     Notification::assertSentTo($this->manager, OrderNotification::class, fn (OrderNotification $n): bool => $n->notice === OrderNotice::CustomerContinued);
 });
 
