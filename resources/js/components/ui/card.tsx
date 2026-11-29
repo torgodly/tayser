@@ -11,14 +11,14 @@ const cardVariants = cva(
         default: "",
         interactive:
           "cursor-pointer shadow-sm transition-[box-shadow,translate] duration-150 ease-standard hover:-translate-y-px hover:shadow-md focus-visible:shadow-focus motion-reduce:hover:translate-y-0",
-        selected: "border-[1.5px] border-border-brand bg-brand-subtle",
+        selected: "border-border-brand bg-brand-subtle inset-ring-[0.5px] inset-ring-border-brand",
       },
     },
     defaultVariants: { state: "default" },
   }
 )
 
-/** The Figma Card: 1 px Border/Default, radius 12, padding 20, gap 12; Interactive (Shadow/SM, hover lift) or Selected (brand border). */
+/** The Figma Card: 1 px Border/Default, radius 12, padding 20, gap 12; Interactive (Shadow/SM, hover lift) or Selected (1.5 px brand stroke: 1 px border + 0.5 px inset ring, since Chromium floors 1.5 px borders). */
 function Card({
   className,
   state,

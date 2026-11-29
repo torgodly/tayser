@@ -13,6 +13,14 @@ export function formatNumber(
     }).format(value);
 }
 
+/**
+ * A whole percentage ("45%"). The sign is appended by hand: Intl's percent pattern adds
+ * direction marks in some ICU builds, so server and browser output would differ.
+ */
+export function formatPercent(value: number, locale: string): string {
+    return `${formatNumber(Math.round(value), locale)}%`;
+}
+
 /** Dirham per dinar: amounts arrive as integer dirham (ADR 0002). */
 const DIRHAM_PER_DINAR = 1000;
 

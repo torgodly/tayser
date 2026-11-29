@@ -26,13 +26,15 @@
     },
     "table": {
         "select_all": "تحديد كل الصفوف",
-        "select_row": "تحديد الصف"
+        "select_row": "تحديد {{name}}"
     },
     "upload": {
         "or_drag": "أو اسحبها هنا",
-        "cancel": "إلغاء الرفع",
-        "remove": "حذف الملف",
-        "retry": "إعادة الرفع"
+        "type_error": "نوع الملف هذا غير مدعوم.",
+        "size_error": "حجم الملف أكبر من {{size}} ميجا.",
+        "cancel_item": "إلغاء رفع {{name}}",
+        "remove_item": "حذف {{name}}",
+        "retry_item": "إعادة رفع {{name}}"
     },
     "status": {
         "paid": "مدفوع",
@@ -55,5 +57,13 @@
         "expired": "فاتت المهلة",
         "failed": "فشل",
         "draft": "مسودة"
-    }
+    },
+    "required": "مطلوب",
+    "count": "{{current}} / {{max}}",
+    "count_spoken": "{{current}} من {{max}} حرفًا",
+    "remove_item": "إزالة {{name}}",
+    "avatar": {
+        "online": "متصل"
+    },
+    "notifications": "الإشعارات (Alt+T)"
 }

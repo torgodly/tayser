@@ -13,15 +13,15 @@ import { Icon, type IconProps } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 
 const bannerVariants = cva(
-    'relative flex w-full items-center justify-center gap-3 px-6 py-2.5 text-sm font-medium',
+    'relative flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 py-2.5 text-center text-sm font-medium',
     {
         variants: {
             tone: {
                 brand: 'bg-primary text-primary-foreground [--banner-close:var(--primary-foreground)] [--banner-icon:var(--primary-foreground)]',
                 warning:
-                    'bg-warning-subtle text-foreground [--banner-close:var(--icon-tertiary)] [--banner-icon:var(--icon-warning)]',
+                    'bg-warning-subtle text-foreground [--banner-close:var(--icon-secondary)] [--banner-icon:var(--icon-warning)]',
                 danger: 'bg-destructive text-destructive-foreground [--banner-close:var(--destructive-foreground)] [--banner-icon:var(--destructive-foreground)]',
-                info: 'bg-info-subtle text-foreground [--banner-close:var(--icon-tertiary)] [--banner-icon:var(--icon-info)]',
+                info: 'bg-info-subtle text-foreground [--banner-close:var(--icon-secondary)] [--banner-icon:var(--icon-info)]',
             },
         },
         defaultVariants: { tone: 'brand' },
@@ -40,25 +40,35 @@ type BannerProps = VariantProps<typeof bannerVariants> & {
     action?: ReactNode;
     icon?: IconProps['icon'];
     onClose?: () => void;
+    /** Announce the banner politely when it appears after the page loads (connection lost); static banners are not live regions. */
+    live?: boolean;
     className?: string;
 };
 
-/** The Figma Banner: a full-width strip above the page (Brand, Warning, Danger, Info) with a centered message, an underlined action and a close button. */
+/**
+ * The Figma Banner: a full-width strip above the page (Brand, Warning, Danger, Info) with a centered message,
+ * an underlined action and a close button; it wraps on narrow screens and keeps the close button clear of the content.
+ */
 export function Banner({
     tone,
     children,
     action,
     icon,
     onClose,
+    live = false,
     className,
 }: BannerProps) {
     const { t } = useTranslation('ui');
 
     return (
         <div
-            role="status"
+            role={live ? 'status' : undefined}
             data-slot="banner"
-            className={cn(bannerVariants({ tone }), className)}
+            className={cn(
+                bannerVariants({ tone }),
+                onClose !== undefined && 'px-12',
+                className,
+            )}
         >
             <Icon
                 icon={icon ?? toneIcons[tone ?? 'brand']}
@@ -72,7 +82,7 @@ export function Banner({
                     type="button"
                     aria-label={t('close')}
                     onClick={onClose}
-                    className="absolute end-6 flex rounded-xs text-(--banner-close) outline-none focus-visible:shadow-focus"
+                    className="absolute end-6 flex rounded-xs text-(--banner-close) outline-none after:absolute after:-inset-1 focus-visible:shadow-focus"
                 >
                     <Icon icon={Cancel01Icon} size="sm" />
                 </button>

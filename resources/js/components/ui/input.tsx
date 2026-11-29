@@ -2,6 +2,7 @@ import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { useFieldRequired } from "@/components/ui/field"
 import { cn } from "@/lib/utils"
 
 /** Shared field surface for Input, Textarea, Select and InputGroup (Figma Input "Field" layer). */
@@ -29,9 +30,12 @@ type InputProps = Omit<React.ComponentProps<"input">, "size"> &
 
 /** The Figma Input field: md (h36, web) or lg (h44, mobile); hover, focus ring, disabled and aria-invalid error states. */
 function Input({ className, type, size, ...props }: InputProps) {
+  const required = useFieldRequired()
+
   return (
     <InputPrimitive
       type={type}
+      aria-required={required || undefined}
       data-slot="input"
       data-size={size ?? "default"}
       className={cn(inputVariants({ size }), className)}

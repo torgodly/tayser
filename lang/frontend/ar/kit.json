@@ -176,7 +176,15 @@
             "destructive_title": "إلغاء الطلب؟",
             "destructive_description": "الطلب TS-10482 بيتلغى نهائياً، وما فيش أي مبلغ تخصم من حسابك.",
             "destructive_primary": "إلغاء الطلب",
-            "destructive_secondary": "تراجع"
+            "destructive_secondary": "تراجع",
+            "rows": {
+                "product": "المنتج",
+                "product_value": "سامسونج Galaxy A55",
+                "term": "المدة",
+                "term_value": "12 شهر",
+                "installment": "القسط الشهري",
+                "installment_value": "375.00 د.ل"
+            }
         },
         "drawer": {
             "open": "تفاصيل الطلب",
@@ -225,5 +233,11 @@
         "file_done": "2.1 ميجا · تم الرفع",
         "file_error": "فشل الرفع. جرّب مرة ثانية.",
         "date_placeholder": "اختر الفترة"
+    },
+    "sides": {
+        "top": "أعلى",
+        "bottom": "أسفل",
+        "left": "يسار",
+        "right": "يمين"
     }
 }

@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -17,16 +18,32 @@ const segmentedControlVariants = cva(
   }
 )
 
-/** The Figma Segmented Control: one of 2–4 equal options on a full-radius track; the active segment is Background/Brand. */
+/**
+ * The Figma Segmented Control: exactly one of 2–4 equal options on a full-radius track; the active segment is Background/Brand.
+ * Pressing the active segment again (click or Space) keeps it selected.
+ */
 function SegmentedControl({
   className,
   size,
+  value,
+  defaultValue,
+  onValueChange,
   ...props
 }: ToggleGroupPrimitive.Props & VariantProps<typeof segmentedControlVariants>) {
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue ?? [])
+
   return (
     <ToggleGroupPrimitive
       data-slot="segmented-control"
       className={cn(segmentedControlVariants({ size }), className)}
+      value={value ?? uncontrolledValue}
+      onValueChange={(nextValue, details) => {
+        if (nextValue.length === 0) {
+          return
+        }
+        setUncontrolledValue(nextValue)
+        onValueChange?.(nextValue, details)
+      }}
       {...props}
     />
   )

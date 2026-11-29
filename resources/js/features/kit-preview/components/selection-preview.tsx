@@ -59,22 +59,18 @@ function CheckboxSection() {
             ))}
             <PreviewRow label="checkbox · labelled">
                 <Field orientation="horizontal" className="w-80">
-                    <Checkbox id="kit-check-a" defaultChecked />
+                    <Checkbox defaultChecked />
                     <FieldContent>
-                        <FieldLabel htmlFor="kit-check-a">
-                            {t('sample.option_title')}
-                        </FieldLabel>
+                        <FieldLabel>{t('sample.option_title')}</FieldLabel>
                         <FieldDescription>
                             {t('sample.option_description')}
                         </FieldDescription>
                     </FieldContent>
                 </Field>
-                <Field orientation="horizontal" className="w-80" data-disabled>
-                    <Checkbox id="kit-check-b" disabled />
+                <Field orientation="horizontal" className="w-80" disabled>
+                    <Checkbox disabled />
                     <FieldContent>
-                        <FieldLabel htmlFor="kit-check-b">
-                            {t('sample.option_title')}
-                        </FieldLabel>
+                        <FieldLabel>{t('sample.option_title')}</FieldLabel>
                         <FieldDescription>
                             {t('sample.option_description')}
                         </FieldDescription>
@@ -138,22 +134,18 @@ function RadioSection() {
                     aria-label={t('sections.radio')}
                 >
                     <Field orientation="horizontal">
-                        <RadioGroupItem id="kit-radio-a" value="a" />
+                        <RadioGroupItem value="a" />
                         <FieldContent>
-                            <FieldLabel htmlFor="kit-radio-a">
-                                {t('sample.option_title')}
-                            </FieldLabel>
+                            <FieldLabel>{t('sample.option_title')}</FieldLabel>
                             <FieldDescription>
                                 {t('sample.option_description')}
                             </FieldDescription>
                         </FieldContent>
                     </Field>
                     <Field orientation="horizontal">
-                        <RadioGroupItem id="kit-radio-b" value="b" />
+                        <RadioGroupItem value="b" />
                         <FieldContent>
-                            <FieldLabel htmlFor="kit-radio-b">
-                                {t('sample.option_title')}
-                            </FieldLabel>
+                            <FieldLabel>{t('sample.option_title')}</FieldLabel>
                             <FieldDescription>
                                 {t('sample.option_description')}
                             </FieldDescription>
@@ -198,14 +190,12 @@ function SwitchSection() {
             <PreviewRow label="switch · labelled">
                 <Field orientation="horizontal" className="w-80">
                     <FieldContent>
-                        <FieldLabel htmlFor="kit-switch">
-                            {t('sample.option_title')}
-                        </FieldLabel>
+                        <FieldLabel>{t('sample.option_title')}</FieldLabel>
                         <FieldDescription>
                             {t('sample.option_description')}
                         </FieldDescription>
                     </FieldContent>
-                    <Switch id="kit-switch" defaultChecked />
+                    <Switch defaultChecked />
                 </Field>
             </PreviewRow>
         </PreviewSection>

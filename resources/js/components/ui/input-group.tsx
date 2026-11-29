@@ -1,11 +1,13 @@
 import * as React from "react"
+import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { Button } from "@/components/ui/button"
+import { useFieldRequired } from "@/components/ui/field"
 import { cn } from "@/lib/utils"
 
 const inputGroupVariants = cva(
-  "group/input-group relative flex w-full min-w-0 items-center gap-2 rounded-md border border-input bg-field text-foreground shadow-xs transition-[border-color,box-shadow] duration-150 ease-standard hover:border-input-hover has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:shadow-focus has-[[data-slot=input-group-control]:disabled]:pointer-events-none has-[[data-slot=input-group-control]:disabled]:bg-field-disabled has-[[data-slot=input-group-control]:disabled]:shadow-none has-[[data-slot=input-group-control]:disabled]:text-disabled-foreground has-[[data-slot=input-group-control][aria-invalid=true]]:border-border-destructive has-[>textarea]:h-auto",
+  "group/input-group relative flex w-full min-w-0 items-center gap-2 rounded-md border border-input bg-field text-foreground shadow-xs transition-[border-color,box-shadow] duration-150 ease-standard hover:border-input-hover has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible:not([aria-invalid=true])]:shadow-focus has-[[data-slot=input-group-control][aria-invalid=true]:focus-visible]:shadow-focus-danger has-[[data-slot=input-group-control]:disabled]:pointer-events-none has-[[data-slot=input-group-control]:disabled]:bg-field-disabled has-[[data-slot=input-group-control]:disabled]:shadow-none has-[[data-slot=input-group-control]:disabled]:text-disabled-foreground has-[[data-slot=input-group-control][aria-invalid=true]]:border-border-destructive has-[>textarea]:h-auto",
   {
     variants: {
       size: {
@@ -91,7 +93,7 @@ function InputGroupButton({
   )
 }
 
-/** Plain add-on text (the "د.ل" suffix, "+218"): Body/MD/Regular, Text/Tertiary. */
+/** Plain add-on text (the "د.ل" suffix): Body/MD/Regular, Text/Tertiary; the phone "+218" prefix adds `font-medium gap-2`. */
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -115,10 +117,14 @@ function InputGroupSeparator({ className, ...props }: React.ComponentProps<"span
   )
 }
 
+/** The group's text control; a Base UI Input, so Field links its label, helper and error to it. */
 function InputGroupInput({ className, ...props }: React.ComponentProps<"input">) {
+  const required = useFieldRequired()
+
   return (
-    <input
+    <InputPrimitive
       data-slot="input-group-control"
+      aria-required={required || undefined}
       className={cn(
         "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-placeholder disabled:cursor-not-allowed disabled:placeholder:text-disabled-foreground",
         className

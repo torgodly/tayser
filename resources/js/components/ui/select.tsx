@@ -3,6 +3,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { ArrowDown01Icon, ArrowUp01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { useFieldRequired } from "@/components/ui/field"
 import { Icon } from "@/components/ui/icon"
 import { fieldSurface } from "@/components/ui/input"
 import { menuItem, menuItemSelected, menuSurface } from "@/components/ui/menu-styles"
@@ -33,7 +34,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 const selectTriggerVariants = cva(
   cn(
     fieldSurface,
-    "flex items-center gap-2 whitespace-nowrap data-popup-open:border-ring data-popup-open:shadow-focus [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-icon-secondary"
+    "flex items-center gap-2 whitespace-nowrap data-popup-open:border-ring data-popup-open:shadow-focus disabled:shadow-xs data-disabled:shadow-xs [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-icon-secondary data-disabled:[&_svg]:text-icon-disabled! data-disabled:[&_[data-placeholder]]:text-disabled-foreground"
   ),
   {
     variants: {
@@ -46,23 +47,26 @@ const selectTriggerVariants = cva(
   }
 )
 
-/** The Figma Select field: Input surface with a 16 px chevron at the end (arrow-up-01 while open). */
+/** The Figma Select field: Input surface with a 16 px chevron at the end (arrow-up-01 while open); disabled keeps Shadow/XS with Icon/Disabled icons. */
 function SelectTrigger({
   className,
   size,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & VariantProps<typeof selectTriggerVariants>) {
+  const required = useFieldRequired()
+
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
+      aria-required={required || undefined}
       data-size={size ?? "default"}
       className={cn(selectTriggerVariants({ size }), className)}
       {...props}
     >
       {children}
       <SelectPrimitive.Icon
-        className="flex text-icon-secondary"
+        className="flex text-icon-secondary in-data-disabled:text-icon-disabled"
         render={(iconProps, state) => (
           <span {...iconProps}>
             <Icon icon={state.open ? ArrowUp01Icon : ArrowDown01Icon} size="sm" />

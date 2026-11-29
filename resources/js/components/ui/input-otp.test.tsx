@@ -3,11 +3,13 @@ import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
 } from '@/components/ui/input-otp';
+import { describedText } from '@/test/described-text';
 import { renderWithProviders } from '@/test/render-with-providers';
 
 afterEach(cleanup);
@@ -31,11 +33,15 @@ function renderOtp(onComplete = vi.fn()) {
     return onComplete;
 }
 
+function codeInput(): HTMLInputElement {
+    return screen.getByRole<HTMLInputElement>('textbox', { name: 'Code' });
+}
+
 describe('InputOTP', () => {
     it('fills one slot per digit and completes with the full code', async () => {
         const onComplete = renderOtp();
 
-        await userEvent.click(screen.getByRole('textbox', { name: 'Code' }));
+        await userEvent.click(codeInput());
         await userEvent.keyboard('1234');
 
         const slots = document.querySelectorAll('[data-slot=input-otp-slot]');
@@ -50,15 +56,42 @@ describe('InputOTP', () => {
 
     it('ignores letters because the code is numeric', async () => {
         renderOtp();
-        const input = screen.getByRole('textbox', { name: 'Code' });
 
-        await userEvent.click(input);
+        await userEvent.click(codeInput());
         await userEvent.keyboard('a1b');
 
-        expect((input as HTMLInputElement).value).toBe('1');
+        expect(codeInput().value).toBe('1');
     });
 
-    it('keeps the digits left to right in every language', () => {
+    it('turns pasted Arabic-Indic digits into Latin digits', async () => {
+        const onComplete = renderOtp();
+
+        await userEvent.click(codeInput());
+        await userEvent.paste('١٢٣٤');
+
+        expect(codeInput().value).toBe('1234');
+        expect(onComplete).toHaveBeenCalledWith('1234');
+    });
+
+    it('drops spaces from a pasted code', async () => {
+        renderOtp();
+
+        await userEvent.click(codeInput());
+        await userEvent.paste(' 12 34 ');
+
+        expect(codeInput().value).toBe('1234');
+    });
+
+    it('stores typed Arabic-Indic digits as Latin digits', async () => {
+        renderOtp();
+
+        await userEvent.click(codeInput());
+        await userEvent.keyboard('٥٦');
+
+        expect(codeInput().value).toBe('56');
+    });
+
+    it('runs the digits and its hidden input left to right in every language', () => {
         renderOtp();
 
         expect(
@@ -66,5 +99,25 @@ describe('InputOTP', () => {
                 .querySelector('[data-slot=input-otp-group]')
                 ?.getAttribute('dir'),
         ).toBe('ltr');
+        expect(codeInput().getAttribute('dir')).toBe('ltr');
+    });
+
+    it('is labelled, described, invalid and required through Field', () => {
+        renderWithProviders(
+            <Field required invalid>
+                <FieldLabel>Code</FieldLabel>
+                <InputOTP maxLength={4} pushPasswordManagerStrategy="none">
+                    <InputOTPGroup>
+                        <InputOTPSlot index={0} />
+                    </InputOTPGroup>
+                </InputOTP>
+                <FieldError>Enter the 4 digits</FieldError>
+            </Field>,
+        );
+        const input = screen.getByRole('textbox', { name: /Code/ });
+
+        expect(describedText(input)).toBe('Enter the 4 digits');
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+        expect(input.getAttribute('aria-required')).toBe('true');
     });
 });

@@ -18,7 +18,7 @@ export function PasswordField({
     const { t } = useTranslation('auth');
 
     return (
-        <Field data-invalid={error !== undefined}>
+        <Field invalid={error !== undefined}>
             <FieldLabel htmlFor={name}>{t(`fields.${name}`)}</FieldLabel>
             <Input
                 id={name}
@@ -26,7 +26,6 @@ export function PasswordField({
                 type="password"
                 autoComplete={autoComplete}
                 required
-                aria-invalid={error !== undefined}
             />
             {error !== undefined && <FieldError>{error}</FieldError>}
         </Field>

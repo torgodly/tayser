@@ -31,12 +31,16 @@ export function TablePreview() {
                         <TableRow>
                             <TableHead>
                                 <Checkbox
-                                    aria-label={t('sample.table.caption')}
+                                    aria-label={t('table.select_all', {
+                                        ns: 'ui',
+                                    })}
                                 />
                             </TableHead>
                             <TableHead>{t('sample.table.id')}</TableHead>
                             <TableHead>{t('sample.table.customer')}</TableHead>
-                            <TableHead>{t('sample.table.amount')}</TableHead>
+                            <TableHead className="text-end">
+                                {t('sample.table.amount')}
+                            </TableHead>
                             <TableHead>{t('sample.table.status')}</TableHead>
                             <TableHead>{t('sample.table.date')}</TableHead>
                         </TableRow>
@@ -52,7 +56,10 @@ export function TablePreview() {
                                 <TableCell>
                                     <Checkbox
                                         defaultChecked={index === 2}
-                                        aria-label={order.id}
+                                        aria-label={t('table.select_row', {
+                                            ns: 'ui',
+                                            name: order.id,
+                                        })}
                                     />
                                 </TableCell>
                                 <TableCell>
@@ -72,7 +79,7 @@ export function TablePreview() {
                                         </span>
                                     </span>
                                 </TableCell>
-                                <TableCell className="font-medium tabular-nums">
+                                <TableCell className="text-end font-medium tabular-nums">
                                     {formatMoney(
                                         order.amountDirham,
                                         i18n.language,

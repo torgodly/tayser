@@ -176,7 +176,15 @@
             "destructive_title": "Cancel the order?",
             "destructive_description": "Order TS-10482 will be cancelled for good, and nothing is charged.",
             "destructive_primary": "Cancel order",
-            "destructive_secondary": "Keep it"
+            "destructive_secondary": "Keep it",
+            "rows": {
+                "product": "Product",
+                "product_value": "Samsung Galaxy A55",
+                "term": "Term",
+                "term_value": "12 months",
+                "installment": "Monthly installment",
+                "installment_value": "375.00 LYD"
+            }
         },
         "drawer": {
             "open": "Order details",
@@ -225,5 +233,11 @@
         "file_done": "2.1 MB · Uploaded",
         "file_error": "Upload failed. Try again.",
         "date_placeholder": "Choose a period"
+    },
+    "sides": {
+        "top": "Top",
+        "bottom": "Bottom",
+        "left": "Left",
+        "right": "Right"
     }
 }

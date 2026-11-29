@@ -41,6 +41,8 @@ const segmentSets = [
     ['m3', 'm6', 'm12', 'm18'],
 ] as const;
 
+const tabSizes = ['default', 'sm'] as const;
+
 function TabsSection() {
     const { t } = useTranslation('kit');
 
@@ -50,20 +52,25 @@ function TabsSection() {
             title={t('sections.tabs')}
             figmaNode="316:132"
         >
-            {tabStyles.map((variant) => (
-                <PreviewRow key={variant} label={variant}>
-                    <Tabs defaultValue="all" className="w-190">
-                        <TabsList variant={variant}>
-                            {tabs.map(([key, count]) => (
-                                <TabsTrigger key={key} value={key}>
-                                    {t(`sample.tabs.${key}`)}
-                                    <TabsCount>{count}</TabsCount>
-                                </TabsTrigger>
-                            ))}
-                        </TabsList>
-                    </Tabs>
-                </PreviewRow>
-            ))}
+            {tabStyles.flatMap((variant) =>
+                tabSizes.map((size) => (
+                    <PreviewRow
+                        key={`${variant}-${size}`}
+                        label={`${variant} · ${size}`}
+                    >
+                        <Tabs defaultValue="all" className="w-full max-w-190">
+                            <TabsList variant={variant} size={size}>
+                                {tabs.map(([key, count]) => (
+                                    <TabsTrigger key={key} value={key}>
+                                        {t(`sample.tabs.${key}`)}
+                                        <TabsCount>{count}</TabsCount>
+                                    </TabsTrigger>
+                                ))}
+                            </TabsList>
+                        </Tabs>
+                    </PreviewRow>
+                )),
+            )}
         </PreviewSection>
     );
 }
@@ -154,14 +161,14 @@ function PaginationSection() {
             title={t('sections.pagination')}
             figmaNode="320:439"
         >
-            <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <PaginationSummary>
                     {t('sample.pagination_summary')}
                 </PaginationSummary>
                 <Pagination>
                     <PaginationContent>
                         <PaginationItem>
-                            <PaginationPrevious href="#kit-pagination" />
+                            <PaginationPrevious aria-disabled="true" />
                         </PaginationItem>
                         {[1, 2, 3].map((page) => (
                             <PaginationItem key={page}>

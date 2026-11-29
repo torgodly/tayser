@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { useTranslation } from "react-i18next"
 
 import { Icon } from "@/components/ui/icon"
+import { useInertOutside } from "@/hooks/use-inert-outside"
 import { cn } from "@/lib/utils"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
@@ -37,7 +38,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   )
 }
 
-/** The 20 px cancel-01 close button at the header's inline end. */
+/** The 20 px cancel-01 close button at the header's inline end (24 px hit area). */
 function DialogCloseButton({ className }: { className?: string }) {
   const { t } = useTranslation("ui")
 
@@ -46,7 +47,7 @@ function DialogCloseButton({ className }: { className?: string }) {
       data-slot="dialog-close"
       aria-label={t("close")}
       className={cn(
-        "absolute end-6 top-5 flex rounded-xs text-icon-tertiary outline-none hover:text-icon focus-visible:shadow-focus",
+        "absolute end-6 top-5 flex rounded-xs text-icon-tertiary outline-none after:absolute after:-inset-0.5 hover:text-icon focus-visible:shadow-focus",
         className
       )}
     >
@@ -55,23 +56,41 @@ function DialogCloseButton({ className }: { className?: string }) {
   )
 }
 
-/** The Figma Dialog window: 480 wide, Surface, radius 16, Shadow/XL; fades and scales 0.96 → 1 (normal · enter). */
+/** The Figma Dialog window classes, shared with AlertDialog: 480 wide, Surface, radius 16, Shadow/XL; fades and scales 0.96 → 1 (normal · enter), fade only with reduced motion. */
+const dialogWindow = cn(
+  "fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-surface text-foreground shadow-xl outline-none ltr:-translate-x-1/2 rtl:translate-x-1/2",
+  "transition-[opacity,scale] duration-250 ease-enter data-ending-style:scale-96 data-ending-style:opacity-0 data-starting-style:scale-96 data-starting-style:opacity-0 motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:scale-100"
+)
+
+/**
+ * A modal popup element: `aria-modal` and everything outside it inert while it is open (APG modal dialog).
+ * Returns the ref callback for the popup.
+ */
+function useModalPopup(modal: boolean): (node: HTMLElement | null) => void {
+  const [popup, setPopup] = React.useState<HTMLElement | null>(null)
+  useInertOutside(modal ? popup : null)
+
+  return setPopup
+}
+
+/** The Figma Dialog window; modal by default, with the rest of the page inert while it is open. */
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  modal = true,
   ...props
-}: DialogPrimitive.Popup.Props & { showCloseButton?: boolean }) {
+}: DialogPrimitive.Popup.Props & { showCloseButton?: boolean; modal?: boolean }) {
+  const popupRef = useModalPopup(modal)
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        ref={popupRef}
         data-slot="dialog-content"
-        className={cn(
-          "fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-surface text-foreground shadow-xl outline-none ltr:-translate-x-1/2 rtl:translate-x-1/2",
-          "transition-[opacity,scale] duration-250 ease-enter data-ending-style:scale-96 data-ending-style:opacity-0 data-starting-style:scale-96 data-starting-style:opacity-0",
-          className
-        )}
+        aria-modal={modal || undefined}
+        className={cn(dialogWindow, className)}
         {...props}
       >
         {children}
@@ -184,6 +203,8 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
 }
 
 export {
+  dialogWindow,
+  useModalPopup,
   Dialog,
   DialogBody,
   DialogClose,

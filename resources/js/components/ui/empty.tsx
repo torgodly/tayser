@@ -85,11 +85,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+/** The action row; the Figma Empty State draws its outline action without Shadow/XS, so buttons here drop it. */
 function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-content"
-      className={cn("flex items-center justify-center gap-2", className)}
+      className={cn("flex items-center justify-center gap-2 *:data-[slot=button]:not-focus-visible:shadow-none", className)}
       {...props}
     />
   )

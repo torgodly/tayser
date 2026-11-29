@@ -50,20 +50,16 @@ export function InputAddonsPreview() {
                         <Kbd>{'⌘K'}</Kbd>
                     </InputGroupAddon>
                 </InputGroup>
-                <Field className="w-80">
-                    <FieldLabel htmlFor="kit-amount" required>
-                        {t('sample.amount')}
-                    </FieldLabel>
+                <Field className="w-80" required invalid>
+                    <FieldLabel>{t('sample.amount')}</FieldLabel>
                     <InputGroup>
                         <InputGroupAddon>
                             <Icon icon={Money03Icon} />
                         </InputGroupAddon>
                         <InputGroupInput
-                            id="kit-amount"
                             dir="ltr"
                             inputMode="decimal"
                             defaultValue="4,500.00"
-                            aria-invalid
                         />
                         <InputGroupAddon align="inline-end">
                             <InputGroupSeparator />
@@ -83,12 +79,16 @@ export function InputAddonsPreview() {
                     <InputGroupInput
                         dir="ltr"
                         type="tel"
+                        autoComplete="tel"
                         aria-label={t('sample.phone')}
                         placeholder={t('sample.phone_placeholder')}
                     />
                     <InputGroupAddon align="inline-end">
                         <InputGroupSeparator />
-                        <InputGroupText dir="ltr" className="text-foreground">
+                        <InputGroupText
+                            dir="ltr"
+                            className="gap-2 font-medium text-foreground"
+                        >
                             {t('sample.country_code')}
                             <Icon
                                 icon={ArrowDown01Icon}
@@ -104,6 +104,7 @@ export function InputAddonsPreview() {
                     </InputGroupAddon>
                     <InputGroupInput
                         type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
                         aria-label={t('sample.password')}
                         placeholder={t('sample.password_placeholder')}
                     />

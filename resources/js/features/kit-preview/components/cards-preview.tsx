@@ -51,11 +51,11 @@ export function CardsPreview() {
                                         icon={MoreHorizontalIcon}
                                         label={t('sample.more')}
                                         size="sm"
-                                        className="size-5 [&_svg]:size-5"
+                                        className="relative size-5 after:absolute after:-inset-0.5 [&_svg:not([class*='size-'])]:size-5"
                                     />
                                 </CardAction>
                             </CardHeader>
-                            <CardContent className="flex h-15 items-center justify-center rounded-md bg-subtle text-xs text-muted-foreground group-data-[state=selected]/card:bg-transparent">
+                            <CardContent className="flex h-15 items-center justify-center rounded-md bg-subtle text-xs text-muted-foreground">
                                 {t('sample.card_content')}
                             </CardContent>
                         </Card>

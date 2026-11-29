@@ -18,7 +18,7 @@ export function PhoneField({ error, defaultValue }: PhoneFieldProps) {
     const { t } = useTranslation('auth');
 
     return (
-        <Field data-invalid={error !== undefined}>
+        <Field invalid={error !== undefined}>
             <FieldLabel htmlFor="phone">{t('fields.phone')}</FieldLabel>
             <Input
                 id="phone"
@@ -29,12 +29,8 @@ export function PhoneField({ error, defaultValue }: PhoneFieldProps) {
                 autoComplete="username"
                 required
                 defaultValue={defaultValue}
-                aria-invalid={error !== undefined}
-                aria-describedby="phone-hint"
             />
-            <FieldDescription id="phone-hint">
-                {t('fields.phone_hint')}
-            </FieldDescription>
+            <FieldDescription>{t('fields.phone_hint')}</FieldDescription>
             {error !== undefined && <FieldError>{error}</FieldError>}
         </Field>
     );

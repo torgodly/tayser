@@ -206,6 +206,7 @@ Status: accepted, 2026-11-28 (Phase 1). Each domain slice records the choices it
     The attempt row is created lazily: at the first assignment, or when an order is turned into a pickup.
 
     Assigning keeps the order `ready`. "Out with the driver" is a separate step (`SendOrderWithDriver`), because R7.3 lists `معيّن` and `في الطريق` separately. That step moves the order `ready → with_driver`. Every order move goes through `OrderLifecycle::move` (the Orders state machine and timeline).
+
 5. **Drivers.** Only active drivers of the order's branch can be assigned. A driver is checked under a row lock at assignment.
     - `SuspendDriver` suspends the driver in its own transaction, then releases each assigned attempt in its own order→attempt transaction. This avoids the reverse of the assign lock order.
     - Attempts already out stay with the driver, since Orders has no `with_driver → ready` move and the driver holds the goods.

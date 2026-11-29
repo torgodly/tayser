@@ -2,9 +2,19 @@ import { Alert02Icon, InformationCircleIcon } from '@hugeicons/core-free-icons';
 import { useTranslation } from 'react-i18next';
 
 import { Badge, BadgeDot } from '@/components/ui/badge';
+import {
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogClose,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     DialogDescription,
@@ -30,6 +40,93 @@ import { PreviewSection } from '@/features/kit-preview/components/preview-sectio
 
 const drawerRows = ['product', 'merchant', 'term'] as const;
 
+const dialogRows = ['product', 'term', 'installment'] as const;
+
+function ConfirmDialog() {
+    const { t } = useTranslation('kit');
+
+    return (
+        <Dialog>
+            <DialogTrigger render={<Button variant="outline" />}>
+                {t('sample.dialog.open_confirm')}
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogMedia tone="info">
+                        <Icon icon={InformationCircleIcon} />
+                    </DialogMedia>
+                    <DialogText>
+                        <DialogTitle>
+                            {t('sample.dialog.confirm_title')}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {t('sample.dialog.confirm_description')}
+                        </DialogDescription>
+                    </DialogText>
+                </DialogHeader>
+                <DialogBody className="gap-2 py-4">
+                    {dialogRows.map((row) => (
+                        <div
+                            key={row}
+                            className="flex items-center justify-between gap-4 text-sm"
+                        >
+                            <span className="text-foreground-secondary">
+                                {t(`sample.dialog.rows.${row}`)}
+                            </span>
+                            <span className="font-medium text-foreground">
+                                {t(`sample.dialog.rows.${row}_value`)}
+                            </span>
+                        </div>
+                    ))}
+                </DialogBody>
+                <DialogFooter bordered className="mt-0">
+                    <DialogClose render={<Button />}>
+                        {t('sample.dialog.confirm_primary')}
+                    </DialogClose>
+                    <DialogClose render={<Button variant="secondary" />}>
+                        {t('sample.dialog.confirm_secondary')}
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function DestructiveDialog() {
+    const { t } = useTranslation('kit');
+
+    return (
+        <AlertDialog>
+            <AlertDialogTrigger render={<Button variant="destructive" />}>
+                {t('sample.dialog.open_destructive')}
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                <DialogHeader className="pe-6">
+                    <DialogMedia tone="danger">
+                        <Icon icon={Alert02Icon} />
+                    </DialogMedia>
+                    <DialogText>
+                        <AlertDialogTitle>
+                            {t('sample.dialog.destructive_title')}
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            {t('sample.dialog.destructive_description')}
+                        </AlertDialogDescription>
+                    </DialogText>
+                </DialogHeader>
+                <DialogFooter>
+                    <AlertDialogClose render={<Button variant="destructive" />}>
+                        {t('sample.dialog.destructive_primary')}
+                    </AlertDialogClose>
+                    <AlertDialogCancel variant="secondary">
+                        {t('sample.dialog.destructive_secondary')}
+                    </AlertDialogCancel>
+                </DialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+}
+
 function DialogSection() {
     const { t } = useTranslation('kit');
 
@@ -40,68 +137,8 @@ function DialogSection() {
             figmaNode="319:346"
         >
             <div className="flex gap-4">
-                <Dialog>
-                    <DialogTrigger render={<Button variant="outline" />}>
-                        {t('sample.dialog.open_confirm')}
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogMedia tone="info">
-                                <Icon icon={InformationCircleIcon} />
-                            </DialogMedia>
-                            <DialogText>
-                                <DialogTitle>
-                                    {t('sample.dialog.confirm_title')}
-                                </DialogTitle>
-                                <DialogDescription>
-                                    {t('sample.dialog.confirm_description')}
-                                </DialogDescription>
-                            </DialogText>
-                        </DialogHeader>
-                        <DialogFooter>
-                            <DialogClose render={<Button />}>
-                                {t('sample.dialog.confirm_primary')}
-                            </DialogClose>
-                            <DialogClose
-                                render={<Button variant="secondary" />}
-                            >
-                                {t('sample.dialog.confirm_secondary')}
-                            </DialogClose>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-                <Dialog>
-                    <DialogTrigger render={<Button variant="destructive" />}>
-                        {t('sample.dialog.open_destructive')}
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogMedia tone="danger">
-                                <Icon icon={Alert02Icon} />
-                            </DialogMedia>
-                            <DialogText>
-                                <DialogTitle>
-                                    {t('sample.dialog.destructive_title')}
-                                </DialogTitle>
-                                <DialogDescription>
-                                    {t('sample.dialog.destructive_description')}
-                                </DialogDescription>
-                            </DialogText>
-                        </DialogHeader>
-                        <DialogFooter>
-                            <DialogClose
-                                render={<Button variant="destructive" />}
-                            >
-                                {t('sample.dialog.destructive_primary')}
-                            </DialogClose>
-                            <DialogClose
-                                render={<Button variant="secondary" />}
-                            >
-                                {t('sample.dialog.destructive_secondary')}
-                            </DialogClose>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                <ConfirmDialog />
+                <DestructiveDialog />
             </div>
         </PreviewSection>
     );

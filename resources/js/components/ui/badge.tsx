@@ -88,7 +88,7 @@ function BadgeDot({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 const countBadgeVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-full font-bold text-primary-foreground",
+  "inline-flex shrink-0 items-center justify-center rounded-full border-2 border-surface font-bold text-primary-foreground",
   {
     variants: {
       tone: {
@@ -96,15 +96,15 @@ const countBadgeVariants = cva(
         danger: "bg-destructive text-destructive-foreground",
       },
       type: {
-        count: "h-4 min-w-4.5 px-1 text-2xs",
-        dot: "size-2",
+        count: "h-5 min-w-5.5 px-[5px] text-2xs",
+        dot: "size-3",
       },
     },
     defaultVariants: { tone: "danger", type: "count" },
   }
 )
 
-/** The Figma Count Badge: an 8 px dot or an h16 count pill, Danger or Brand. */
+/** The Figma Count Badge: an 8 px dot or an h16 count pill (px5), Danger or Brand, inside a 2 px Background/Surface ring (outer 12 / h20). */
 function CountBadge({
   className,
   tone,

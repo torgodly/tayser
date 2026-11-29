@@ -82,17 +82,19 @@ export function ProgressPreview() {
                     <Skeleton className="h-3 w-60" />
                     <Skeleton className="size-10 rounded-full" />
                     <Skeleton className="h-30 w-60 rounded-lg" />
-                    <div className="flex w-89.5 items-center gap-3">
+                    <div className="flex h-14 w-89.5 items-center gap-3 py-2">
                         <Skeleton className="size-10 rounded-full" />
-                        <div className="flex flex-1 flex-col gap-2">
-                            <Skeleton className="h-3 w-3/4" />
-                            <Skeleton className="h-3 w-1/2" />
+                        <div className="flex min-w-0 flex-1 flex-col gap-2">
+                            <Skeleton className="h-3 w-40" />
+                            <Skeleton className="h-2.5 w-25" />
                         </div>
+                        <Skeleton className="h-3 w-14" />
                     </div>
-                    <div className="flex w-60 flex-col gap-3 rounded-lg border border-border p-4">
+                    <div className="flex w-60 flex-col gap-3 rounded-lg border border-border bg-surface p-4">
                         <Skeleton className="h-30 rounded-md" />
-                        <Skeleton className="h-3 w-3/4" />
-                        <Skeleton className="h-3 w-1/2" />
+                        <Skeleton className="h-3.5 w-40" />
+                        <Skeleton className="h-3 w-25" />
+                        <Skeleton className="h-5 w-30" />
                     </div>
                 </PreviewRow>
             </PreviewSection>

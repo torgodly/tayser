@@ -21,7 +21,10 @@ const chevrons = {
   down: ArrowDown01Icon,
 } as const
 
-/** The Figma Calendar (.Day 40×40, radius 8): week starts Saturday, Western digits, Arabic month names, RTL-aware navigation. */
+/**
+ * The Figma Calendar (.Day 40×40, radius 8): week starts Saturday, Western digits, Arabic month names, RTL-aware navigation.
+ * react-day-picker already swaps the chevrons in RTL, so the 18 px icons are not mirrored a second time.
+ */
 function Calendar({
   className,
   classNames,
@@ -74,7 +77,7 @@ function Calendar({
       }}
       components={{
         Chevron: ({ className: chevronClass, orientation = "left" }) => (
-          <Icon icon={chevrons[orientation]} className={chevronClass} />
+          <Icon icon={chevrons[orientation]} size={18} mirror={false} className={chevronClass} />
         ),
         ...components,
       }}
@@ -83,4 +86,15 @@ function Calendar({
   )
 }
 
-export { Calendar }
+/** The Calendar footer (337:121): pt 8, the Primary sm "تطبيق" then the Ghost sm "مسح", at the inline start. */
+function CalendarFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="calendar-footer"
+      className={cn("flex items-center gap-2 pt-2", className)}
+      {...props}
+    />
+  )
+}
+
+export { Calendar, CalendarFooter }

@@ -26,7 +26,11 @@ type StatCardProps = VariantProps<typeof deltaVariants> & {
     className?: string;
 };
 
-/** The Figma KPI Card · Shell: label, sub, a Number/LG value with muted decimals, a tone delta row and an optional sparkline at the bottom inline end. */
+/**
+ * The Figma KPI Card · Shell: label, sub, a Number/LG value with muted decimals, a tone delta row and an optional sparkline
+ * at the bottom inline end. It is at least 152 px tall and grows with long text; the label clamps to two lines and the
+ * value and delta rows keep clear of the sparkline.
+ */
 export function StatCard({
     label,
     sub,
@@ -42,15 +46,22 @@ export function StatCard({
         <article
             data-slot="stat-card"
             className={cn(
-                'relative flex h-38 flex-col gap-1.5 overflow-hidden rounded-xl border border-shell-card-border bg-shell-card p-4.5',
+                'relative flex min-h-38 flex-col gap-1.5 overflow-hidden rounded-xl border border-shell-card-border bg-shell-card p-4.5',
                 className,
             )}
         >
-            <h3 className="text-base font-bold text-foreground">{label}</h3>
+            <h3 className="line-clamp-2 text-base font-bold text-foreground">
+                {label}
+            </h3>
             {sub !== undefined && (
                 <p className="text-xs text-muted-foreground">{sub}</p>
             )}
-            <p className="flex items-end pt-1.5 text-2xl font-bold text-foreground tabular-nums">
+            <p
+                className={cn(
+                    'flex items-end pt-1.5 text-2xl font-bold break-all text-foreground tabular-nums',
+                    chart !== undefined && 'pe-21',
+                )}
+            >
                 <bdi>
                     {value}
                     {decimals !== undefined && (
@@ -61,7 +72,12 @@ export function StatCard({
                 </bdi>
             </p>
             {(delta !== undefined || tail !== undefined) && (
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <p
+                    className={cn(
+                        'flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground',
+                        chart !== undefined && 'pe-21',
+                    )}
+                >
                     {delta !== undefined && (
                         <bdi className={deltaVariants({ tone })}>{delta}</bdi>
                     )}

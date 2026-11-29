@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { DateRangePicker } from '@/components/date-range-picker';
 import { FileDropzone } from '@/components/file-dropzone';
 import { FileItem } from '@/components/file-item';
-import { Calendar } from '@/components/ui/calendar';
+import { Button } from '@/components/ui/button';
+import { Calendar, CalendarFooter } from '@/components/ui/calendar';
+import { Field, FieldLabel } from '@/components/ui/field';
 import {
     PreviewRow,
     PreviewSection,
@@ -14,6 +16,10 @@ import {
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED = ['image/jpeg', 'image/png', 'application/pdf'];
 const calendarMonth = new Date(2026, 9, 1);
+const disabledDays: DateRange = {
+    from: new Date(2026, 9, 1),
+    to: new Date(2026, 9, 4),
+};
 const sampleRange: DateRange = {
     from: new Date(2026, 9, 10),
     to: new Date(2026, 9, 17),
@@ -31,9 +37,17 @@ export function UploadDatePreview() {
                 title={t('sections.upload')}
                 figmaNode="327:108 · 327:139"
             >
-                <PreviewRow label="dropzone · default · error">
+                <PreviewRow label="dropzone · default · hover · error">
                     <FileDropzone
                         className="w-100"
+                        action={t('sample.upload_action')}
+                        hint={t('sample.upload_hint')}
+                        accept={ACCEPTED}
+                        maxSizeBytes={MAX_BYTES}
+                        onFilesAccepted={() => undefined}
+                    />
+                    <FileDropzone
+                        className="w-100 bg-brand-subtle [&>svg]:text-border-brand"
                         action={t('sample.upload_action')}
                         hint={t('sample.upload_hint')}
                         accept={ACCEPTED}
@@ -82,8 +96,17 @@ export function UploadDatePreview() {
                         mode="range"
                         defaultMonth={calendarMonth}
                         selected={sampleRange}
+                        disabled={disabledDays}
                         today={new Date(2026, 9, 19)}
                     />
+                    <CalendarFooter>
+                        <Button size="sm">
+                            {t('date_picker.apply', { ns: 'ui' })}
+                        </Button>
+                        <Button size="sm" variant="ghost">
+                            {t('date_picker.clear', { ns: 'ui' })}
+                        </Button>
+                    </CalendarFooter>
                 </div>
             </PreviewSection>
             <PreviewSection
@@ -91,12 +114,17 @@ export function UploadDatePreview() {
                 title={t('sections.date_picker')}
                 figmaNode="337:188"
             >
-                <DateRangePicker
-                    className="w-75"
-                    value={range}
-                    onChange={setRange}
-                    placeholder={t('sample.date_placeholder')}
-                />
+                <Field className="w-75">
+                    <FieldLabel htmlFor="kit-date-range">
+                        {t('sections.date_picker')}
+                    </FieldLabel>
+                    <DateRangePicker
+                        id="kit-date-range"
+                        value={range}
+                        onChange={setRange}
+                        placeholder={t('sample.date_placeholder')}
+                    />
+                </Field>
             </PreviewSection>
         </>
     );

@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { formatDate, formatMoney, formatNumber } from './format';
+import { formatDate, formatMoney, formatNumber, formatPercent } from './format';
 
 describe('format', () => {
     it('uses the chosen numbering system', () => {
         expect(formatNumber(1234.5, 'en')).toBe('1,234.5');
         expect(formatNumber(1234.5, 'ar')).not.toMatch(/[٠-٩]/);
+    });
+
+    it('formats percentages without direction marks', () => {
+        expect(formatPercent(100, 'ar')).toBe('100%');
+        expect(formatPercent(45.4, 'en')).toBe('45%');
     });
 
     it('formats dirham as dinar with 2 decimals and the locale suffix', () => {

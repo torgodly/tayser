@@ -27,11 +27,7 @@ function CustomerName({ order }: { order: SampleOrder }) {
 function Amount({ dirham }: { dirham: number }) {
     const { i18n } = useTranslation();
 
-    return (
-        <span className="font-medium tabular-nums">
-            {formatMoney(dirham, i18n.language)}
-        </span>
-    );
+    return <bdi>{formatMoney(dirham, i18n.language)}</bdi>;
 }
 
 const helper = createColumnHelper<DataTableFeatures, SampleOrder>();
@@ -50,6 +46,7 @@ const columns = helper.columns([
         header: () => <ColumnTitle column="amount" />,
         cell: (info) => <Amount dirham={info.getValue()} />,
         sortFn: 'basic',
+        meta: { align: 'end' },
     }),
     helper.accessor('status', {
         header: () => <ColumnTitle column="status" />,

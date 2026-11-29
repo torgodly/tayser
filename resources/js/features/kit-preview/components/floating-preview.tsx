@@ -46,7 +46,7 @@ export function FloatingPreview() {
                                     />
                                 }
                             >
-                                {side}
+                                {t(`sides.${side}`)}
                             </TooltipTrigger>
                             <TooltipContent side={side}>
                                 {t('sample.tooltip_action')}
@@ -65,9 +65,9 @@ export function FloatingPreview() {
                                     />
                                 }
                             >
-                                {side}
+                                {t(`sides.${side}`)}
                             </TooltipTrigger>
-                            <TooltipContent side={side}>
+                            <TooltipContent side={side} size="md">
                                 {t('sample.tooltip_title')}
                                 <TooltipBody>
                                     {t('sample.tooltip_body')}
