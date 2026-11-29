@@ -13,6 +13,7 @@ use App\States\Catalog\ProductStatus\Archived;
 use App\States\Catalog\ProductStatus\Draft;
 use App\States\Catalog\ProductStatus\ProductStatus;
 use App\States\Catalog\ProductStatus\Published;
+use App\Support\Database\ContainsText;
 use App\Support\Money\Lyd;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -246,8 +247,10 @@ class Product extends Model implements HasMedia
         $term = trim((string) $search);
 
         if ($term !== '') {
-            $like = '%'.addcslashes($term, '%_\\').'%';
-            $query->where(fn (Builder $match) => $match->where('name', 'like', $like)->orWhere('sku', 'like', $like));
+            $query->where(function (Builder $match) use ($term): void {
+                ContainsText::where($match, 'name', $term);
+                ContainsText::orWhere($match, 'sku', $term);
+            });
         }
     }
 

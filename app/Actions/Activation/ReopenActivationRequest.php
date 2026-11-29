@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Actions\Activation;
 
 use App\Actions\Customers\NotifyCustomer;
+use App\Enums\Activation\ActivationRefusalReason;
 use App\Enums\Customers\CustomerMessage;
 use App\Enums\Governance\AuditEvent;
+use App\Exceptions\Activation\ActivationRefused;
 use App\Models\ActivationRequest;
 use App\Models\ApprovalRequest;
+use App\Models\Customer;
 use App\Models\User;
 use App\States\Activation\Rejected;
 use App\States\Activation\UnderReview;
@@ -29,6 +32,13 @@ class ReopenActivationRequest
     public function handle(ActivationRequest $request, User $approver, ApprovalRequest $approval): ActivationRequest
     {
         $locked = LockedActivation::in($request, Rejected::class);
+        $customer = Customer::query()->lockForUpdate()->findOrFail($locked->customer_id);
+
+        if ($customer->bank_id !== $locked->bank_id) {
+            throw new ActivationRefused(ActivationRefusalReason::CustomerChangedBank);
+        }
+
+        $locked->setRelation('customer', $customer);
         $previous = $locked->rejection_reason?->value;
 
         $locked->forceFill([

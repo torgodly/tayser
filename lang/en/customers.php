@@ -15,6 +15,7 @@ return [
         'not_suspended' => 'The customer is not suspended.',
         'note_required' => 'Write the reason.',
         'holder_already_released' => 'This hold was already released and cannot be held again.',
+        'no_active_hold' => 'There is no active hold to change for this order.',
     ],
     'sms' => [
         'activated' => 'Tayser: Welcome :name, installments are active. Your monthly available is :available.',

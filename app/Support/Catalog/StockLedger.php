@@ -16,6 +16,7 @@ use App\Models\ProductVariant;
 use App\Models\StockMovement;
 use App\Models\User;
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,9 +27,12 @@ use Illuminate\Support\Facades\DB;
 final class StockLedger
 {
     /**
-     * Applies `$change` to the locked row; it returns the signed change in available pieces.
+     * Applies `$change` to the locked row; it returns the signed change in available pieces and
+     * receives what the reference still holds reserved, so a release or commit never takes pieces
+     * another reference reserved (QA M5). A reference released or committed is closed: reserving
+     * under it again is refused, a new reservation needs a new reference.
      *
-     * @param  Closure(BranchStock): int  $change
+     * @param  Closure(BranchStock, int): int  $change
      */
     public static function move(
         ProductVariant $variant,
@@ -42,11 +46,17 @@ final class StockLedger
         return DB::transaction(function () use ($variant, $branch, $type, $quantity, $reference, $change, $actor): BranchStock {
             $stock = self::lockedRow($variant, $branch, $type);
 
-            if ($stock->movements()->where('type', $type)->where('reference', $reference)->exists()) {
+            $movements = $stock->movements()->where('reference', $reference)->get(['type', 'quantity']);
+
+            if ($type === StockMovementType::Reserve && $movements->contains(fn (StockMovement $movement): bool => $movement->type !== StockMovementType::Reserve)) {
+                throw new CatalogRefusal(CatalogRefusalReason::StockReferenceClosed);
+            }
+
+            if ($movements->contains('type', $type)) {
                 return $stock;
             }
 
-            $availableDelta = $change($stock);
+            $availableDelta = $change($stock, self::outstanding($movements));
             $stock->save();
 
             $movement = new StockMovement(['type' => $type, 'quantity' => $quantity, 'reference' => $reference]);
@@ -67,6 +77,20 @@ final class StockLedger
         return (int) BranchStock::query()
             ->whereHas('variant', fn ($variants) => $variants->where('product_id', $productId))
             ->sum(DB::raw('case when is_available and quantity > reserved then quantity - reserved else 0 end'));
+    }
+
+    /**
+     * Pieces a reference reserved and has not yet released or committed.
+     *
+     * @param  Collection<int, StockMovement>  $movements
+     */
+    private static function outstanding(Collection $movements): int
+    {
+        return $movements->sum(fn (StockMovement $movement): int => match ($movement->type) {
+            StockMovementType::Reserve => $movement->quantity,
+            StockMovementType::Release, StockMovementType::Commit => -$movement->quantity,
+            default => 0,
+        });
     }
 
     private static function lockedRow(ProductVariant $variant, Branch $branch, StockMovementType $type): BranchStock

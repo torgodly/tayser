@@ -14,13 +14,14 @@ use App\Support\Money\Lyd;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use LogicException;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * Holds part of the customer's monthly capacity for a holder such as an accepted order
  * (docs/domain.md §8.3). The customer row is locked so concurrent holds can never exceed the
  * capacity together; a hold above what is available is refused with `over_limit` (§8.1).
- * Holding again for the same holder returns the existing hold.
+ * Holding again for the same holder with the same amount returns the existing hold.
  */
 class HoldCustomerCapacity
 {
@@ -39,7 +40,7 @@ class HoldCustomerCapacity
             $existing = CapacityHold::query()->whereMorphedTo('holder', $holder)->lockForUpdate()->first();
 
             if ($existing !== null) {
-                return $existing->isHeld() ? $existing : throw new CustomerActionRefused(CustomerRefusalReason::HolderAlreadyReleased);
+                return $this->replayed($existing, $monthlyAmount);
             }
 
             $this->ensureAffordable($locked, $monthlyAmount);
@@ -50,6 +51,23 @@ class HoldCustomerCapacity
 
             return $hold;
         });
+    }
+
+    /**
+     * Holding again for the same holder returns its hold only when nothing changed; a different
+     * amount is a caller bug (use AdjustCustomerCapacityHold), never a silent no-op.
+     */
+    private function replayed(CapacityHold $existing, Lyd $monthlyAmount): CapacityHold
+    {
+        if (! $existing->isHeld()) {
+            throw new CustomerActionRefused(CustomerRefusalReason::HolderAlreadyReleased);
+        }
+
+        if (! $existing->monthlyAmount()->equals($monthlyAmount)) {
+            throw new LogicException('This holder already holds a different monthly amount.');
+        }
+
+        return $existing;
     }
 
     private function ensureAffordable(Customer $customer, Lyd $monthlyAmount): void

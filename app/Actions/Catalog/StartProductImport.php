@@ -22,7 +22,7 @@ class StartProductImport
 {
     use AsAction;
 
-    public function handle(User $actor, Branch $branch, UploadedFile $file): ProductImport
+    public function handle(User $actor, Branch $branch, UploadedFile $file, bool $confirmLargePriceChanges = false): ProductImport
     {
         Gate::forUser($actor)->authorize('create', [ProductImport::class, $branch]);
 
@@ -30,8 +30,9 @@ class StartProductImport
             'file' => ['required', 'file', 'extensions:xlsx,xls,csv', 'max:'.ProductImport::MAX_KILOBYTES],
         ])->validate();
 
-        return DB::transaction(function () use ($actor, $branch, $file): ProductImport {
+        return DB::transaction(function () use ($actor, $branch, $file, $confirmLargePriceChanges): ProductImport {
             $import = new ProductImport;
+            $import->confirm_large_price_changes = $confirmLargePriceChanges;
             $import->merchant()->associate($branch->merchant_id);
             $import->branch()->associate($branch);
             $import->uploadedBy()->associate($actor)->save();

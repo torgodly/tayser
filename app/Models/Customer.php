@@ -46,6 +46,7 @@ use Spatie\ModelStates\HasStates;
  * @property int|null $limit_ratio_bps
  * @property int|null $available_amount
  * @property CustomerStatus $status
+ * @property string|null $status_before_freeze
  * @property Carbon|null $activated_at
  * @property int|null $activated_by_id
  * @property CustomerSuspensionReason|null $suspension_reason
@@ -59,7 +60,7 @@ use Spatie\ModelStates\HasStates;
  * @property Carbon $updated_at
  */
 #[Fillable(['name', 'phone', 'employer', 'sector', 'declared_salary_amount'])]
-#[Hidden(['id', 'bank_id', 'national_id', 'national_id_hash', 'account_number', 'declared_salary_amount', 'bank_salary_amount', 'activated_by_id', 'suspended_by_id'])]
+#[Hidden(['id', 'bank_id', 'national_id', 'national_id_hash', 'account_number', 'declared_salary_amount', 'bank_salary_amount', 'available_amount', 'existing_deductions_amount', 'limit_ratio_bps', 'phone', 'activated_by_id', 'suspended_by_id'])]
 #[RouteKey('public_id')]
 class Customer extends Model implements HasSensitiveFields
 {
@@ -88,6 +89,7 @@ class Customer extends Model implements HasSensitiveFields
         'salary_transferred_at' => null,
         'failure_flagged_at' => null,
         'purchase_blocked_reason' => null,
+        'status_before_freeze' => null,
     ];
 
     /**

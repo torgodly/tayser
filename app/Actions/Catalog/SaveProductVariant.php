@@ -11,6 +11,7 @@ use App\Enums\Governance\AuditEvent;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -29,7 +30,7 @@ class SaveProductVariant
         Gate::forUser($actor)->authorize('update', $product);
 
         if ($variant !== null && $variant->product_id !== $product->id) {
-            abort(404);
+            throw (new ModelNotFoundException)->setModel(ProductVariant::class, [$variant->id]);
         }
 
         Validator::make(['options' => $details->options, 'sku' => $details->sku], [

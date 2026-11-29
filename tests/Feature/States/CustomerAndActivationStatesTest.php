@@ -32,7 +32,7 @@ it('allows exactly the customer transitions of the lifecycle', function (): void
         'active' => ['frozen', 'suspended'],
         'rejected' => ['pending_activation'],
         'suspended' => ['active', 'frozen'],
-        'frozen' => ['active'],
+        'frozen' => ['active', 'suspended'],
     ])->and(CustomerStatus::getStateMapping()->keys()->sort()->values()->all())->toBe(['active', 'frozen', 'pending_activation', 'registered', 'rejected', 'suspended']);
 });
 
@@ -61,3 +61,24 @@ it('refuses an illegal jump such as registered straight to active', function ():
     $request = ActivationRequest::factory()->create();
     expect(fn () => $request->status->transitionTo(Activated::class))->toThrow(CouldNotPerformTransition::class);
 });
+
+it('returns a cleared freeze to the status it froze, so a bank suspension survives a Tayser freeze (QA M1)', function (string $from, string $other): void {
+    $customer = Customer::factory()->active()->create();
+    if ($from === Suspended::class) {
+        $customer->status->transitionTo(Suspended::class);
+    }
+
+    $customer->status->transitionTo(Frozen::class);
+
+    expect($customer->refresh()->status_before_freeze)->toBe($from::$name)
+        ->and(fn () => $customer->status->transitionTo($other))->toThrow(CouldNotPerformTransition::class)
+        ->and($customer->refresh()->status)->toBeInstanceOf(Frozen::class);
+
+    $customer->status->transitionTo($from);
+
+    expect($customer->refresh()->status)->toBeInstanceOf($from)
+        ->and($customer->status_before_freeze)->toBeNull();
+})->with([
+    'frozen while active' => [Active::class, Suspended::class],
+    'frozen while suspended' => [Suspended::class, Active::class],
+]);

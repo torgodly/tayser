@@ -21,6 +21,7 @@ enum CustomerRefusalReason: string
     case NotSuspended = 'not_suspended';
     case NoteRequired = 'note_required';
     case HolderAlreadyReleased = 'holder_already_released';
+    case NoActiveHold = 'no_active_hold';
 
     public function message(): string
     {

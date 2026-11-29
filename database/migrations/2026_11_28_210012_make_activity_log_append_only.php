@@ -39,7 +39,7 @@ return new class extends Migration
     private function postgres(): void
     {
         DB::unprepared(<<<'SQL'
-            CREATE FUNCTION activity_log_append_only() RETURNS trigger AS $$
+            CREATE OR REPLACE FUNCTION activity_log_append_only() RETURNS trigger AS $$
             BEGIN
                 RAISE EXCEPTION 'activity_log is append-only';
             END;

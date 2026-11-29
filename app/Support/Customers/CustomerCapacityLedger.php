@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Customers;
 
+use App\Actions\Customers\AdjustCustomerCapacityHold;
 use App\Actions\Customers\HoldCustomerCapacity;
 use App\Actions\Customers\ReleaseCustomerCapacity;
 use App\Contracts\Customers\CommittedObligations;
@@ -36,6 +37,11 @@ final readonly class CustomerCapacityLedger implements CustomerCapacity
     public function hold(Customer $customer, Model $holder, Lyd $monthlyAmount): CapacityHold
     {
         return HoldCustomerCapacity::run($customer, $holder, $monthlyAmount);
+    }
+
+    public function adjust(Model $holder, Lyd $monthlyAmount): CapacityHold
+    {
+        return AdjustCustomerCapacityHold::run($holder, $monthlyAmount);
     }
 
     public function release(Model $holder): void

@@ -25,6 +25,7 @@ use App\States\Activation\Rejected;
 use App\States\Activation\UnderReview;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\ActivationScenario;
@@ -142,4 +143,18 @@ it('keeps document steps with the assigned officer of the bank', function (): vo
     expect(fn () => RequestActivationDocument::run(staffMember(TayserRole::Operations), $request, DocumentType::SalaryStatement))->toThrow(AuthorizationException::class)
         ->and(fn () => RequestActivationDocument::run(ActivationScenario::officer(), $request, DocumentType::SalaryStatement))
         ->toThrow(fn (AuthorizationException $denied) => expect($denied->status())->toBe(404));
+});
+
+it('expires a document by locking the request before the document, like upload and extend (QA L2)', function (): void {
+    RequestActivationDocument::run($this->officer, ActivationScenario::inReview($this->officer), DocumentType::SalaryStatement);
+    $this->travel(6)->days();
+    $tables = [];
+    DB::listen(function ($query) use (&$tables): void {
+        if (preg_match('/^(select|update)\b.*?"(activation_requests|document_requests)"/i', $query->sql, $match) === 1) {
+            $tables[] = $match[1].' '.$match[2];
+        }
+    });
+
+    expect(ExpireDocumentRequests::run())->toBe(1)
+        ->and(array_values(array_unique(array_slice($tables, 1))))->toBe(['select activation_requests', 'select document_requests', 'update document_requests', 'update activation_requests']);
 });

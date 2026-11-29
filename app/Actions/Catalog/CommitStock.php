@@ -29,8 +29,8 @@ class CommitStock
             throw new InvalidArgumentException('Commit at least one piece.');
         }
 
-        return StockLedger::move($variant, $branch, StockMovementType::Commit, $quantity, $reference, function (BranchStock $stock) use ($quantity): int {
-            if ($stock->reserved < $quantity) {
+        return StockLedger::move($variant, $branch, StockMovementType::Commit, $quantity, $reference, function (BranchStock $stock, int $outstanding) use ($quantity): int {
+            if ($outstanding < $quantity || $stock->reserved < $quantity) {
                 throw new CatalogRefusal(CatalogRefusalReason::NothingReserved);
             }
 

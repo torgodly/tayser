@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Support\Catalog\Import;
 
+use App\Actions\Governance\RecordAuditEntry;
 use App\Data\Catalog\ProductDetails;
+use App\Data\Governance\AuditRecord;
 use App\Enums\Catalog\CatalogRefusalReason;
 use App\Enums\Catalog\StockMovementType;
+use App\Enums\Governance\AuditEvent;
 use App\Exceptions\Catalog\CatalogRefusal;
 use App\Models\BranchStock;
 use App\Models\Product;
@@ -21,10 +24,13 @@ use LogicException;
 /**
  * Applies one valid import row inside its own savepoint: a product of that name in the store is
  * updated (prices, plan months, description) and anything else is created as a draft; the
- * branch quantity of its variant is set. A row that breaks an invariant changes nothing.
+ * branch quantity of its variant is set. A row that breaks an invariant changes nothing. A price
+ * change above 30% needs the upload's confirmation, and price changes are audited (QA M7).
  */
 final class ProductImportWriter
 {
+    private const array PRICE_FIELDS = ['merchant_installment_amount', 'merchant_cash_amount'];
+
     /** @return bool true when the row created a product, false when it updated one */
     public static function apply(ProductImport $import, ProductImportRow $row): bool
     {
@@ -77,6 +83,8 @@ final class ProductImportWriter
 
     private static function update(ProductImport $import, Product $product, ProductDetails $details): Product
     {
+        self::guardLargeChange($import, $product, $details);
+        $before = $product->only(self::PRICE_FIELDS);
         $product->fill([
             'merchant_installment_amount' => $details->merchantInstallmentPrice?->dirham(),
             'merchant_cash_amount' => $details->merchantCashPrice?->dirham(),
@@ -84,9 +92,39 @@ final class ProductImportWriter
             'description' => $details->description ?? $product->description,
         ]);
         $product->lastEditedBy()->associate($import->uploadedBy);
+        $pricesChanged = $product->isDirty(self::PRICE_FIELDS);
         $product->forceFill(['last_edited_at' => now()])->save();
 
+        if ($pricesChanged) {
+            RecordAuditEntry::run(new AuditRecord(
+                event: AuditEvent::ProductPricesChanged,
+                actor: $import->uploadedBy,
+                organization: $import->merchant,
+                subject: $product,
+                before: $before,
+                after: $product->only(self::PRICE_FIELDS),
+                reason: "import:{$import->public_id}",
+            ));
+        }
+
         return $product;
+    }
+
+    /**
+     * Like a manual edit, a price moving more than 30% needs the merchant's confirmation, given
+     * once for the whole file when uploading; without it the row is refused with its prices.
+     */
+    private static function guardLargeChange(ProductImport $import, Product $product, ProductDetails $details): void
+    {
+        if ($import->confirm_large_price_changes) {
+            return;
+        }
+
+        foreach ([[$product->merchantInstallmentPrice(), $details->merchantInstallmentPrice], [$product->merchantCashPrice(), $details->merchantCashPrice]] as [$old, $new]) {
+            if (ProductGuard::isLargeChange($old, $new)) {
+                throw ValidationException::withMessages(['price' => __('catalog.import.large_price_change', ['old' => $old?->format(), 'new' => $new?->format()])]);
+            }
+        }
     }
 
     private static function variantFor(Product $product, ?string $sku): ProductVariant

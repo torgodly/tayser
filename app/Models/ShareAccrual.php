@@ -13,16 +13,18 @@ use Database\Factories\ShareAccrualFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 
 /**
  * Tayser's share earned on one transferred installment or one delivered cash sale (ADR 0002 §6),
- * at full dirham precision. Append-only: one accrual per source.
+ * at full dirham precision. Append-only: one accrual per source; a reversal is a separate mark.
  *
  * @property int $id
  * @property string $public_id
@@ -87,6 +89,29 @@ class ShareAccrual extends Model
     public function journalEntries(): MorphMany
     {
         return $this->morphMany(JournalEntry::class, 'source');
+    }
+
+    /**
+     * Set once the share was reversed (ReverseShareAccrual); a reversed accrual is never billed.
+     *
+     * @return HasOne<ShareAccrualReversal, $this>
+     */
+    public function reversal(): HasOne
+    {
+        return $this->hasOne(ShareAccrualReversal::class);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeNotReversed(Builder $query): void
+    {
+        $query->whereDoesntHave('reversal');
+    }
+
+    public function isReversed(): bool
+    {
+        return $this->reversal()->exists();
     }
 
     public function base(): Lyd

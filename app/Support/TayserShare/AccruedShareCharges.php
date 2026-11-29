@@ -14,7 +14,7 @@ use Carbon\CarbonImmutable;
 use LogicException;
 
 /**
- * Monthly charges read from the share accruals: per month, the installment and cash shares are
+ * Monthly charges read from the share accruals that were not reversed: per month, the installment and cash shares are
  * summed at full precision and each line is rounded once, as the invoice will be.
  */
 final class AccruedShareCharges implements ShareCharges
@@ -26,7 +26,7 @@ final class AccruedShareCharges implements ShareCharges
         /** @var array<string, array<string, array{base: int, share: int}>> $months */
         $months = [];
 
-        $rows = $merchant->shareAccruals()->toBase()
+        $rows = $merchant->shareAccruals()->notReversed()->toBase()
             ->selectRaw('accrued_on, sale_type, sum(base_amount) as base, sum(share_amount) as share')
             ->where('accrued_on', '<', $end)
             ->groupBy('accrued_on', 'sale_type')

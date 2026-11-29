@@ -59,7 +59,7 @@ use Spatie\ModelStates\HasStates;
  * @property Carbon $updated_at
  */
 #[Fillable(['reference', 'submitted_data', 'bank_record', 'field_matches', 'match_outcome', 'salary_in_own_name', 'due_at'])]
-#[Hidden(['id', 'customer_id', 'bank_id', 'submitted_data', 'bank_record', 'assigned_to_id', 'decided_by_id', 'reopened_by_id'])]
+#[Hidden(['id', 'customer_id', 'bank_id', 'submitted_data', 'bank_record', 'approved_salary_amount', 'available_amount', 'assigned_to_id', 'decided_by_id', 'reopened_by_id'])]
 #[RouteKey('public_id')]
 class ActivationRequest extends Model
 {

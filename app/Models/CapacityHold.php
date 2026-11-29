@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  */
 #[Fillable(['monthly_amount', 'status', 'released_at'])]
-#[Hidden(['id', 'customer_id', 'holder_id'])]
+#[Hidden(['id', 'customer_id', 'holder_id', 'monthly_amount'])]
 #[RouteKey('public_id')]
 class CapacityHold extends Model
 {

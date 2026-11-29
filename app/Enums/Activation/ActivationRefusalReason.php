@@ -22,6 +22,7 @@ enum ActivationRefusalReason: string
     case OfficerNotEligible = 'officer_not_eligible';
     case DocumentAlreadyExtended = 'document_already_extended';
     case ReopenWindowClosed = 'reopen_window_closed';
+    case CustomerChangedBank = 'customer_changed_bank';
     case NoteRequired = 'note_required';
     case InvalidDocument = 'invalid_document';
 

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Actions\Activation\ActivateCustomer;
+use App\Actions\Activation\AssignActivationRequest;
 use App\Actions\Activation\EscalateOverdueActivations;
 use App\Actions\Activation\ProposeActivationReopen;
 use App\Actions\Activation\RejectActivationRequest;
@@ -21,9 +23,11 @@ use App\Exceptions\Activation\ActivationRefused;
 use App\Exceptions\Governance\SelfApprovalNotAllowed;
 use App\Models\AuditEntry;
 use App\Models\Bank;
+use App\Models\BankCustomerRecord;
 use App\Notifications\Activation\ActivationRequestNotification;
 use App\States\Activation\Rejected;
 use App\States\Activation\UnderReview;
+use App\States\Customers\Active;
 use App\States\Customers\PendingActivation;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Notification;
@@ -112,4 +116,37 @@ it('escalates requests past 24 hours to the bank managers once, and never while 
     Notification::assertNotSentTo($this->officer, ActivationRequestNotification::class, fn ($n) => $n->alert === ActivationAlert::Overdue);
 
     $this->artisan('activation:escalate-overdue')->expectsOutputToContain('Escalated 0')->assertSuccessful();
+});
+
+it('refuses to reopen once the customer applied to another bank since, so one bank never activates another bank\'s customer (QA H1)', function (): void {
+    $customer = $this->request->customer;
+    $approval = ProposeActivationReopen::run($this->officer, $this->request, 'Proposed before the customer moved');
+    $otherBank = Bank::factory()->create(['code' => 'WHD']);
+    $otherOfficer = ActivationScenario::officer($otherBank);
+    BankCustomerRecord::factory()->for($otherBank)->create(['national_id_hash' => $customer->national_id_hash, 'name' => ActivationScenario::NAME, 'account_number' => ActivationScenario::ACCOUNT]);
+    $atOtherBank = SubmitActivationRequest::run($customer->refresh(), ActivationScenario::submission($otherBank));
+    RejectActivationRequest::run($otherOfficer, AssignActivationRequest::run($otherOfficer, $atOtherBank), ActivationRejectionReason::DataMismatch);
+
+    expect(fn () => DecideApproval::run($this->manager, $approval, ApprovalDecision::Approve))
+        ->toThrow(fn (ActivationRefused $refused) => expect($refused->reason)->toBe(ActivationRefusalReason::CustomerChangedBank))
+        ->and($this->request->refresh()->status)->toBeInstanceOf(Rejected::class)
+        ->and($customer->refresh()->bank_id)->toBe($otherBank->id);
+});
+
+it('refuses to propose a reopen for a customer who now belongs to another bank (QA H1)', function (): void {
+    $customer = $this->request->customer;
+    $customer->forceFill(['bank_id' => Bank::factory()->create()->id])->save();
+
+    expect(fn () => ProposeActivationReopen::run($this->officer, $this->request, 'Customer moved'))
+        ->toThrow(fn (ActivationRefused $refused) => expect($refused->reason)->toBe(ActivationRefusalReason::CustomerChangedBank));
+});
+
+it('binds the customer to the bank whose request completes the activation (QA H1)', function (): void {
+    $request = ActivationScenario::inReview($this->officer);
+    $request->customer->forceFill(['bank_id' => Bank::factory()->create()->id])->save();
+
+    $customer = ActivateCustomer::run($this->officer, $request)->customer->refresh();
+
+    expect($customer->bank_id)->toBe($this->bank->id)
+        ->and($customer->status)->toBeInstanceOf(Active::class);
 });

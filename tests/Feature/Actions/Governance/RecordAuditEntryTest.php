@@ -59,14 +59,15 @@ it('captures the request context through the web middleware', function (): void 
 });
 
 it('keeps audit entries append-only through the model, its builder, the package model and raw SQL (M6)', function (): void {
+    // Each raw write runs in a savepoint: PostgreSQL aborts the whole transaction on a trigger error.
     $entry = AuditEntry::factory()->create();
 
     expect(fn () => $entry->update(['description' => 'tampered']))->toThrow(LogicException::class)
         ->and(fn () => $entry->delete())->toThrow(LogicException::class)
         ->and(fn () => AuditEntry::query()->update(['description' => 'tampered']))->toThrow(LogicException::class)
         ->and(fn () => AuditEntry::query()->delete())->toThrow(LogicException::class)
-        ->and(fn () => Activity::query()->whereKey($entry->id)->update(['description' => 'tampered']))->toThrow(QueryException::class)
-        ->and(fn () => DB::table('activity_log')->delete())->toThrow(QueryException::class)
+        ->and(fn () => DB::transaction(fn () => Activity::query()->whereKey($entry->id)->update(['description' => 'tampered'])))->toThrow(QueryException::class)
+        ->and(fn () => DB::transaction(fn () => DB::table('activity_log')->delete()))->toThrow(QueryException::class)
         ->and($entry->refresh()->description)->toBe('governance.example');
 });
 
