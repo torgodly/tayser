@@ -57,6 +57,8 @@ class DeleteBranch
             && ! $branch->invitations()->exists()
             && ! $branch->stocks()->exists()
             && ! $branch->productImports()->exists()
+            && ! $branch->orders()->exists()
+            && ! $branch->saleSessions()->exists()
             && ! $this->openOrders->hasOpenOrders($branch);
     }
 }

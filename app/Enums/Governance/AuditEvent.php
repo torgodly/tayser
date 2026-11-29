@@ -91,4 +91,10 @@ enum AuditEvent: string
     case AccountOwnershipVerified = 'transfers.account_ownership_verified';
     case AccountBeneficiaryConfirmed = 'transfers.account_beneficiary_confirmed';
     case AccountChangeRejected = 'transfers.account_change_rejected';
+    case OrderAccepted = 'orders.accepted';
+    case OrderPartiallyAccepted = 'orders.partially_accepted';
+    case OrderRejected = 'orders.rejected';
+    case OrderTransferred = 'orders.transferred';
+    case OrderResumed = 'orders.resumed';
+    case BranchAcceptanceModeChanged = 'orders.acceptance_mode_changed';
 }

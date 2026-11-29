@@ -20,3 +20,8 @@ Schedule::command('activation:escalate-overdue')->hourly()->withoutOverlapping()
 Schedule::command('limit-increase:remind-customers')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('limit-increase:expire')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('onboarding:expire-drafts')->dailyAt('03:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
+Schedule::command('orders:auto-reject-overdue')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('orders:remind-deadlines')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('orders:continue-lapsed-partials')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('orders:place-awaiting-activation')->everyMinute()->withoutOverlapping()->onOneServer();
+Schedule::command('sales:expire-sessions')->everyMinute()->withoutOverlapping()->onOneServer();

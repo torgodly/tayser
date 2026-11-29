@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\Order;
+use App\Models\SaleSession;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Notification;
+
+beforeEach(function (): void {
+    config(['app.demo_password' => 'demo-password-2026']);
+    Notification::fake();
+});
+
+it('seeds an order in each MW-3 state for الريادة idempotently', function (): void {
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+
+    $statuses = Order::query()->pluck('status')->map(fn ($status): string => (string) $status)->sort()->values()->all();
+
+    expect($statuses)->toBe([
+        'accepted', 'auto_rejected', 'cancelled_by_customer', 'new', 'on_hold', 'partially_rejected', 'preparing', 'ready', 'rejected',
+    ])
+        ->and(Order::query()->whereNull('reference')->count())->toBe(0)
+        ->and(SaleSession::query()->count())->toBe(1);
+});

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Actions\Catalog\RefreshBundlesOfProduct;
+use App\Actions\Orders\HoldOrdersOfSuspendedCustomer;
 use App\Contracts\Activation\BankCustomerDirectory;
 use App\Contracts\Customers\CommittedObligations;
 use App\Contracts\Customers\CustomerCapacity;
 use App\Contracts\Customers\DeductionActivity;
+use App\Contracts\Orders\BankPlanPinning;
+use App\Contracts\Orders\LimitIncreaseOffers;
 use App\Contracts\Organizations\BranchOpenOrders;
 use App\Contracts\Organizations\DocumentReader;
 use App\Contracts\TayserShare\ShareCharges;
@@ -16,6 +19,7 @@ use App\Contracts\TayserShare\SharePayments;
 use App\Contracts\Transfers\MerchantTransfersPaused;
 use App\Events\Catalog\ProductRestocked;
 use App\Events\Catalog\ProductSoldOut;
+use App\Events\Customers\CustomerSuspended;
 use App\Models\AccountChangeRequest;
 use App\Models\ActivationRequest;
 use App\Models\ApprovalRequest;
@@ -28,6 +32,7 @@ use App\Models\BranchStock;
 use App\Models\Bundle;
 use App\Models\CapacityHold;
 use App\Models\Category;
+use App\Models\Checkout;
 use App\Models\Customer;
 use App\Models\DocumentRequest;
 use App\Models\Invitation;
@@ -38,6 +43,9 @@ use App\Models\LedgerAdjustment;
 use App\Models\LimitIncreaseRequest;
 use App\Models\Merchant;
 use App\Models\MerchantApplication;
+use App\Models\Order;
+use App\Models\OrderEvent;
+use App\Models\OrderItem;
 use App\Models\Organization;
 use App\Models\OtpChallenge;
 use App\Models\Product;
@@ -46,6 +54,7 @@ use App\Models\ProductQuestion;
 use App\Models\ProductReport;
 use App\Models\ProductVariant;
 use App\Models\SalaryUpdate;
+use App\Models\SaleSession;
 use App\Models\SensitiveReveal;
 use App\Models\ShareAccrual;
 use App\Models\StockMovement;
@@ -58,8 +67,10 @@ use App\Support\Audit\AuditContext;
 use App\Support\Customers\CustomerCapacityLedger;
 use App\Support\Customers\NoCommittedObligations;
 use App\Support\Customers\NoDeductionActivity;
+use App\Support\Orders\LimitIncreaseHistoryOffers;
+use App\Support\Orders\NoBankPlanPinning;
+use App\Support\Orders\OrdersOfBranch;
 use App\Support\Organizations\ManualEntryDocumentReader;
-use App\Support\Organizations\NoBranchOpenOrders;
 use App\Support\Sms\ArraySmsGateway;
 use App\Support\Sms\LogSmsGateway;
 use App\Support\Sms\SmsGateway;
@@ -104,10 +115,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bindIf(DeductionActivity::class, NoDeductionActivity::class);
         $this->app->bind(BankCustomerDirectory::class, StoredBankCustomerDirectory::class);
         // Organizations and Transfers: the OCR stand-in until a provider is chosen (ADR 0001 §9),
-        // open orders per branch until the Orders domain binds its own, and the transfer pause.
+        // open orders per branch (from the Orders domain), and the transfer pause.
         $this->app->bindIf(DocumentReader::class, ManualEntryDocumentReader::class);
-        $this->app->bindIf(BranchOpenOrders::class, NoBranchOpenOrders::class);
+        $this->app->bind(BranchOpenOrders::class, OrdersOfBranch::class);
         $this->app->bind(MerchantTransfersPaused::class, AccountChangeTransfersPause::class);
+        // Orders: hooks the bank integration and the LimitIncrease domain replace with their own.
+        $this->app->bindIf(BankPlanPinning::class, NoBankPlanPinning::class);
+        $this->app->bindIf(LimitIncreaseOffers::class, LimitIncreaseHistoryOffers::class);
     }
 
     /**
@@ -120,6 +134,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureAudit();
         $this->configureCatalog();
+        $this->configureOrders();
 
         if ($this->app->runningInConsole()) {
             Actions::registerCommands();
@@ -201,6 +216,22 @@ class AppServiceProvider extends ServiceProvider
     {
         Event::listen(ProductSoldOut::class, RefreshBundlesOfProduct::class);
         Event::listen(ProductRestocked::class, RefreshBundlesOfProduct::class);
+    }
+
+    /**
+     * The Orders and Sales morph aliases (added to the enforced map), and a customer suspended by
+     * the bank putting their open installment orders on hold (GS5-06).
+     */
+    protected function configureOrders(): void
+    {
+        Relation::morphMap([
+            'checkout' => Checkout::class,
+            'sale_session' => SaleSession::class,
+            'order' => Order::class,
+            'order_item' => OrderItem::class,
+            'order_event' => OrderEvent::class,
+        ]);
+        Event::listen(CustomerSuspended::class, HoldOrdersOfSuspendedCustomer::class);
     }
 
     /**

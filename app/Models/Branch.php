@@ -108,4 +108,20 @@ class Branch extends Model
     {
         return $this->hasMany(ProductImport::class);
     }
+
+    /**
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /**
+     * @return HasMany<SaleSession, $this>
+     */
+    public function saleSessions(): HasMany
+    {
+        return $this->hasMany(SaleSession::class);
+    }
 }

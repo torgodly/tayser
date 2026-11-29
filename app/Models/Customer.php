@@ -9,6 +9,7 @@ use App\Enums\Governance\SensitiveField;
 use App\Enums\Identity\Portal;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Contracts\HasSensitiveFields;
+use App\Models\Contracts\Shopper;
 use App\States\Customers\CustomerStatus;
 use App\Support\Money\Lyd;
 use Database\Factories\CustomerFactory;
@@ -62,7 +63,7 @@ use Spatie\ModelStates\HasStates;
 #[Fillable(['name', 'phone', 'employer', 'sector', 'declared_salary_amount'])]
 #[Hidden(['id', 'bank_id', 'national_id', 'national_id_hash', 'account_number', 'declared_salary_amount', 'bank_salary_amount', 'available_amount', 'existing_deductions_amount', 'limit_ratio_bps', 'phone', 'activated_by_id', 'suspended_by_id'])]
 #[RouteKey('public_id')]
-class Customer extends Model implements HasSensitiveFields
+class Customer extends Model implements HasSensitiveFields, Shopper
 {
     /** @use HasFactory<CustomerFactory> */
     use HasFactory, HasPublicId, HasStates;
@@ -156,6 +157,30 @@ class Customer extends Model implements HasSensitiveFields
     }
 
     /**
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /**
+     * @return HasMany<Checkout, $this>
+     */
+    public function checkouts(): HasMany
+    {
+        return $this->hasMany(Checkout::class);
+    }
+
+    /**
+     * @return HasMany<SaleSession, $this>
+     */
+    public function saleSessions(): HasMany
+    {
+        return $this->hasMany(SaleSession::class);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function activatedBy(): BelongsTo
@@ -223,5 +248,23 @@ class Customer extends Model implements HasSensitiveFields
     public function limitIncreaseRequests(): HasMany
     {
         return $this->hasMany(LimitIncreaseRequest::class);
+    }
+
+    /**
+     * The abbreviated name merchants and the public see (merchant-web.md §0 privacy, «سالم و.»):
+     * the first name and the first letter of the family name, without its «ال».
+     */
+    public function shopperDisplayName(): string
+    {
+        $words = preg_split('/\s+/u', trim($this->name), -1, PREG_SPLIT_NO_EMPTY) ?: [$this->name];
+
+        if (count($words) < 2) {
+            return $words[0];
+        }
+
+        $family = (string) end($words);
+        $family = mb_strlen($family) > 2 && str_starts_with($family, 'ال') ? mb_substr($family, 2) : $family;
+
+        return $words[0].' '.mb_substr($family, 0, 1).'.';
     }
 }
