@@ -107,4 +107,14 @@ class Bank extends Model implements Organization
     {
         return $this->hasMany(ActivationRequest::class);
     }
+
+    /**
+     * Limit increases asked for of this bank's customers (MW8, B-4).
+     *
+     * @return HasMany<LimitIncreaseRequest, $this>
+     */
+    public function limitIncreaseRequests(): HasMany
+    {
+        return $this->hasMany(LimitIncreaseRequest::class);
+    }
 }

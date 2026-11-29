@@ -172,4 +172,14 @@ class Merchant extends Model implements Organization
     {
         return $this->installment_selling_suspended_at === null;
     }
+
+    /**
+     * Limit increases asked for by this store (MW8, B-4).
+     *
+     * @return HasMany<LimitIncreaseRequest, $this>
+     */
+    public function limitIncreaseRequests(): HasMany
+    {
+        return $this->hasMany(LimitIncreaseRequest::class);
+    }
 }

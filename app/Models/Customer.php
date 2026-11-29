@@ -212,4 +212,14 @@ class Customer extends Model implements HasSensitiveFields
             Portal::Merchant => false,
         };
     }
+
+    /**
+     * Limit increases asked for this customer (MW8, B-4).
+     *
+     * @return HasMany<LimitIncreaseRequest, $this>
+     */
+    public function limitIncreaseRequests(): HasMany
+    {
+        return $this->hasMany(LimitIncreaseRequest::class);
+    }
 }
