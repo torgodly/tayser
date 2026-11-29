@@ -31,6 +31,7 @@ use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Models\LedgerAccount;
 use App\Models\LedgerAdjustment;
+use App\Models\LimitIncreaseRequest;
 use App\Models\Merchant;
 use App\Models\Organization;
 use App\Models\OtpChallenge;
@@ -101,6 +102,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureModels();
+        $this->configureLimitIncreases();
         $this->configureDefaults();
         $this->configureAudit();
         $this->configureCatalog();
@@ -108,6 +110,14 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             Actions::registerCommands();
         }
+    }
+
+    /**
+     * Morph aliases of the limit-increase domain, merged into the enforced map (ADR 0006).
+     */
+    protected function configureLimitIncreases(): void
+    {
+        Relation::morphMap(['limit_increase_request' => LimitIncreaseRequest::class]);
     }
 
     /**

@@ -17,3 +17,5 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('governance:expire-approvals')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('activation:expire-documents')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('activation:escalate-overdue')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('limit-increase:remind-customers')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('limit-increase:expire')->hourly()->withoutOverlapping()->onOneServer();

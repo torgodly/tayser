@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Enums\Customers;
 
+use App\Contracts\Customers\CustomerText;
+
 /**
  * Text messages a customer receives about their activation, salary and account (B2, B3). The SMS
  * gateway carries them until the customer app has push notifications.
  */
-enum CustomerMessage: string
+enum CustomerMessage: string implements CustomerText
 {
     case Activated = 'activated';
     case ApprovedOnBankSalary = 'approved_on_bank_salary';

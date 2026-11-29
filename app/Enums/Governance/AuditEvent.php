@@ -66,4 +66,12 @@ enum AuditEvent: string
     case ProductReportDismissed = 'catalog.product_report_dismissed';
     case BannerSaved = 'catalog.banner_saved';
     case BannerStatusChanged = 'catalog.banner_status_changed';
+    case LimitIncreaseRequested = 'limit_increase.requested';
+    case LimitIncreaseWithdrawn = 'limit_increase.withdrawn';
+    case LimitIncreaseConsented = 'limit_increase.consented';
+    case LimitIncreaseDeclined = 'limit_increase.declined';
+    case LimitIncreaseRecommended = 'limit_increase.recommended';
+    case LimitIncreaseApproved = 'limit_increase.approved';
+    case LimitIncreaseRejected = 'limit_increase.rejected';
+    case LimitIncreaseExpired = 'limit_increase.expired';
 }

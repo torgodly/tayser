@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Customers;
 
-use App\Enums\Customers\CustomerMessage;
+use App\Contracts\Customers\CustomerText;
 use App\Enums\Locale;
 use App\Models\Customer;
 use App\Support\Sms\SmsGateway;
@@ -28,7 +28,7 @@ class NotifyCustomer
     /**
      * @param  array<string, string|Closure(): string>  $replace
      */
-    public function handle(Customer $customer, CustomerMessage $message, array $replace = []): void
+    public function handle(Customer $customer, CustomerText $message, array $replace = []): void
     {
         $phone = $customer->phone;
         $previous = App::getLocale();

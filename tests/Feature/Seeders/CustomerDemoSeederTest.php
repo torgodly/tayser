@@ -13,9 +13,11 @@ it('seeds demo customers at every activation step with the design\'s amounts, id
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
-    $limits = Customer::query()->whereNotNull('available_amount')->orderBy('id')->pluck('available_amount')->all();
+    // The activation demo's own customers; other demo seeders add customers with other numbers.
+    $activationDemo = fn () => Customer::query()->where('phone', 'like', '+21892555010%');
+    $limits = $activationDemo()->whereNotNull('available_amount')->orderBy('id')->pluck('available_amount')->all();
 
-    expect(Customer::query()->count())->toBe(8)
+    expect($activationDemo()->count())->toBe(8)
         ->and($limits)->toBe([823_000, 957_000, 907_500])
         ->and(ActivationRequest::query()->pluck('match_outcome')->map->value->sort()->values()->all())
         ->toBe(collect([MatchOutcome::Matched, MatchOutcome::Matched, MatchOutcome::Matched, MatchOutcome::SalaryMismatch, MatchOutcome::NameMismatch, MatchOutcome::NotBankCustomer, MatchOutcome::Matched])->map->value->sort()->values()->all());
