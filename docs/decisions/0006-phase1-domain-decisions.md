@@ -321,4 +321,9 @@ Status: accepted, 2026-11-28 (Phase 1). Each domain slice records the choices it
     - The bank-side view and posting of auto-debits: the debit is a payment in Tayser's and the store's books only.
     - A live bank auto-debit driver.
     - HTTP routes and pages.
-    - Demo accruals use the stores' branches as stand-in sources until Plans, Transfers and Fulfilment seed real installments and deliveries.
+    - Demo accruals use the stores' branches as stand-in sources until Plans and Transfers seed real installments.
+16. **Demo seed** (`BillingDemoSeeder`, after `FulfilmentDemoSeeder`). The history is replayed through the real actions on a fixed clock, only in months closed relative to the seeding day, so nothing is dated in the future:
+    - الريادة's **October 2026** is the rules.md §5 worked example: INV-TS-2026-10-0001, issued 1 November, due 9,600.00, paid 6,000.00 (finance, 3 November), remaining 3,600.00.
+    - دار الأناقة's **September** invoice INV-TS-2026-09-0001 of 1,240.00 is overdue and reminded, and a 500.00 transfer without an invoice number waits to be matched.
+    - Afterwards, at the real clock, `IssueTayserInvoices` runs once, so November (the running month) holds the fulfilment demo's cash-sale accruals as an upcoming projection.
+    - The replay is skipped when the seeding clock is before its last step (3 November 2026).
