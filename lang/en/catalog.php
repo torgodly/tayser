@@ -26,6 +26,9 @@ return [
         'banner_not_publishable' => 'A banner needs an image and a schedule that has not ended, and must not be published already.',
         'banner_target_invalid' => 'The banner target is not available.',
         'import_still_processing' => 'The import is still being processed.',
+        'last_variant' => 'This is the product\'s last option. Add another option, or archive the product instead.',
+        'variant_has_reservations' => 'This option cannot be removed: open orders have reserved :reserved pieces of it.',
+        'variant_on_open_order' => 'This option is on an open order. Remove it once the order is complete.',
     ],
     'import' => [
         'variant_sku_required' => 'This product has several options: give the option SKU to update its quantity.',

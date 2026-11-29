@@ -13,9 +13,11 @@ use Database\Factories\OrderItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
@@ -23,12 +25,14 @@ use Illuminate\Support\Carbon;
  * An order line and its snapshot (ADR 0002 §7): the rate, both merchant prices, both customer
  * prices, the plan months and the line's own schedule. The line is the holder of its share of
  * the customer's capacity and of its stock reservation, so a partial rejection releases exactly
- * the rejected lines.
+ * the rejected lines. A line is a variant or a bundle; a bundle line keeps its items as
+ * components and reserves one piece of each per bundle bought.
  *
  * @property int $id
  * @property string $public_id
  * @property int $order_id
- * @property int $product_variant_id
+ * @property int|null $product_variant_id
+ * @property int|null $bundle_id
  * @property string $name
  * @property string|null $options
  * @property int $quantity
@@ -47,14 +51,16 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Order $order
- * @property-read ProductVariant $variant
+ * @property-read ProductVariant|null $variant
+ * @property-read Bundle|null $bundle
+ * @property-read Collection<int, OrderItemComponent> $components
  */
 #[Fillable([
     'name', 'options', 'quantity', 'rate_bps', 'merchant_installment_unit_amount', 'merchant_cash_unit_amount',
     'customer_installment_unit_amount', 'customer_cash_unit_amount', 'unit_amount', 'line_amount', 'plan_months',
     'monthly_amount', 'schedule', 'status',
 ])]
-#[Hidden(['id', 'order_id', 'product_variant_id', 'rate_bps', 'merchant_installment_unit_amount', 'merchant_cash_unit_amount'])]
+#[Hidden(['id', 'order_id', 'product_variant_id', 'bundle_id', 'rate_bps', 'merchant_installment_unit_amount', 'merchant_cash_unit_amount'])]
 #[RouteKey('public_id')]
 class OrderItem extends Model
 {
@@ -109,6 +115,52 @@ class OrderItem extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+
+    /**
+     * @return BelongsTo<Bundle, $this>
+     */
+    public function bundle(): BelongsTo
+    {
+        return $this->belongsTo(Bundle::class);
+    }
+
+    /**
+     * @return HasMany<OrderItemComponent, $this>
+     */
+    public function components(): HasMany
+    {
+        return $this->hasMany(OrderItemComponent::class)->orderBy('id');
+    }
+
+    public function isBundle(): bool
+    {
+        return $this->bundle_id !== null;
+    }
+
+    /**
+     * What the line takes from stock at its branch: the variant times the quantity, or one piece
+     * of each bundle item per bundle bought. Needs variant or components.variant loaded.
+     *
+     * @return list<array{variant: ProductVariant, quantity: int}>
+     */
+    public function stockUnits(): array
+    {
+        if (! $this->isBundle()) {
+            return [['variant' => $this->variant ?? throw new \LogicException('A product line has a variant.'), 'quantity' => $this->quantity]];
+        }
+
+        return array_values($this->components->map(fn (OrderItemComponent $component): array => ['variant' => $component->variant, 'quantity' => $this->quantity])->all());
+    }
+
+    /**
+     * The products the line sells. Needs variant.product or components.variant.product loaded.
+     *
+     * @return list<Product>
+     */
+    public function soldProducts(): array
+    {
+        return array_map(fn (array $unit): Product => $unit['variant']->product, $this->stockUnits());
     }
 
     /**

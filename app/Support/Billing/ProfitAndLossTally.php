@@ -66,7 +66,16 @@ final class ProfitAndLossTally
 
     private function addItem(OrderItem $item, int $revenue, int $share, int $collected): void
     {
-        $product = $item->variant->product;
+        $product = $item->variant?->product;
+
+        if ($product === null) {
+            $line = &$this->line('untraced', null); // a bundle line spans several categories
+            $line['revenue'] += $revenue;
+            $line['share'] += $share;
+
+            return;
+        }
+
         $line = &$this->line($product->category_id, $product->category);
         $line['revenue'] += $revenue;
         $line['share'] += $share;

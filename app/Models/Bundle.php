@@ -18,12 +18,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * A merchant's bundle of 2–5 products sold at its own merchant prices (MW-2.4). At most three
- * are active per merchant; a sold-out item stops it automatically until restocked.
+ * are active per merchant; a sold-out item stops it automatically until restocked. Its images
+ * are media on the private disk, like product images, and it can be bought as an order line.
  *
  * @property int $id
  * @property string $public_id
@@ -38,14 +42,17 @@ use Illuminate\Support\Collection;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Merchant $merchant
+ * @property-read int|null $open_orders_count
  */
 #[Fillable(['name', 'merchant_installment_amount', 'merchant_cash_amount', 'plan_months', 'status', 'auto_stopped_at'])]
 #[Hidden(['merchant_installment_amount', 'merchant_cash_amount'])]
 #[RouteKey('public_id')]
-class Bundle extends Model
+class Bundle extends Model implements HasMedia
 {
     /** @use HasFactory<BundleFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, InteractsWithMedia;
+
+    public const string IMAGES = 'images';
 
     public const int MAX_ACTIVE_PER_MERCHANT = 3;
 
@@ -77,6 +84,11 @@ class Bundle extends Model
         ];
     }
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection(self::IMAGES)->useDisk('local')->acceptsMimeTypes(Product::IMAGE_MIME_TYPES);
+    }
+
     /**
      * @return BelongsTo<Merchant, $this>
      */
@@ -91,6 +103,16 @@ class Bundle extends Model
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'bundle_items');
+    }
+
+    /**
+     * Order lines that bought this bundle.
+     *
+     * @return HasMany<OrderItem, $this>
+     */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
     }
 
     /**

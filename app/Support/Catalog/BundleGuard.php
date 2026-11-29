@@ -54,12 +54,12 @@ final class BundleGuard
     }
 
     /**
-     * Whether every item is on sale (published, not hidden) and has an available piece.
+     * Whether every item is on sale (published, hidden neither by Tayser nor by the store) and
+     * has an available piece.
      */
     public static function itemsAvailable(Bundle $bundle): bool
     {
-        return $bundle->products->every(fn (Product $product): bool => $product->status->isOnSale()
-            && ! $product->isHiddenByTayser()
+        return $bundle->products->every(fn (Product $product): bool => $product->isSellable()
             && StockLedger::productAvailable($product->id) > 0);
     }
 }

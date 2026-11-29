@@ -19,7 +19,9 @@ use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * Step 3 (MW-0.4): saves the owner's passport, encrypted. An expired passport stops the application
- * until a valid one is given («لا يمكن المتابعة حتى يُرفع جواز ساري»).
+ * until a valid one is given («لا يمكن المتابعة حتى يُرفع جواز ساري»): it is still kept as the step's
+ * draft first, so the form shows what was entered, but the step stays incomplete (an expired
+ * passport never completes it) and the refusal follows.
  */
 class SaveOwnerPassport
 {
@@ -29,16 +31,19 @@ class SaveOwnerPassport
     {
         Gate::forUser(null)->authorize('edit', [$application, $applicant]);
         $passport->validate();
+        $expired = ! CarbonImmutable::parse($passport->expiresOn, 'Africa/Tripoli')->isAfter(now('Africa/Tripoli')->startOfDay());
 
-        if (! CarbonImmutable::parse($passport->expiresOn, 'Africa/Tripoli')->isAfter(now('Africa/Tripoli')->startOfDay())) {
-            throw new OnboardingRefused(OnboardingRefusalReason::PassportExpired);
-        }
-
-        return DB::transaction(function () use ($application, $passport): MerchantApplication {
+        $saved = DB::transaction(function () use ($application, $passport, $expired): MerchantApplication {
             $locked = LockedApplication::editable($application);
             $locked->forceFill(['passport' => $passport->toArray(), 'owner_name' => $passport->toArray()['full_name']]);
 
-            return ApplicationProgress::save($locked, ApplicationStep::OwnerPassport);
+            return ApplicationProgress::save($locked, $expired ? null : ApplicationStep::OwnerPassport);
         });
+
+        if ($expired) {
+            throw new OnboardingRefused(OnboardingRefusalReason::PassportExpired);
+        }
+
+        return $saved;
     }
 }

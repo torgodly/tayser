@@ -13,6 +13,11 @@ use App\Models\Product;
  */
 final class CatalogRules
 {
+    public const int BRAND_MAX = 80;
+
+    /** Ten years: the longest warranty a product may state (MW-2.2). */
+    public const int WARRANTY_MAX_MONTHS = 120;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -41,6 +46,8 @@ final class CatalogRules
             'description' => ['nullable', 'string', 'max:5000'],
             'specs' => ['nullable', 'array', 'max:30'],
             'specs.*' => ['string', 'max:200'],
+            'brand' => ['nullable', 'string', 'max:'.self::BRAND_MAX],
+            'warranty_months' => ['nullable', 'integer', 'min:0', 'max:'.self::WARRANTY_MAX_MONTHS],
         ];
     }
 

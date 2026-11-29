@@ -19,7 +19,7 @@ use InvalidArgumentException;
 /**
  * Splits priced lines into one planned order per merchant (R1.4) and applies the plan the
  * customer picked for each: the months must be offered by the store and allowed by every product
- * in it, and the order's monthly installment must lie within the store's minimum and maximum
+ * (or bundle) in it, and the order's monthly installment must lie within the store's minimum and maximum
  * (R2.5). Cash orders carry no plan.
  */
 final class PlanSelection
@@ -33,7 +33,7 @@ final class PlanSelection
         $groups = [];
 
         foreach ($priced as [$line, $planned]) {
-            $merchant = $line->variant->product->merchant;
+            $merchant = $line->merchant();
             $group = $groups[$merchant->id] ?? ['merchant' => $merchant, 'branch' => $line->branch, 'lines' => []];
 
             if ($group['branch']->id !== $line->branch->id) {
@@ -92,7 +92,7 @@ final class PlanSelection
         }
 
         foreach ($lines as $line) {
-            if (! in_array($months, $line->variant->product->allowedPlanDurations(), true)) {
+            if (! in_array($months, $line->allowedMonths(), true)) {
                 return false;
             }
         }

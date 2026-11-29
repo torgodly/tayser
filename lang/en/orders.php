@@ -7,6 +7,7 @@ return [
         'cart_empty' => 'The cart is empty.',
         'quantity_invalid' => 'Each item can be ordered 1 to :max times.',
         'product_unavailable' => ':product is no longer available.',
+        'bundle_options_invalid' => 'Pick one option of each product in the bundle «:bundle».',
         'store_unavailable' => ':store is not taking orders right now.',
         'store_suspended' => ':store is suspended by Tayser and is not taking orders.',
         'installment_selling_suspended' => ':store cannot sell on installments until it settles Tayser\'s share. You can buy in cash if it is offered.',

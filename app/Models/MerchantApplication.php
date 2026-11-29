@@ -13,6 +13,7 @@ use App\Enums\Organizations\ApplicationStep;
 use App\Models\Concerns\HasPublicId;
 use App\States\Organizations\Activated;
 use App\States\Organizations\MerchantApplicationStatus;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\MerchantApplicationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -178,13 +179,23 @@ class MerchantApplication extends Model implements HasMedia
         return match ($step) {
             ApplicationStep::CommercialRegister => $this->commercial_register !== null,
             ApplicationStep::Business => $this->business !== null,
-            ApplicationStep::OwnerPassport => $this->passport !== null,
+            ApplicationStep::OwnerPassport => $this->hasValidPassport(),
             ApplicationStep::Branches => ($this->branches ?? []) !== [],
             ApplicationStep::Documents => $this->hasDocument(ApplicationDocumentType::CommercialRegister) && $this->hasDocument(ApplicationDocumentType::OwnerPassport),
             ApplicationStep::TransferAccount => $this->transfer_iban !== null,
             ApplicationStep::SalesSettings => $this->sales_settings !== null,
             ApplicationStep::Review => $this->submitted_at !== null,
         };
+    }
+
+    /**
+     * A passport is on file and valid today in Tripoli (an expired one is kept only as a draft).
+     */
+    public function hasValidPassport(): bool
+    {
+        $expiresOn = $this->passport['expires_on'] ?? null;
+
+        return $expiresOn !== null && CarbonImmutable::parse($expiresOn, 'Africa/Tripoli')->isAfter(now('Africa/Tripoli')->startOfDay());
     }
 
     /**

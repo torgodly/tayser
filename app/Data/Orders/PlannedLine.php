@@ -8,24 +8,45 @@ use App\Data\Catalog\CustomerPriceQuote;
 use App\Enums\Orders\OrderItemStatus;
 use App\Enums\Orders\PaymentType;
 use App\Enums\Plans\PlanDuration;
+use App\Models\Bundle;
 use App\Models\ProductVariant;
 use App\Support\Money\Lyd;
+use LogicException;
 
 /**
- * A reviewed cart line, priced now: the snapshot an order line stores (ADR 0002 §7).
+ * A reviewed cart line, priced now: the snapshot an order line stores (ADR 0002 §7). A bundle line
+ * carries the bundle, its prices and plan lengths, and the variant picked for each of its products.
  */
 final readonly class PlannedLine
 {
     /**
      * @param  list<Lyd>|null  $schedule  the line's installments, null for cash
+     * @param  list<ProductVariant>  $components  a bundle line's variants, one per bundle product
      */
     public function __construct(
-        public ProductVariant $variant,
+        public ?ProductVariant $variant,
         public int $quantity,
         public PaymentType $paymentType,
         public CustomerPriceQuote $quote,
         public ?array $schedule = null,
+        public ?Bundle $bundle = null,
+        public array $components = [],
     ) {}
+
+    /**
+     * The plan lengths the line allows: the product's, or the bundle's own.
+     *
+     * @return list<PlanDuration>
+     */
+    public function allowedMonths(): array
+    {
+        return $this->bundle?->planDurations() ?? $this->variant()->product->allowedPlanDurations();
+    }
+
+    public function variant(): ProductVariant
+    {
+        return $this->variant ?? throw new LogicException('A bundle line has no single variant.');
+    }
 
     public function unitPrice(): Lyd
     {
@@ -44,7 +65,7 @@ final readonly class PlannedLine
      */
     public function withPlan(PlanDuration $months): self
     {
-        return new self($this->variant, $this->quantity, $this->paymentType, $this->quote, $this->lineTotal()->installments($months));
+        return new self($this->variant, $this->quantity, $this->paymentType, $this->quote, $this->lineTotal()->installments($months), $this->bundle, $this->components);
     }
 
     /**
@@ -71,24 +92,28 @@ final readonly class PlannedLine
 
     /**
      * The line's snapshot (ADR 0002 §7): both customer prices are stored whichever way the
-     * customer pays, from the merchant prices and the rate at confirmation.
+     * customer pays, from the merchant prices and the rate at confirmation; a bundle line takes
+     * the bundle's name and prices (its items are stored as components).
      *
      * @return array<string, mixed>
      */
     public function itemAttributes(int $rateBps, ?PlanDuration $months): array
     {
-        $product = $this->variant->product;
-        $rate = $product->merchant->rate();
+        $merchant = $this->bundle->merchant ?? $this->variant()->product->merchant;
+        $rate = $merchant->rate();
+        $installment = $this->bundle !== null ? $this->bundle->merchantInstallmentPrice() : $this->variant()->merchantInstallmentPrice();
+        $cash = $this->bundle !== null ? $this->bundle->merchantCashPrice() : $this->variant()->merchantCashPrice();
+        $options = $this->bundle === null ? $this->variant()->optionsLabel() : '';
 
         return [
-            'name' => $product->name,
-            'options' => $this->variant->optionsLabel() === '' ? null : $this->variant->optionsLabel(),
+            'name' => $this->bundle->name ?? $this->variant()->product->name,
+            'options' => $options === '' ? null : $options,
             'quantity' => $this->quantity,
             'rate_bps' => $rateBps,
-            'merchant_installment_unit_amount' => $this->variant->merchantInstallmentPrice()?->dirham(),
-            'merchant_cash_unit_amount' => $this->variant->merchantCashPrice()?->dirham(),
-            'customer_installment_unit_amount' => $this->variant->merchantInstallmentPrice()?->withMarkup($rate)->dirham(),
-            'customer_cash_unit_amount' => $this->variant->merchantCashPrice()?->withMarkup($rate->half())->dirham(),
+            'merchant_installment_unit_amount' => $installment?->dirham(),
+            'merchant_cash_unit_amount' => $cash?->dirham(),
+            'customer_installment_unit_amount' => $installment?->withMarkup($rate)->dirham(),
+            'customer_cash_unit_amount' => $cash?->withMarkup($rate->half())->dirham(),
             'unit_amount' => $this->unitPrice()->dirham(),
             'line_amount' => $this->lineTotal()->dirham(),
             'plan_months' => $months,

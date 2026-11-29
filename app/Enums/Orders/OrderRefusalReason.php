@@ -13,6 +13,7 @@ enum OrderRefusalReason: string
     case CartEmpty = 'cart_empty';
     case QuantityInvalid = 'quantity_invalid';
     case ProductUnavailable = 'product_unavailable';
+    case BundleOptionsInvalid = 'bundle_options_invalid';
     case StoreUnavailable = 'store_unavailable';
     case StoreSuspended = 'store_suspended';
     case InstallmentSellingSuspended = 'installment_selling_suspended';

@@ -19,7 +19,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * Adds a variant to a product, or edits one of its variants (MW-2.1 «الخيارات والمخزون»):
- * its options, SKU and merchant price overrides.
+ * its options, SKU and merchant price overrides. A changed price of an existing variant is
+ * remembered on the product (the «تم تحديث السعر» badge) with the variant's previous prices.
  */
 class SaveProductVariant
 {
@@ -42,8 +43,7 @@ class SaveProductVariant
         return DB::transaction(function () use ($actor, $product, $details, $variant): ProductVariant {
             $variant ??= $product->variants()->make();
             $before = $variant->exists ? $variant->only(['options', 'merchant_installment_amount', 'merchant_cash_amount']) : [];
-            $variant->fill($details->toAttributes())->save();
-
+            $this->save($product, $variant->setRelation('product', $product), $details);
             $product->lastEditedBy()->associate($actor);
             $product->forceFill(['last_edited_at' => now()])->save();
 
@@ -58,5 +58,20 @@ class SaveProductVariant
 
             return $variant;
         });
+    }
+
+    /**
+     * Saves the variant; a changed price of an existing one is remembered on the product.
+     */
+    private function save(Product $product, ProductVariant $variant, VariantDetails $details): void
+    {
+        $previous = $variant->exists ? [$variant->merchantInstallmentPrice(), $variant->merchantCashPrice()] : null;
+        $variant->fill($details->toAttributes());
+
+        if ($previous !== null && $variant->isDirty(['merchant_installment_amount', 'merchant_cash_amount'])) {
+            $product->rememberPreviousPrices(...$previous);
+        }
+
+        $variant->save();
     }
 }

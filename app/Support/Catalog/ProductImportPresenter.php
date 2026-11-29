@@ -27,6 +27,7 @@ final class ProductImportPresenter
             'file_name' => self::originalName($import->getFirstMedia(ProductImport::SOURCE)),
             'branch' => $import->branch->name,
             'total_rows' => $import->total_rows,
+            'processed_rows' => $import->processed_rows,
             'valid_rows' => $import->valid_rows,
             'error_rows' => $import->error_rows,
             'created_count' => $import->created_count,

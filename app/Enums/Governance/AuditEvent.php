@@ -58,6 +58,10 @@ enum AuditEvent: string
     case ProductArchived = 'catalog.product_archived';
     case ProductHidden = 'catalog.product_hidden';
     case ProductUnhidden = 'catalog.product_unhidden';
+    case ProductStoreHidden = 'catalog.product_store_hidden';
+    case ProductStoreShown = 'catalog.product_store_shown';
+    case VariantRemoved = 'catalog.variant_removed';
+    case VariantArchived = 'catalog.variant_archived';
     case StockAdjusted = 'catalog.stock_adjusted';
     case BundleSaved = 'catalog.bundle_saved';
     case BundleStatusChanged = 'catalog.bundle_status_changed';

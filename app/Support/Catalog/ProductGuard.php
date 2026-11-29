@@ -30,6 +30,7 @@ final class ProductGuard
     {
         Validator::make([
             'name' => $details->name, 'sku' => $details->sku, 'description' => $details->description, 'specs' => $details->specs,
+            'brand' => $details->brand, 'warranty_months' => $details->warrantyMonths,
         ], CatalogRules::productTexts($merchant->id, $ignore))->validate();
 
         self::assertPlanMonthsOffered($merchant, $details->allowedPlanMonths);

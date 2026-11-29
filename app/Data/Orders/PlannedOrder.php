@@ -38,6 +38,11 @@ final readonly class PlannedOrder
         return Lyd::sum(...array_map(fn (PlannedLine $line): Lyd => $line->monthly(), $this->lines));
     }
 
+    public function hasBundle(): bool
+    {
+        return array_filter($this->lines, fn (PlannedLine $line): bool => $line->bundle !== null) !== [];
+    }
+
     public function capacityAmount(): Lyd
     {
         return Lyd::sum(...array_map(fn (PlannedLine $line): Lyd => $line->capacityAmount(), $this->lines));

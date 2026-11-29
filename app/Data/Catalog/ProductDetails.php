@@ -10,8 +10,8 @@ use App\Support\Money\Lyd;
 
 /**
  * What a merchant enters for a product (MW-2.1, MW-2.2): its category, name, texts, the two
- * merchant prices, the optional compare-at, cost and delivery fee, and the plan lengths it
- * allows (a subset of the merchant's offered 3/6/12).
+ * merchant prices, the optional compare-at, cost and delivery fee, the plan lengths it allows (a
+ * subset of the merchant's offered 3/6/12), and the optional brand and warranty in months (MW-2.2).
  */
 final readonly class ProductDetails
 {
@@ -31,6 +31,8 @@ final readonly class ProductDetails
         public ?Lyd $compareAtPrice = null,
         public ?Lyd $costPrice = null,
         public ?Lyd $deliveryFee = null,
+        public ?string $brand = null,
+        public ?int $warrantyMonths = null,
     ) {}
 
     /**
@@ -49,6 +51,8 @@ final readonly class ProductDetails
             'cost_amount' => $this->costPrice?->dirham(),
             'delivery_fee_amount' => $this->deliveryFee?->dirham(),
             'allowed_plan_months' => $this->allowedPlanMonths,
+            'brand' => $this->brand === null || trim($this->brand) === '' ? null : trim($this->brand),
+            'warranty_months' => $this->warrantyMonths,
         ];
     }
 }

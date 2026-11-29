@@ -15,6 +15,8 @@ use App\Models\Checkout;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderItemComponent;
+use App\Models\ProductVariant;
 use App\Models\SaleSession;
 use App\Support\Customers\LockedCustomer;
 use Illuminate\Support\Collection;
@@ -23,8 +25,9 @@ use Illuminate\Support\Collection;
  * Turns planned orders into orders inside the caller's transaction, in the Orders lock order: the
  * caller has locked the checkout or sale session and then the customer (LockedCustomer, before
  * any order row references it); here every order and line is created, the customer's capacity
- * held per installment line, then all lines' stock reserved in branch-stock id order. The
- * snapshot (rate, prices, plan, schedule) is taken here (ADR 0002 §7).
+ * held per installment line, then all lines' stock reserved in branch-stock id order (every item
+ * of a bundle line too). The snapshot (rate, prices, plan, schedule, a bundle's items) is taken
+ * here (ADR 0002 §7). An app order holding a bundle line has the source `bundle`.
  */
 final class OrderPlacement
 {
@@ -51,7 +54,7 @@ final class OrderPlacement
     private static function create(Customer $customer, PlannedOrder $plan, OrderSource $source, PaymentType $paymentType, FulfilmentMethod $fulfilment, ?string $address, ?Checkout $checkout, ?SaleSession $session): Order
     {
         $order = new Order([
-            'source' => $source,
+            'source' => $source === OrderSource::App && $plan->hasBundle() ? OrderSource::Bundle : $source,
             'payment_type' => $paymentType,
             'fulfilment' => $fulfilment,
             'delivery_address' => $fulfilment === FulfilmentMethod::Delivery ? $address : null,
@@ -83,9 +86,18 @@ final class OrderPlacement
     {
         $item = new OrderItem($line->itemAttributes($plan->merchant->rate_bps, $plan->months));
         $item->variant()->associate($line->variant);
+        $item->bundle()->associate($line->bundle);
         $item->order()->associate($order)->save();
 
-        return $item->setRelation('order', $order);
+        $components = array_map(function (ProductVariant $variant) use ($item): OrderItemComponent {
+            $component = new OrderItemComponent(['name' => $variant->product->name, 'options' => $variant->optionsLabel() === '' ? null : $variant->optionsLabel()]);
+            $component->variant()->associate($variant);
+            $component->orderItem()->associate($item)->save();
+
+            return $component;
+        }, $line->components);
+
+        return $item->setRelation('order', $order)->setRelation('components', $item->components()->getRelated()->newCollection($components));
     }
 
     /**

@@ -9,18 +9,9 @@ use App\Data\Catalog\CustomerPriceQuote;
 use App\Enums\Plans\PlanDuration;
 use App\Models\Branch;
 use App\Models\BranchStock;
-use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
-use App\States\Orders\OrderStatus\Accepted;
-use App\States\Orders\OrderStatus\NewOrder;
-use App\States\Orders\OrderStatus\OnHold;
-use App\States\Orders\OrderStatus\PartiallyRejected;
-use App\States\Orders\OrderStatus\Preparing;
-use App\States\Orders\OrderStatus\Ready;
-use App\States\Orders\OrderStatus\WithDriver;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
@@ -32,9 +23,6 @@ use Illuminate\Support\Facades\Gate;
  */
 final class ProductEditorPresenter
 {
-    /** Order states whose price is already fixed and still in progress. */
-    private const array OPEN_ORDER_STATES = [NewOrder::class, OnHold::class, PartiallyRejected::class, Accepted::class, Preparing::class, Ready::class, WithDriver::class];
-
     /**
      * @param  Collection<int, Branch>  $branches
      * @return array<string, mixed>
@@ -53,6 +41,10 @@ final class ProductEditorPresenter
             'category' => $product->category->public_id,
             'status' => $product->status->getValue(),
             'hidden_by_tayser' => $product->isHiddenByTayser(),
+            'hidden_by_store' => $product->isHiddenByMerchant(),
+            'brand' => $product->brand,
+            'warranty_months' => $product->warranty_months,
+            'price_change' => MerchantProductPresenter::priceChange($product),
             'prices' => [
                 'installment' => $product->merchant_installment_amount,
                 'cash' => $product->merchant_cash_amount,
@@ -63,7 +55,7 @@ final class ProductEditorPresenter
             'allowed_plan_months' => array_map(fn (PlanDuration $months): int => $months->value, $product->allowedPlanDurations()),
             'images' => MerchantProductPresenter::images($product),
             'variants' => array_values($product->variants->map(fn (ProductVariant $variant): array => self::variant($actor, $product, $variant, $branches))->all()),
-            'open_orders' => self::openOrders($product),
+            'open_orders' => OpenOrders::ofProduct($product),
             'active_bundles' => array_values($product->bundles()->active()->orderBy('name')->pluck('name')->all()),
             'last_edited' => $product->lastEditedBy === null || $product->last_edited_at === null ? null
                 : ['by' => $product->lastEditedBy->name, 'at' => $product->last_edited_at->toIso8601String()],
@@ -118,13 +110,5 @@ final class ProductEditorPresenter
             'plan' => $quote->featuredPlan()?->toArray(),
             'cash_price' => $quote->cashPrice?->dirham(),
         ];
-    }
-
-    private static function openOrders(Product $product): int
-    {
-        return Order::query()->whereBelongsTo($product->merchant)
-            ->whereState('status', self::OPEN_ORDER_STATES)
-            ->whereHas('items.variant', fn (Builder $variant) => $variant->whereBelongsTo($product))
-            ->count();
     }
 }

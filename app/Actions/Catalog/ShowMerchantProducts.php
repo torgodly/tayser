@@ -19,6 +19,7 @@ use App\Models\User;
 use App\States\Catalog\ProductStatus\Archived;
 use App\Support\Catalog\MerchantBundlePresenter;
 use App\Support\Catalog\MerchantProductPresenter;
+use App\Support\Catalog\OpenOrders;
 use App\Support\Catalog\ProductEditorPresenter;
 use App\Support\Catalog\ProductImportPresenter;
 use Illuminate\Support\Collection;
@@ -102,7 +103,7 @@ class ShowMerchantProducts
      */
     private function bundles(User $actor, Merchant $merchant): array
     {
-        $bundles = ListMerchantBundles::run($actor, $merchant)->load(['merchant', 'products.category', 'products.media', 'products.variants.stocks']);
+        $bundles = OpenOrders::countOnBundles(ListMerchantBundles::run($actor, $merchant)->load(['media', 'merchant', 'products.category', 'products.media', 'products.variants.stocks']));
         $candidates = $merchant->products()->whereNotState('status', Archived::class)->with(['category', 'media'])->orderBy('name')->get();
 
         return [

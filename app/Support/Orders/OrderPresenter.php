@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\OrderItem;
+use App\Models\OrderItemComponent;
 use App\Models\User;
 use App\Support\Money\Lyd;
 use App\Support\Phone\LibyanPhone;
@@ -62,7 +63,7 @@ final class OrderPresenter
             'hold_explanation' => $order->hold_reason?->explanation(),
             'rejection_note' => $order->rejection_note,
             'customer_decision_by' => $order->customer_decision_by?->toIso8601String(),
-            'items' => $order->items->map(fn (OrderItem $item): array => self::item($item))->all(),
+            'items' => $order->items->loadMissing('components')->map(fn (OrderItem $item): array => self::item($item))->all(),
             'timeline' => $order->events->sortBy('id')->values()->map(fn (OrderEvent $event): array => self::event($event, $forTayser))->all(),
         ];
 
@@ -115,6 +116,8 @@ final class OrderPresenter
             'monthly_amount' => $item->monthly_amount,
             'status' => $item->status->value,
             'rejection_reason' => $item->rejection_reason?->value,
+            'is_bundle' => $item->isBundle(),
+            'components' => $item->components->map(fn (OrderItemComponent $component): array => ['name' => $component->name, 'options' => $component->options])->values()->all(),
         ];
     }
 

@@ -7,6 +7,7 @@ return [
         'cart_empty' => 'السلة فارغة.',
         'quantity_invalid' => 'يمكن طلب كل منتج من 1 إلى :max قطع.',
         'product_unavailable' => ':product لم يعد متاحاً.',
+        'bundle_options_invalid' => 'اختر خياراً واحداً لكل منتج في الباقة «:bundle».',
         'store_unavailable' => ':store لا يستقبل طلبات الآن.',
         'store_suspended' => ':store موقوف من تيسير ولا يستقبل طلبات الآن.',
         'installment_selling_suspended' => 'البيع بالتقسيط متوقف عند :store حتى يسدد مستحقات تيسير. يمكنك الشراء كاش إن كان متاحاً.',

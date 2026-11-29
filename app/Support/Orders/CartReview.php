@@ -16,15 +16,17 @@ use App\Enums\Organizations\MerchantStatus;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\BranchStock;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Settings\PlatformSettings;
 use App\Support\Catalog\CustomerPricing;
 use Illuminate\Support\Collection;
 
 /**
- * Reviews a cart against the catalog as it is now (GS3-04, GS3-05, R2.5): each product still
- * visible to customers, its store active and selling, the way of paying allowed, the price and
- * stock unchanged since the customer saw them, and a valid plan per store. Returns one planned
- * order per merchant, priced now; refuses with the reason otherwise.
+ * Reviews a cart against the catalog as it is now (GS3-04, GS3-05, R2.5): each product (every item
+ * of a bundle line) still visible to customers, a bundle still active with one variant picked per
+ * product, its store active and selling, the way of paying allowed, the price and stock unchanged
+ * since the customer saw them, and a valid plan per store. Returns one planned order per merchant,
+ * priced now; refuses with the reason otherwise.
  */
 final class CartReview
 {
@@ -54,8 +56,7 @@ final class CartReview
         foreach ($cart->lines as $line) {
             $this->ensureSellable($line, $visible, $cart->paymentType);
             $planned = $this->price($line, $cart->paymentType);
-            $stock = $stocks->get("{$line->variant->id}:{$line->branch->id}");
-            $available = $stock === null || ! $stock->is_available ? 0 : $stock->available();
+            $available = $this->available($line, $stocks);
 
             if (! $planned->unitPrice()->equals($line->shownUnitPrice) || $available < $line->quantity) {
                 $changes[] = $this->updatedLine($line, $planned, $available);
@@ -93,9 +94,9 @@ final class CartReview
      */
     private function visibleProductIds(array $lines): Collection
     {
-        return Product::query()->visibleToCustomers($this->settings->cash_purchase_mode)
-            ->whereKey(array_map(fn (CartLine $line): int => $line->variant->product_id, $lines))
-            ->pluck('id');
+        $ids = array_merge(...array_map(fn (CartLine $line): array => array_map(fn (Product $product): int => $product->id, $line->products()), $lines));
+
+        return Product::query()->visibleToCustomers($this->settings->cash_purchase_mode)->whereKey($ids)->pluck('id');
     }
 
     /**
@@ -104,11 +105,29 @@ final class CartReview
      */
     private function stocksOf(array $lines): Collection
     {
+        $units = array_merge(...array_map(fn (CartLine $line): array => $line->stockUnits(), $lines));
+
         return BranchStock::query()
-            ->whereIn('product_variant_id', array_map(fn (CartLine $line): int => $line->variant->id, $lines))
+            ->whereIn('product_variant_id', array_map(fn (array $unit): int => $unit['variant']->id, $units))
             ->whereIn('branch_id', array_map(fn (CartLine $line): int => $line->branch->id, $lines))
             ->get()
             ->keyBy(fn (BranchStock $stock): string => "{$stock->product_variant_id}:{$stock->branch_id}");
+    }
+
+    /**
+     * How many of the line its branch can still serve: the scarcest of its variants.
+     *
+     * @param  Collection<string, BranchStock>  $stocks
+     */
+    private function available(CartLine $line, Collection $stocks): int
+    {
+        $available = array_map(function (array $unit) use ($line, $stocks): int {
+            $stock = $stocks->get("{$unit['variant']->id}:{$line->branch->id}");
+
+            return $stock === null || ! $stock->is_available ? 0 : $stock->available();
+        }, $line->stockUnits());
+
+        return $available === [] ? 0 : min($available);
     }
 
     /**
@@ -116,41 +135,57 @@ final class CartReview
      */
     private function ensureSellable(CartLine $line, Collection $visible, PaymentType $paymentType): void
     {
-        $product = $line->variant->product;
-        $merchant = $product->merchant;
+        $merchant = $line->merchant();
         $store = ['store' => $merchant->displayName()];
+        $hidden = array_filter($line->products(), fn (Product $product): bool => ! $visible->contains($product->id));
 
         match (true) {
             $merchant->status === MerchantStatus::Suspended => throw new OrderRefusal(OrderRefusalReason::StoreSuspended, $store),
             ! $merchant->isActive(), $line->branch->merchant_id !== $merchant->id, $line->branch->status !== BranchStatus::Active => throw new OrderRefusal(OrderRefusalReason::StoreUnavailable, $store),
             $paymentType === PaymentType::Installment && ! $merchant->sellsOnInstallments() => throw new OrderRefusal(OrderRefusalReason::InstallmentSellingSuspended, $store),
-            ! $visible->contains($product->id) => throw new OrderRefusal(OrderRefusalReason::ProductUnavailable, ['product' => $product->name]),
+            $line->bundle !== null && ! $line->bundle->isActive() => throw new OrderRefusal(OrderRefusalReason::ProductUnavailable, ['product' => $line->name()]),
+            $line->bundle !== null && ! self::picksOnePerProduct($line) => throw new OrderRefusal(OrderRefusalReason::BundleOptionsInvalid, ['bundle' => $line->name()]),
+            $hidden !== [] => throw new OrderRefusal(OrderRefusalReason::ProductUnavailable, ['product' => reset($hidden)->name]),
             default => null,
         };
     }
 
+    /**
+     * A bundle line picks exactly one offered variant of each of the bundle's products.
+     */
+    private static function picksOnePerProduct(CartLine $line): bool
+    {
+        $picked = array_map(fn (ProductVariant $variant): int => $variant->product_id, $line->components);
+        $bundled = $line->bundle?->products->modelKeys() ?? [];
+        sort($picked);
+        sort($bundled);
+
+        return $picked === $bundled && array_filter($line->components, fn (ProductVariant $variant): bool => $variant->isArchived()) === [];
+    }
+
     private function price(CartLine $line, PaymentType $paymentType): PlannedLine
     {
-        $quote = CustomerPricing::quote(PricingTerms::forVariant($line->variant, $this->settings->cash_purchase_mode));
+        $mode = $this->settings->cash_purchase_mode;
+        $quote = CustomerPricing::quote($line->bundle !== null ? PricingTerms::forBundle($line->bundle, $mode) : PricingTerms::forVariant($line->variant(), $mode));
 
         if ($paymentType === PaymentType::Cash && $quote->cashPrice === null) {
-            throw new OrderRefusal(OrderRefusalReason::CashNotAvailable, ['product' => $line->variant->product->name]);
+            throw new OrderRefusal(OrderRefusalReason::CashNotAvailable, ['product' => $line->name()]);
         }
 
         if ($paymentType === PaymentType::Installment && $quote->installmentPrice === null) {
-            throw new OrderRefusal(OrderRefusalReason::InstallmentsNotAvailable, ['product' => $line->variant->product->name]);
+            throw new OrderRefusal(OrderRefusalReason::InstallmentsNotAvailable, ['product' => $line->name()]);
         }
 
-        return new PlannedLine($line->variant, $line->quantity, $paymentType, $quote);
+        return new PlannedLine($line->variant, $line->quantity, $paymentType, $quote, bundle: $line->bundle, components: $line->components);
     }
 
     /**
-     * @return array{variant: string, branch: string, quantity: int, available: int, unit_amount: int, shown_unit_amount: int}
+     * @return array<string, int|string>
      */
     private function updatedLine(CartLine $line, PlannedLine $planned, int $available): array
     {
         return [
-            'variant' => $line->variant->public_id,
+            ...($line->bundle !== null ? ['bundle' => $line->bundle->public_id] : ['variant' => $line->variant()->public_id]),
             'branch' => $line->branch->public_id,
             'quantity' => $line->quantity,
             'available' => $available,

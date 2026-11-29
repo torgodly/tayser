@@ -4,22 +4,15 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Data\Catalog\ProductFilter;
-use App\Enums\Governance\CashPurchaseMode;
-use App\Enums\Organizations\MerchantStatus;
 use App\Enums\Plans\PlanDuration;
+use App\Models\Concerns\HasCatalogScopes;
 use App\Models\Concerns\HasPublicId;
-use App\States\Catalog\ProductStatus\Archived;
-use App\States\Catalog\ProductStatus\Draft;
 use App\States\Catalog\ProductStatus\ProductStatus;
-use App\States\Catalog\ProductStatus\Published;
-use App\Support\Database\ContainsText;
 use App\Support\Money\Lyd;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -57,6 +50,12 @@ use Spatie\ModelStates\HasStates;
  * @property Carbon|null $hidden_by_tayser_at
  * @property string|null $hidden_reason
  * @property int|null $hidden_by_id
+ * @property Carbon|null $hidden_by_merchant_at
+ * @property string|null $brand
+ * @property int|null $warranty_months
+ * @property Carbon|null $price_changed_at
+ * @property int|null $previous_installment_amount
+ * @property int|null $previous_cash_amount
  * @property int|null $last_edited_by_id
  * @property Carbon|null $last_edited_at
  * @property Carbon $created_at
@@ -64,14 +63,14 @@ use Spatie\ModelStates\HasStates;
  */
 #[Fillable([
     'name', 'sku', 'description', 'specs', 'merchant_installment_amount', 'merchant_cash_amount', 'compare_at_amount',
-    'cost_amount', 'delivery_fee_amount', 'allowed_plan_months',
+    'cost_amount', 'delivery_fee_amount', 'allowed_plan_months', 'brand', 'warranty_months',
 ])]
-#[Hidden(['merchant_installment_amount', 'merchant_cash_amount', 'cost_amount', 'compare_at_amount'])]
+#[Hidden(['merchant_installment_amount', 'merchant_cash_amount', 'cost_amount', 'compare_at_amount', 'previous_installment_amount', 'previous_cash_amount'])]
 #[RouteKey('public_id')]
 class Product extends Model implements HasMedia
 {
     /** @use HasFactory<ProductFactory> */
-    use HasFactory, HasPublicId, HasStates, InteractsWithMedia;
+    use HasCatalogScopes, HasFactory, HasPublicId, HasStates, InteractsWithMedia;
 
     public const string IMAGES = 'images';
 
@@ -87,7 +86,9 @@ class Product extends Model implements HasMedia
         'sku' => null, 'description' => null, 'specs' => null, 'merchant_installment_amount' => null,
         'merchant_cash_amount' => null, 'compare_at_amount' => null, 'cost_amount' => null, 'delivery_fee_amount' => null,
         'published_at' => null, 'archived_at' => null, 'hidden_by_tayser_at' => null, 'hidden_reason' => null,
-        'hidden_by_id' => null, 'last_edited_by_id' => null, 'last_edited_at' => null,
+        'hidden_by_id' => null, 'last_edited_by_id' => null, 'last_edited_at' => null, 'hidden_by_merchant_at' => null,
+        'brand' => null, 'warranty_months' => null, 'price_changed_at' => null, 'previous_installment_amount' => null,
+        'previous_cash_amount' => null,
     ];
 
     /**
@@ -108,6 +109,11 @@ class Product extends Model implements HasMedia
             'archived_at' => 'datetime',
             'hidden_by_tayser_at' => 'datetime',
             'last_edited_at' => 'datetime',
+            'hidden_by_merchant_at' => 'datetime',
+            'warranty_months' => 'integer',
+            'price_changed_at' => 'datetime',
+            'previous_installment_amount' => 'integer',
+            'previous_cash_amount' => 'integer',
         ];
     }
 
@@ -133,11 +139,13 @@ class Product extends Model implements HasMedia
     }
 
     /**
+     * The variants on offer; a removed variant with history is archived and left out (MW-2.1).
+     *
      * @return HasMany<ProductVariant, $this>
      */
     public function variants(): HasMany
     {
-        return $this->hasMany(ProductVariant::class)->orderBy('position')->orderBy('id');
+        return $this->hasMany(ProductVariant::class)->whereNull('archived_at')->orderBy('position')->orderBy('id');
     }
 
     /**
@@ -188,75 +196,36 @@ class Product extends Model implements HasMedia
         return $this->belongsTo(User::class, 'last_edited_by_id');
     }
 
-    /**
-     * Products a customer may see: published, not hidden by Tayser, from an active store, in an
-     * active category that is sellable now (a cash-only category vanishes while cash is off).
-     *
-     * @param  Builder<self>  $query
-     */
-    public function scopeVisibleToCustomers(Builder $query, CashPurchaseMode $mode): void
-    {
-        $query->whereState('status', Published::class)
-            ->whereNull('hidden_by_tayser_at')
-            ->whereHas('merchant', fn (Builder $merchant) => $merchant->where('status', MerchantStatus::Active))
-            ->whereHas('category', function (Builder $category) use ($mode): void {
-                $category->where('is_active', true)->where(function (Builder $sellable) use ($mode): void {
-                    $sellable->where('installments_allowed', true);
-
-                    match ($mode) {
-                        CashPurchaseMode::Off => null,
-                        CashPurchaseMode::All => $sellable->orWhere('cash_allowed', true),
-                        CashPurchaseMode::SelectedMerchants => $sellable->orWhere(fn (Builder $cash) => $cash
-                            ->where('cash_allowed', true)
-                            ->whereExists(fn ($merchant) => $merchant->selectRaw('1')->from('merchants')
-                                ->whereColumn('merchants.id', 'products.merchant_id')->where('merchants.is_cash_enabled', true))),
-                    };
-                });
-            });
-    }
-
-    /**
-     * One MW-2.0 KPI tab; "running low" looks at the given branch only when one is given.
-     *
-     * @param  Builder<self>  $query
-     */
-    public function scopeInCatalogTab(Builder $query, string $tab, ?int $branchId = null): void
-    {
-        $inBranch = fn (Builder $stocks) => $stocks->when($branchId !== null, fn (Builder $scoped) => $scoped->where('branch_id', $branchId));
-
-        match ($tab) {
-            ProductFilter::DRAFTS => $query->whereState('status', Draft::class),
-            ProductFilter::PUBLISHED => $query->whereState('status', Published::class),
-            ProductFilter::ARCHIVED => $query->whereState('status', Archived::class),
-            ProductFilter::CASH_ONLY => $query->whereNotState('status', Archived::class)
-                ->whereHas('category', fn (Builder $category) => $category->where('installments_allowed', false)),
-            ProductFilter::RUNNING_LOW => $query->whereNotState('status', Archived::class)->where(fn (Builder $low) => $low
-                ->whereHas('stocks', fn (Builder $stocks) => $inBranch($stocks->runningLow()))
-                ->orWhereDoesntHave('stocks', $inBranch)),
-            default => $query->whereNotState('status', Archived::class),
-        };
-    }
-
-    /**
-     * Name or SKU contains the search term (MW-2.0 search).
-     *
-     * @param  Builder<self>  $query
-     */
-    public function scopeMatching(Builder $query, ?string $search): void
-    {
-        $term = trim((string) $search);
-
-        if ($term !== '') {
-            $query->where(function (Builder $match) use ($term): void {
-                ContainsText::where($match, 'name', $term);
-                ContainsText::orWhere($match, 'sku', $term);
-            });
-        }
-    }
-
     public function isHiddenByTayser(): bool
     {
         return $this->hidden_by_tayser_at !== null;
+    }
+
+    public function isHiddenByMerchant(): bool
+    {
+        return $this->hidden_by_merchant_at !== null;
+    }
+
+    /**
+     * On sale to customers as far as the product itself goes: published and hidden neither by
+     * Tayser nor by the store (the store, category and cash switch are checked by the scope).
+     */
+    public function isSellable(): bool
+    {
+        return $this->status->isOnSale() && ! $this->isHiddenByTayser() && ! $this->isHiddenByMerchant();
+    }
+
+    /**
+     * Keeps the merchant prices being replaced and when (the MW-2.0 «تم تحديث السعر» badge).
+     * Call before saving new prices; the actor and the before/after are in the audit log.
+     */
+    public function rememberPreviousPrices(?Lyd $installment, ?Lyd $cash): void
+    {
+        $this->forceFill([
+            'price_changed_at' => now(),
+            'previous_installment_amount' => $installment?->dirham(),
+            'previous_cash_amount' => $cash?->dirham(),
+        ]);
     }
 
     public function merchantInstallmentPrice(): ?Lyd

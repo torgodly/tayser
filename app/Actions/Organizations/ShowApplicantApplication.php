@@ -54,6 +54,8 @@ class ShowApplicantApplication
             'commercial_register' => $application->commercial_register,
             'business' => $this->business($application),
             'passport' => $application->passport,
+            // Step 3 «الاسم الكامل» starts from the owner's name given in step 1 until a passport is saved.
+            'passport_prefill' => $application->passport === null && $application->owner_name !== null ? ['full_name' => $application->owner_name] : null,
             'branches' => $application->branches ?? [],
             'documents' => $this->documents($application),
             'transfer_account' => $this->transferAccount($application),
