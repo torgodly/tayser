@@ -19,6 +19,11 @@ function startBankSignIn(User $user): void
         ->assertRedirect(route('bank.login.verify'));
 }
 
+beforeEach(function (): void {
+    // Resend countdowns are asserted to the second; freeze the clock so a tick cannot change them.
+    $this->freezeSecond();
+});
+
 it('shows the masked number and the resend countdown', function (): void {
     $officer = staffMember(BankRole::ActivationOfficer);
     $officer->forceFill(['phone' => '+218921234567'])->save();

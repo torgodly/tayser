@@ -8,6 +8,11 @@ use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 
+beforeEach(function (): void {
+    // Resend countdowns are asserted to the second; a wall-clock tick between requests made these flaky.
+    $this->freezeSecond();
+});
+
 it('resets a password by phone code and lets the user sign in with it', function (): void {
     $finance = staffMember(TayserRole::Finance);
     $finance->forceFill(['phone' => '+218911234567'])->save();
