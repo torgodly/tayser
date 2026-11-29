@@ -1,7 +1,7 @@
+import type { CodeStepProps } from '@/features/auth/code-step-form';
 import { ResetCodeScreen } from '@/features/auth/reset-code-screen';
-import type { CodeStepProps } from '@/features/auth/verify-device-screen';
 import bank from '@/routes/bank';
 
 export default function ResetCode(props: CodeStepProps) {
-    return <ResetCodeScreen routes={bank} {...props} />;
+    return <ResetCodeScreen {...props} portal="bank" routes={bank} />;
 }

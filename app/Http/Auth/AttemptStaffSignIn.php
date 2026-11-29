@@ -35,6 +35,11 @@ final class AttemptStaffSignIn
                 is_string($deviceToken) ? $deviceToken : null,
             );
         } catch (DomainRefusal $refusal) {
+            // A refusal with its own screen (the locked account) says so to the sign-in page.
+            if ($refusal->status() !== null) {
+                $request->session()->flash('status', $refusal->status());
+            }
+
             throw ValidationException::withMessages([$refusal->field() => $refusal->userMessage()]);
         }
 

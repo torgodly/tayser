@@ -1,32 +1,51 @@
+import { TimeQuarterPassIcon } from '@hugeicons/core-free-icons';
 import { Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
-import { AuthScreen } from '@/features/auth/auth-screen';
+import { ResultPanel } from '@/components/result-panel';
+import { buttonVariants } from '@/components/ui/button';
+import { AuthFrame } from '@/features/auth/auth-frame';
 import type { PortalRoutes } from '@/features/auth/portal-routes';
+import type { PortalKey } from '@/types/portal';
 
 type InvitationUnavailableScreenProps = {
+    portal: PortalKey;
     routes: PortalRoutes;
     reason: 'expired' | 'accepted';
 };
 
-/** The expired or already-used invitation state. */
+/** MW-0.3 / B-0.3 / A-0.3 «الدعوة منتهية»: the link is valid 7 days and once; back to sign-in. */
 export function InvitationUnavailableScreen({
+    portal,
     routes,
     reason,
 }: InvitationUnavailableScreenProps) {
     const { t } = useTranslation('auth');
+    const title =
+        reason === 'expired'
+            ? t('invitation_expired.title')
+            : t('invitation_expired.accepted_title');
 
     return (
-        <AuthScreen
-            title={t('invitation.unavailable_title')}
-            description={t(`invitation.${reason}`)}
-        >
-            <Link
-                href={routes.login()}
-                className="text-sm text-primary underline-offset-4 hover:underline"
-            >
-                {t('forgot.back')}
-            </Link>
-        </AuthScreen>
+        <AuthFrame portal={portal} title={title} variant="result" width="wide">
+            <ResultPanel
+                tone="warning"
+                icon={TimeQuarterPassIcon}
+                title={title}
+                description={
+                    reason === 'expired'
+                        ? t(`invitation_expired.description.${portal}`)
+                        : t('invitation_expired.accepted_description')
+                }
+                actions={
+                    <Link
+                        href={routes.login()}
+                        className={buttonVariants({ size: 'lg' })}
+                    >
+                        {t('invitation_expired.action')}
+                    </Link>
+                }
+            />
+        </AuthFrame>
     );
 }

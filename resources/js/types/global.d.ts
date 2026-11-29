@@ -17,6 +17,7 @@ declare module '@inertiajs/core' {
             dir: 'ltr' | 'rtl';
             translations: import('i18next').ResourceLanguage;
             portal: PortalInfo | null;
+            support_phone: string | null;
             flash: { status: string | null };
             shell: Shell | null;
             shell_counts?: ShellCounts | null;

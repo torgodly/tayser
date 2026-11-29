@@ -1,7 +1,5 @@
-import {
-    AcceptInvitationScreen,
-    type InvitationDetails,
-} from '@/features/auth/accept-invitation-screen';
+import { AcceptInvitationScreen } from '@/features/auth/accept-invitation-screen';
+import type { InvitationDetails } from '@/features/auth/invitation-summary';
 import admin from '@/routes/admin';
 
 type AcceptInvitationProps = {
@@ -10,5 +8,5 @@ type AcceptInvitationProps = {
 };
 
 export default function AcceptInvitation(props: AcceptInvitationProps) {
-    return <AcceptInvitationScreen routes={admin} {...props} />;
+    return <AcceptInvitationScreen {...props} portal="admin" routes={admin} />;
 }

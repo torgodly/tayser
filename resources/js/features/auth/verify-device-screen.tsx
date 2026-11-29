@@ -1,33 +1,34 @@
 import { useTranslation } from 'react-i18next';
 
-import { AuthScreen } from '@/features/auth/auth-screen';
-import { OtpForm } from '@/features/auth/otp-form';
+import { AuthHeading } from '@/components/auth-heading';
+import { AuthFrame } from '@/features/auth/auth-frame';
+import {
+    CodeStepForm,
+    type CodeStepProps,
+} from '@/features/auth/code-step-form';
 import type { PortalRoutes } from '@/features/auth/portal-routes';
+import type { PortalKey } from '@/types/portal';
 
-export type CodeStepProps = {
-    phone: string;
-    resend_in: number;
-};
-
-/** Sign-in step 2 on a new browser: the SMS code. */
+/** Sign-in step 2 on a new browser (MW-0.1 / B-0.1 / A-0.1 «جهاز جديد · رمز التأكيد»): the SMS code. */
 export function VerifyDeviceScreen({
+    portal,
     routes,
-    phone,
-    resend_in,
-}: CodeStepProps & { routes: PortalRoutes }) {
+    ...code
+}: CodeStepProps & { portal: PortalKey; routes: PortalRoutes }) {
     const { t } = useTranslation('auth');
 
     return (
-        <AuthScreen
-            title={t('verify.title')}
-            description={t('verify.description', { phone })}
-        >
-            <OtpForm
+        <AuthFrame portal={portal} title={t('verify.title')} width="wide">
+            <AuthHeading
+                title={t('verify.title')}
+                description={t(`verify.description.${portal}`)}
+            />
+            <CodeStepForm
+                {...code}
                 verify={routes.login.verify.store.form()}
-                resend={routes.login.verify.resend.form()}
-                resendIn={resend_in}
+                resend={routes.login.verify.resend()}
                 submitLabel={t('verify.submit')}
             />
-        </AuthScreen>
+        </AuthFrame>
     );
 }

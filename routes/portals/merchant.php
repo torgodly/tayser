@@ -18,6 +18,7 @@ $portal = Portal::Merchant;
 
 Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchant')->group(function () use ($portal): void {
     require __DIR__.'/auth.php';
+    require __DIR__.'/onboarding.php';
 
     Route::middleware(['auth', 'auth.session', 'portal:merchant', 'portal.idle'])->group(function () use ($portal): void {
         Route::get('/', ShowDashboard::class)->name('dashboard');

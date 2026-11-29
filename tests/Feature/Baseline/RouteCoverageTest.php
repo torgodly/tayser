@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Routes reachable without signing in, each on purpose: the chooser, locale switch, and every
- * portal's sign-in, code, reset and invitation steps (they run behind `guest` instead).
+ * Routes reachable without signing in, each on purpose: the chooser, locale switch, every
+ * portal's sign-in, code, reset and invitation steps, and the public store application
+ * (MW-0.4–0.6, ADR 0006 §3: the applicant is not a user). They all run behind `guest` instead.
  */
 function publicRouteNames(): array
 {
@@ -22,9 +23,20 @@ function publicRouteNames(): array
         'password.code.resend', 'password.reset', 'password.update', 'invitations.show', 'invitations.accept',
     ];
 
+    $application = [
+        'apply', 'apply.store', 'apply.code', 'apply.code.verify', 'apply.code.resend',
+        'application', 'application.status', 'application.reapply', 'application.step',
+        'application.commercial-register', 'application.commercial-register.scan', 'application.business',
+        'application.owner-passport', 'application.owner-passport.scan', 'application.branches',
+        'application.documents.upload', 'application.transfer-account', 'application.sales-settings',
+        'application.send-code', 'application.confirm', 'application.confirm.resend', 'application.submit',
+        'application.agreement', 'application.agreement.code', 'application.agreement.accept',
+    ];
+
     return [
         'home', 'locale.update', 'storage.local', 'storage.local.upload',
         ...collect(['merchant', 'bank', 'admin'])->crossJoin($perPortal)->map(fn (array $pair): string => implode('.', $pair))->all(),
+        ...array_map(fn (string $name): string => "merchant.{$name}", $application),
     ];
 }
 
@@ -92,7 +104,8 @@ it('adds a tighter limiter to every sign-in, code and invitation submission', fu
     $sensitive = collect(applicationRoutes())
         ->filter(fn (RouteDefinition $route): bool => preg_match('/\.(login\.store|verify\.store|verify\.resend|request\.store|code\.verify|code\.resend|invitations\.(show|accept))$/', (string) $route->getName()) === 1);
 
-    expect($sensitive)->toHaveCount(24)
+    // 8 per portal, plus the applicant's code verify and resend (merchant.apply.code.*).
+    expect($sensitive)->toHaveCount(26)
         ->and($sensitive->reject(fn (RouteDefinition $route): bool => collect($route->gatherMiddleware())
             ->contains(fn (mixed $middleware): bool => is_string($middleware) && str_starts_with($middleware, 'throttle:')))->values()->all())
         ->toBe([]);

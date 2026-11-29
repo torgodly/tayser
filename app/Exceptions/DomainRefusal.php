@@ -18,4 +18,13 @@ abstract class DomainRefusal extends RuntimeException
     {
         return 'general';
     }
+
+    /**
+     * A one-time status flashed with the error when the refusal has its own screen (the locked
+     * account, MW-0.1 «الحساب مقفول»); null when the field error alone says it.
+     */
+    public function status(): ?string
+    {
+        return null;
+    }
 }

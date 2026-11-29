@@ -1,51 +1,90 @@
+import { Form, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
-import { AuthScreen } from '@/features/auth/auth-screen';
-import { NewPasswordForm } from '@/features/auth/new-password-form';
+import { AuthHeading } from '@/components/auth-heading';
+import { buttonVariants } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { AuthFrame } from '@/features/auth/auth-frame';
+import {
+    InvitationSummary,
+    type InvitationDetails,
+} from '@/features/auth/invitation-summary';
+import { NewPasswordFields } from '@/features/auth/new-password-fields';
 import type { PortalRoutes } from '@/features/auth/portal-routes';
-
-export type InvitationDetails = {
-    organization: string;
-    role: string;
-    branch: string | null;
-    phone: string;
-    expires_at: string;
-};
+import { SubmitButton } from '@/features/auth/submit-button';
+import type { PortalKey } from '@/types/portal';
 
 type AcceptInvitationScreenProps = {
+    portal: PortalKey;
     routes: PortalRoutes;
     token: string;
     invitation: InvitationDetails;
 };
 
-/** An invited staff member sees who invites them, as what, and sets a password. */
+/**
+ * MW-0.3 / B-0.3 / A-0.3 «قبول دعوة»: the invitee sees the organisation, role and branch, their (locked) phone,
+ * chooses a password and joins; «رفض الدعوة» leaves without accepting (the link stays valid until it expires).
+ */
 export function AcceptInvitationScreen({
+    portal,
     routes,
     token,
     invitation,
 }: AcceptInvitationScreenProps) {
-    const { t } = useTranslation(['auth', 'roles']);
-    const role = t(`roles:${invitation.role}`);
+    const { t } = useTranslation('auth');
 
     return (
-        <AuthScreen
-            title={t('invitation.title', {
-                organization: invitation.organization,
-            })}
-            description={t('invitation.description', { role })}
+        <AuthFrame
+            portal={portal}
+            title={t(`invitation.title.${portal}`)}
+            width="wide"
         >
-            <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-                {invitation.branch !== null && (
-                    <li>
-                        {t('invitation.branch', { branch: invitation.branch })}
-                    </li>
+            <AuthHeading title={t(`invitation.title.${portal}`)} />
+            <InvitationSummary portal={portal} invitation={invitation} />
+            <Form
+                {...routes.invitations.accept.form(token)}
+                resetOnError
+                className="flex w-full flex-col gap-4"
+            >
+                {({ errors, processing }) => (
+                    <>
+                        <Field>
+                            <FieldLabel htmlFor="invited-phone">
+                                {t('invitation.phone')}
+                            </FieldLabel>
+                            <Input
+                                id="invited-phone"
+                                size="lg"
+                                dir="ltr"
+                                value={invitation.phone}
+                                disabled
+                                readOnly
+                                className="text-end"
+                            />
+                        </Field>
+                        <NewPasswordFields
+                            passwordLabel={t('invitation.password')}
+                            confirmationLabel={t('invitation.confirmation')}
+                            error={errors.password ?? errors.token}
+                        />
+                        <div className="flex w-full gap-3 *:flex-1">
+                            <SubmitButton processing={processing}>
+                                {t('invitation.submit')}
+                            </SubmitButton>
+                            <Link
+                                href={routes.login()}
+                                className={buttonVariants({
+                                    variant: 'ghost',
+                                    size: 'lg',
+                                })}
+                            >
+                                {t('invitation.decline')}
+                            </Link>
+                        </div>
+                    </>
                 )}
-                <li>{t('invitation.phone', { phone: invitation.phone })}</li>
-            </ul>
-            <NewPasswordForm
-                action={routes.invitations.accept.form(token)}
-                submitLabel={t('invitation.submit')}
-            />
-        </AuthScreen>
+            </Form>
+        </AuthFrame>
     );
 }

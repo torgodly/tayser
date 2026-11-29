@@ -4,5 +4,7 @@ import bank from '@/routes/bank';
 export default function InvitationUnavailable(props: {
     reason: 'expired' | 'accepted';
 }) {
-    return <InvitationUnavailableScreen routes={bank} {...props} />;
+    return (
+        <InvitationUnavailableScreen {...props} portal="bank" routes={bank} />
+    );
 }

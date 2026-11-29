@@ -58,7 +58,7 @@ class DeviceChallengeController extends Controller
         } catch (AccountLocked $locked) {
             PendingSignIn::forget($request->session());
 
-            return redirect()->route($portal->route('login'))->withErrors(['phone' => $locked->userMessage()]);
+            return redirect()->route($portal->route('login'))->withErrors(['phone' => $locked->userMessage()])->with('status', $locked->status());
         }
 
         $user = $pending->user->refresh();
