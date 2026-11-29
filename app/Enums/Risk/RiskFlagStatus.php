@@ -7,9 +7,8 @@ namespace App\Enums\Risk;
 use App\Enums\Concerns\LabelledInCollections;
 
 /**
- * A flag's status (docs/domain.md §2). Only `active` and `lifted` are stored; `lift_requested` is
- * shown while a lift approval is pending, because the approval engine has no reject hook that
- * could set it back (ADR 0006).
+ * A flag's status (docs/domain.md §2): `lift_requested` while a lift approval is pending, back to
+ * `active` when it is rejected or withdrawn (the approval engine's hooks, ADR 0006).
  */
 enum RiskFlagStatus: string
 {

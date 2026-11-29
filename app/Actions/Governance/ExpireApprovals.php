@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Marks pending requests past their deadline as expired. Scheduled hourly; idempotent, so a
- * re-run finds nothing new.
+ * Marks pending requests past their deadline as expired and lets the type's handler undo what
+ * proposing put in motion (onExpired). Scheduled hourly; idempotent, so a re-run finds nothing new.
  */
 class ExpireApprovals
 {
@@ -52,6 +52,7 @@ class ExpireApprovals
             $updated = ApprovalRequest::query()->whereKey($request->id)->pending()->update(['status' => ApprovalStatus::Expired]);
 
             if ($updated === 1) {
+                $request->type->handler()->onExpired($request);
                 RecordAuditEntry::run(new AuditRecord(
                     event: AuditEvent::ApprovalExpired,
                     actor: null,

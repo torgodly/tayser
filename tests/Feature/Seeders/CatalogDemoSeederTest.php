@@ -17,7 +17,7 @@ it('seeds the Figma catalog example idempotently', function (): void {
     $a55 = Product::query()->where('sku', 'SM-A556')->sole();
     $quote = QuoteCustomerPrice::run($a55->variants()->firstOrFail());
 
-    expect(Product::query()->count())->toBe(6)
+    expect(Product::query()->count())->toBe(7) // with دار الأناقة's watch, sold in BillingDemoSeeder's September
         ->and(Category::query()->where('installments_allowed', false)->count())->toBe(1)
         ->and(Bundle::query()->active()->count())->toBe(1)
         ->and($a55->merchant_installment_amount)->toBe(3_750_000)

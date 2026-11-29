@@ -24,7 +24,7 @@ use Illuminate\Database\Seeder;
  * Local demo catalog matching the Figma examples: Tayser's categories (one cash-only), الريادة
  * للإلكترونيات's products (سامسونج A55 at 3,750.00 on installments and 3,600.00 cash, i.e.
  * 4,500.00 = 12 × 375.00 for the customer), stock per branch, a bundle, an answered question
- * and a home banner. Idempotent; called by DemoSeeder after the organizations exist.
+ * and a home banner, plus دار الأناقة's watch (2,000.00 cash). Idempotent; called by DemoSeeder after the organizations exist.
  */
 class CatalogDemoSeeder extends Seeder
 {
@@ -38,10 +38,13 @@ class CatalogDemoSeeder extends Seeder
     private const array PRODUCTS = [
         ['سامسونج Galaxy A55', 'SM-A556', 'هواتف', 3_750_000, 3_600_000, [['السعة' => '256GB', 'اللون' => 'أسود'], ['السعة' => '128GB', 'اللون' => 'أخضر']], ['فرع قرجي' => 6, 'فرع الظهرة' => 2]],
         ['سماعات JBL Tune 520', 'JBL-T520', 'سماعات وإكسسوارات', 320_000, 300_000, [[]], ['فرع قرجي' => 14, 'فرع الظهرة' => 1]],
-        ['آيفون 15 · 128GB', 'IP15-128', 'هواتف', 5_200_000, 5_000_000, [[]], ['فرع قرجي' => 0, 'فرع الظهرة' => 0]],
+        ['آيفون 15 · 128GB', 'IP15-128', 'هواتف', 5_850_000, 5_600_000, [[]], ['فرع قرجي' => 0, 'فرع الظهرة' => 0]],
         ['شاحن أنكر 30 واط', 'ANK-30W', 'سماعات وإكسسوارات', 95_000, 90_000, [[]], ['فرع قرجي' => 40, 'فرع الظهرة' => 25]],
         ['مكيف جري 18000 وحدة', 'GREE-18K', 'مكيفات', 2_900_000, 2_750_000, [[]], ['فرع قرجي' => 3]],
     ];
+
+    /** @var array{string, string, string, int, int, list<array<string, string>>, array<string, int>} */
+    private const array ANAQA_WATCH = ['ساعة كاسيو إديفيس', 'CAS-EDF', 'سماعات وإكسسوارات', 2_100_000, 2_000_000, [[]], ['فرع بنغازي' => 10]];
 
     public function run(): void
     {
@@ -67,6 +70,19 @@ class CatalogDemoSeeder extends Seeder
         $this->bundle($riyada, [$products[0], $products[1]]);
         $this->question($products[0]);
         $this->banner($this->category('مكيفات'));
+        $this->anaqa();
+    }
+
+    /**
+     * دار الأناقة's watch, whose September cash sales BillingDemoSeeder replays.
+     */
+    private function anaqa(): void
+    {
+        $anaqa = Merchant::query()->where('trade_name', 'دار الأناقة')->first();
+
+        if ($anaqa !== null) {
+            $this->product($anaqa, $this->category('سماعات وإكسسوارات'), self::ANAQA_WATCH);
+        }
     }
 
     private function category(string $nameAr): Category

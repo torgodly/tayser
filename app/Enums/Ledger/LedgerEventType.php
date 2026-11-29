@@ -20,6 +20,7 @@ enum LedgerEventType: string
     case MerchantPaymentRecorded = 'merchant_payment_recorded';
     case CashCollected = 'cash_collected';
     case CashHandedToBranch = 'cash_handed_to_branch';
+    case DriverCashSettled = 'driver_cash_settled';
     case ManualAdjustment = 'manual_adjustment';
     case Reversal = 'reversal';
 

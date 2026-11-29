@@ -18,7 +18,6 @@ use App\Actions\Orders\AcceptOrder;
 use App\Actions\Orders\MarkOrderReady;
 use App\Data\Fulfilment\DriverDetails;
 use App\Enums\Fulfilment\DeliveryFailureReason;
-use App\Enums\Governance\CashPurchaseMode;
 use App\Enums\Identity\MerchantRole;
 use App\Enums\Orders\FulfilmentMethod;
 use App\Enums\Orders\PaymentType;
@@ -30,7 +29,6 @@ use App\Models\Driver;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\User;
-use App\Settings\PlatformSettings;
 use App\States\Customers\Active;
 use App\Support\Money\Lyd;
 use Database\Seeders\Concerns\PlacesDemoOrders;
@@ -108,26 +106,16 @@ class FulfilmentDemoSeeder extends Seeder
     private function cashOrders(User $owner, Branch $branch, array $customers): array
     {
         [$nora, $maryam, $ahmed] = $customers;
-        $settings = app(PlatformSettings::class);
-        $mode = $settings->cash_purchase_mode;
-        $settings->cash_purchase_mode = CashPurchaseMode::All;
-        $settings->save();
+        $cash = fn (Customer $customer, string $product, string $address): Order => $this->ready($owner, $this->order($customer, $branch, [$product], paymentType: PaymentType::Cash, fulfilment: FulfilmentMethod::Delivery, address: $address));
 
-        try {
-            $cash = fn (Customer $customer, string $product, string $address): Order => $this->ready($owner, $this->order($customer, $branch, [$product], paymentType: PaymentType::Cash, fulfilment: FulfilmentMethod::Delivery, address: $address));
-
-            return [
-                'assigned' => $cash($ahmed, 'سماعات JBL Tune 520', self::GARGARESH),
-                'with_driver' => $cash($nora, 'سامسونج Galaxy A55', self::DAHRA),
-                'failed' => $cash($maryam, 'شاحن أنكر 30 واط', self::GARGARESH),
-                'returned' => $cash($ahmed, 'شاحن أنكر 30 واط', self::DAHRA),
-                'cash_with_driver' => $cash($nora, 'سماعات JBL Tune 520', self::DAHRA),
-                'discrepancy' => $cash($ahmed, 'سامسونج Galaxy A55', self::GARGARESH),
-            ];
-        } finally {
-            $settings->cash_purchase_mode = $mode;
-            $settings->save();
-        }
+        return $this->withCashSwitchOn(fn (): array => [
+            'assigned' => $cash($ahmed, 'سماعات JBL Tune 520', self::GARGARESH),
+            'with_driver' => $cash($nora, 'سامسونج Galaxy A55', self::DAHRA),
+            'failed' => $cash($maryam, 'شاحن أنكر 30 واط', self::GARGARESH),
+            'returned' => $cash($ahmed, 'شاحن أنكر 30 واط', self::DAHRA),
+            'cash_with_driver' => $cash($nora, 'سماعات JBL Tune 520', self::DAHRA),
+            'discrepancy' => $cash($ahmed, 'سامسونج Galaxy A55', self::GARGARESH),
+        ]);
     }
 
     private function ready(User $owner, Order $order): Order

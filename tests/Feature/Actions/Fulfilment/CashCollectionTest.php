@@ -131,6 +131,43 @@ it('settles a recorded difference once, audited with the manager\'s name (MW-4.4
         ->and(fn () => SettleDriverCashDifference::run($this->seller, $collection, CashSettlementMethod::HandedOver))->toThrow(AuthorizationException::class);
 });
 
+it('posts a shortage handed over later to the till, clearing the driver\'s difference', function (): void {
+    $collection = ConfirmCashHandover::run($this->seller, deliverCashByDriver($this), Lyd::ofDirham(3_900_000));
+
+    $settlement = SettleDriverCashDifference::run($this->manager, $collection, CashSettlementMethod::HandedOver);
+
+    expect(cashEntryLines($settlement, LedgerEventType::DriverCashSettled))->toBe([
+        LedgerAccountCode::MerchantCashOnHand->value => 60_000,
+        LedgerAccountCode::DriverCashDifferences->value => -60_000,
+    ])
+        ->and(driverBalance($this->driver, LedgerAccountCode::DriverCashDifferences))->toBe(0);
+});
+
+it('posts a shortage deducted by agreement as a receivable from the driver', function (): void {
+    $collection = ConfirmCashHandover::run($this->seller, deliverCashByDriver($this), Lyd::ofDirham(3_900_000));
+
+    $settlement = SettleDriverCashDifference::run($this->manager, $collection, CashSettlementMethod::DeductedByAgreement);
+
+    expect(cashEntryLines($settlement, LedgerEventType::DriverCashSettled))->toBe([
+        LedgerAccountCode::ReceivableFromDrivers->value => 60_000,
+        LedgerAccountCode::DriverCashDifferences->value => -60_000,
+    ])
+        ->and(driverBalance($this->driver, LedgerAccountCode::ReceivableFromDrivers))->toBe(60_000)
+        ->and(driverBalance($this->driver, LedgerAccountCode::DriverCashDifferences))->toBe(0);
+});
+
+it('mirrors a surplus: handed back to the driver from the till', function (): void {
+    $collection = ConfirmCashHandover::run($this->seller, deliverCashByDriver($this), Lyd::ofDirham(4_000_000));
+
+    $settlement = SettleDriverCashDifference::run($this->manager, $collection, CashSettlementMethod::HandedOver);
+
+    expect($settlement->amount)->toBe(-40_000)
+        ->and(cashEntryLines($settlement, LedgerEventType::DriverCashSettled))->toBe([
+            LedgerAccountCode::MerchantCashOnHand->value => -40_000,
+            LedgerAccountCode::DriverCashDifferences->value => 40_000,
+        ]);
+});
+
 it('refuses settling cash without a difference and a negative amount', function (): void {
     $collection = deliverCashByDriver($this);
 
@@ -159,3 +196,12 @@ it('hides another store\'s cash (404)', function (): void {
     expect(fn () => ConfirmCashHandover::run(staffMember(MerchantRole::Owner), $collection, Lyd::ofDirham(1)))
         ->toThrow(fn (AuthorizationException $e) => expect($e->status())->toBe(404));
 });
+
+/**
+ * A driver's balance (debit − credit) on one merchant account.
+ */
+function driverBalance(Model $driver, LedgerAccountCode $code): int
+{
+    return (int) JournalLine::query()->whereMorphedTo('counterparty', $driver)->whereHas('account', fn ($account) => $account->where('code', $code))
+        ->selectRaw('coalesce(sum(debit_amount - credit_amount), 0) as balance')->value('balance');
+}

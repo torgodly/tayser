@@ -29,9 +29,10 @@ class LiftRiskFlag
         $customer = Customer::query()->lockForUpdate()->findOrFail($flag->customer_id);
         $locked = RiskFlag::query()->lockForUpdate()->findOrFail($flag->id);
 
+        $before = $locked->status;
         $locked->forceFill(['status' => RiskFlagStatus::Lifted, 'lifted_at' => now()])->liftedBy()->associate($approver)->save();
 
-        $stillFlagged = $customer->riskFlags()->active()->where('type', $locked->type)->exists();
+        $stillFlagged = $customer->riskFlags()->raised()->where('type', $locked->type)->exists();
 
         if (! $stillFlagged && $customer->purchase_blocked_reason === $locked->type->value) {
             $customer->forceFill(['purchase_blocked_reason' => null])->save();
@@ -43,7 +44,7 @@ class LiftRiskFlag
             actor: $approver,
             organization: $approver->organization,
             subject: $locked,
-            before: ['status' => RiskFlagStatus::Active->value],
+            before: ['status' => $before->value],
             after: ['status' => RiskFlagStatus::Lifted->value],
         ));
 

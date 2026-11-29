@@ -8,6 +8,8 @@ return [
         'quantity_invalid' => 'يمكن طلب كل منتج من 1 إلى :max قطع.',
         'product_unavailable' => ':product لم يعد متاحاً.',
         'store_unavailable' => ':store لا يستقبل طلبات الآن.',
+        'store_suspended' => ':store موقوف من تيسير ولا يستقبل طلبات الآن.',
+        'installment_selling_suspended' => 'البيع بالتقسيط متوقف عند :store حتى يسدد مستحقات تيسير. يمكنك الشراء كاش إن كان متاحاً.',
         'one_branch_per_store' => 'اختر فرعاً واحداً من :store لكل منتجاته.',
         'cart_changed' => 'تغيّر السعر أو المخزون منذ أضفت المنتج. راجع سلتك.',
         'cash_not_available' => 'الشراء كاش غير متاح لـ :product.',
@@ -51,6 +53,8 @@ return [
         'customer_suspended' => 'أوقف مصرف الزبون الشراء بالتقسيط على حسابه.',
         'bank_unreachable' => 'المصرف لم يستجب أثناء تثبيت الخطة. المهلة متوقفة؛ أعد المحاولة.',
         'not_on_sale' => 'منتج في الطلب أو المتجر لم يعد معروضاً للبيع. ارفض الطلب.',
+        'store_suspended' => 'أوقفت تيسير المتجر، فلا يمكن قبول الطلب. ارفض الطلب.',
+        'installment_selling_suspended' => 'البيع بالتقسيط متوقف عند المتجر حتى تُسدد مستحقات تيسير. ارفض الطلب أو سدّد ثم استأنفه.',
     ],
     'sale_advice' => [
         'within_limit' => 'وصلت لتطبيق الزبون: يختار الخطة ويؤكد برمزه.',
@@ -129,6 +133,8 @@ return [
             'customer_suspended' => 'الزبون موقوف',
             'bank_unreachable' => 'المصرف لا يستجيب',
             'not_on_sale' => 'لم يعد معروضاً للبيع',
+            'store_suspended' => 'المتجر موقوف',
+            'installment_selling_suspended' => 'التقسيط متوقف عند المتجر',
         ],
         'order_notice' => [
             'new_order' => 'طلب جديد: ردّ قبل انتهاء المهلة',

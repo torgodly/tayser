@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Enums\Billing\AutoDebitMandateStatus;
 use App\Enums\Governance\CashPurchaseMode;
 use App\Enums\Organizations\MerchantStatus;
 use App\Enums\Plans\PlanDuration;
+use App\Models\Concerns\HasCatalog;
 use App\Models\Concerns\HasDriversAndRatings;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\HasSales;
+use App\Models\Concerns\HasShareBilling;
+use App\Models\Concerns\HasTransferAccounts;
 use App\Models\Concerns\IsOrganization;
 use App\Models\Contracts\Organization;
 use App\Support\Money\Lyd;
@@ -21,7 +24,6 @@ use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -61,7 +63,7 @@ use Illuminate\Support\Collection;
 class Merchant extends Model implements Organization
 {
     /** @use HasFactory<MerchantFactory> */
-    use HasDriversAndRatings, HasFactory, HasPublicId, IsOrganization;
+    use HasCatalog, HasDriversAndRatings, HasFactory, HasPublicId, HasSales, HasShareBilling, HasTransferAccounts, IsOrganization;
 
     /**
      * @var array<string, mixed>
@@ -118,140 +120,6 @@ class Merchant extends Model implements Organization
         return $this->hasMany(Branch::class);
     }
 
-    /**
-     * Tayser's share earned on this merchant's transferred installments and cash sales.
-     *
-     * @return HasMany<ShareAccrual, $this>
-     */
-    public function shareAccruals(): HasMany
-    {
-        return $this->hasMany(ShareAccrual::class);
-    }
-
-    /**
-     * Tayser's monthly share invoices (MW-7.0).
-     *
-     * @return HasMany<TayserInvoice, $this>
-     */
-    public function tayserInvoices(): HasMany
-    {
-        return $this->hasMany(TayserInvoice::class);
-    }
-
-    /**
-     * Payments of Tayser's share, verified or waiting (MW-7.3).
-     *
-     * @return HasMany<MerchantPayment, $this>
-     */
-    public function merchantPayments(): HasMany
-    {
-        return $this->hasMany(MerchantPayment::class);
-    }
-
-    /**
-     * @return HasMany<AutoDebitMandate, $this>
-     */
-    public function autoDebitMandates(): HasMany
-    {
-        return $this->hasMany(AutoDebitMandate::class);
-    }
-
-    /**
-     * The mandate the auto-debit runs on (at most one active).
-     *
-     * @return HasOne<AutoDebitMandate, $this>
-     */
-    public function activeAutoDebitMandate(): HasOne
-    {
-        return $this->hasOne(AutoDebitMandate::class)->where('status', AutoDebitMandateStatus::Active);
-    }
-
-    /**
-     * @return HasMany<Product, $this>
-     */
-    public function products(): HasMany
-    {
-        return $this->hasMany(Product::class);
-    }
-
-    /**
-     * @return HasMany<Bundle, $this>
-     */
-    public function bundles(): HasMany
-    {
-        return $this->hasMany(Bundle::class);
-    }
-
-    /**
-     * @return HasMany<ProductImport, $this>
-     */
-    public function productImports(): HasMany
-    {
-        return $this->hasMany(ProductImport::class);
-    }
-
-    /**
-     * The application this store was created from.
-     *
-     * @return HasOne<MerchantApplication, $this>
-     */
-    public function application(): HasOne
-    {
-        return $this->hasOne(MerchantApplication::class);
-    }
-
-    /**
-     * @return HasMany<TransferAccount, $this>
-     */
-    public function transferAccounts(): HasMany
-    {
-        return $this->hasMany(TransferAccount::class);
-    }
-
-    /**
-     * The account transfers currently go to (at most one).
-     *
-     * @return HasOne<TransferAccount, $this>
-     */
-    public function activeTransferAccount(): HasOne
-    {
-        return $this->hasOne(TransferAccount::class)->where('is_active', true);
-    }
-
-    /**
-     * @return HasMany<AccountChangeRequest, $this>
-     */
-    public function accountChangeRequests(): HasMany
-    {
-        return $this->hasMany(AccountChangeRequest::class);
-    }
-
-    /**
-     * @return HasMany<Order, $this>
-     */
-    public function orders(): HasMany
-    {
-        return $this->hasMany(Order::class);
-    }
-
-    /**
-     * @return HasMany<InstallmentPlan, $this>
-     */
-    public function installmentPlans(): HasMany
-    {
-        return $this->hasMany(InstallmentPlan::class);
-    }
-
-    /**
-     * The banks' monthly transfers of deducted installments (MW-6.3).
-     *
-     * @return HasMany<MerchantTransfer, $this>
-     */
-    public function merchantTransfers(): HasMany
-    {
-        return $this->hasMany(MerchantTransfer::class);
-    }
-
     public function rate(): Rate
     {
         return Rate::ofBasisPoints($this->rate_bps);
@@ -297,15 +165,5 @@ class Merchant extends Model implements Organization
     public function sellsOnInstallments(): bool
     {
         return $this->installment_selling_suspended_at === null;
-    }
-
-    /**
-     * Limit increases asked for by this store (MW8, B-4).
-     *
-     * @return HasMany<LimitIncreaseRequest, $this>
-     */
-    public function limitIncreaseRequests(): HasMany
-    {
-        return $this->hasMany(LimitIncreaseRequest::class);
     }
 }

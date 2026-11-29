@@ -118,6 +118,12 @@ final readonly class LimitIncreaseRecommendationHandler implements ApprovalHandl
         }
     }
 
+    /**
+     * Nothing to do: the recommendation shares the request's bank deadline, and the limit-increase
+     * expiry (`limit-increase:expire`) closes the request and its pending approval together.
+     */
+    public function onExpired(ApprovalRequest $request): void {}
+
     private function awaitingManager(ApprovalRequest $approval): ?LimitIncreaseRequest
     {
         $locked = LockedLimitIncrease::lock($this->request($approval->subject));

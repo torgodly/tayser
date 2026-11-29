@@ -6,12 +6,10 @@ namespace App\Providers;
 
 use App\Actions\Catalog\RefreshBundlesOfProduct;
 use App\Actions\Fulfilment\AccrueCashShareOnDelivery;
+use App\Actions\LimitIncrease\CancelLimitIncreasesOfSuspendedCustomer;
 use App\Actions\Orders\HoldOrdersOfSuspendedCustomer;
-use App\Contracts\Activation\BankCustomerDirectory;
 use App\Contracts\Billing\AutoDebitGateway;
-use App\Contracts\Customers\CommittedObligations;
 use App\Contracts\Customers\CustomerCapacity;
-use App\Contracts\Customers\DeductionActivity;
 use App\Contracts\Orders\BankPlanPinning;
 use App\Contracts\Orders\LimitIncreaseOffers;
 use App\Contracts\Organizations\BranchOpenOrders;
@@ -42,15 +40,12 @@ use App\Models\OrderRating;
 use App\Models\PickupCode;
 use App\Models\SaleSession;
 use App\Models\TayserInvoice;
-use App\Support\Activation\StoredBankCustomerDirectory;
 use App\Support\Billing\FakeAutoDebitGateway;
 use App\Support\Billing\InvoicedShareCharges;
 use App\Support\Customers\CustomerCapacityLedger;
-use App\Support\Customers\NoCommittedObligations;
-use App\Support\Customers\NoDeductionActivity;
+use App\Support\Fulfilment\BranchOpenWork;
 use App\Support\Orders\LimitIncreaseHistoryOffers;
 use App\Support\Orders\NoBankPlanPinning;
-use App\Support\Orders\OrdersOfBranch;
 use App\Support\Organizations\ManualEntryDocumentReader;
 use App\Support\TayserShare\LedgerSharePayments;
 use App\Support\Transfers\AccountChangeTransfersPause;
@@ -68,24 +63,23 @@ class DomainServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Tayser-share statement sources: issued invoices (and accruals not billed yet), and the
-        // payments applied to Tayser's book. The auto-debit bank stands in until an integration exists.
+        // payments applied to Tayser's book.
         $this->app->bind(ShareCharges::class, InvoicedShareCharges::class);
         $this->app->bind(SharePayments::class, LedgerSharePayments::class);
-        $this->app->singletonIf(AutoDebitGateway::class, FakeAutoDebitGateway::class);
-        // Customers: the capacity contract other domains call, and stand-ins the Plans and
-        // Deductions domains replace with their own bindings.
+        // Customers: the capacity contract other domains call. Committed installments, running
+        // deductions and the bank file net of Tayser's own deductions are bound by
+        // CollectionsServiceProvider (Plans and Deductions).
         $this->app->bind(CustomerCapacity::class, CustomerCapacityLedger::class);
-        $this->app->bindIf(CommittedObligations::class, NoCommittedObligations::class);
-        $this->app->bindIf(DeductionActivity::class, NoDeductionActivity::class);
-        $this->app->bind(BankCustomerDirectory::class, StoredBankCustomerDirectory::class);
-        // Organizations and Transfers: the OCR stand-in until a provider is chosen (ADR 0001 §9),
-        // open orders per branch (from the Orders domain), and the transfer pause.
-        $this->app->bindIf(DocumentReader::class, ManualEntryDocumentReader::class);
-        $this->app->bind(BranchOpenOrders::class, OrdersOfBranch::class);
+        // Organizations and Transfers: a branch's open work (Orders and Fulfilment) and the transfer pause.
+        $this->app->bind(BranchOpenOrders::class, BranchOpenWork::class);
         $this->app->bind(MerchantTransfersPaused::class, AccountChangeTransfersPause::class);
-        // Orders: hooks the bank integration and the LimitIncrease domain replace with their own.
+        // Orders: the limit-increase offer at an over-limit in-store sale (LimitIncrease domain).
+        $this->app->bind(LimitIncreaseOffers::class, LimitIncreaseHistoryOffers::class);
+        // Integration stand-ins until the external systems exist (ADR 0006, Integration stand-ins):
+        // the bank's auto-debit, the document reader (OCR, ADR 0001 §9) and pinning a plan at the bank.
+        $this->app->singletonIf(AutoDebitGateway::class, FakeAutoDebitGateway::class);
+        $this->app->bindIf(DocumentReader::class, ManualEntryDocumentReader::class);
         $this->app->bindIf(BankPlanPinning::class, NoBankPlanPinning::class);
-        $this->app->bindIf(LimitIncreaseOffers::class, LimitIncreaseHistoryOffers::class);
     }
 
     public function boot(): void
@@ -141,6 +135,7 @@ class DomainServiceProvider extends ServiceProvider
             'order_event' => OrderEvent::class,
         ]);
         Event::listen(CustomerSuspended::class, HoldOrdersOfSuspendedCustomer::class);
+        Event::listen(CustomerSuspended::class, CancelLimitIncreasesOfSuspendedCustomer::class);
     }
 
     /**

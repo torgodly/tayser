@@ -160,8 +160,8 @@ it('refuses products customers cannot see and stores that are not selling', func
 })->with([
     'hidden by Tayser' => ['hidden', OrderRefusalReason::ProductUnavailable],
     'archived' => ['archived', OrderRefusalReason::ProductUnavailable],
-    'store suspended' => ['store_suspended', OrderRefusalReason::ProductUnavailable],
-    'installment selling suspended' => ['installments_suspended', OrderRefusalReason::StoreUnavailable],
+    'store suspended' => ['store_suspended', OrderRefusalReason::StoreSuspended], // the store-level reason, no longer the hidden product's
+    'installment selling suspended' => ['installments_suspended', OrderRefusalReason::InstallmentSellingSuspended],
 ]);
 
 it('refuses a plan the store does not offer or outside its installment bounds (R2.5)', function (): void {

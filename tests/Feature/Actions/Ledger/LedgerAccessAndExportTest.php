@@ -120,8 +120,8 @@ it('exports the trial balance with Arabic headers and a balanced totals row', fu
         ->and($sheet->getCell('A1')->getValue())->toBe('رقم الحساب')
         ->and($sheet->getCell('B3')->getValue())->toBe('الحساب المصرفي للمحل')
         ->and((string) $sheet->getCell('F3')->getValue())->toBe('46800')
-        ->and($sheet->getCell('B16')->getValue())->toBe('الإجمالي')
-        ->and((string) $sheet->getCell('F16')->getValue())->toBe((string) $sheet->getCell('G16')->getValue());
+        ->and($sheet->getCell('B17')->getValue())->toBe('الإجمالي') // 15 merchant accounts with 1115 receivable from drivers
+        ->and((string) $sheet->getCell('F17')->getValue())->toBe((string) $sheet->getCell('G17')->getValue());
 });
 
 it('refuses exports without the export permission', function (): void {

@@ -10,6 +10,7 @@ use App\Enums\Deductions\CollectionRefusalReason;
 use App\Enums\Governance\ApprovalAbility;
 use App\Enums\Identity\Permissions\AdminPermission;
 use App\Enums\Identity\Portal;
+use App\Enums\Risk\RiskFlagStatus;
 use App\Exceptions\Deductions\CollectionRefused;
 use App\Models\ApprovalRequest;
 use App\Models\RiskFlag;
@@ -22,13 +23,13 @@ use InvalidArgumentException;
 
 /**
  * Lifting a customer flag (GS7-04, admin-web.md §1.2): operations ask, risk and compliance approve,
- * never the same person (the engine's rule). Only an active flag can be lifted, checked when asking
- * and again when the approval applies.
+ * never the same person (the engine's rule). Only an active flag can be asked about; asking marks it
+ * `lift_requested` (ProposeRiskFlagLift), and only a flag still waiting is lifted when the approval
+ * applies. Rejecting, withdrawing or letting the request expire returns the flag to `active`, still
+ * blocking.
  */
 final readonly class RiskFlagLiftHandler implements ApprovalHandler
 {
-    use IgnoresClosedProposals;
-
     public function payloadFrom(array $stored): ApprovalPayload
     {
         return RiskFlagLiftChange::fromArray($stored);
@@ -61,9 +62,45 @@ final readonly class RiskFlagLiftHandler implements ApprovalHandler
     public function apply(ApprovalRequest $request, User $approver): void
     {
         $flag = $this->flag($request->subject);
-        $this->validate($request->proposedChange(), $flag);
+
+        if (! $this->locked($flag)->isLiftRequested()) {
+            throw new CollectionRefused(CollectionRefusalReason::FlagNotActive);
+        }
 
         LiftRiskFlag::run($flag, $approver);
+    }
+
+    public function onRejected(ApprovalRequest $request, User $decider): void
+    {
+        $this->backToActive($this->flag($request->subject));
+    }
+
+    public function onCancelled(ApprovalRequest $request, User $requester): void
+    {
+        $this->backToActive($this->flag($request->subject));
+    }
+
+    public function onExpired(ApprovalRequest $request): void
+    {
+        $this->backToActive($this->flag($request->subject));
+    }
+
+    /**
+     * The request is closed without a lift: the flag is active (and blocking) again, ready for a
+     * new request. Runs inside the engine's decision or cancellation transaction.
+     */
+    private function backToActive(RiskFlag $flag): void
+    {
+        $locked = $this->locked($flag);
+
+        if ($locked->isLiftRequested()) {
+            $locked->forceFill(['status' => RiskFlagStatus::Active])->save();
+        }
+    }
+
+    private function locked(RiskFlag $flag): RiskFlag
+    {
+        return RiskFlag::query()->lockForUpdate()->findOrFail($flag->id);
     }
 
     private function flag(?Model $subject): RiskFlag

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\Deductions\DeductionMethod;
+use App\Enums\Orders\OrderItemStatus;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Contracts\CollectedInstallment;
 use App\States\Plans\InstallmentStatus\InstallmentStatus;
 use App\States\Plans\InstallmentStatus\PendingBankConfirmation;
 use App\States\Plans\InstallmentStatus\Retrying;
@@ -27,6 +29,8 @@ use Spatie\ModelStates\HasStates;
  * One month of a plan (docs/domain.md §5), referenced `INS-10482-02` (B-5.0: the order number and
  * the sequence). A month that fails after the retry ends `moved_to_end`, and its replacement is a
  * new installment after the plan's last one (`moved_from`), so each month keeps its own history.
+ * As a share-accrual source it traces the collected amount to its order line for the store's
+ * profit and loss (MW-7.4): an order with several accepted lines is not traced to one of them.
  *
  * @property int $id
  * @property string $public_id
@@ -52,7 +56,7 @@ use Spatie\ModelStates\HasStates;
 #[Fillable(['reference', 'sequence', 'due_month', 'original_due_month', 'amount'])]
 #[Hidden(['id', 'installment_plan_id', 'moved_from_id', 'merchant_transfer_id'])]
 #[RouteKey('public_id')]
-class Installment extends Model
+class Installment extends Model implements CollectedInstallment
 {
     /** @use HasFactory<InstallmentFactory> */
     use HasFactory, HasPublicId, HasStates;
@@ -186,5 +190,21 @@ class Installment extends Model
     public function recoversArrears(): bool
     {
         return $this->moved_from_id !== null;
+    }
+
+    public static function orderItemPath(): string
+    {
+        return 'plan.order.items';
+    }
+
+    /**
+     * The order line this installment collects: the order's only accepted line, or null when the
+     * order kept several (its installment spans them all).
+     */
+    public function collectedOrderItem(): ?OrderItem
+    {
+        $lines = $this->plan->order->items->filter(fn (OrderItem $item): bool => $item->status !== OrderItemStatus::Rejected);
+
+        return $lines->count() === 1 ? $lines->first() : null;
     }
 }

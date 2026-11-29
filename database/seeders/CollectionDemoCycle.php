@@ -23,6 +23,7 @@ use App\Models\DeductionBatch;
 use App\Models\Installment;
 use App\Models\Merchant;
 use App\Models\User;
+use App\States\Transfers\MerchantTransferStatus\Scheduled;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
@@ -30,8 +31,8 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * The demo's two deduction months at مصرف الجمهورية, driven by the bank's real actions as its
  * collection officer would (manual bank: the file is sent, results are marked and approved).
- * October: every installment deducted, the month closed and الريادة paid 46,800.00 on 1 November
- * (bank reference JMH-ST-20931). November: four failures on the 25th, one paid at the branch with
+ * September and October: every installment deducted, the month closed and الريادة paid 46,800.00
+ * on 1 October (JMH-ST-20417) and on 1 November (JMH-ST-20931). November: four failures on the 25th, one paid at the branch with
  * receipt RC-7781, two collected on the 28th and one moved to the end of its plan.
  */
 final readonly class CollectionDemoCycle
@@ -47,15 +48,10 @@ final readonly class CollectionDemoCycle
     public function run(Closure $at): void
     {
         $officer = $this->bank->users()->holdingStaffRole([BankRole::CollectionOfficer])->firstOrFail();
-        $october = CarbonImmutable::create(2026, 10, 1, 0, 0, 0, 'Africa/Tripoli');
-        $november = $october->addMonthNoOverflow();
-
-        $at('2026-10-25 06:10');
-        $this->settle($officer, RunDeductionAttempt::run($this->bank, $october, DeductionBatch::FIRST_ATTEMPT), []);
-        $at('2026-10-30 10:00');
-        CloseDeductionMonth::run($officer, $this->bank, $october);
-        $at('2026-11-01 09:30');
-        $this->payTransfers($officer);
+        $september = CarbonImmutable::create(2026, 9, 1, 0, 0, 0, 'Africa/Tripoli');
+        $this->collectInFull($officer, $at, $september, 'JMH-ST-20417');
+        $this->collectInFull($officer, $at, $september->addMonthNoOverflow(), 'JMH-ST-20931');
+        $november = $september->addMonthsNoOverflow(2);
 
         $installments = Installment::query()->ofMerchant($this->merchant)->whereDate('due_month', $november->toDateString())->orderBy('id')->get()->values();
         $at('2026-11-25 06:10');
@@ -66,6 +62,25 @@ final readonly class CollectionDemoCycle
         $this->settle($officer, RunDeductionAttempt::run($this->bank, $november, DeductionBatch::RETRY_ATTEMPT), [
             $installments[12]->reference => new ReportedDeduction($installments[12]->reference, DeductionResult::Failed, DeductionFailureReason::SalaryNotReceived, 0),
         ]);
+    }
+
+    /**
+     * A month deducted in full on the 25th, closed on its last day and paid to the store on the
+     * 1st of the next month with the bank's reference.
+     *
+     * @param  Closure(string): void  $at
+     */
+    private function collectInFull(User $officer, Closure $at, CarbonImmutable $month, string $bankReference): void
+    {
+        $at($month->setDay(25)->format('Y-m-d').' 06:10');
+        $this->settle($officer, RunDeductionAttempt::run($this->bank, $month, DeductionBatch::FIRST_ATTEMPT), []);
+        $at($month->endOfMonth()->format('Y-m-d').' 10:00');
+        CloseDeductionMonth::run($officer, $this->bank, $month);
+        $at($month->addMonthNoOverflow()->format('Y-m-d').' 09:30');
+
+        foreach ($this->bank->merchantTransfers()->whereState('status', Scheduled::class)->get() as $transfer) {
+            ConfirmMerchantTransfer::run($officer, ExecuteMerchantTransfer::run($officer, $transfer), $bankReference);
+        }
     }
 
     /**
@@ -104,12 +119,5 @@ final readonly class CollectionDemoCycle
         }
 
         return $failures;
-    }
-
-    private function payTransfers(User $officer): void
-    {
-        foreach ($this->bank->merchantTransfers()->get() as $transfer) {
-            ConfirmMerchantTransfer::run($officer, ExecuteMerchantTransfer::run($officer, $transfer), 'JMH-ST-20931');
-        }
     }
 }

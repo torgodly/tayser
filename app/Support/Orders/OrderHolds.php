@@ -11,6 +11,7 @@ use App\Enums\Orders\OrderHoldReason;
 use App\Enums\Orders\OrderMessage;
 use App\Enums\Orders\OrderNotice;
 use App\Enums\Orders\OrderRefusalReason;
+use App\Enums\Organizations\MerchantStatus;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\Customer;
 use App\Models\Order;
@@ -49,27 +50,33 @@ final readonly class OrderHolds
             return OrderHoldReason::CapacityChanged;
         }
 
-        if (ResponseDeadline::awaitsResponse($order) && ! self::onSale($order)) {
-            return OrderHoldReason::NotOnSale;
+        $notOnSale = ResponseDeadline::awaitsResponse($order) ? self::notOnSale($order) : null;
+
+        if ($notOnSale !== null) {
+            return $notOnSale;
         }
 
         return OrderStock::allAvailable(OrderLifecycle::openItems($order), $order->branch) ? null : OrderHoldReason::OutOfStock;
     }
 
     /**
-     * Before acceptance only: the store still sells this way of paying, and every open line's
-     * product is still published and not hidden by Tayser. An accepted sale is not undone by it.
+     * Before acceptance only: why the order is no longer on sale. Tayser suspended the store
+     * (onboarding), the store may not sell on installments until it pays Tayser's share (billing,
+     * installment orders only), or an open line's product is unpublished or hidden by Tayser. An
+     * accepted sale is not undone by it.
      */
-    private static function onSale(Order $order): bool
+    private static function notOnSale(Order $order): ?OrderHoldReason
     {
         $merchant = $order->merchant;
 
-        if (! $merchant->isActive() || ($order->isInstallment() && ! $merchant->sellsOnInstallments())) {
-            return false;
-        }
-
-        return OrderLifecycle::openItems($order)->every(fn (OrderItem $item): bool => $item->variant->product->status instanceof Published
-            && $item->variant->product->hidden_by_tayser_at === null);
+        return match (true) {
+            $merchant->status === MerchantStatus::Suspended => OrderHoldReason::StoreSuspended,
+            ! $merchant->isActive() => OrderHoldReason::NotOnSale,
+            $order->isInstallment() && ! $merchant->sellsOnInstallments() => OrderHoldReason::InstallmentSellingSuspended,
+            OrderLifecycle::openItems($order)->every(fn (OrderItem $item): bool => $item->variant->product->status instanceof Published
+                && $item->variant->product->hidden_by_tayser_at === null) => null,
+            default => OrderHoldReason::NotOnSale,
+        };
     }
 
     public function hold(Order $order, OrderHoldReason $reason, User|Customer|null $actor = null): Order
