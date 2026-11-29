@@ -97,4 +97,13 @@ enum AuditEvent: string
     case OrderTransferred = 'orders.transferred';
     case OrderResumed = 'orders.resumed';
     case BranchAcceptanceModeChanged = 'orders.acceptance_mode_changed';
+    case DriverAdded = 'fulfilment.driver_added';
+    case DriverUpdated = 'fulfilment.driver_updated';
+    case DriverSuspended = 'fulfilment.driver_suspended';
+    case DriverReactivated = 'fulfilment.driver_reactivated';
+    case OrderHandedOver = 'fulfilment.order_handed_over';
+    case PickupCodeLocked = 'fulfilment.pickup_code_locked';
+    case DeliveryFailed = 'fulfilment.delivery_failed';
+    case CashHandoverConfirmed = 'fulfilment.cash_handover_confirmed';
+    case DriverCashSettled = 'fulfilment.driver_cash_settled';
 }

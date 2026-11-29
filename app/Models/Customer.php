@@ -251,6 +251,14 @@ class Customer extends Model implements HasSensitiveFields, Shopper
     }
 
     /**
+     * @return HasMany<OrderRating, $this>
+     */
+    public function orderRatings(): HasMany
+    {
+        return $this->hasMany(OrderRating::class);
+    }
+
+    /**
      * The abbreviated name merchants and the public see (merchant-web.md §0 privacy, «سالم و.»):
      * the first name and the first letter of the family name, without its «ال».
      */

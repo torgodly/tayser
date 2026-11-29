@@ -186,3 +186,66 @@ Status: accepted, 2026-11-28 (Phase 1). Each domain slice records the choices it
 13. **Privacy and access.** `OrderPresenter` allow-lists fields: merchants see «سالم و.» (`Customer::shopperDisplayName()`, first name + initial of the family name without «ال») and `091 ••• 5678`; the seller (no `orders.view_financials`) loses net and share; Tayser sees full name, `rate_bps` and share per installment. Policies: merchant `orders.view` (branch-bound staff at their branch, else 404), `orders.respond` to decide, `sales.create` for sessions; Tayser `admin.orders.view` monitors only (every decision denies); banks get 404. No new permissions.
 14. **Contracts for later waves.** `MarkOrderDelivered::run(Order, ?User)` (Fulfilment calls it after verifying the pickup code; ready/with_driver → delivered, commits stock, posts delivery, dispatches `OrderDelivered` after commit for Plans to create the plan and release the line holds, and TayserShare to accrue cash share). `BankPlanPinning` (bank integration). `LimitIncreaseOffers`. `Order` and `SaleSession` implement `LimitIncreaseSource` (morph aliases `order`, `sale_session`; reference `TS-#####` or `SS-xxxxxx`).
 15. **Deferred.** Bundles as order lines (source `bundle` exists but checkout takes variants only); recording over-limit checkout attempts as auto-rejected orders for A-5.0's "مرفوضة تلقائياً (فوق المتاح)" KPI (today the KPI counts `no_reply` auto-rejects); per-merchant pickup/delivery capability flags; HTTP routes and pages.
+
+## Fulfilment: pickup codes, drivers, delivery and cash (Fulfilment)
+
+1. **Pickup code** (R7.4, domain.md: 4 digits; MW-1.4: 3 wrong attempts, 15-minute lock). One `pickup_codes` row per order, issued on the customer's first reveal (`RevealPickupCode`, which also refreshes it) once the order is ready, with the driver, or back from a failed delivery. Orders' `MarkOrderReady` dispatches no event, so the code is issued lazily rather than at "ready"; the customer sees the same result. The code is stored twice: an HMAC (app key, salted with the merchant id) for lookup and comparison, and an `encrypted` copy so the app can show it again. "Hashed only" would force a new code on every reveal.
+2. **Code entry.** Staff enter the code alone (MW-1.4 global modal), or with the order when the driver relays it (MW-4.1). Unused codes are unique per store (partial unique index), so the code alone finds the order. Draws retry in a savepoint on a collision.
+    - A wrong code for a known order counts against that order: on the third, it locks for 15 minutes, which is audited and recorded on the timeline.
+    - An unknown code counts against the staff member: 3 per 15 minutes (cache rate limiter). While throttled, they cannot enter any code, so nobody can sweep the 10,000 codes.
+    - A code belonging to another branch's order is refused with `other_branch`, which names that branch, and counts nothing (GS6-03). The spec's "transfer the order, then hand it over" for a ready order is deferred: Orders' `TransferOrderToBranch` moves only new or held orders, and the goods are physically at the other branch.
+    - `PreviewHandover` shows the order to check; `HandOverOrder` checks the code again and consumes it.
+    - Concurrency: the order row is locked first (the Orders lock order), then the code row. A counted attempt commits before its refusal is thrown.
+3. **Handover** (`Handover::complete`) calls `MarkOrderDelivered::run($order, $actor)` and does nothing that contract already does (stock commit, delivery posting, `OrderDelivered`). With a driver, the attempt becomes `delivered`. At the branch, an open attempt closes as `returned`. If a customer whose delivery failed walks in, the order moves `delivery_failed → ready` first.
+4. **Delivery state machine** (spatie, one row per attempt, `attempt_no` 1–2, unique per order):
+    - awaiting_driver → assigned | returned
+    - assigned → awaiting_driver (unassigned, or the driver was suspended) | with_driver | returned
+    - with_driver → delivered | failed
+    - failed → rescheduled (a new attempt opens) | returned
+
+    The attempt row is created lazily: at the first assignment, or when an order is turned into a pickup.
+
+    Assigning keeps the order `ready`. "Out with the driver" is a separate step (`SendOrderWithDriver`), because R7.3 lists `معيّن` and `في الطريق` separately. That step moves the order `ready → with_driver`. Every order move goes through `OrderLifecycle::move` (the Orders state machine and timeline).
+5. **Drivers.** Only active drivers of the order's branch can be assigned. A driver is checked under a row lock at assignment.
+    - `SuspendDriver` suspends the driver in its own transaction, then releases each assigned attempt in its own order→attempt transaction. This avoids the reverse of the assign lock order.
+    - Attempts already out stay with the driver, since Orders has no `with_driver → ready` move and the driver holds the goods.
+    - Phones are stored as E.164 and are unique per store whatever the notation entered.
+6. **Failure.** Failure reasons were not extracted from Figma. The list is: `customer_unreachable`, `customer_absent`, `wrong_address`, `customer_refused`, `customer_postponed`, `vehicle_issue` and `other` (which needs a note). The reason is texted to the customer.
+    - A first failure leaves the order `delivery_failed`, with `customer_choice_by` set 24 hours ahead. The store can reschedule at once (an optional slot within 7 days). Within the window, the customer can choose `second_attempt` or `branch_pickup` (`ChooseDeliveryAlternative`).
+    - If the customer does not choose, `fulfilment:reschedule-unanswered` (every 15 minutes) opens the second attempt without a slot and tells the branch. The brief's "returns the order to ready" therefore happens on the reschedule or choice, not at the failure, so the 24-hour choice is meaningful.
+    - The second failure returns the order to the branch: `ready`, with `pickup_by` 3 days ahead.
+    - `fulfilment:flag-lapsed-pickups` (hourly, idempotent through `pickup_lapsed_at`) only notifies the branch, because no spec defines cancelling an accepted order.
+7. **Cash** (GS6-05, R7.5).
+    - At handover, `cash_collections` records the expected amount (the order's customer cash total) and posts `cashCollected`. Held by a driver, the cash is `awaiting_cash` (Dr 1114 cash with drivers, the driver as counterparty). Paid at the branch, it is `received` at once (Dr 1101).
+    - `ConfirmCashHandover` takes the counted amount. If it differs, the collection is a `discrepancy`. It posts `cashHandedToBranch` (any difference goes to 5112 driver cash differences), is audited, and the store's driver managers are told.
+    - `SettleDriverCashDifference` records one append-only `driver_cash_settlements` row: `handed_over` or `deducted_by_agreement`. It is audited with the actor.
+    - The settlement posts no journal entry: the LedgerPostings catalogue has none for it. A follow-up should add one (handed over: Dr 1101 / Cr 5112).
+8. **Cash share.** Orders does not accrue on `OrderDelivered`. Fulfilment adds the listener `AccrueCashShareOnDelivery`: for a cash order, `AccrueTayserShare` on the order total at the order's snapshot `rate_bps`, as of `delivered_at`. It is idempotent per order. Installment orders accrue per transferred installment (Transfers).
+9. **Ratings** (GS6-06). There is one append-only `order_ratings` row per delivered or completed order: 1–5 stars and an optional comment of up to 500 characters.
+    - `merchants.ratings_count` and `ratings_stars_total` are incremented atomically in the same transaction. `averageRatingTenths()` gives the average as an integer, with no floats.
+    - `ListStoreRatings` is public and shows only the abbreviated customer name.
+10. **Timeline and audit.** Fulfilment steps are new `OrderEventType` cases on the order timeline: `driver_assigned`, `driver_unassigned`, `handed_to_driver`, `delivery_failed`, `delivery_rescheduled`, `returned_to_branch`, `cash_received` and `pickup_code_locked`. Their labels are in `lang/*/orders.php`.
+    - Audited: drivers added, updated, suspended and reactivated; handovers; code locks; failed deliveries; cash handovers; settlements.
+    - Morph aliases: `driver`, `delivery`, `pickup_code`, `cash_collection`, `driver_cash_settlement`, `order_rating`.
+11. **Access.** No new permissions.
+    - `merchant.fulfilment.handover` (owner, branch manager, seller): enter codes, assign drivers, record outcomes, confirm cash, and view the board and details.
+    - `merchant.drivers.manage` (owner, branch manager): the driver registry and settlements.
+    - Branch-bound staff act only at their branch (another branch's records answer 404).
+    - Tayser (`admin.orders.view`) reads the board, details and drivers; every write denies it. Banks get 404.
+    - Drivers are not users. They are texted the reference, address, products, the customer's abbreviated name and phone. `sms_status` records a failed text, and the assignment stands.
+12. **Queries.** All are paginated, with a fixed number of queries (asserted in tests).
+    - `ShowDeliveryBoard`: KPI counts per tab (`in_branch`, `awaiting_driver`, `assigned`, `with_driver`, `failed`, `awaiting_cash`), attempts failed today (Tripoli day), cash with drivers, and filters by tab, branch and search (reference, customer or driver).
+    - `ShowDeliveryDetails`: attempts, the code's state (never the code), cash and settlement, and the order timeline.
+    - `ListDrivers` and `ShowDriver`: load, orders out, cash in custody and unsettled differences, as aggregate subqueries.
+    - `ListAssignableDrivers`, and the customer-side `TrackOrderDelivery`.
+13. **Demo** (`FulfilmentDemoSeeder`, الريادة · فرع قرجي): four drivers (one suspended) and one delivery in each state, a cash order still with فرج, a 50.00 shortage against مراد, and a rated pickup.
+    - The cash orders are placed with the cash switch on for a moment, then restored (R6.4: open cash orders continue).
+    - The placement helper moved from `OrderDemoSeeder` into the `PlacesDemoOrders` trait, unchanged.
+    - `OrderDemoSeederTest` now scopes to that seeder's own orders: pickup orders without a code.
+14. **Deferred.**
+    - Transferring a ready order to the branch where its code was entered.
+    - A ledger entry for cash settlements.
+    - Delivery fees.
+    - Customer push notifications (customers get SMS).
+    - Per-merchant pickup and delivery capability checks at checkout (Orders §15).
+    - HTTP routes and pages.
