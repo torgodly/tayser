@@ -44,7 +44,7 @@ export function ResultDialog({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
-                role={alert ? 'alertdialog' : undefined}
+                role={alert ? 'alertdialog' : 'dialog'}
                 showCloseButton={false}
                 initialFocus={
                     focusStep
