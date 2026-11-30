@@ -25,6 +25,7 @@ use App\Models\User;
 use App\Settings\PlatformSettings;
 use App\Support\Orders\CartReview;
 use App\Support\Orders\OrderPlacement;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -35,6 +36,13 @@ use RuntimeException;
  */
 trait PlacesDemoOrders
 {
+    /** The timeline events that move with each dated step. */
+    private const array EVENT_STEPS = [
+        'placed' => 'created_at', 'accepted' => 'accepted_at', 'auto_accepted' => 'accepted_at', 'partially_accepted' => 'accepted_at', 'preparing' => 'accepted_at',
+        'ready' => 'ready_at', 'delivered' => 'delivered_at', 'rejected' => 'closed_at', 'auto_rejected' => 'closed_at',
+        'cancelled_by_customer' => 'closed_at', 'put_on_hold' => 'created_at',
+    ];
+
     /**
      * @param  list<string>  $products
      */
@@ -88,6 +96,33 @@ trait PlacesDemoOrders
         } finally {
             $settings->cash_purchase_mode = $mode;
             $settings->save();
+        }
+    }
+
+    /**
+     * Dates an order placed through the actions back to its day, with its timeline: placed at `$placedAt` (answered by
+     * the branch's response hours later), accepted an hour later and ready three hours later unless `$moments` says
+     * otherwise; delivery and closing keep their moment unless given. Steps it never took stay empty.
+     *
+     * @param  array{accepted_at?: CarbonImmutable, ready_at?: CarbonImmutable, delivered_at?: CarbonImmutable, closed_at?: CarbonImmutable}  $moments
+     */
+    private function dated(Order $order, CarbonImmutable $placedAt, array $moments = []): void
+    {
+        $order->refresh()->loadMissing('branch');
+        $times = array_filter([
+            'created_at' => $placedAt,
+            'respond_by' => $placedAt->addHours($order->branch->response_hours),
+            'accepted_at' => $order->accepted_at === null ? null : ($moments['accepted_at'] ?? $placedAt->addHour()),
+            'ready_at' => $order->ready_at === null ? null : ($moments['ready_at'] ?? $placedAt->addHours(3)),
+            'delivered_at' => $order->delivered_at === null ? null : ($moments['delivered_at'] ?? null),
+            'closed_at' => $order->closed_at === null ? null : ($moments['closed_at'] ?? null),
+        ]);
+        Order::query()->whereKey($order->id)->update(array_map(fn (CarbonImmutable $at): string => $at->utc()->toDateTimeString(), $times));
+
+        foreach (self::EVENT_STEPS as $type => $column) {
+            if (isset($times[$column])) {
+                $order->events()->where('type', $type)->update(['created_at' => $times[$column]->utc()->toDateTimeString()]);
+            }
         }
     }
 

@@ -7,6 +7,7 @@ import merchant from '@/routes/merchant';
 export type HandoverOrder = {
     public_id: string;
     reference: string | null;
+    status: string;
     status_label: string;
     payment_type: 'installment' | 'cash';
     plan_months: number | null;
@@ -127,7 +128,10 @@ export function useHandover(networkError: string) {
                 setStep({ name: 'done', order }),
             ),
         restart: () => {
+            // reset() goes back to the data of the last successful check, so the next window would open with that
+            // order's code: clear it as well.
             http.reset();
+            http.setData('code', '');
             http.clearErrors();
             setStep({ name: 'entry' });
         },

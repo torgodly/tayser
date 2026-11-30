@@ -34,7 +34,7 @@ it('gives every KPI card a 30-day series and compares waiting orders with this t
                 ->where('kpis.trend.new.27', 1)
                 ->has('kpis.trend.ready', HomeTrends::DAYS)
                 ->has('kpis.trend.sales', HomeTrends::DAYS)
-                ->where('kpis.trend.installments', null)));
+                ->has('kpis.trend.installments', HomeTrends::MONTHS)));
 });
 
 it('hides the money series from the seller and gives the owner the monthly installments', function (): void {

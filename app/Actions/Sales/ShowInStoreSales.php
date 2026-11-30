@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Actions\Sales;
 
 use App\Data\Sales\SaleSessionFilter;
+use App\Enums\Sales\SaleSessionOutcome;
 use App\Http\Portals\PortalContext;
 use App\Models\Branch;
+use App\Models\LimitIncreaseRequest;
 use App\Models\Merchant;
 use App\Models\ProductVariant;
 use App\Models\SaleSession;
 use App\Models\User;
 use App\States\Sales\SaleSessionStatus\Cart;
 use App\Support\Sales\SaleCounts;
+use App\Support\Sales\SaleLinking;
 use App\Support\Sales\SalePresenter;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -94,7 +97,26 @@ class ShowInStoreSales
             : null;
         $check = $request->session()->get(self::CHECKS.'.'.$publicId);
 
-        return SalePresenter::details($session, $this->variants(collect([$session])), $linkCode, is_array($check) ? $check : null);
+        return SalePresenter::details($session, $this->variants(collect([$session])), $linkCode, $this->overLimit($seller, $session) ?? (is_array($check) ? $check : null));
+    }
+
+    /**
+     * An open cart over its customer's limit is checked again on every visit (MW-1.2 4113:19198): the monthly
+     * difference stays shown after a reload or for a sale linked elsewhere, and «اطلب رفع حد للزبون» follows the
+     * store's requests (none open, none refused lately) and the seller's right to make one.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function overLimit(User $seller, SaleSession $session): ?array
+    {
+        if ($session->outcome !== SaleSessionOutcome::OverLimit || $session->customer === null || ! $session->status instanceof Cart) {
+            return null;
+        }
+
+        $figures = app(SaleLinking::class)->check($session, $session->customer)->figures();
+        $figures['can_request_limit_increase'] = $figures['can_request_limit_increase'] && Gate::forUser($seller)->allows('create', LimitIncreaseRequest::class);
+
+        return $figures;
     }
 
     /**

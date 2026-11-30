@@ -6,7 +6,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 import type { HandoverOrder } from './use-handover';
 
 /**
- * The rows of «الرمز صحيح» (4113:20116: الطلب / المنتج / الحالة «جاهز للتسليم») and «تم التسليم» (4132:43253:
+ * The rows of «الرمز صحيح» (4113:20116: الطلب / المنتج / الحالة «جاهز للتسليم», or the order's own status such as «مع السائق») and «تم التسليم» (4132:43253:
  * الطلب / المنتج / «أول تحويل» in brand); a cash order shows the amount to take instead.
  */
 export function handoverRows(
@@ -53,7 +53,11 @@ export function handoverRows(
         entries.push({
             id: 'status',
             label: t('rows.status'),
-            value: t('preview.ready'),
+            // «جاهز للتسليم» as drawn for a ready order; any other (an order out with the driver) shows its own status.
+            value:
+                order.status === 'ready'
+                    ? t('preview.ready')
+                    : order.status_label,
             emphasis: true,
         });
     }

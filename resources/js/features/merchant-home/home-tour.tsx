@@ -25,7 +25,7 @@ const steps = [
 /**
  * The home tour (MW-1.0 «جولة 1 من 2» 4103:43398 and «جولة 2 من 2» 4103:43629): the page dims, the step's target is
  * lifted in a white frame (padding 8, radius 20), and a brand-outlined card beside it explains it, with the step
- * count, dots, «التالي» / «ابدأ» and «تخطّي الجولة». A modal dialog: focus stays inside, Escape skips the tour.
+ * count, dots, «التالي» / «ابدأ» and «تخطّي الجولة». Focus stays inside and Escape skips the tour; the page still scrolls under it (a tall target at 768).
  */
 export function HomeTour({
     step,
@@ -47,7 +47,11 @@ export function HomeTour({
     }
 
     return (
-        <Dialog open onOpenChange={(open) => !open && onFinish()}>
+        <Dialog
+            open
+            modal="trap-focus"
+            onOpenChange={(open) => !open && onFinish()}
+        >
             {rect !== null && <TourSpotlight rect={rect} />}
             <DialogContent
                 showCloseButton={false}

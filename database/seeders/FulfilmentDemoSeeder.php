@@ -41,7 +41,9 @@ use Illuminate\Database\Seeder;
  * back at the branch, delivered with the cash still with فرج, delivered with a 50.00 shortage
  * recorded against مراد, and a delivered pickup rated 5 stars. Cash orders are placed with the
  * cash switch on for a moment (open cash orders continue when it is off, R6.4). Moved through
- * the real actions; idempotent: skipped once the store has drivers.
+ * the real actions and dated over the two days before today (made ready then, out or delivered today; the order out with فرج came in today,
+ * among MW-1.0's «طلبات اليوم»); idempotent:
+ * skipped once the store has drivers.
  */
 class FulfilmentDemoSeeder extends Seeder
 {
@@ -66,7 +68,7 @@ class FulfilmentDemoSeeder extends Seeder
         [$nora, $maryam, $ahmed] = [$customers[0], $customers[1], $customers[2]];
         $cash = $this->cashOrders($owner, $branch, [$nora, $maryam, $ahmed]);
 
-        $this->ready($owner, $this->order($maryam, $branch, ['شاحن أنكر 30 واط'], PlanDuration::ThreeMonths, fulfilment: FulfilmentMethod::Delivery, address: self::GARGARESH));
+        $waiting = $this->ready($owner, $this->order($maryam, $branch, ['شاحن أنكر 30 واط'], PlanDuration::ThreeMonths, fulfilment: FulfilmentMethod::Delivery, address: self::GARGARESH));
         AssignDriver::run($owner, $cash['assigned'], $ali);
         SendOrderWithDriver::run($owner, AssignDriver::run($owner, $cash['with_driver'], $farag));
         ReportDeliveryFailed::run($owner, SendOrderWithDriver::run($owner, AssignDriver::run($owner, $cash['failed'], $murad)), DeliveryFailureReason::CustomerUnreachable);
@@ -79,6 +81,12 @@ class FulfilmentDemoSeeder extends Seeder
         $pickup = $this->ready($owner, $this->order($maryam, $branch, ['شاحن أنكر 30 واط'], PlanDuration::ThreeMonths));
         $delivered = HandOverOrder::run($owner, $branch, RevealPickupCode::run($maryam, $pickup)->code);
         RateOrder::run($maryam, $delivered, 5, 'استلمت الطلب بسرعة والموظفين محترمين.');
+
+        foreach ([...array_values($cash), $waiting, $delivered] as $index => $order) {
+            $this->dated($order, MerchantHomeDemoPlan::at(1 + $index % 2, sprintf('%02d:20', 9 + $index)));
+        }
+
+        $this->dated($cash['with_driver'], MerchantHomeDemoPlan::today(0.55), ['accepted_at' => MerchantHomeDemoPlan::today(0.58), 'ready_at' => MerchantHomeDemoPlan::today(0.6)]);
     }
 
     /**

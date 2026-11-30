@@ -33,7 +33,10 @@ export function HomeScreen(props: MerchantHomeProps) {
     const { greeting, can, store } = props;
     const locale = i18n.language;
     const [explainerOpen, setExplainerOpen] = useState(false);
-    const tour = useHomeTour(!props.is_first_day && store.status === 'active');
+    const tour = useHomeTour(
+        !props.is_first_day && store.status === 'active',
+        props.tour_seen,
+    );
     const branch =
         greeting.branch ??
         (props.branches.length > 0 ? t('all_branches') : null);

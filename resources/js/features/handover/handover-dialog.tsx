@@ -59,8 +59,11 @@ export function HandoverDialog({
             container.querySelector<HTMLElement>(
                 'button:not([disabled]), a[href], input',
             );
-        // After the dialog's own focus guard, which reacts to the step's button leaving the page.
-        const frame = window.requestAnimationFrame(() => target?.focus());
+        // After the dialog's own focus guard, which reacts to the step's button leaving the page (one frame) and, when
+        // the camera is refused at once, to the camera step leaving right after it opened (the next frame).
+        let frame = window.requestAnimationFrame(() => {
+            frame = window.requestAnimationFrame(() => target?.focus());
+        });
 
         return () => window.cancelAnimationFrame(frame);
     }, [step]);

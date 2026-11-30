@@ -17,7 +17,7 @@ import type { HomeOrderRow } from './types';
 /**
  * «طلبات اليوم» (MW-1.0 4103:40230): today's newest orders with the first product and the customer, the store's price
  * (a dash without money rights), a status tag and a view link; «كل الطلبات» opens the orders page. The product column
- * wraps, so the table fits its column at 1024 without scrolling.
+ * takes the room left and truncates its names, so the table fits its column at 1024 with 60 px rows.
  */
 export function HomeTodayOrders({
     orders,
@@ -42,7 +42,7 @@ export function HomeTodayOrders({
                 />
             ) : (
                 <div className="overflow-hidden rounded-[14px] border border-shell-card-border">
-                    <Table>
+                    <Table className="table-fixed">
                         <TableHeader>
                             <TableRow>
                                 <TableHead className="w-22 xl:w-27.5">

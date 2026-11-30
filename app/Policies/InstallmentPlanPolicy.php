@@ -35,6 +35,17 @@ class InstallmentPlanPolicy
     }
 
     /**
+     * The home's «أقساط هذا الشهر» and «قسط لم يُخصم» (MW-1.0 4103:40202): the store's finance, and a branch manager
+     * who sees money, for their own branch only (SummarizeHomeInstallments scopes it). Sellers see no money.
+     */
+    public function viewHomeSummary(User $actor, Merchant $merchant): Response
+    {
+        $finance = $this->merchantStaff($actor, $merchant->id, MerchantPermission::InstallmentsView);
+
+        return $finance->allowed() || $actor->branch_id === null ? $finance : $this->merchantStaff($actor, $merchant->id, MerchantPermission::OrdersViewFinancials);
+    }
+
+    /**
      * Aging of the installments in arrears (R8.3) for the bank's or the store's own book.
      */
     public function viewArrears(User $actor, Bank|Merchant $organization): Response

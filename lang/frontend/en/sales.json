@@ -40,7 +40,8 @@
         "no_customer": "—",
         "not_scanned": "Code not scanned",
         "open_action": "Open the sale",
-        "noun": "sale"
+        "noun": "sale",
+        "avatar_placeholder": "S"
     },
     "cart": {
         "title": "New sale",
@@ -81,7 +82,7 @@
         "qr_expired": "The code expired. Ask for a new one.",
         "phone_label": "Customer phone number",
         "phone_title": "The customer gets a link request in the Tayser Shop app",
-        "phone_caption": "They confirm cart {{reference}} · {{amount}} on their phone · the request is valid 30 minutes",
+        "phone_caption": "They confirm cart {{reference}} · {{amount}} on their phone · the request is valid {{minutes}} minutes",
         "country_code": "+218",
         "send": "Send link request",
         "phone_required": "Enter the customer's phone number."
@@ -98,17 +99,15 @@
         "title": "Awaiting the customer",
         "within_limit": "Within the customer's limit ✓ · {{monthly}} a month.",
         "heading": "Waiting for {{name}} to confirm",
-        "description": "They pick the installment plan and confirm it with a code in their app. We let you know as soon as they confirm; you can carry on working.",
-        "countdown": "Time left: {{time}}",
-        "countdown_done": "Time is up; updating the status now."
+        "description": "They pick the installment plan and confirm it with a code in their app. We let you know as soon as they confirm; you can carry on working."
     },
     "over_limit": {
         "title": "Over the customer's limit",
         "alert": "The installment is {{difference}} a month above the customer's limit. Suggest a longer plan or a cheaper product, or request a limit increase from their bank.",
-        "alert_plain": "The installment is above the customer's limit. Suggest a longer plan or a cheaper product, or request a limit increase from their bank.",
         "heading": "The order was not sent to {{name}}",
         "description": "Nothing is reserved. Change the cart to a cheaper product, or request a limit increase and send the order again.",
-        "limit_increase": "Request a limit increase"
+        "limit_increase": "Request a limit increase",
+        "requested": "Limit increase requested. The customer is asked to agree first, then their bank reviews it."
     },
     "confirmed": {
         "title": "Customer confirmed",

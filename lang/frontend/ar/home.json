@@ -38,15 +38,21 @@
             "title_other": "{{count}} طلبات بانتظار ردّك",
             "description": "{{references}} · المهلة 24 ساعة من وصول الطلب."
         },
-        "installments_retrying": {
+        "installments_not_deducted": {
             "title_one": "قسط لم يُخصم",
             "title_other": "{{count}} أقساط لم تُخصم",
-            "description": "محاولة ثانية هذا الشهر."
+            "description": "{{references}} · محاولة ثانية هذا الشهر."
         },
         "running_low": {
             "title_one": "منتج قارب على النفاد",
             "title_other": "{{count}} منتجات قاربت على النفاد",
-            "description": "راجع المخزون قبل أن تتوقف الطلبات."
+            "description": "راجع المخزون قبل أن تتوقف الطلبات.",
+            "stock_zero": "{{product}}: نفدت الكمية، والطلبات المحجوزة {{reserved}}.",
+            "stock_one": "{{product}}: بقيت قطعة واحدة، والطلبات المحجوزة {{reserved}}.",
+            "stock_two": "{{product}}: بقيت قطعتان، والطلبات المحجوزة {{reserved}}.",
+            "stock_few": "{{product}}: بقيت {{available}} قطع، والطلبات المحجوزة {{reserved}}.",
+            "stock_many": "{{product}}: بقيت {{available}} قطعة، والطلبات المحجوزة {{reserved}}.",
+            "stock_other": "{{product}}: بقيت {{available}} قطعة، والطلبات المحجوزة {{reserved}}."
         },
         "open_label": "افتح: {{title}}"
     },

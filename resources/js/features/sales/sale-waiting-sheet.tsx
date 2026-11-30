@@ -9,8 +9,7 @@ import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { useSecondsUntil } from '@/hooks/use-seconds-until';
-import { formatMoney, formatNumber } from '@/lib/format';
+import { formatMoney } from '@/lib/format';
 
 import { customerName, saleSummary } from './sale-summary';
 import type { SaleDetails } from './types';
@@ -24,7 +23,8 @@ type SaleWaitingSheetProps = {
 
 /**
  * «بانتظار تأكيد الزبون» (MW-1.2 4113:18949): within the limit, the cart is in the customer's app; they pick the
- * plan and confirm with a code within 30 minutes (the countdown). The page polls and moves on when they answer.
+ * plan and confirm with a code within 30 minutes; no countdown is drawn. The page polls and moves on when they answer
+ * or when the 30 minutes run out (the sale turns «انتهت مهلة التأكيد»).
  */
 export function SaleWaitingSheet({
     sale,
@@ -33,8 +33,6 @@ export function SaleWaitingSheet({
     onClose,
 }: SaleWaitingSheetProps) {
     const { t, i18n } = useTranslation('sales');
-    const seconds = useSecondsUntil(sale.confirm_by);
-    const time = `${formatNumber(Math.floor(seconds / 60), i18n.language)}:${formatNumber(seconds % 60, i18n.language, { minimumIntegerDigits: 2 })}`;
     const monthly = sale.check?.monthly_amount ?? null;
 
     return (
@@ -69,15 +67,6 @@ export function SaleWaitingSheet({
                 description={t('waiting.description')}
                 className="pt-24"
             />
-            <p
-                role="timer"
-                aria-live="off"
-                className="text-center text-sm font-medium text-foreground tabular-nums"
-            >
-                {seconds > 0
-                    ? t('waiting.countdown', { time })
-                    : t('waiting.countdown_done')}
-            </p>
             <SummaryList entries={saleSummary(t, sale)} />
             <div className="flex flex-col gap-2.5 pt-3">
                 <Button size="xl" variant="tinted" onClick={onNewSale}>

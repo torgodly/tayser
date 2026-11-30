@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Actions\Identity\AcceptInvitation;
 use App\Actions\Organizations\ApproveMerchantApplication;
 use App\Enums\Identity\BankRole;
 use App\Enums\Identity\TayserRole;
@@ -13,6 +14,7 @@ use App\Enums\Organizations\ApplicationRejectionReason;
 use App\Enums\Organizations\ApplicationStep;
 use App\Models\AccountChangeRequest;
 use App\Models\Bank;
+use App\Models\Invitation;
 use App\Models\Merchant;
 use App\Models\MerchantApplication;
 use App\Models\TransferAccount;
@@ -97,12 +99,28 @@ class OnboardingDemoSeeder extends Seeder
 
         if ($approved?->status instanceof Submitted) {
             ApproveMerchantApplication::run($this->operations, $approved, 2000);
+            $this->acceptOwnerInvitation('+218913000105');
         }
 
         $riyada = Merchant::query()->where('trade_name', 'الريادة للإلكترونيات')->firstOrFail();
         $activated = $this->application('+218941000001', 'الريادة للإلكترونيات', 'شركة الريادة للإلكترونيات', 'TR-60127', Activated::class);
         $activated?->forceFill(['rate_bps' => 2000, 'reviewed_at' => now()->subMonths(8), 'activated_at' => now()->subMonths(8)])
             ->merchant()->associate($riyada)->save();
+    }
+
+    /**
+     * The approved store's owner sets the demo password from their invitation, so the home of a store pending
+     * activation (MW-1.0 «المتجر قيد التفعيل», its activation steps) can be signed into.
+     */
+    private function acceptOwnerInvitation(string $phone): void
+    {
+        $owner = User::query()->where('phone', $phone)->first();
+        $invitation = $owner === null ? null : Invitation::query()->whereBelongsTo($owner)->whereNull('accepted_at')->latest('id')->first();
+        $password = config('app.demo_password');
+
+        if ($invitation !== null && is_string($password)) {
+            AcceptInvitation::run($invitation, $password);
+        }
     }
 
     /**

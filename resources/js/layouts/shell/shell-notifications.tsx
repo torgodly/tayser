@@ -70,7 +70,6 @@ export function ShellNotifications({
                     open={drawerOpen}
                     onOpenChange={setDrawerOpen}
                     feed={feed}
-                    pageUrl={links?.page_url ?? null}
                 />
             </>
         );

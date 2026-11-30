@@ -23,6 +23,7 @@ use App\Enums\Sales\SaleSessionOutcome;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\Customer;
 use App\Models\Merchant;
+use App\Models\SaleSession;
 use App\Notifications\Orders\OrderNotification;
 use App\States\Orders\OrderStatus\Accepted;
 use App\States\Sales\SaleSessionStatus\AwaitingCustomer;
@@ -41,6 +42,30 @@ beforeEach(function (): void {
     $this->phone = Orders::phone($this->branch);
     $this->seller = staffMember(MerchantRole::Seller, branch: $this->branch);
     $this->session = StartSaleSession::run($this->seller, $this->branch, [new SaleLine($this->phone)]);
+});
+
+it('keeps the two timers apart: the link code is valid 10 minutes, the customer has 30 to confirm (MW-1.2 4113:18474, 4132:41696)', function (): void {
+    $customer = Orders::customer();
+    $this->freezeTime();
+
+    $code = IssueSaleSessionLinkCode::run($this->seller, $this->session);
+    expect((int) round(now()->diffInSeconds($this->session->refresh()->link_code_expires_at) / 60))->toBe(SaleSession::LINK_CODE_MINUTES)->toBe(10);
+
+    $this->travel(11)->minutes();
+    expect(fn () => ClaimSaleSession::run($customer, $code))->toThrow(OrderRefusal::class, 'link_code_invalid');
+
+    $code = IssueSaleSessionLinkCode::run($this->seller, $this->session);
+    $this->travel(9)->minutes();
+    ClaimSaleSession::run($customer, $code);
+    expect((int) round(now()->diffInSeconds($this->session->refresh()->confirm_by) / 60))->toBe(SaleSession::CONFIRM_MINUTES)->toBe(30);
+
+    $this->travel(29)->minutes();
+    ExpireSaleSessions::run();
+    expect($this->session->refresh()->status)->toBeInstanceOf(AwaitingCustomer::class);
+
+    $this->travel(2)->minutes();
+    ExpireSaleSessions::run();
+    expect($this->session->refresh()->status)->toBeInstanceOf(Expired::class);
 });
 
 it('sends the cart to an active customer within their limit, who confirms into an accepted in-store order (GS4-01)', function (): void {

@@ -61,6 +61,9 @@ class CatalogDemoSeeder extends Seeder
         // The MW-2 list states (4103:41324): a silver washer with variant options, a cash-only gift card the store hides.
         ['غسالة LG 9 كيلو', 'LG-F4R5', 'أجهزة منزلية', 2_375_000, 2_250_000, [['اللون' => 'فضي']], ['فرع قرجي' => 16, 'فرع الظهرة' => 3]],
         ['بطاقات هدايا مسبقة الدفع', 'VP-200', 'بطاقات شحن', 0, 180_000, [[]], ['فرع قرجي' => 40]],
+        // The merchant home's other best sellers (MW-1.0 4103:40202 «الأكثر طلباً»; MerchantHomeDemoSeeder).
+        ['ساعة Galaxy Watch6', 'SM-R940', 'سماعات وإكسسوارات', 1_150_000, 1_100_000, [[]], ['فرع قرجي' => 20, 'فرع الظهرة' => 6]],
+        ['لابتوب HP Pavilion', 'HP-PAV15', 'لابتوبات', 3_300_000, 3_150_000, [[]], ['فرع قرجي' => 20, 'فرع الظهرة' => 6]],
     ];
 
     /** The demo picture of each product (DrawsDemoProductImages). */
@@ -70,7 +73,7 @@ class CatalogDemoSeeder extends Seeder
         'ثلاجة LG 18 قدم' => 'fridge', 'ثلاجة LG 420 لتر' => 'fridge', 'لابتوب Lenovo IdeaPad 3' => 'laptop',
         'تلفزيون TCL 55' => 'screen', 'مكيف Gree 18000' => 'ac', 'سامسونج Galaxy S24' => 'phone',
         'غسالة LG 9 كيلو' => 'washer', 'بطاقات هدايا مسبقة الدفع' => 'card', 'ساعة كاسيو إديفيس' => 'watch',
-        'هاتف نوكيا 105' => 'phone',
+        'هاتف نوكيا 105' => 'phone', 'ساعة Galaxy Watch6' => 'watch', 'لابتوب HP Pavilion' => 'laptop',
     ];
 
     /** @var array{string, string, string, int, int, list<array<string, string>>, array<string, int>} */
