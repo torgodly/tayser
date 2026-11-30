@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Actions\Catalog\SetBranchStock;
 use App\Actions\Orders\AcceptOrder;
 use App\Actions\Orders\AutoAcceptOrder;
 use App\Actions\Orders\CancelOrderByCustomer;
@@ -14,7 +13,6 @@ use App\Actions\Orders\RejectOrder;
 use App\Actions\Orders\StartPreparingOrder;
 use App\Actions\Sales\StartSaleSession;
 use App\Data\Orders\ItemRejection;
-use App\Data\Orders\OrderListFilter;
 use App\Data\Sales\SaleLine;
 use App\Enums\Catalog\GrammaticalGender;
 use App\Enums\Customers\Gender;
@@ -37,6 +35,7 @@ use App\Support\Orders\OrderCapacity;
 use App\Support\Orders\OrderHolds;
 use App\Support\Orders\OrderLifecycle;
 use Carbon\CarbonImmutable;
+use Closure;
 use Database\Seeders\Concerns\PlacesDemoOrders;
 use Database\Seeders\Concerns\PlacesTwoStoreOrder;
 use Illuminate\Database\Seeder;
@@ -76,6 +75,12 @@ class OrderDemoSeeder extends Seeder
     ];
 
     /**
+     * The headphones' store price (installments) when سالم ordered (MW-3.1 4148:53626: «سعرك 180.00», 216.00 to the
+     * customer, 4,716.00 in all); the catalogue has since moved to 320.00 (MW-2), and the order keeps its locked price.
+     */
+    private const int JBL_PRICE_THEN = 180_000;
+
+    /**
      * The noun the copy names each product by, from the start of its name, with its grammatical gender («نفدت الغسالة»).
      *
      * @var array<string, array{string, GrammaticalGender}>
@@ -93,9 +98,6 @@ class OrderDemoSeeder extends Seeder
         'لابتوب' => ['اللابتوب', GrammaticalGender::Masculine],
         'مكيف' => ['المكيف', GrammaticalGender::Masculine],
     ];
-
-    /** «مسلّمة · هذا الشهر» reaches Figma's 46 with the other demos' deliveries this month (28 today). */
-    private const int DELIVERED_THIS_MONTH = 18;
 
     public function run(): void
     {
@@ -116,7 +118,6 @@ class OrderDemoSeeder extends Seeder
         $this->inProgress($owner, $branch, $at, $now);
         $this->closed($owner, $branch, $at, $now);
         $this->held($owner, $branch, $at);
-        $this->deliveredThisMonth($owner, $branch, $at, $now);
 
         $seller = User::query()->whereMorphedTo('organization', $merchant)->where('branch_id', $branch->id)->holdingStaffRole([MerchantRole::Seller])->first();
 
@@ -137,7 +138,8 @@ class OrderDemoSeeder extends Seeder
         $this->dated($washer, $now->subHours(22));
         BranchStock::query()->whereBelongsTo($branch)->whereIn('product_variant_id', $washer->items()->pluck('product_variant_id'))->update(['is_available' => false]);
 
-        $this->dated($this->order($at('سالم الورفلي'), $branch, ['سامسونج Galaxy A55', 'سماعات JBL Tune 520']), $now->subHours(6));
+        $salem = $this->atInstallmentPrice($branch, 'سماعات JBL Tune 520', self::JBL_PRICE_THEN, fn (): Order => $this->order($at('سالم الورفلي'), $branch, ['سامسونج Galaxy A55', 'سماعات JBL Tune 520']));
+        $this->dated($salem, $now->subHours(6));
         $fridge = $this->withCashSwitchOn(fn (): Order => $this->order($at('أسامة العبيدي'), $branch, ['ثلاجة LG 18 قدم'], paymentType: PaymentType::Cash, fulfilment: FulfilmentMethod::Delivery, address: 'جنزور'));
         $this->dated($fridge, $now->subHours(4));
     }
@@ -228,28 +230,25 @@ class OrderDemoSeeder extends Seeder
     }
 
     /**
-     * This month's pickups handed over at فرع قرجي (cash chargers, restocked first so the catalogue keeps its stock),
-     * spread over the days of the month so far.
+     * Places an order while a product had an earlier store price, then puts the catalogue's price back: the order keeps
+     * the price it was placed at (prices are locked on the order).
      *
-     * @param  callable(string): Customer  $at
+     * @template T
+     *
+     * @param  Closure(): T  $place
+     * @return T
      */
-    private function deliveredThisMonth(User $owner, Branch $branch, callable $at, CarbonImmutable $now): void
+    private function atInstallmentPrice(Branch $branch, string $name, int $dirham, Closure $place): mixed
     {
-        $charger = $this->variant($branch->merchant, 'شاحن أنكر 30 واط');
-        $stock = BranchStock::query()->whereBelongsTo($branch)->whereBelongsTo($charger, 'variant')->firstOrFail();
-        SetBranchStock::run($owner, $charger, $branch, $stock->quantity + self::DELIVERED_THIS_MONTH);
-        $names = array_keys(self::CUSTOMERS);
-        $start = $now->setTimezone(OrderListFilter::TIMEZONE)->startOfMonth()->setTime(10, 0);
-        $hours = max(1, (int) $start->diffInHours($now->subHour()));
+        $product = $this->variant($branch->merchant, $name)->product;
+        $price = $product->merchant_installment_amount;
+        $product->forceFill(['merchant_installment_amount' => $dirham])->save();
 
-        $this->withCashSwitchOn(function () use ($owner, $branch, $at, $names, $start, $hours): void {
-            for ($index = 0; $index < self::DELIVERED_THIS_MONTH; $index++) {
-                $order = $this->order($at($names[$index % count($names)]), $branch, ['شاحن أنكر 30 واط'], paymentType: PaymentType::Cash);
-                $this->handOverPickup($owner, $branch, $order);
-                $placed = $start->addHours(intdiv($hours * $index, self::DELIVERED_THIS_MONTH));
-                $this->dated($order, $placed, ['accepted_at' => $placed->addMinutes(20), 'ready_at' => $placed->addHour(), 'delivered_at' => $placed->addHours(3)]);
-            }
-        });
+        try {
+            return $place();
+        } finally {
+            $product->forceFill(['merchant_installment_amount' => $price])->save();
+        }
     }
 
     /**
