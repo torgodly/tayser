@@ -28,7 +28,6 @@
     "table": {
         "label": "Orders table",
         "search": "Search by order number or customer name…",
-        "noun": "orders",
         "order": "Order",
         "customer": "Customer",
         "amount": "Amount",
@@ -45,19 +44,20 @@
         "count_all": "{{formatted}} orders",
         "items_more": "{{first}} + {{second}}",
         "cash_suffix": "{{items}} · cash",
-        "split_suffix": "{{items}} · two stores"
+        "split_suffix": "{{items}} · two stores",
+        "branch": "Branch",
+        "count_delivered_month": "{{formatted}} this month",
+        "count_closed_week": "{{formatted}} cancelled this week"
     },
     "deadline": {
         "hours_one": "1 hour left",
         "hours_other": "{{count}} hours left",
-        "minutes": "{{count}} min left",
         "passed": "Deadline passed",
         "paused": "Deadline paused",
         "accepted": "You accepted {{day}}",
         "auto_accepted": "Accepted automatically · {{day}}",
         "ready_hours_one": "Ready for an hour",
         "ready_hours_other": "Ready for {{count}} hours",
-        "ready_minutes": "Ready for {{count}} min",
         "delivered": "Delivered {{date}}",
         "with_driver": "With the driver",
         "partial": "Waiting for the customer",
@@ -68,10 +68,16 @@
             "no_delivery_area": "No delivery to the area",
             "defective": "Defective product",
             "other": "Other reason",
-            "customer_suspended": "Customer suspended by the bank"
+            "customer_suspended": "Customer suspended by the bank",
+            "cancelled_female": "Cancelled before preparing",
+            "cancelled_male": "Cancelled before preparing"
         },
         "ready_days_one": "Ready for a day",
-        "ready_days_other": "Ready for {{count}} days"
+        "ready_days_other": "Ready for {{count}} days",
+        "minutes_one": "1 minute left",
+        "minutes_other": "{{count}} minutes left",
+        "ready_minutes_one": "Ready for a minute",
+        "ready_minutes_other": "Ready for {{count}} minutes"
     },
     "status": {
         "new": "New",
@@ -155,7 +161,9 @@
             "with_driver": "The order left with the driver and is handed over with the pickup code the driver relays to the branch.",
             "delivered": "The order was handed over; the bank's transfers reach you with the installments.",
             "partial": "You rejected part of the order. The customer has until {{time}} to continue or cancel; with no reply it continues.",
-            "delivery_failed": "The delivery did not complete. Send it again with a driver or hand it over at the branch."
+            "delivery_failed": "The delivery did not complete. Send it again with a driver or hand it over at the branch.",
+            "partial_female": "You rejected part of the order. The customer has until {{time}} to continue or cancel; with no reply it continues.",
+            "partial_male": "You rejected part of the order. The customer has until {{time}} to continue or cancel; with no reply it continues."
         },
         "tag": {
             "new": "New · {{left}}",
@@ -252,7 +260,12 @@
         "reason": "Reason",
         "new_installment": "New installment",
         "new_total": "New amount",
-        "confirm": "Reject {{item}} and accept the rest"
+        "confirm": "Reject {{item}} and accept the rest",
+        "reasons": {
+            "out_of_stock": "Out of stock",
+            "defective": "Defective or incomplete",
+            "no_delivery_area": "Outside our delivery area"
+        }
     },
     "ready": {
         "title": "Is the order ready?",
@@ -300,7 +313,15 @@
         "ready": "The order is ready and the customer was told",
         "resumed": "The order is new again. Accept it now.",
         "new_installment": "New installment",
-        "bulk_accepted": "You accepted {{accepted}} of the selected orders; {{held}} were not accepted."
+        "awaiting_customer": "Waiting for the customer to confirm the rest",
+        "partial_description_male": "We rejected {{rejected}}, accepted {{kept}} and told the customer their new installment. If they cancel within 24 hours you are notified.",
+        "partial_description_female": "We rejected {{rejected}}, accepted {{kept}} and told the customer their new installment. If they cancel within 24 hours you are notified.",
+        "rejected_description_male": "We told {{name}} the reason, their available amount came back at once, and the reservation was cancelled. The order shows under «Cancelled».",
+        "rejected_description_female": "We told {{name}} the reason, their available amount came back at once, and the reservation was cancelled. The order shows under «Cancelled».",
+        "cancelled_heading_male": "{{name}} cancelled the order",
+        "cancelled_heading_female": "{{name}} cancelled the order",
+        "cancelled_description_male": "The customer cancelled before preparation, so we gave back their available amount and released the reservation. Put the product back in stock if you took it out.",
+        "cancelled_description_female": "The customer cancelled before preparation, so we gave back their available amount and released the reservation. Put the product back in stock if you took it out."
     },
     "holds": {
         "back": "Back to orders",
@@ -318,28 +339,36 @@
         "out_of_stock": {
             "title": "Out of stock",
             "heading": "The product sold out at {{branch}}",
-            "description": "{{item}} is available at {{other}} ({{count}}). Transfer the order there to prepare it, or reject it with this reason so the customer is told.",
-            "description_none": "{{item}} is not available at your other branches. Reject the order with this reason so the customer is told.",
+            "description": "The product is available at {{other}} ({{pieces}}). Transfer the order to that branch to prepare it, or reject it for this reason so the customer is told.",
+            "description_none": "The product is not available at your other branches. Reject the order for this reason so the customer is told.",
             "product": "Product",
             "available_at": "Available at",
             "available_value": "{{branch}} · {{count}}",
             "transfer": "Transfer to {{branch}}",
-            "reject": "Reject order"
+            "reject": "Reject order",
+            "heading_noun": "{{noun}} sold out at {{branch}}",
+            "heading_noun_masculine": "{{noun}} sold out at {{branch}}",
+            "heading_noun_feminine": "{{noun}} sold out at {{branch}}"
         },
         "bank_unreachable": {
             "title": "Could not accept",
             "heading": "The bank could not pin the plan",
-            "description": "The bank's system is not answering. Nothing changed in the order, and we paused the deadline. Try again shortly.",
+            "description": "The bank's system is not answering. Nothing changed in the order, we paused the deadline, and we retry automatically within minutes.",
             "deadline": "Deadline",
             "paused": "Paused",
-            "retry": "Try again now"
+            "retry": "Try again now",
+            "next_retry": "Next attempt",
+            "next_retry_in_one": "in 1 minute",
+            "next_retry_in_other": "in {{count}} minutes"
         },
         "other": {
             "title": "Order on hold",
             "heading": "The order cannot be accepted now",
             "reason": "Reason",
             "reject": "Reject order"
-        }
+        },
+        "pieces_one": "1 piece",
+        "pieces_other": "{{count}} pieces"
     },
     "errors": {
         "network": "Could not reach the server. Check the connection and try again."
@@ -368,5 +397,22 @@
         "not_on_sale": "No longer on sale",
         "store_suspended": "Store suspended",
         "installment_selling_suspended": "Installments paused at the store"
+    },
+    "bulk_result": {
+        "accepted_one": "1 order accepted",
+        "accepted_other": "{{formatted}} orders accepted",
+        "rest_one": "1 was not accepted",
+        "rest_other": "{{formatted}} were not accepted",
+        "mixed": "{{accepted}}, {{rest}}",
+        "none": "None of the selected orders was accepted",
+        "held": "{{reference}} on hold: {{reason}}",
+        "refused": "{{reference}} not accepted: its deadline passed or it was already answered"
+    },
+    "bulk_confirm": {
+        "title": "Confirm the orders are available",
+        "description_one": "We reserve the order's products at its branch, tell the customer it was accepted, and preparation starts.",
+        "description_other": "We reserve the orders' products at their branches, tell each customer, and preparation starts. Each order is accepted on its own.",
+        "confirm_one": "Accept 1 order",
+        "confirm_other": "Accept {{formatted}} orders"
     }
 }

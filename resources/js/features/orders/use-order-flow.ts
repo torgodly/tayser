@@ -1,14 +1,27 @@
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toast } from '@/components/ui/sonner';
 
+import { bulkResultToast } from './bulk-result';
+
 import type { OrderResult, OrderRow, RejectionReason } from './types';
 
 export type FlowStep =
-    | { name: 'accept' | 'reasons' | 'partial' | 'ready'; order: string }
-    | { name: 'reject'; order: string; reason: RejectionReason }
+    /** `chosen`: «لماذا ترفض الطلب؟» selects the reason picked before («تراجع» from its confirmation); else Figma's first. */
+    | {
+          name: 'accept' | 'reasons' | 'partial' | 'ready';
+          order: string;
+          chosen?: RejectionReason;
+      }
+    /** `fromReasons`: «تراجع» goes back to the reasons with this one selected. */
+    | {
+          name: 'reject';
+          order: string;
+          reason: RejectionReason;
+          fromReasons?: boolean;
+      }
     | { name: 'transfer'; row: OrderRow };
 
 const TOASTS = ['preparing', 'ready', 'resumed'] as const;
@@ -19,13 +32,22 @@ const TOASTS = ['preparing', 'ready', 'resumed'] as const;
  * outcome with a window replaces the step; preparing, ready, a retry and a bulk acceptance only toast.
  */
 export function useOrderFlow() {
-    const { t } = useTranslation('orders');
+    const { t, i18n } = useTranslation('orders');
     const page = usePage();
     const flashed = (page.flash as { order_result?: OrderResult }).order_result;
     const [step, setStep] = useState<FlowStep | null>(null);
-    const [dismissed, setDismissed] = useState<OrderResult | null>(null);
-    const result =
-        flashed !== undefined && flashed !== dismissed ? flashed : null;
+    // The outcome is kept once flashed: the sidebar reload that follows a decision brings no flash of its own.
+    const [seen, setSeen] = useState<OrderResult | undefined>(flashed);
+    const [result, setResult] = useState<OrderResult | null>(flashed ?? null);
+
+    if (flashed !== seen) {
+        setSeen(flashed);
+
+        if (flashed !== undefined) {
+            setResult(flashed);
+        }
+    }
+
     const windowed =
         result !== null &&
         !(TOASTS as readonly string[]).includes(result.kind) &&
@@ -36,13 +58,16 @@ export function useOrderFlow() {
             return;
         }
 
+        // A decision changed what needs action: the sidebar's «الطلبات» pill catches up at once.
+        router.reload({ only: ['shell_counts'], async: true });
+
         if (flashed.kind === 'bulk_accepted') {
-            toast.success(
-                t('results.bulk_accepted', {
-                    accepted: flashed.accepted,
-                    held: flashed.held + flashed.refused,
-                }),
+            const { tone, title, description } = bulkResultToast(
+                t,
+                flashed,
+                i18n.language,
             );
+            toast[tone](title, { description });
         } else if ((TOASTS as readonly string[]).includes(flashed.kind)) {
             toast.success(t(`results.${flashed.kind}`));
         } else {
@@ -50,7 +75,7 @@ export function useOrderFlow() {
         }
 
         setStep(null);
-    }, [flashed, t]);
+    }, [flashed, t, i18n.language]);
 
     if (windowed && step !== null) {
         setStep(null);
@@ -60,6 +85,6 @@ export function useOrderFlow() {
         step,
         setStep,
         result: windowed ? result : null,
-        dismissResult: () => setDismissed(result),
+        dismissResult: () => setResult(null),
     };
 }

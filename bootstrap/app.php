@@ -98,6 +98,10 @@ return Application::configure(basePath: dirname(__DIR__))
             return back()->withErrors(['file' => __('auth.too_large', ['size' => (int) floor(MerchantApplication::DOCUMENT_MAX_KILOBYTES / 1024)])]);
         });
 
+        // Every domain refusal (OrderRefusal, CatalogRefusal, OnboardingRefused, OtpInvalid…) is an expected business
+        // answer, not a fault: it is rendered below (or answered 409 by its own screen) and never logged as an error.
+        $exceptions->dontReport([DomainRefusal::class]);
+
         // Expected business refusals become field errors: back with errors on web, 422 for JSON.
         $exceptions->render(function (DomainRefusal $refusal, Request $request): Response {
             $errors = [$refusal->field() => [$refusal->userMessage()]];

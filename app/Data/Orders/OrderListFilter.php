@@ -26,7 +26,8 @@ use Carbon\CarbonImmutable;
 /**
  * Filters of the orders lists (MW-3.0, A-5.0): a status tab, the branch, a date range (Tripoli
  * calendar days), the way of paying, the source, pickup or delivery («الاستلام»), a search by
- * reference or customer name, and, for Tayser, the store.
+ * reference or customer name, and, for Tayser, the store. `settledSince` keeps the delivered or
+ * closed tab to orders delivered or closed since then (MW-3.0 «46 هذا الشهر», «3 ملغاة هذا الأسبوع»).
  */
 final readonly class OrderListFilter
 {
@@ -53,6 +54,7 @@ final readonly class OrderListFilter
         public ?Merchant $merchant = null,
         public int $perPage = 20,
         public ?FulfilmentMethod $fulfilment = null,
+        public ?CarbonImmutable $settledSince = null,
     ) {}
 
     /**

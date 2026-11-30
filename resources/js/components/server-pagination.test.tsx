@@ -44,7 +44,12 @@ describe('ServerPagination', () => {
             />,
         );
 
-        expect(screen.getByText('Showing 1–10 of 118 requests')).toBeTruthy();
+        const summary = screen.getByText('Showing 1–10 of 118 requests');
+        // «عرض 1–10 من 118» comes first in reading order (the inline start), the pager after it (320:439).
+        expect(
+            summary.compareDocumentPosition(screen.getByRole('navigation')) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
         expect(
             screen
                 .getByRole('button', { name: 'Previous' })
@@ -114,7 +119,7 @@ describe('DataTable states', () => {
         ).toHaveLength(3);
     });
 
-    it('shows the empty state in one full-width row', () => {
+    it('shows only the empty state, without the header (Global DS empty table)', () => {
         renderWithProviders(
             <DataTable
                 data={[]}
@@ -125,7 +130,8 @@ describe('DataTable states', () => {
             />,
         );
 
-        const cell = screen.getByText('No orders yet').closest('td');
-        expect(cell?.getAttribute('colspan')).toBe('2');
+        expect(screen.getByText('No orders yet')).toBeTruthy();
+        expect(screen.queryByRole('table')).toBeNull();
+        expect(screen.queryByRole('columnheader')).toBeNull();
     });
 });

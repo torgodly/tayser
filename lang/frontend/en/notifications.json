@@ -24,14 +24,20 @@
             "order_on_hold": "{{customer}}'s order is on hold",
             "sale_confirmed": "{{customer}} confirmed the sale",
             "sale_rejected": "{{customer}} declined the sale",
-            "sale_expired": "The sale confirmation timed out"
+            "sale_expired": "The sale confirmation timed out",
+            "customer_cancelled_female": "{{customer}} cancelled their order",
+            "customer_continued_female": "{{customer}} continued their order",
+            "sale_confirmed_female": "{{customer}} confirmed the sale",
+            "sale_rejected_female": "{{customer}} declined the sale"
         },
         "fulfilment": {
             "customer_chose_alternative": "{{customer}} chose a delivery alternative",
             "choice_lapsed": "{{customer}}'s choice window ended",
             "pickup_window_lapsed": "{{customer}} has not picked up yet",
             "cash_discrepancy": "Driver cash difference",
-            "driver_sms_failed": "The driver's text could not be sent"
+            "driver_sms_failed": "The driver's text could not be sent",
+            "customer_chose_alternative_female": "{{customer}} chose a delivery alternative",
+            "pickup_window_lapsed_female": "{{customer}} has not picked up yet"
         },
         "catalog": {
             "product_hidden": "Tayser Shop hid a product",

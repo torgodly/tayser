@@ -2,7 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 
-export type PanelStage = 'decide' | 'prepare' | 'handover' | 'none';
+import { PrepareActions } from './prepare-actions';
+
+export type PanelStage = 'decide' | 'prepare' | 'partial' | 'handover' | 'none';
 
 export type PanelStep = 'accept' | 'reasons' | 'ready' | 'handover';
 
@@ -10,7 +12,8 @@ export type PanelStep = 'accept' | 'reasons' | 'ready' | 'handover';
  * The panel's decision bar (4148:54423, py12 gap10): a centred Body/SM note over full-width 52 px buttons. A new order:
  * «قبول الطلب» and «رفض أو رفض جزئي» (just «رفض الطلب» for one product), with «يُبلَّغ الزبون بقرارك فوراً» (cash:
  * «لا تسلّم قبل تحصيل المبلغ كاملاً»); once the deadline passed both are off and the note says why. In preparation:
- * «جاهز للتسليم»; ready: «تسليم برمز الاستلام». Sellers, who may not answer, only read the order.
+ * «جاهز للتسليم»; ready: «تسليم برمز الاستلام»; partly accepted, «بدء التجهيز» once the owner allows preparing before
+ * the customer confirms (`orders.prepare_before_customer_confirms`). Sellers, who may not answer, only read the order.
  */
 export function OrderPanelActions({
     stage,
@@ -18,6 +21,8 @@ export function OrderPanelActions({
     single,
     canRespond,
     canHandOver,
+    canPreparePartial = false,
+    order = '',
     deadlinePassed,
     onStep,
 }: {
@@ -26,6 +31,8 @@ export function OrderPanelActions({
     single: boolean;
     canRespond: boolean;
     canHandOver: boolean;
+    canPreparePartial?: boolean;
+    order?: string;
     deadlinePassed: boolean;
     onStep: (step: PanelStep) => void;
 }) {
@@ -83,6 +90,10 @@ export function OrderPanelActions({
                 </Button>
             </>
         );
+    }
+
+    if (stage === 'partial' && canRespond && canPreparePartial) {
+        return <PrepareActions order={order} waiting={false} />;
     }
 
     if (stage === 'handover' && canHandOver) {

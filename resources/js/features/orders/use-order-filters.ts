@@ -24,10 +24,15 @@ const TABS: OrderTab[] = [
 
 const KPI_TABS: string[] = ['all', 'new', 'preparing', 'ready', 'delivered'];
 
+/** «قرجي» for «فرع قرجي»: the chip's value and the windows' «الفرع» row, as Figma writes them. */
+export const shortBranch = (name: string): string =>
+    name.replace(/^فرع\s+/u, '');
+
 /**
  * The orders list's URL query and filter chips (4147:60949, in reading order): «الفرع» (the owner's choice; the
  * branch of branch-bound staff), «الاستلام» (from the branch or delivery), and behind «+» the way of paying, the source and
- * the status (the way to «ملغاة», which has no KPI card). The period chip is the FilterBar's own.
+ * the status (the way to «ملغاة», which has no KPI card). The period chip is the FilterBar's own. As drawn
+ * (4147:60952) the branch reads «قرجي» and the first chips carry ✕ even at «الكل» (it takes them off the bar).
  */
 export function useOrderFilters(page: OrdersPageProps): {
     query: UrlQuery;
@@ -60,10 +65,12 @@ export function useOrderFilters(page: OrdersPageProps): {
         label: string,
         icon: FilterDefinition['icon'],
         values: string[],
+        removable = false,
     ): FilterDefinition => ({
         key,
         label: t(`filters.${label}`),
         icon,
+        removable,
         allLabel: t('filters.all'),
         options: values.map((value) => ({
             value,
@@ -93,18 +100,24 @@ export function useOrderFilters(page: OrdersPageProps): {
         key: 'branch',
         label: t('filters.branch'),
         icon: Building03Icon,
-        allLabel: bound ? (page.branch?.name ?? '') : t('filters.all_branches'),
+        removable: true,
+        allLabel: bound
+            ? shortBranch(page.branch?.name ?? '')
+            : t('filters.all_branches'),
         options: branchOptions.map((branch) => ({
             value: branch.public_id,
-            label: branch.name,
+            label: shortBranch(branch.name),
         })),
     });
 
     chips.push(
-        choice('fulfilment', 'fulfilment', DeliveryTruck01Icon, [
-            'pickup',
-            'delivery',
-        ]),
+        choice(
+            'fulfilment',
+            'fulfilment',
+            DeliveryTruck01Icon,
+            ['pickup', 'delivery'],
+            true,
+        ),
     );
 
     return {

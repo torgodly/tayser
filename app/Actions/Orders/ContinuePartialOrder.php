@@ -9,7 +9,6 @@ use App\Enums\Orders\OrderNotice;
 use App\Models\Customer;
 use App\Models\Order;
 use App\States\Orders\OrderStatus\Accepted;
-use App\States\Orders\OrderStatus\PartiallyRejected;
 use App\Support\Orders\OrderAcceptance;
 use App\Support\Orders\OrderLifecycle;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -33,7 +32,7 @@ class ContinuePartialOrder
 
         return DB::transaction(function () use ($customer, $order): Order {
             $locked = OrderLifecycle::lock($order);
-            OrderLifecycle::ensureIn($locked, [PartiallyRejected::class], Accepted::class);
+            OrderLifecycle::ensureAwaitingCustomer($locked);
             $locked->forceFill(['customer_decision_by' => null]);
             OrderAcceptance::finalize($locked, $customer, OrderEventType::CustomerContinued);
             NotifyOrderTeam::run($locked, OrderNotice::CustomerContinued);

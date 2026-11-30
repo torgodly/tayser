@@ -100,7 +100,7 @@ it('records a number without an account as not registered', function (): void {
     $this->get(route('merchant.sales.new', ['session' => $session->public_id]))
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('current.outcome', 'not_registered')
-            ->where('current.customer', ['name' => null, 'first_name' => null, 'phone' => '092 ••• 9999']));
+            ->where('current.customer', ['name' => null, 'first_name' => null, 'gender' => null, 'phone' => '092 ••• 9999']));
 });
 
 it('updates the cart, cancels a sale and sends an expired one again', function (): void {

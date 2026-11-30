@@ -92,6 +92,7 @@ export function OrderPanelHeading({
             </p>
             <p className="text-sm text-foreground-secondary">
                 {t(`panel.sub.${kind}`, {
+                    context: order.customer_gender ?? undefined,
                     time:
                         order.customer_decision_by === null
                             ? ''

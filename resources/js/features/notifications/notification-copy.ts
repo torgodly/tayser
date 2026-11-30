@@ -81,14 +81,21 @@ export function notificationType(kind: string): NotificationType {
     return kind === 'orders.new_order' ? 'message' : 'info';
 }
 
-/** «طلب جديد من سالم و.»: the kind's sentence with the customer filled in, or the general fallback. */
+/**
+ * «طلب جديد من سالم و.»: the kind's sentence with the customer filled in (in agreement with their gender: «ألغت رحاب
+ * طلبها»), or the general fallback.
+ */
 export function notificationTitle(
     t: TFunction,
     item: NotificationItem,
 ): string {
     const customer = item.params.customer ?? item.params.customer_name ?? '';
+    const gender = item.params.customer_gender;
 
-    return t([`kinds.${item.kind}`, 'kinds.general.general'], { customer });
+    return t([`kinds.${item.kind}`, 'kinds.general.general'], {
+        customer,
+        context: typeof gender === 'string' ? gender : undefined,
+    });
 }
 
 /**

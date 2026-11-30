@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DataTable } from '@/components/data-table';
-import { EmptyStatePreset } from '@/components/empty-state-preset';
 import { FilterBar } from '@/components/filter-bar';
 import { ServerPagination } from '@/components/server-pagination';
 import { useListLoading } from '@/hooks/use-list-loading';
@@ -12,14 +11,16 @@ import merchant from '@/routes/merchant';
 
 import { orderColumns, type OrderRowAction } from './order-columns';
 import { OrdersBulkBar } from './orders-bulk-bar';
+import { OrdersEmpty } from './orders-empty';
 import type { OrderRow, OrdersPageProps } from './types';
 import { LIST_PROPS } from './use-orders-url';
 import { useOrderFilters } from './use-order-filters';
 
 /**
- * The MW-3.0 Data Table (4147:60944): search by order number or customer name, the branch, «الاستلام» and period chips
- * (more behind «+») with the result line at the inline end («3 جديدة»), the bulk bar once rows are selected, the rows
- * (skeletons while a filter reloads; «لا طلبات جديدة الآن» or «لا يوجد طلب بهذا الرقم») and server pagination.
+ * The MW-3.0 Data Table (4147:60944, radius 16): search by order number or customer name, the branch, «الاستلام» and
+ * period chips (more behind «+») with the result line at the inline end («3 جديدة»), the bulk bar once rows are
+ * selected, the rows at fixed widths (skeletons while a filter reloads) and server pagination. With no rows only the
+ * centred Empty State shows (4147:63259 package icon, 4147:65240 search), without header, count or pager.
  */
 export function OrdersTable({
     page,
@@ -34,17 +35,12 @@ export function OrdersTable({
     const filters = useOrderFilters(page);
     const { data: rows, meta } = page.orders;
     const selected = rows.filter((row) => selection[row.public_id] === true);
-    const searching = page.filters.search !== null;
-    const empty = searching
-        ? 'no_results_'
-        : [null, 'new', 'needs_action'].includes(page.filters.status)
-          ? ''
-          : 'tab_';
+    const count = page.filters.recent === null ? '' : `_${page.filters.recent}`;
 
     return (
         <section
             aria-label={t('table.label')}
-            className="overflow-hidden rounded-2xl border border-shell-card-border bg-shell-card"
+            className="overflow-hidden rounded-xl border border-shell-card-border bg-shell-card"
         >
             <FilterBar
                 url={merchant.orders.url()}
@@ -57,10 +53,20 @@ export function OrdersTable({
                     label: t('filters.period'),
                     allLabel: t('filters.all'),
                 }}
-                summary={t(`table.count_${page.filters.status ?? 'all'}`, {
-                    count: meta.total,
-                    formatted: formatNumber(meta.total, i18n.language),
-                })}
+                summary={
+                    meta.total === 0
+                        ? undefined
+                        : t(
+                              `table.count_${page.filters.status ?? 'all'}${count}`,
+                              {
+                                  count: meta.total,
+                                  formatted: formatNumber(
+                                      meta.total,
+                                      i18n.language,
+                                  ),
+                              },
+                          )
+                }
             />
             {selected.length > 0 && (
                 <OrdersBulkBar
@@ -74,32 +80,29 @@ export function OrdersTable({
                 columns={orderColumns(t, {
                     canRespond: page.can.respond,
                     canTransfer: page.branches.length > 1,
+                    showBranch:
+                        page.branch === null && page.branches.length > 1,
                     onAction,
                 })}
                 getRowId={(row) => row.public_id}
                 getRowLabel={(row) => row.reference}
                 selectable
+                fixed
                 caption={t('table.label')}
                 loading={loading}
                 loadingRows={5}
                 rowSelection={selection}
                 onRowSelectionChange={setSelection}
-                empty={
-                    <EmptyStatePreset
-                        preset={searching ? 'no_results' : 'list'}
-                        title={t(`empty.${empty}title`)}
-                        description={t(`empty.${empty}description`)}
-                    />
-                }
+                empty={<OrdersEmpty filters={page.filters} />}
             />
-            {meta.total > 0 && (
+            {meta.total > 0 && !loading && (
                 <div className="px-3 py-1">
                     <ServerPagination
                         meta={meta}
                         url={merchant.orders.url()}
                         query={filters.query}
                         only={LIST_PROPS}
-                        noun={t('table.noun')}
+                        noun=""
                     />
                 </div>
             )}

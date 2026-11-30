@@ -64,7 +64,9 @@ export function SaleWaitingSheet({
                 title={t('waiting.heading', {
                     name: sale.customer?.first_name ?? customerName(t, sale),
                 })}
-                description={t('waiting.description')}
+                description={t('waiting.description', {
+                    context: sale.customer?.gender ?? undefined,
+                })}
                 className="pt-24"
             />
             <SummaryList entries={saleSummary(t, sale)} />

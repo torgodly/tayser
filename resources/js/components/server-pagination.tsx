@@ -28,8 +28,6 @@ type ServerPaginationProps = {
     only?: string[];
     /** Noun for the summary ("طلب"); defaults to the generic one, `''` for none («عرض 1–8 من 214»). */
     noun?: string;
-    /** Where «عرض 1–8 من 214» sits: the inline end (default) or the inline start with the pager at the end (MW-2.0 4103:41474). */
-    summaryAt?: 'start' | 'end';
 };
 
 /** Pages to show: first, last, current ±1, with gaps as null. */
@@ -46,8 +44,10 @@ function pageWindow(current: number, last: number): (number | null)[] {
 }
 
 /**
- * Pagination (320:439) for a server-paginated list: h60, px16, py12; "عرض 1–10 من 118" at the inline end; each page
- * is a `router.get` with the current filters (preserveState, preserveScroll, replace, partial `only`).
+ * Pagination (320:439) for a server-paginated list: h60, px16, py12, gap12. In reading order (RTL), «عرض 1–10 من 118»
+ * at the inline start, then a spacer and the pager («السابق», the pages, «التالي») at the inline end (MW-2.0
+ * 4103:41474, MW-3.0 4147:60894); each page is a `router.get` with the current filters (preserveState, preserveScroll,
+ * replace, partial `only`).
  */
 export function ServerPagination({
     meta,
@@ -55,7 +55,6 @@ export function ServerPagination({
     query,
     only,
     noun,
-    summaryAt = 'end',
 }: ServerPaginationProps) {
     const { t, i18n } = useTranslation('ui');
     const apply = useUrlQuery({ url, query, only });
@@ -81,7 +80,7 @@ export function ServerPagination({
 
     return (
         <div className="flex min-h-15 flex-wrap items-center justify-between gap-3 px-4 py-3">
-            {summaryAt === 'start' && summary}
+            {summary}
             <Pagination>
                 <PaginationPrevious
                     render={<button type="button" />}
@@ -114,7 +113,6 @@ export function ServerPagination({
                     onClick={() => !last && go(meta.current_page + 1)}
                 />
             </Pagination>
-            {summaryAt === 'end' && summary}
         </div>
     );
 }

@@ -31,8 +31,14 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
-/** Per-column display options: `align: 'end'` for amounts and other numbers (Number/SM at the inline end). */
-export type DataTableColumnMeta = { align?: 'start' | 'end' };
+/**
+ * Per-column display options: `align: 'end'` for amounts and other numbers (Number/SM at the inline end); `className`
+ * on the column's header and cells, e.g. a fixed width (`w-37.5`) or hiding it on narrow screens.
+ */
+export type DataTableColumnMeta = {
+    align?: 'start' | 'end';
+    className?: string;
+};
 
 /** The table features every DataTable registers: client sorting, row selection and the column meta above. */
 export const dataTableFeatures = tableFeatures({
@@ -66,11 +72,13 @@ type DataTableProps<TData extends RowData> = {
     /** Skeleton rows while the list (re)loads. */
     loading?: boolean;
     loadingRows?: number;
-    /** Shown in one full-width row when there are no rows (an EmptyState preset). */
+    /** Shown instead of the table when there are no rows (an EmptyState preset): Global DS hides the header then (MW-3.0 4147:63259). */
     empty?: ReactNode;
     /** The selected rows, kept by the page (a bulk bar over the table); uncontrolled when omitted. */
     rowSelection?: RowSelectionState;
     onRowSelectionChange?: OnChangeFn<RowSelectionState>;
+    /** Fixed layout: the columns keep their widths (`meta.className`) whatever the rows hold (MW-3.0). */
+    fixed?: boolean;
 };
 
 /** Global DS Data Table (2108:381): header h52 on Surface with 14/22 Text/Secondary labels and Border/Subtle column dividers (2108:412), cells h64, checkbox column 56 (2108:426, 2110:619). */
@@ -91,6 +99,7 @@ export function DataTable<TData extends RowData>({
     empty,
     rowSelection,
     onRowSelectionChange,
+    fixed = false,
 }: DataTableProps<TData>) {
     const { t } = useTranslation('ui');
     const table = useTable({
@@ -105,8 +114,12 @@ export function DataTable<TData extends RowData>({
             : { state: { rowSelection }, onRowSelectionChange }),
     });
 
+    if (!loading && empty !== undefined && data.length === 0) {
+        return <div data-slot="data-table-empty">{empty}</div>;
+    }
+
     return (
-        <Table aria-label={caption}>
+        <Table aria-label={caption} className={cn(fixed && 'table-fixed')}>
             <TableHeader className="bg-surface [&_th]:font-medium [&_th]:text-foreground-secondary">
                 {table.getHeaderGroups().map((group) => (
                     <TableRow key={group.id}>
@@ -129,6 +142,7 @@ export function DataTable<TData extends RowData>({
                                     headDensity,
                                     header.column.columnDef.meta?.align ===
                                         'end' && 'text-end',
+                                    header.column.columnDef.meta?.className,
                                 )}
                                 sortable={header.column.getCanSort()}
                                 sorted={header.column.getIsSorted()}
@@ -143,12 +157,12 @@ export function DataTable<TData extends RowData>({
                 ))}
             </TableHeader>
             <TableBody>
-                {(loading || (empty !== undefined && data.length === 0)) && (
+                {loading && (
                     <DataTableStateRows
                         columns={columns.length + (selectable ? 1 : 0)}
-                        loading={loading}
+                        loading
                         loadingRows={loadingRows}
-                        empty={empty}
+                        empty={null}
                     />
                 )}
                 {!loading &&
@@ -180,6 +194,7 @@ export function DataTable<TData extends RowData>({
                                         cell.column.columnDef.meta?.align ===
                                             'end' &&
                                             'text-end font-medium tabular-nums',
+                                        cell.column.columnDef.meta?.className,
                                     )}
                                 >
                                     <table.FlexRender cell={cell} />

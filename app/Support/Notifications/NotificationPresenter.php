@@ -53,7 +53,7 @@ final class NotificationPresenter
     ];
 
     /** Display fields a notification may carry to the browser. */
-    private const array PARAMS = ['reference', 'customer', 'customer_name', 'amount', 'difference_amount', 'increase_amount', 'branch', 'product', 'name', 'count'];
+    private const array PARAMS = ['reference', 'customer', 'customer_gender', 'customer_name', 'amount', 'difference_amount', 'increase_amount', 'branch', 'product', 'name', 'count'];
 
     /**
      * @return array{id: string, kind: string, params: array<string, int|string>, target: string|null, open_url: string|null, read: bool, created_at: string}

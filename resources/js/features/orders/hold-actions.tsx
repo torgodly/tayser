@@ -53,7 +53,7 @@ export function HoldActions({
         reason !== 'bank_unreachable';
 
     return (
-        <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+        <div className="flex flex-col gap-2.5 pt-3">
             {canRespond && reason === 'capacity_changed' && (
                 <Link
                     href={merchant.limitRequests.url({

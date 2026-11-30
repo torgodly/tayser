@@ -86,9 +86,13 @@ export function SaleOutcomeSheet({
                         ? undefined
                         : t(`${kind}.heading`, {
                               name: sale.customer?.first_name ?? name,
+                              context: sale.customer?.gender ?? undefined,
                           })
                 }
-                description={t(`${kind}.description`, { name })}
+                description={t(`${kind}.description`, {
+                    name,
+                    context: sale.customer?.gender ?? undefined,
+                })}
                 className="pt-10"
             />
             {kind === 'confirmed' ? (

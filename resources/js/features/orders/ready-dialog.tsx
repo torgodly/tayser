@@ -34,8 +34,7 @@ export function ReadyDialog({
                 {t('ready.description')}
             </p>
             <SummaryList
-                divided
-                className="bg-transparent px-0"
+                cells
                 entries={[
                     {
                         id: 'order',
@@ -53,7 +52,7 @@ export function ReadyDialog({
                 {...merchant.orders.ready.store.form(order.public_id)}
                 options={{ preserveScroll: true }}
                 onSuccess={onClose}
-                className="flex flex-col gap-2.5 pt-3 pb-8.5"
+                className="flex flex-col gap-2.5 pt-3"
             >
                 {({ processing, errors }) => (
                     <>

@@ -14,9 +14,10 @@ use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * «قبول المحدد» on the orders table (MW-3.0 bulk bar): accepts each selected order on its own through
- * AcceptOrder, so one order put on hold or refused (deadline passed, already answered) never stops the
- * others. Returns how many were accepted, held and refused.
+ * «قبول المحدد» on the orders table (MW-3.0 bulk bar, after its confirmation window): accepts each
+ * selected order on its own through AcceptOrder, so one order put on hold or refused (deadline passed,
+ * already answered) never stops the others. Returns the references accepted, held (with the hold
+ * reason) and refused, so the result names every order that did not go through.
  */
 class AcceptSelectedOrders
 {
@@ -24,18 +25,26 @@ class AcceptSelectedOrders
 
     /**
      * @param  iterable<Order>  $orders
-     * @return array{accepted: int, held: int, refused: int}
+     * @return array{accepted: list<string>, held: list<array{reference: string, reason: string}>, refused: list<string>}
      */
     public function handle(User $actor, iterable $orders): array
     {
-        $result = ['accepted' => 0, 'held' => 0, 'refused' => 0];
+        $result = ['accepted' => [], 'held' => [], 'refused' => []];
 
         foreach ($orders as $order) {
+            $reference = (string) $order->reference;
+
             try {
                 AcceptOrder::run($actor, $order);
-                $result['accepted']++;
-            } catch (OrderRefusal $refusal) {
-                $result[$order->refresh()->hold_reason === null ? 'refused' : 'held']++;
+                $result['accepted'][] = $reference;
+            } catch (OrderRefusal) {
+                $reason = $order->refresh()->hold_reason;
+
+                if ($reason === null) {
+                    $result['refused'][] = $reference;
+                } else {
+                    $result['held'][] = ['reference' => $reference, 'reason' => $reason->value];
+                }
             }
         }
 

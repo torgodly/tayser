@@ -41,6 +41,15 @@ export type RejectionReason =
 
 export type NamedRef = { public_id: string; name: string };
 
+/** The i18next context for Arabic agreement with the customer («ألغت رحاب»); null: the generic masculine. */
+export type CustomerGender = 'male' | 'female';
+
+/** The common noun the copy names a product by, with its grammatical gender («نفدت الغسالة»). */
+export type ProductNoun = {
+    noun: string | null;
+    grammatical_gender: 'masculine' | 'feminine' | null;
+};
+
 export type OrderRow = {
     public_id: string;
     reference: string;
@@ -53,6 +62,7 @@ export type OrderRow = {
     branch: NamedRef;
     customer: { public_id: string; name: string; phone: string };
     customer_first_name: string;
+    customer_gender: CustomerGender | null;
     respond_by: string;
     seconds_to_respond: number;
     hold_reason: HoldReason | null;
@@ -70,7 +80,7 @@ export type OrderRow = {
     closed_at: string | null;
 };
 
-export type OrderItem = {
+export type OrderItem = ProductNoun & {
     public_id: string;
     name: string;
     options: string | null;
@@ -92,7 +102,10 @@ export type OrderHold = {
     reason: HoldReason;
     difference_amount: number | null;
     sold_out_item: string | null;
+    sold_out: ProductNoun | null;
     transfer_branches: (NamedRef & { available: number })[];
+    /** When the bank is asked again (every five minutes) for an order it did not answer. */
+    next_retry_at: string | null;
 };
 
 export type OrderDetails = Omit<OrderRow, 'items'> & {
@@ -125,6 +138,8 @@ export type OrderFilters = {
     payment: string | null;
     source: string | null;
     fulfilment: string | null;
+    /** «مسلّمة» and «ملغاة» without a period: this month's deliveries, this week's closed orders. */
+    recent: 'month' | 'week' | null;
 };
 
 export type OrdersPageProps = {
@@ -133,6 +148,8 @@ export type OrdersPageProps = {
         financials: boolean;
         handover: boolean;
         acceptance_settings: boolean;
+        /** «بدء التجهيز» right after a partial acceptance (`orders.prepare_before_customer_confirms`). */
+        prepare_partial: boolean;
     };
     filters: OrderFilters;
     branch: {
@@ -157,7 +174,12 @@ export type OrderResult =
               | 'partial'
               | 'rejected';
       }
-    | { kind: 'bulk_accepted'; accepted: number; held: number; refused: number }
+    | {
+          kind: 'bulk_accepted';
+          accepted: string[];
+          held: { reference: string; reason: HoldReason }[];
+          refused: string[];
+      }
     | {
           kind: 'transferred';
           reference: string;

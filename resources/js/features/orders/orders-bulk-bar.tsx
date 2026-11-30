@@ -1,20 +1,20 @@
 import { CheckmarkCircle02Icon, PrinterIcon } from '@hugeicons/core-free-icons';
-import { Form } from '@inertiajs/react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { formatNumber } from '@/lib/format';
-import merchant from '@/routes/merchant';
 
+import { BulkAcceptDialog } from './bulk-accept-dialog';
 import { OrderReceipts } from './order-receipts';
 import type { OrderRow } from './types';
 
 /**
  * The bulk bar over the orders table (4148:53688, Brand/Subtle, px20 py8, gap8), in reading order: «2 محددة» and
  * «إلغاء التحديد» at the inline start, then «طباعة إيصالات التسليم» and «قبول المحدد» (the new orders among them, for
- * those who may answer) at the inline end.
+ * those who may answer, after its confirmation window) at the inline end.
  */
 export function OrdersBulkBar({
     selected,
@@ -26,6 +26,8 @@ export function OrdersBulkBar({
     onClear: () => void;
 }) {
     const { t, i18n } = useTranslation('orders');
+    const [confirming, setConfirming] = useState(false);
+    const acceptRef = useRef<HTMLButtonElement>(null);
     const waiting = selected.filter((order) => order.status === 'new');
     const print = () => {
         document.documentElement.dataset.printing = 'receipts';
@@ -56,22 +58,27 @@ export function OrdersBulkBar({
                 <Icon icon={PrinterIcon} />
             </Button>
             {canRespond && waiting.length > 0 && (
-                <Form
-                    {...merchant.orders.acceptances.store.form()}
-                    transform={(data) => ({
-                        ...data,
-                        orders: waiting.map((order) => order.public_id),
-                    })}
-                    options={{ preserveScroll: true }}
-                    onSuccess={onClear}
+                <Button
+                    ref={acceptRef}
+                    size="sm"
+                    onClick={() => setConfirming(true)}
                 >
-                    {({ processing }) => (
-                        <Button type="submit" size="sm" loading={processing}>
-                            {t('bulk.accept')}
-                            <Icon icon={CheckmarkCircle02Icon} />
-                        </Button>
-                    )}
-                </Form>
+                    {t('bulk.accept')}
+                    <Icon icon={CheckmarkCircle02Icon} />
+                </Button>
+            )}
+            {confirming && (
+                <BulkAcceptDialog
+                    orders={waiting}
+                    onAccepted={() => {
+                        setConfirming(false);
+                        onClear();
+                    }}
+                    onClose={() => {
+                        setConfirming(false);
+                        acceptRef.current?.focus();
+                    }}
+                />
             )}
             {createPortal(<OrderReceipts orders={selected} />, document.body)}
         </div>

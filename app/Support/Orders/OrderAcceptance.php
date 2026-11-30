@@ -20,6 +20,7 @@ use App\Models\User;
 use App\States\Orders\OrderStatus\Accepted;
 use App\States\Orders\OrderStatus\NewOrder;
 use App\States\Orders\OrderStatus\OrderStatus;
+use App\States\Orders\OrderStatus\Preparing;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -81,7 +82,14 @@ final readonly class OrderAcceptance
             ]);
         }
 
-        OrderLifecycle::move($order, Accepted::class, $event, $actor);
+        if ($order->status instanceof Preparing) {
+            // Prepared before the customer confirmed the remainder: the status stays, the acceptance becomes final.
+            $order->save();
+            OrderTimeline::record($order, $event, $actor);
+        } else {
+            OrderLifecycle::move($order, Accepted::class, $event, $actor);
+        }
+
         OrderLedger::postSale($order);
         NotifyOrderCustomer::run($order->customer->phone, OrderMessage::Accepted, [
             'reference' => (string) $order->reference,

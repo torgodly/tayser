@@ -87,19 +87,19 @@ final class SalePresenter
     }
 
     /**
-     * @return array{name: string|null, first_name: string|null, phone: string}|null
+     * @return array{name: string|null, first_name: string|null, gender: string|null, phone: string}|null
      */
     private static function customer(SaleSession $session): ?array
     {
         if ($session->customer !== null) {
             $name = $session->customer->shopperDisplayName();
 
-            return ['name' => $name, 'first_name' => explode(' ', $name)[0], 'phone' => LibyanPhone::mask($session->customer->phone)];
+            return ['name' => $name, 'first_name' => explode(' ', $name)[0], 'gender' => $session->customer->gender?->value, 'phone' => LibyanPhone::mask($session->customer->phone)];
         }
 
         $phone = $session->customer_phone === null ? null : LibyanPhone::parse($session->customer_phone);
 
-        return $phone === null ? null : ['name' => null, 'first_name' => null, 'phone' => LibyanPhone::mask($phone)];
+        return $phone === null ? null : ['name' => null, 'first_name' => null, 'gender' => null, 'phone' => LibyanPhone::mask($phone)];
     }
 
     /**

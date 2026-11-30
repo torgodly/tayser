@@ -15,13 +15,14 @@ import { OrdersTable } from './orders-table';
 import type { OrderRow, OrdersPageProps } from './types';
 import { useOrderFilters } from './use-order-filters';
 import { useOrderFlow } from './use-order-flow';
+import { useOrdersPolling } from './use-orders-polling';
 import { useOrdersUrl } from './use-orders-url';
 
 /**
  * «الطلبات» (MW-3.0 4147:60894): the header (the branch and how it accepts orders; «إعدادات القبول», «تصدير»), the
  * deadline and auto-acceptance tags, the KPI tabs and the table. A row opens its side panel (MW-3.1), or for an order
  * on hold or closed its window (MW-3.4); decisions open over it (MW-3.2, MW-3.3). The ready order's «تسليم برمز
- * الاستلام» opens the shell's handover window.
+ * الاستلام» opens the shell's handover window. The list, counts and sidebar refresh in the background.
  */
 export function OrdersScreen({
     page,
@@ -35,6 +36,7 @@ export function OrdersScreen({
     const flow = useOrderFlow();
     const filters = useOrderFilters(page);
     const order = page.order;
+    useOrdersPolling(flow.step !== null || flow.result !== null);
     const panelOpen =
         order !== null &&
         flow.result === null &&

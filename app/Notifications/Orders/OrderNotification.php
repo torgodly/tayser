@@ -41,6 +41,7 @@ class OrderNotification extends Notification implements ShouldQueue
             'order' => $order->public_id,
             'reference' => $order->reference,
             'customer' => $order->customer->shopperDisplayName(),
+            'customer_gender' => $order->customer->gender?->value,
             'respond_by' => $order->respond_by->toIso8601String(),
             'reason' => ($order->rejection_reason ?? $order->hold_reason)?->value,
         ], CarbonImmutable::now());
@@ -51,6 +52,7 @@ class OrderNotification extends Notification implements ShouldQueue
         return new self($notice, [
             'sale_session' => $session->public_id,
             'customer' => $session->customer?->shopperDisplayName(),
+            'customer_gender' => $session->customer?->gender?->value,
             'amount' => $session->cartTotalAmount(),
         ], CarbonImmutable::now());
     }

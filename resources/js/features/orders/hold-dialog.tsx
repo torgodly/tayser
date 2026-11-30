@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ResultDialog } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
-import { useSecondsUntil } from '@/hooks/use-seconds-until';
+import { secondsBetween, useNow } from '@/hooks/use-now';
 
 import { HoldActions } from './hold-actions';
 import { holdContent } from './order-holds';
@@ -25,10 +25,11 @@ export function HoldDialog({
     onClose: () => void;
 }) {
     const { t, i18n } = useTranslation('orders');
-    const seconds = useSecondsUntil(
-        order.deadline_paused ? null : order.respond_by,
-    );
-    const content = holdContent(t, order, seconds, i18n.language);
+    const now = useNow();
+    const seconds = order.deadline_paused
+        ? 0
+        : secondsBetween(now, order.respond_by);
+    const content = holdContent(t, order, seconds, i18n.language, now);
 
     return (
         <ResultDialog

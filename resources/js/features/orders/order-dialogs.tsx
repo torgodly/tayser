@@ -18,15 +18,16 @@ export function OrderDialogs({
 }: {
     page: OrdersPageProps;
     flow: ReturnType<typeof useOrderFlow>;
-    onDone: () => void;
+    onDone: (publicId?: string) => void;
 }) {
     const { step, setStep, result } = flow;
     const order = page.order;
     const back = () => setStep(null);
     const hours = page.branch?.response_hours ?? 24;
+    const done = () => onDone(order?.public_id);
     const finish = () => {
         flow.dismissResult();
-        onDone();
+        done();
     };
 
     if (result !== null) {
@@ -46,6 +47,7 @@ export function OrderDialogs({
                 kind={kind}
                 order={order}
                 hours={hours}
+                canPreparePartial={page.can.prepare_partial}
                 onPrepared={flow.dismissResult}
                 onClose={finish}
             />
@@ -96,7 +98,7 @@ export function OrderDialogs({
                             : { name: 'reasons', order: order.public_id },
                     )
                 }
-                onClose={onDone}
+                onClose={done}
             />
         );
     }
@@ -108,8 +110,9 @@ export function OrderDialogs({
             kind={closed}
             order={order}
             hours={hours}
-            onPrepared={onDone}
-            onClose={onDone}
+            canPreparePartial={page.can.prepare_partial}
+            onPrepared={done}
+            onClose={done}
         />
     );
 }

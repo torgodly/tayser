@@ -28,6 +28,8 @@ export type SaleRow = {
     customer: {
         name: string | null;
         first_name: string | null;
+        /** For Arabic agreement in the copy naming them («أكّدت رحاب الطلب»); null: the generic masculine. */
+        gender: 'male' | 'female' | null;
         phone: string;
     } | null;
     items: { count: number; names: string[] };

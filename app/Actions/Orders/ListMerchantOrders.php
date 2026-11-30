@@ -42,6 +42,7 @@ class ListMerchantOrders
             search: $filter->search,
             merchant: $merchant,
             fulfilment: $filter->fulfilment,
+            settledSince: $filter->settledSince,
         ))->paginate(min(max($filter->perPage, 1), 100));
     }
 }

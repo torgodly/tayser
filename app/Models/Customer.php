@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\Customers\CustomerSuspensionReason;
+use App\Enums\Customers\Gender;
 use App\Enums\Governance\SensitiveField;
 use App\Enums\Identity\Portal;
 use App\Models\Concerns\HasPublicId;
@@ -36,6 +37,7 @@ use Spatie\ModelStates\HasStates;
  * @property string $public_id
  * @property int|null $bank_id
  * @property string $name
+ * @property Gender|null $gender
  * @property PhoneNumber $phone
  * @property string $national_id
  * @property string $national_id_hash
@@ -109,6 +111,7 @@ class Customer extends Model implements HasSensitiveFields, Shopper
             'limit_ratio_bps' => 'integer',
             'available_amount' => 'integer',
             'status' => CustomerStatus::class,
+            'gender' => Gender::class,
             'suspension_reason' => CustomerSuspensionReason::class,
             'activated_at' => 'datetime',
             'suspended_at' => 'datetime',

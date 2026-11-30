@@ -14,6 +14,7 @@ use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\User;
 use App\States\Orders\OrderStatus\NewOrder;
+use App\States\Orders\Transitions\PrepareBeforeCustomerConfirms;
 use App\Support\Orders\MerchantOrderFilters;
 use App\Support\Orders\MerchantOrderPresenter;
 use App\Support\Orders\OrderCapacity;
@@ -56,6 +57,8 @@ class ShowMerchantOrders
                 'financials' => $actor->hasPermissionTo(Can::OrdersViewFinancials),
                 'handover' => $actor->hasPermissionTo(Can::FulfilmentHandover),
                 'acceptance_settings' => $actor->hasPermissionTo(Can::BranchesManage),
+                // «بدء التجهيز» after a partial acceptance, before the customer confirms (owner decision, MW-3.2).
+                'prepare_partial' => PrepareBeforeCustomerConfirms::enabled(),
             ],
             'filters' => [
                 'status' => $filter->tab,
@@ -66,6 +69,7 @@ class ShowMerchantOrders
                 'payment' => $filter->paymentType?->value,
                 'source' => $filter->source?->value,
                 'fulfilment' => $filter->fulfilment?->value,
+                'recent' => $filter->settledSince === null ? null : ($filter->tab === 'delivered' ? 'month' : 'week'),
             ],
             'branch' => $branch === null ? null : [
                 'name' => $branch->name,

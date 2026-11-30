@@ -5,7 +5,7 @@ import { ResultDialog } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
 import { Button } from '@/components/ui/button';
-import { useSecondsUntil } from '@/hooks/use-seconds-until';
+import { secondsBetween, useNow } from '@/hooks/use-now';
 
 import { timeLeft } from './order-deadline';
 
@@ -21,7 +21,7 @@ export function TransferredDialog({
     onClose: () => void;
 }) {
     const { t } = useTranslation('orders');
-    const seconds = useSecondsUntil(result.respond_by);
+    const seconds = secondsBetween(useNow(), result.respond_by);
 
     return (
         <ResultDialog
@@ -58,7 +58,7 @@ export function TransferredDialog({
                     },
                 ]}
             />
-            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+            <div className="flex flex-col gap-2.5 pt-3">
                 <Button size="xl" onClick={onClose}>
                     {t('results.back_to_orders')}
                 </Button>

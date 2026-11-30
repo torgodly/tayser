@@ -31,6 +31,8 @@ final class OrderQuery
             ->when($filter->paymentType !== null, fn (Builder $scoped) => $scoped->where('payment_type', $filter->paymentType))
             ->when($filter->source !== null, fn (Builder $scoped) => $scoped->where('source', $filter->source))
             ->when($filter->fulfilment !== null, fn (Builder $scoped) => $scoped->where('fulfilment', $filter->fulfilment))
+            ->when($filter->settledSince !== null && $filter->tab === 'delivered', fn (Builder $scoped) => $scoped->where('delivered_at', '>=', $filter->settledSince?->utc()))
+            ->when($filter->settledSince !== null && $filter->tab === 'closed', fn (Builder $scoped) => $scoped->where('closed_at', '>=', $filter->settledSince?->utc()))
             ->when($filter->from !== null, fn (Builder $scoped) => $scoped->where('created_at', '>=', $filter->from?->shiftTimezone(OrderListFilter::TIMEZONE)->startOfDay()->utc()))
             ->when($filter->to !== null, fn (Builder $scoped) => $scoped->where('created_at', '<=', $filter->to?->shiftTimezone(OrderListFilter::TIMEZONE)->endOfDay()->utc()))
             ->when($search !== '', fn (Builder $scoped) => $scoped->where(function (Builder $match) use ($search): void {

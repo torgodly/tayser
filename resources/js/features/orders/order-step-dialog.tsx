@@ -59,14 +59,23 @@ export function OrderStepDialog({
                 <RejectDialog
                     order={order}
                     reason={active.reason}
-                    onClose={onClose}
+                    onClose={
+                        active.fromReasons === true
+                            ? () =>
+                                  onStep({
+                                      name: 'reasons',
+                                      order: order.public_id,
+                                      chosen: active.reason,
+                                  })
+                            : onClose
+                    }
                 />
             );
         case 'reasons':
             return (
                 <ReasonsDialog
                     partial={order.status === 'new' && order.items.length > 1}
-                    chosen={null}
+                    chosen={active.chosen ?? 'out_of_stock'}
                     onPick={(choice) =>
                         onStep(
                             choice === 'partial'
@@ -75,6 +84,7 @@ export function OrderStepDialog({
                                       name: 'reject',
                                       order: order.public_id,
                                       reason: choice,
+                                      fromReasons: true,
                                   },
                         )
                     }

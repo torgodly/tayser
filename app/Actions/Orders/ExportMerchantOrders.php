@@ -39,6 +39,7 @@ class ExportMerchantOrders
             search: $filter->search,
             merchant: $merchant,
             fulfilment: $filter->fulfilment,
+            settledSince: $filter->settledSince,
         ));
     }
 

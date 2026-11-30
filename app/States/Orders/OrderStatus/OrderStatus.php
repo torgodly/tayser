@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\States\Orders\OrderStatus;
 
 use App\Models\Order;
+use App\States\Orders\Transitions\CancelBeforeCustomerConfirmed;
+use App\States\Orders\Transitions\PrepareBeforeCustomerConfirms;
 use Spatie\ModelStates\Attributes\AllowTransition;
 use Spatie\ModelStates\Attributes\DefaultState;
 use Spatie\ModelStates\State;
@@ -13,7 +15,8 @@ use Spatie\ModelStates\State;
  * An order's lifecycle (docs/domain.md §4, MW-3): the merchant answers a new order within the
  * window (accept, partly accept, reject, or the system auto-rejects), prepares it and marks it
  * ready; Fulfilment hands it over. A change before acceptance puts it on hold (GS5-06), and
- * resuming returns it to the status it was held from.
+ * resuming returns it to the status it was held from. Preparing a partly accepted order before the
+ * customer confirms it is behind `orders.prepare_before_customer_confirms` (MW-3.2, owner decision).
  *
  * @extends State<Order>
  */
@@ -27,11 +30,13 @@ use Spatie\ModelStates\State;
 #[AllowTransition(PartiallyRejected::class, Accepted::class)]
 #[AllowTransition(PartiallyRejected::class, CancelledByCustomer::class)]
 #[AllowTransition(PartiallyRejected::class, OnHold::class)]
+#[AllowTransition(PartiallyRejected::class, Preparing::class, PrepareBeforeCustomerConfirms::class)]
 #[AllowTransition(Accepted::class, Preparing::class)]
 #[AllowTransition(Accepted::class, Ready::class)]
 #[AllowTransition(Accepted::class, OnHold::class)]
 #[AllowTransition(Preparing::class, Ready::class)]
 #[AllowTransition(Preparing::class, OnHold::class)]
+#[AllowTransition(Preparing::class, CancelledByCustomer::class, CancelBeforeCustomerConfirmed::class)]
 #[AllowTransition(Ready::class, WithDriver::class)]
 #[AllowTransition(Ready::class, Delivered::class)]
 #[AllowTransition(Ready::class, OnHold::class)]

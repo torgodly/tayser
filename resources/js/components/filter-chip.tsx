@@ -25,6 +25,8 @@ export type FilterDefinition = {
     idleValues?: string[];
     /** A fixed scope shown as a chip without a menu or clear (a branch-bound staff member's own branch). */
     readOnly?: boolean;
+    /** The ✕ shows even without a value (MW-3.0 4147:60952): it then takes the chip off the bar, back behind «+». */
+    removable?: boolean;
 };
 
 /** The chip's trigger fills the whole 32 px chip (2.5.8): the chip is one control, as drawn. */
@@ -96,10 +98,17 @@ type FilterChipProps = {
     filter: FilterDefinition;
     value: string | undefined;
     onChange: (value: string | null) => void;
+    /** Takes a `removable` chip without a value off the bar. */
+    onRemove?: () => void;
 };
 
 /** A Filter Chip that opens a radio menu of the filter's options ("الكل" first). */
-export function FilterChip({ filter, value, onChange }: FilterChipProps) {
+export function FilterChip({
+    filter,
+    value,
+    onChange,
+    onRemove,
+}: FilterChipProps) {
     const { t } = useTranslation('ui');
     const selected = filter.options.find((option) => option.value === value);
 
@@ -120,7 +129,13 @@ export function FilterChip({ filter, value, onChange }: FilterChipProps) {
     return (
         <FilterChipFrame
             clearLabel={t('filters.clear', { name: filter.label })}
-            onClear={selected === undefined ? undefined : () => onChange(null)}
+            onClear={
+                selected !== undefined
+                    ? () => onChange(null)
+                    : filter.removable === true
+                      ? onRemove
+                      : undefined
+            }
         >
             <DropdownMenu>
                 <DropdownMenuTrigger className={filterChipTrigger}>

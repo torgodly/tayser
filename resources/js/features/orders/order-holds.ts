@@ -7,6 +7,7 @@ import type { TFunction } from 'i18next';
 
 import type { SummaryEntry } from '@/components/summary-list';
 import type { IconProps } from '@/components/ui/icon';
+import { secondsBetween } from '@/hooks/use-now';
 import { formatMoney } from '@/lib/format';
 
 import { timeLeft } from './order-deadline';
@@ -22,14 +23,16 @@ export type HoldContent = {
 
 /**
  * What a held order's window says (MW-3.4): «تغيّر المتاح» (4148:60713) with the monthly difference only, never the
- * customer's available amount; «نفد المخزون» (4148:60963) with the branch that has the product; «تعذّر القبول»
- * (4148:61469) with the deadline paused; any other hold with the server's explanation.
+ * customer's available amount; «نفد المخزون» (4148:60963) naming the product by its noun in agreement («نفدت الغسالة»)
+ * and the branch that has it in counted pieces («قطعتان»); «تعذّر القبول» (4148:61469) with the deadline paused and
+ * the next automatic retry; any other hold with the server's explanation.
  */
 export function holdContent(
     t: TFunction,
     order: OrderDetails,
     seconds: number,
     locale: string,
+    now: number,
 ): HoldContent {
     const hold = order.hold;
     const reference: SummaryEntry = {
@@ -82,20 +85,30 @@ export function holdContent(
     if (hold?.reason === 'out_of_stock') {
         const other = hold.transfer_branches[0];
         const item = hold.sold_out_item ?? '';
+        const noun = hold.sold_out?.noun ?? null;
 
         return {
             title: t('orders:holds.out_of_stock.title'),
             icon: PackageOutOfStockIcon,
-            heading: t('orders:holds.out_of_stock.heading', {
-                branch: order.branch.name,
-            }),
+            heading:
+                noun === null
+                    ? t('orders:holds.out_of_stock.heading', {
+                          branch: order.branch.name,
+                      })
+                    : t('orders:holds.out_of_stock.heading_noun', {
+                          noun,
+                          branch: order.branch.name,
+                          context:
+                              hold.sold_out?.grammatical_gender ?? undefined,
+                      }),
             description:
                 other === undefined
-                    ? t('orders:holds.out_of_stock.description_none', { item })
+                    ? t('orders:holds.out_of_stock.description_none')
                     : t('orders:holds.out_of_stock.description', {
-                          item,
                           other: other.name,
-                          count: other.available,
+                          pieces: t('orders:holds.pieces', {
+                              count: other.available,
+                          }),
                       }),
             entries: [
                 reference,
@@ -118,6 +131,8 @@ export function holdContent(
     }
 
     if (hold?.reason === 'bank_unreachable') {
+        const retry = hold.next_retry_at;
+
         return {
             title: t('orders:holds.bank_unreachable.title'),
             icon: BankIcon,
@@ -130,6 +145,23 @@ export function holdContent(
                     'bank_unreachable.deadline',
                     t('orders:holds.bank_unreachable.paused'),
                 ),
+                ...(retry === null
+                    ? []
+                    : [
+                          row(
+                              'retry',
+                              'bank_unreachable.next_retry',
+                              t('orders:holds.bank_unreachable.next_retry_in', {
+                                  count: Math.max(
+                                      1,
+                                      Math.ceil(
+                                          secondsBetween(now, retry) / 60,
+                                      ),
+                                  ),
+                              }),
+                              true,
+                          ),
+                      ]),
             ],
         };
     }

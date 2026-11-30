@@ -135,6 +135,11 @@ it('accepts the selected orders one by one: a held one never stops the others', 
     $this->actingAs($this->manager)->from(route('merchant.orders'))
         ->post(route('merchant.orders.acceptances.store'), ['orders' => [$this->order->public_id, $second->public_id, $held->public_id]])
         ->assertSessionHasNoErrors()
-        ->assertInertiaFlash('order_result', ['kind' => 'bulk_accepted', 'accepted' => 2, 'held' => 1, 'refused' => 0]);
+        ->assertInertiaFlash('order_result', [
+            'kind' => 'bulk_accepted',
+            'accepted' => [(string) $this->order->reference, (string) $second->reference],
+            'held' => [['reference' => (string) $held->reference, 'reason' => 'bank_unreachable']],
+            'refused' => [],
+        ]);
     expect($second->refresh()->status)->toBeInstanceOf(Accepted::class);
 });

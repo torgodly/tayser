@@ -179,7 +179,6 @@ export function ProductsTable({
                         query={filters.query}
                         only={ONLY}
                         noun=""
-                        summaryAt="start"
                     />
                 </div>
             )}

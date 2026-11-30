@@ -36,6 +36,7 @@ class MarkOrderReady
         return DB::transaction(function () use ($actor, $order): Order {
             $locked = OrderLifecycle::lock($order);
             OrderLifecycle::ensureIn($locked, [Accepted::class, Preparing::class], Ready::class);
+            OrderLifecycle::ensureCustomerConfirmed($locked);
             $locked->forceFill(['ready_at' => now()]);
             OrderLifecycle::move($locked, Ready::class, OrderEventType::Ready, $actor);
 

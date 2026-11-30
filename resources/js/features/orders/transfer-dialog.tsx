@@ -41,8 +41,7 @@ export function TransferDialog({
                 {t('transfer.description')}
             </p>
             <SummaryList
-                divided
-                className="bg-transparent px-0"
+                cells
                 entries={[
                     {
                         id: 'order',
@@ -70,7 +69,7 @@ export function TransferDialog({
                 {...merchant.orders.transfer.store.form(order.public_id)}
                 transform={() => ({ branch })}
                 options={{ preserveScroll: true }}
-                className="flex flex-col gap-2.5 pt-3 pb-8.5"
+                className="flex flex-col gap-2.5 pt-3"
             >
                 {({ processing, errors }) => (
                     <>

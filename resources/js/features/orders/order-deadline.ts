@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import { secondsBetween } from '@/hooks/use-now';
 import { formatDate, formatRelativeDateTime } from '@/lib/format';
 
 import type { OrderRow } from './types';
@@ -12,7 +13,7 @@ export const awaitsReply = (order: Pick<OrderRow, 'status' | 'held_from'>) =>
     order.status === 'new' ||
     (order.status === 'on_hold' && order.held_from === 'new');
 
-/** «يتبقى 18 ساعة», «يتبقى 40 د» under an hour, «انتهت المهلة» at zero. */
+/** «يتبقى 18 ساعة», «يتبقى 40 دقيقة» under an hour, «انتهت المهلة» at zero. */
 export function timeLeft(t: TFunction, seconds: number): string {
     if (seconds <= 0) {
         return t('orders:deadline.passed');
@@ -35,9 +36,11 @@ function day(value: string, locale: string): string {
 export function deadlineText(
     t: TFunction,
     order: OrderRow,
-    seconds: number,
+    now: number,
     locale: string,
 ): string {
+    const seconds = secondsBetween(now, order.respond_by);
+
     if (order.deadline_paused) {
         return t('orders:deadline.paused');
     }
@@ -52,10 +55,13 @@ export function deadlineText(
                 ? 'cancelled'
                 : (order.rejection_reason ?? 'other');
 
-        return t([
-            `orders:deadline.closed.${reason}`,
-            'orders:deadline.closed.other',
-        ]);
+        return t(
+            [
+                `orders:deadline.closed.${reason}`,
+                'orders:deadline.closed.other',
+            ],
+            { context: order.customer_gender ?? undefined },
+        );
     }
 
     if (order.delivered_at !== null) {
@@ -74,7 +80,7 @@ export function deadlineText(
     if (order.ready_at !== null) {
         const minutes = Math.max(
             1,
-            Math.floor((Date.now() - Date.parse(order.ready_at)) / 60_000),
+            Math.floor((now - Date.parse(order.ready_at)) / 60_000),
         );
 
         if (minutes < 60) {

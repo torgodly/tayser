@@ -16,7 +16,7 @@ type OfflineRetryDialogProps = {
 /**
  * A list page's own «بدون اتصال» window (MW-2.0 4234:128064, MW-3.0 4234:128343): when the browser goes offline or a
  * visit cannot reach the server, it says what the page still shows and what waits for the connection; the retry
- * reloads. The copy is the page's.
+ * reloads. The copy is the page's. As drawn the outcome sits lower in the window (485 high: 100 above the icon).
  */
 export function OfflineRetryDialog({
     title,
@@ -65,6 +65,7 @@ export function OfflineRetryDialog({
                 title={heading}
                 description={description}
                 live
+                className="pt-25"
             />
         </ResultDialog>
     );

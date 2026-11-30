@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Catalog\GrammaticalGender;
 use App\Enums\Plans\PlanDuration;
 use App\Models\Concerns\HasCatalogScopes;
 use App\Models\Concerns\HasPublicId;
@@ -35,6 +36,8 @@ use Spatie\ModelStates\HasStates;
  * @property int $merchant_id
  * @property int $category_id
  * @property string $name
+ * @property string|null $noun the common noun the copy names it by («الغسالة»)
+ * @property GrammaticalGender|null $grammatical_gender
  * @property string|null $sku
  * @property string|null $description
  * @property array<string, string>|null $specs
@@ -105,6 +108,7 @@ class Product extends Model implements HasMedia
             'delivery_fee_amount' => 'integer',
             'allowed_plan_months' => AsEnumCollection::of(PlanDuration::class),
             'status' => ProductStatus::class,
+            'grammatical_gender' => GrammaticalGender::class,
             'published_at' => 'datetime',
             'archived_at' => 'datetime',
             'hidden_by_tayser_at' => 'datetime',

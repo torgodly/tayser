@@ -99,7 +99,8 @@
         "title": "Awaiting the customer",
         "within_limit": "Within the customer's limit ✓ · {{monthly}} a month.",
         "heading": "Waiting for {{name}} to confirm",
-        "description": "They pick the installment plan and confirm it with a code in their app. We let you know as soon as they confirm; you can carry on working."
+        "description": "They pick the installment plan and confirm it with a code in their app. We let you know as soon as they confirm; you can carry on working.",
+        "description_female": "They pick the installment plan and confirm it with a code in their app. We let you know as soon as they confirm; you can carry on working."
     },
     "over_limit": {
         "title": "Over the customer's limit",
@@ -115,14 +116,16 @@
         "description": "The order passed the limit check and is accepted. Hand it over now with the pickup code; installments start after the handover.",
         "alert_title": "Do not hand over before entering the pickup code",
         "alert_description": "The app asks the customer for the pickup code before handover.",
-        "details": "Order details"
+        "details": "Order details",
+        "heading_female": "{{name}} confirmed the order"
     },
     "pending": {
         "title": "Customer account pending activation",
         "description": "{{name}} registered with Tayser Shop, but the bank has not activated the account yet. Tell them the cart is saved for them and the order is sent as soon as they are activated.",
         "activation": "Awaiting the bank",
         "cart_saved": "Saved · {{reference}}",
-        "activation_day": "Day {{day}} of {{of}}"
+        "activation_day": "Day {{day}} of {{of}}",
+        "description_female": "{{name}} registered with Tayser Shop, but the bank has not activated the account yet. Tell them the cart is saved for them and the order is sent as soon as they are activated."
     },
     "not_registered": {
         "title": "Customer not registered",
@@ -140,14 +143,17 @@
         "title": "Time is up",
         "heading": "The confirmation timed out",
         "description": "{{name}} did not confirm within 30 minutes, so we cancelled the order and returned the product to stock. Send it again if the customer is still with you.",
-        "resend": "Send the order again"
+        "resend": "Send the order again",
+        "description_female": "{{name}} did not confirm within 30 minutes, so we cancelled the order and returned the product to stock. Send it again if the customer is still with you."
     },
     "rejected": {
         "title": "Declined by the customer",
         "heading": "{{name}} declined the order",
         "description": "The customer declined in their app, and nothing was reserved. Change the cart and send a new order, or start another sale.",
         "status": "Declined by the customer",
-        "edit_cart": "Change the cart"
+        "edit_cart": "Change the cart",
+        "heading_female": "{{name}} declined the order",
+        "description_female": "The customer declined in their app, and nothing was reserved. Change the cart and send a new order, or start another sale."
     },
     "bank": {
         "title": "Limit check unavailable",

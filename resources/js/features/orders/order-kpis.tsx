@@ -4,6 +4,7 @@ import {
     Menu01Icon,
     PackageIcon,
 } from '@hugeicons/core-free-icons';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FocusCard } from '@/components/focus-card';
@@ -48,6 +49,16 @@ export function OrderKpis({
     onTab: (tab: OrderTab | null) => void;
 }) {
     const { t, i18n } = useTranslation('orders');
+    // The pressed card shows selected at once, while its list loads (4234:68423); the URL's tab takes over after.
+    const [pending, setPending] = useState<{
+        from: OrderTab | null;
+        to: OrderTab | null;
+    } | null>(null);
+    const shown = pending !== null && pending.from === tab ? pending.to : tab;
+
+    if (pending !== null && pending.from !== tab) {
+        setPending(null);
+    }
 
     return (
         <div
@@ -66,10 +77,13 @@ export function OrderKpis({
                         label={t(`kpis.${card.tab}`)}
                         value={formatNumber(counts[card.count], i18n.language)}
                         sub={t(`kpis.${card.tab}_sub`)}
-                        selected={tab === card.tab}
-                        onSelect={() =>
-                            onTab(tab === card.tab ? null : card.tab)
-                        }
+                        selected={shown === card.tab}
+                        frameOnly
+                        onSelect={() => {
+                            const next = shown === card.tab ? null : card.tab;
+                            setPending({ from: tab, to: next });
+                            onTab(next);
+                        }}
                     />
                 ),
             )}

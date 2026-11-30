@@ -7,6 +7,7 @@ namespace App\Actions\Orders;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\Order;
 use App\States\Orders\OrderStatus\PartiallyRejected;
+use App\States\Orders\OrderStatus\Preparing;
 use Illuminate\Console\Command;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -27,7 +28,7 @@ class ContinueLapsedPartialOrders
     {
         $continued = 0;
 
-        Order::query()->whereState('status', PartiallyRejected::class)
+        Order::query()->whereState('status', [PartiallyRejected::class, Preparing::class])
             ->where('customer_decision_by', '<=', now())
             ->chunkById(100, function ($orders) use (&$continued): void {
                 foreach ($orders as $order) {

@@ -6,6 +6,8 @@ import { SummaryList } from '@/components/summary-list';
 import merchant from '@/routes/merchant';
 
 import { DecisionButtons } from './decision-buttons';
+import { useDeadlinePassed } from './use-deadline-passed';
+import { shortBranch } from './use-order-filters';
 import type { OrderDetails } from './types';
 
 /**
@@ -22,6 +24,7 @@ export function AcceptDialog({
 }) {
     const { t } = useTranslation('orders');
     const lines = order.items.filter((item) => item.status !== 'rejected');
+    const passed = useDeadlinePassed(order);
 
     return (
         <ResultDialog
@@ -34,8 +37,7 @@ export function AcceptDialog({
                 {t('accept.description', { branch: order.branch.name })}
             </p>
             <SummaryList
-                divided
-                className="bg-transparent px-0"
+                cells
                 entries={[
                     ...lines.map((item) => ({
                         id: item.public_id,
@@ -50,19 +52,20 @@ export function AcceptDialog({
                     {
                         id: 'branch',
                         label: t('accept.branch'),
-                        value: order.branch.name.replace(/^فرع\s+/u, ''),
+                        value: shortBranch(order.branch.name),
                     },
                 ]}
             />
             <Form
                 {...merchant.orders.acceptance.store.form(order.public_id)}
                 options={{ preserveScroll: true }}
-                className="flex flex-col gap-2.5 pt-3 pb-8.5"
+                className="flex flex-col gap-2.5 pt-3"
             >
                 {({ processing, errors }) => (
                     <>
                         <DecisionButtons
                             confirm={t('accept.confirm')}
+                            disabled={passed}
                             processing={processing}
                             error={errors.order}
                             onBack={onClose}

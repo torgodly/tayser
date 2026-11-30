@@ -14,7 +14,10 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use App\States\Orders\OrderStatus\Accepted;
 use App\States\Orders\OrderStatus\OrderStatus;
+use App\States\Orders\OrderStatus\PartiallyRejected;
+use App\States\Orders\OrderStatus\Preparing;
 use App\Support\Customers\LockedCustomer;
 use Illuminate\Support\Collection;
 
@@ -51,6 +54,30 @@ final class OrderLifecycle
         $inAllowed = array_filter($from, fn (string $state): bool => $order->status instanceof $state) !== [];
 
         if (! $inAllowed || ! $order->status->canTransitionTo($to)) {
+            throw new OrderRefusal(OrderRefusalReason::TransitionNotAllowed, ['status' => $order->status->label()]);
+        }
+    }
+
+    /**
+     * A partly accepted order the customer has not answered yet: still partially rejected, or in
+     * preparation with the decision pending (`orders.prepare_before_customer_confirms`).
+     */
+    public static function ensureAwaitingCustomer(Order $order): void
+    {
+        $preparing = $order->status instanceof Preparing && $order->customer_decision_by !== null;
+
+        if (! $preparing) {
+            self::ensureIn($order, [PartiallyRejected::class], Accepted::class);
+        }
+    }
+
+    /**
+     * Nothing leaves the store before the customer confirmed a partial acceptance (the sale is
+     * posted then).
+     */
+    public static function ensureCustomerConfirmed(Order $order): void
+    {
+        if ($order->customer_decision_by !== null) {
             throw new OrderRefusal(OrderRefusalReason::TransitionNotAllowed, ['status' => $order->status->label()]);
         }
     }

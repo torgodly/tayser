@@ -34,6 +34,7 @@ final class MerchantOrderPresenter
         return [
             ...OrderPresenter::row($order),
             'customer_first_name' => self::firstName($order),
+            'customer_gender' => $order->customer->gender?->value,
             'items' => $order->items->pluck('name')->values()->all(),
             'split' => $order->checkout_id !== null && $splitCheckouts->contains($order->checkout_id),
             'fulfilment' => $order->fulfilment->value,
@@ -64,6 +65,7 @@ final class MerchantOrderPresenter
             'category' => $item->variant?->product->category->name(),
             'image' => $item->variant === null ? null : self::image($item->variant->product),
             'available' => $item->variant === null ? null : ($stocks->get("{$item->product_variant_id}:{$order->branch_id}")?->available() ?? 0),
+            ...self::noun($item),
         ])->values()->all();
 
         return [
@@ -113,7 +115,9 @@ final class MerchantOrderPresenter
             'reason' => $order->hold_reason->value,
             'difference_amount' => $order->hold_reason === OrderHoldReason::CapacityChanged ? $monthlyDifference : null,
             'sold_out_item' => $soldOut?->name,
+            'sold_out' => $soldOut === null ? null : self::noun($soldOut),
             'transfer_branches' => $soldOut === null ? [] : self::transferBranches($order, $soldOut),
+            'next_retry_at' => $order->hold_reason === OrderHoldReason::BankUnreachable ? BankPinningRetry::nextRunAt()->toIso8601String() : null,
         ];
     }
 
@@ -154,6 +158,19 @@ final class MerchantOrderPresenter
         return BranchStock::query()->whereIn('branch_id', $branchIds)
             ->whereIn('product_variant_id', $order->items->pluck('product_variant_id'))->get()
             ->keyBy(fn (BranchStock $stock): string => "{$stock->product_variant_id}:{$stock->branch_id}");
+    }
+
+    /**
+     * The common noun the copy names a line by and its grammatical gender («الغسالة», feminine), from the product;
+     * null for a bundle line or a product without one (the copy then says «المنتج»).
+     *
+     * @return array{noun: string|null, grammatical_gender: string|null}
+     */
+    private static function noun(OrderItem $item): array
+    {
+        $product = $item->variant?->product;
+
+        return ['noun' => $product?->noun, 'grammatical_gender' => $product?->noun === null ? null : $product->grammatical_gender?->value];
     }
 
     private static function image(Product $product): ?string

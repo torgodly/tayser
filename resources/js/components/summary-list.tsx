@@ -17,21 +17,29 @@ export type SummaryEntry = {
 export function SummaryList({
     entries,
     divided = false,
+    cells = false,
     className,
 }: {
     entries: SummaryEntry[];
     /** Rows separated by Border/Subtle lines, py12 (MW-1.2 «إلغاء الطلب · تأكيد» 4132:41966). */
     divided?: boolean;
+    /**
+     * List Cell rows on the window's surface (MW-3.2 decision windows, 4148:56632): px16 py12, a Border/Subtle line
+     * under every row including the last, the label in Body/LG/Medium and the value in Body/MD/Medium.
+     */
+    cells?: boolean;
     className?: string;
 }) {
     return (
         <dl
             data-slot="summary-list"
             className={cn(
-                'flex flex-col rounded-2xl bg-subtle text-sm',
-                divided
-                    ? 'divide-y divide-border-subtle px-4 py-1'
-                    : 'gap-3 p-4',
+                'flex flex-col text-sm',
+                cells
+                    ? ''
+                    : divided
+                      ? 'divide-y divide-border-subtle rounded-2xl bg-subtle px-4 py-1'
+                      : 'gap-3 rounded-2xl bg-subtle p-4',
                 className,
             )}
         >
@@ -41,9 +49,19 @@ export function SummaryList({
                     className={cn(
                         'flex items-center justify-between gap-4',
                         divided && 'py-3',
+                        cells &&
+                            'min-h-12.75 border-b border-border-subtle px-4 py-3',
                     )}
                 >
-                    <dt className="text-foreground-secondary">{entry.label}</dt>
+                    <dt
+                        className={
+                            cells
+                                ? 'text-base font-medium text-foreground'
+                                : 'text-foreground-secondary'
+                        }
+                    >
+                        {entry.label}
+                    </dt>
                     <dd
                         className={cn(
                             'min-w-0 truncate font-medium',

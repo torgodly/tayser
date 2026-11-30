@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Middleware;
+use Inertia\Support\Header;
 use Spatie\Permission\Models\Permission;
 
 class HandleInertiaRequests extends Middleware
@@ -69,9 +70,11 @@ class HandleInertiaRequests extends Middleware
             ],
             // The portal shell (sidebar, context card, links) for a signed-in member of the current portal.
             'shell' => fn (): ?array => $this->shell($request),
-            // Counters arrive after the page so they never slow a visit down, and are reused for a minute across visits.
+            // Counters arrive after the page so they never slow a visit down, and are reused for a minute across visits;
+            // a partial reload that names them (a decision on an order, the orders list's polling) gets them fresh.
             'shell_counts' => Inertia::defer(fn (): ?array => $this->shellCounts($request), 'shell')
-                ->once(as: 'shell_counts.'.($request->user()->public_id ?? 'guest'), until: 60),
+                ->once(as: 'shell_counts.'.($request->user()->public_id ?? 'guest'), until: 60)
+                ->fresh(in_array('shell_counts', explode(',', (string) $request->header(Header::PARTIAL_ONLY)), true)),
         ];
     }
 

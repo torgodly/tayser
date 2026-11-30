@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import merchant from '@/routes/merchant';
 
 import { DecisionButtons } from './decision-buttons';
+import { useDeadlinePassed } from './use-deadline-passed';
 import type { OrderDetails, RejectionReason } from './types';
 
 /**
@@ -27,6 +28,7 @@ export function RejectDialog({
 }) {
     const { t } = useTranslation('orders');
     const noteId = useId();
+    const passed = useDeadlinePassed(order);
 
     return (
         <ResultDialog
@@ -39,8 +41,7 @@ export function RejectDialog({
                 {t('reject.description')}
             </p>
             <SummaryList
-                divided
-                className="bg-transparent px-0"
+                cells
                 entries={[
                     {
                         id: 'order',
@@ -58,7 +59,7 @@ export function RejectDialog({
                 {...merchant.orders.rejection.store.form(order.public_id)}
                 transform={(data) => ({ ...data, reason })}
                 options={{ preserveScroll: true }}
-                className="flex flex-col gap-2.5 pt-3 pb-8.5"
+                className="flex flex-col gap-2.5 pt-3"
             >
                 {({ processing, errors }) => (
                     <>
@@ -83,6 +84,7 @@ export function RejectDialog({
                         )}
                         <DecisionButtons
                             confirm={t('reject.confirm')}
+                            disabled={passed}
                             destructive
                             processing={processing}
                             error={

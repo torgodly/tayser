@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { DetailSheet } from '@/components/detail-sheet';
 import { SummaryList } from '@/components/summary-list';
 import { Timeline } from '@/components/timeline';
-import { useSecondsUntil } from '@/hooks/use-seconds-until';
+import { secondsBetween, useNow } from '@/hooks/use-now';
 
 import { awaitsReply } from './order-deadline';
 import { OrderItemCard } from './order-item-card';
@@ -26,6 +26,8 @@ function stageOf(order: OrderDetails): PanelStage {
             return 'prepare';
         case 'ready':
             return 'handover';
+        case 'partially_rejected':
+            return 'partial';
         default:
             return 'none';
     }
@@ -34,7 +36,7 @@ function stageOf(order: OrderDetails): PanelStage {
 /**
  * The order's side panel (MW-3.1 Drawer 4148:54386, 480 at the inline end, p24 gap16): the reference and close, the
  * heading, a card per product at its locked price, the details box, «مراحل الطلب» and the decision bar. The countdown
- * runs live; at zero the decisions turn off (the server refuses them too).
+ * follows the shared minute clock; at zero the decisions turn off (the server refuses them too).
  */
 export function OrderPanel({
     order,
@@ -51,7 +53,8 @@ export function OrderPanel({
 }) {
     const { t, i18n } = useTranslation('orders');
     const waiting = awaitsReply(order) && !order.deadline_paused;
-    const seconds = useSecondsUntil(waiting ? order.respond_by : null);
+    const now = useNow();
+    const seconds = waiting ? secondsBetween(now, order.respond_by) : 0;
 
     return (
         <DetailSheet
@@ -68,6 +71,8 @@ export function OrderPanel({
                     single={order.items.length < 2}
                     canRespond={can.respond}
                     canHandOver={can.handover}
+                    canPreparePartial={can.prepare_partial}
+                    order={order.public_id}
                     deadlinePassed={waiting && seconds === 0}
                     onStep={onStep}
                 />

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Actions\Catalog\SetBranchStock;
 use App\Actions\Orders\AcceptOrder;
 use App\Actions\Orders\AutoAcceptOrder;
 use App\Actions\Orders\CancelOrderByCustomer;
@@ -13,7 +14,10 @@ use App\Actions\Orders\RejectOrder;
 use App\Actions\Orders\StartPreparingOrder;
 use App\Actions\Sales\StartSaleSession;
 use App\Data\Orders\ItemRejection;
+use App\Data\Orders\OrderListFilter;
 use App\Data\Sales\SaleLine;
+use App\Enums\Catalog\GrammaticalGender;
+use App\Enums\Customers\Gender;
 use App\Enums\Identity\MerchantRole;
 use App\Enums\Orders\FulfilmentMethod;
 use App\Enums\Orders\OrderEventType;
@@ -36,6 +40,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\Concerns\PlacesDemoOrders;
 use Database\Seeders\Concerns\PlacesTwoStoreOrder;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -51,24 +56,67 @@ class OrderDemoSeeder extends Seeder
 {
     use PlacesDemoOrders, PlacesTwoStoreOrder;
 
+    /**
+     * The customers of the examples by name, picked by their unique phone (CustomerDemoSeeder): a name is not unique
+     * across the demo (LimitIncreaseDemoSeeder has another «سالم الورفلي»). With their gender, for the copy's agreement.
+     *
+     * @var array<string, array{string, Gender}>
+     */
+    private const array CUSTOMERS = [
+        'نورا بن عامر' => ['+218925550101', Gender::Female],
+        'مريم الشريف' => ['+218925550102', Gender::Female],
+        'أحمد المصراتي' => ['+218925550103', Gender::Male],
+        'هدى الككلي' => ['+218923003318', Gender::Female],
+        'سالم الورفلي' => ['+218910005678', Gender::Male],
+        'أسامة العبيدي' => ['+218940002210', Gender::Male],
+        'مريم العريبي' => ['+218910003304', Gender::Female],
+        'خالد البرعصي' => ['+218920007781', Gender::Male],
+        'وليد الزوي' => ['+218910004417', Gender::Male],
+        'رحاب المقريف' => ['+218920005520', Gender::Female],
+    ];
+
+    /**
+     * The noun the copy names each product by, from the start of its name, with its grammatical gender («نفدت الغسالة»).
+     *
+     * @var array<string, array{string, GrammaticalGender}>
+     */
+    private const array NOUNS = [
+        'غسالة' => ['الغسالة', GrammaticalGender::Feminine],
+        'ثلاجة' => ['الثلاجة', GrammaticalGender::Feminine],
+        'سماعات' => ['السماعات', GrammaticalGender::Feminine],
+        'بطاقات' => ['البطاقات', GrammaticalGender::Feminine],
+        'سامسونج Galaxy' => ['الجوال', GrammaticalGender::Masculine],
+        'آيفون' => ['الجوال', GrammaticalGender::Masculine],
+        'هاتف' => ['الهاتف', GrammaticalGender::Masculine],
+        'شاحن' => ['الشاحن', GrammaticalGender::Masculine],
+        'تلفزيون' => ['التلفزيون', GrammaticalGender::Masculine],
+        'لابتوب' => ['اللابتوب', GrammaticalGender::Masculine],
+        'مكيف' => ['المكيف', GrammaticalGender::Masculine],
+    ];
+
+    /** «مسلّمة · هذا الشهر» reaches Figma's 46 with the other demos' deliveries this month (28 today). */
+    private const int DELIVERED_THIS_MONTH = 18;
+
     public function run(): void
     {
         $merchant = Merchant::query()->where('trade_name', 'الريادة للإلكترونيات')->first();
         $branch = $merchant?->branches()->where('name', 'فرع قرجي')->first();
-        $customers = Customer::query()->whereState('status', Active::class)->orderBy('id')->get()->keyBy(fn (Customer $customer): string => $customer->name);
+        $customers = Customer::query()->whereState('status', Active::class)->orderBy('id')->get()->keyBy(fn (Customer $customer): string => (string) $customer->phone);
 
         if ($merchant === null || $branch === null || $customers->count() < 10 || $this->seeded($merchant)) {
             return;
         }
 
         $owner = User::query()->whereMorphedTo('organization', $merchant)->holdingStaffRole([MerchantRole::Owner])->firstOrFail();
-        $at = fn (string $name): Customer => $customers->get($name) ?? $customers->firstOrFail();
+        $at = fn (string $name): Customer => $customers->get(self::CUSTOMERS[$name][0] ?? '') ?? $customers->firstOrFail();
         $now = CarbonImmutable::now();
+        $this->describe($merchant, $customers);
 
         $this->waiting($branch, $at, $now);
         $this->inProgress($owner, $branch, $at, $now);
         $this->closed($owner, $branch, $at, $now);
         $this->held($owner, $branch, $at);
+        $this->deliveredThisMonth($owner, $branch, $at, $now);
 
         $seller = User::query()->whereMorphedTo('organization', $merchant)->where('branch_id', $branch->id)->holdingStaffRole([MerchantRole::Seller])->first();
 
@@ -157,6 +205,51 @@ class OrderDemoSeeder extends Seeder
 
         $bank = $this->order($at('مريم الشريف'), $branch, ['شاحن أنكر 30 واط'], PlanDuration::ThreeMonths);
         DB::transaction(fn (): Order => $holds->hold(OrderLifecycle::lock($bank), OrderHoldReason::BankUnreachable, $owner));
+    }
+
+    /**
+     * The customers' gender and the products' nouns, for Arabic agreement in the copy (MW3 QA M5, M8).
+     *
+     * @param  Collection<string, Customer>  $customers  keyed by phone
+     */
+    private function describe(Merchant $merchant, Collection $customers): void
+    {
+        foreach (self::CUSTOMERS as [$phone, $gender]) {
+            $customers->get($phone)?->forceFill(['gender' => $gender])->save();
+        }
+
+        foreach ($merchant->products()->get() as $product) {
+            $noun = collect(self::NOUNS)->first(fn (array $noun, string $prefix): bool => str_starts_with($product->name, $prefix));
+
+            if ($noun !== null) {
+                $product->forceFill(['noun' => $noun[0], 'grammatical_gender' => $noun[1]])->save();
+            }
+        }
+    }
+
+    /**
+     * This month's pickups handed over at فرع قرجي (cash chargers, restocked first so the catalogue keeps its stock),
+     * spread over the days of the month so far.
+     *
+     * @param  callable(string): Customer  $at
+     */
+    private function deliveredThisMonth(User $owner, Branch $branch, callable $at, CarbonImmutable $now): void
+    {
+        $charger = $this->variant($branch->merchant, 'شاحن أنكر 30 واط');
+        $stock = BranchStock::query()->whereBelongsTo($branch)->whereBelongsTo($charger, 'variant')->firstOrFail();
+        SetBranchStock::run($owner, $charger, $branch, $stock->quantity + self::DELIVERED_THIS_MONTH);
+        $names = array_keys(self::CUSTOMERS);
+        $start = $now->setTimezone(OrderListFilter::TIMEZONE)->startOfMonth()->setTime(10, 0);
+        $hours = max(1, (int) $start->diffInHours($now->subHour()));
+
+        $this->withCashSwitchOn(function () use ($owner, $branch, $at, $names, $start, $hours): void {
+            for ($index = 0; $index < self::DELIVERED_THIS_MONTH; $index++) {
+                $order = $this->order($at($names[$index % count($names)]), $branch, ['شاحن أنكر 30 واط'], paymentType: PaymentType::Cash);
+                $this->handOverPickup($owner, $branch, $order);
+                $placed = $start->addHours(intdiv($hours * $index, self::DELIVERED_THIS_MONTH));
+                $this->dated($order, $placed, ['accepted_at' => $placed->addMinutes(20), 'ready_at' => $placed->addHour(), 'delivered_at' => $placed->addHours(3)]);
+            }
+        });
     }
 
     /**

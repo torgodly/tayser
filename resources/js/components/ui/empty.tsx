@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const emptyVariants = cva(
-  "group/empty flex w-full min-w-0 flex-col items-center justify-center text-center text-balance",
+  "group/empty mx-auto flex w-full min-w-0 flex-col items-center justify-center text-center text-balance",
   {
     variants: {
       size: {
@@ -15,7 +15,7 @@ const emptyVariants = cva(
   }
 )
 
-/** The Figma Empty State: centered icon, title, description and an optional action; Section (320) or Page (400). */
+/** The Figma Empty State: centered icon, title, description and an optional action; Section (320) or Page (400), centred in its container. */
 function Empty({
   className,
   size = "section",

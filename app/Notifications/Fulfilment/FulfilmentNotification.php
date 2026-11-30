@@ -42,6 +42,7 @@ class FulfilmentNotification extends Notification implements ShouldQueue
             'order' => $order->public_id,
             'reference' => $order->reference,
             'customer' => $order->customer->shopperDisplayName(),
+            'customer_gender' => $order->customer->gender?->value,
             ...$extra,
         ], CarbonImmutable::now());
     }

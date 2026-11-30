@@ -60,13 +60,18 @@ export function FilterBar({
     const apply = useUrlQuery({ url, query, only });
     const [search, setSearch] = useState(query.search ?? '');
     const [added, setAdded] = useState<string[]>([]);
+    const [removed, setRemoved] = useState<string[]>([]);
+    const kept = filters.filter((filter) => !removed.includes(filter.key));
     const shown = moreFilters.filter(
         (filter) =>
             added.includes(filter.key) ||
             (query[filter.key] !== undefined &&
                 !(filter.idleValues ?? []).includes(query[filter.key] ?? '')),
     );
-    const addable = moreFilters.filter((filter) => !shown.includes(filter));
+    const addable = [
+        ...filters.filter((filter) => removed.includes(filter.key)),
+        ...moreFilters.filter((filter) => !shown.includes(filter)),
+    ];
 
     useEffect(() => {
         if (search === (query.search ?? '')) {
@@ -105,15 +110,22 @@ export function FilterBar({
                 {addable.length > 0 && (
                     <AddFilterChip
                         filters={addable}
-                        onAdd={(key) => setAdded([...added, key])}
+                        onAdd={(key) => {
+                            setAdded([...added, key]);
+                            setRemoved(removed.filter((gone) => gone !== key));
+                        }}
                     />
                 )}
-                {[...filters, ...shown].map((filter) => (
+                {[...kept, ...shown].map((filter) => (
                     <FilterChip
                         key={filter.key}
                         filter={filter}
                         value={query[filter.key]}
                         onChange={(value) => apply({ [filter.key]: value })}
+                        onRemove={() => {
+                            setRemoved([...removed, filter.key]);
+                            setAdded(added.filter((key) => key !== filter.key));
+                        }}
                     />
                 ))}
                 {period !== undefined && (

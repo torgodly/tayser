@@ -24,14 +24,20 @@
             "order_on_hold": "طلب {{customer}} معلّق",
             "sale_confirmed": "أكّد {{customer}} البيع",
             "sale_rejected": "رفض {{customer}} البيع",
-            "sale_expired": "انتهت مهلة تأكيد البيع"
+            "sale_expired": "انتهت مهلة تأكيد البيع",
+            "customer_cancelled_female": "ألغت {{customer}} طلبها",
+            "customer_continued_female": "واصلت {{customer}} طلبها",
+            "sale_confirmed_female": "أكّدت {{customer}} البيع",
+            "sale_rejected_female": "رفضت {{customer}} البيع"
         },
         "fulfilment": {
             "customer_chose_alternative": "اختار {{customer}} بديل التوصيل",
             "choice_lapsed": "انتهت مهلة اختيار {{customer}}",
             "pickup_window_lapsed": "لم يستلم {{customer}} طلبه بعد",
             "cash_discrepancy": "فرق في كاش السائق",
-            "driver_sms_failed": "تعذّر إرسال رسالة السائق"
+            "driver_sms_failed": "تعذّر إرسال رسالة السائق",
+            "customer_chose_alternative_female": "اختارت {{customer}} بديل التوصيل",
+            "pickup_window_lapsed_female": "لم تستلم {{customer}} طلبها بعد"
         },
         "catalog": {
             "product_hidden": "أخفت تيسير شوب منتجاً",

@@ -23,6 +23,8 @@ type FocusCardProps = {
     /** A card that doubles as a filter (MW-2.0 KPI tabs): a pressed button; selected draws the 2 px brand frame. */
     onSelect?: () => void;
     selected?: boolean;
+    /** Selected shows only the frame and fill; the label keeps Text/Secondary and no check is added (MW-3.0 4147:60926). */
+    frameOnly?: boolean;
     className?: string;
 };
 
@@ -41,6 +43,7 @@ export function FocusCard({
     valueTone,
     onSelect,
     selected = false,
+    frameOnly = false,
     className,
 }: FocusCardProps) {
     const asFilter = onSelect !== undefined;
@@ -72,7 +75,9 @@ export function FocusCard({
                 <Label
                     className={cn(
                         'flex-1 truncate text-sm font-medium text-foreground-secondary',
-                        selected && 'text-brand-subtle-foreground',
+                        selected &&
+                            !frameOnly &&
+                            'text-brand-subtle-foreground',
                     )}
                 >
                     {label}
@@ -83,7 +88,7 @@ export function FocusCard({
                         className={cn('size-2 rounded-full', toneDots[tone])}
                     />
                 )}
-                {tone === undefined && selected && (
+                {tone === undefined && selected && !frameOnly && (
                     <Icon
                         icon={CheckmarkCircle02Icon}
                         size={18}

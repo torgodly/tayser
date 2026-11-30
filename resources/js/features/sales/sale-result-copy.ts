@@ -40,6 +40,7 @@ export function saleResultCopy(
     phone: string | null,
 ): Copy {
     const name = sale.customer?.first_name ?? customerName(t, sale);
+    const context = sale.customer?.gender ?? undefined;
 
     switch (kind) {
         case 'not_registered':
@@ -70,15 +71,15 @@ export function saleResultCopy(
             return {
                 title: t('expired.title'),
                 heading: t('expired.heading'),
-                description: t('expired.description', { name }),
+                description: t('expired.description', { name, context }),
                 primary: t('expired.resend'),
                 secondary: t('new_sale'),
             };
         case 'rejected':
             return {
                 title: t('rejected.title'),
-                heading: t('rejected.heading', { name }),
-                description: t('rejected.description'),
+                heading: t('rejected.heading', { name, context }),
+                description: t('rejected.description', { context }),
                 primary: t('rejected.edit_cart'),
                 secondary: t('new_sale'),
             };

@@ -40,7 +40,7 @@ it('opens on the new orders and lists every order with explicit fields, new firs
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('merchant/orders')
-            ->where('can', ['respond' => true, 'financials' => true, 'handover' => true, 'acceptance_settings' => true])
+            ->where('can', ['respond' => true, 'financials' => true, 'handover' => true, 'acceptance_settings' => true, 'prepare_partial' => false])
             ->where('branch.name', $this->branch->name)
             ->where('branch.acceptance_mode', 'manual')
             ->where('orders.meta.total', 2)

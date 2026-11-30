@@ -45,8 +45,8 @@ export function closedKind(order: OrderDetails): OutcomeKind | null {
 
 /**
  * The outcome windows' content: «تم القبول» (4148:57413), «قبول جزئي» (4148:58392), «تم الرفض» (4148:59189),
- * «رفض تلقائي» (4148:59672) and «إلغاء من الزبون» (4148:60463): the tone circle, the heading naming the customer, what
- * happened, and the rows (the order, then the status and collection, the accepted products and the new installment,
+ * «رفض تلقائي» (4148:59672) and «إلغاء من الزبون» (4148:60463): the tone circle, the heading naming the customer (in
+ * agreement with their gender), what happened (products by their noun: «رفضنا السماعات وقبلنا الجوال»), and the rows (the order, then the status and collection, the accepted products and the new installment,
  * the reason, or the product and when it ended; the date-like value in Text/Brand).
  */
 export function outcome(
@@ -72,6 +72,10 @@ export function outcome(
     const dropped = order.items.filter((item) => item.status === 'rejected');
     const products = order.items.map((item) => item.name).join(' + ');
     const name = order.customer_first_name;
+    // Arabic agreement with the customer: «ألغت رحاب الطلب», «أعدنا لها المتاح».
+    const context = order.customer_gender ?? undefined;
+    const nouns = (items: OrderDetails['items']) =>
+        items.map((item) => item.noun ?? item.name).join(' + ');
     const reason = order.rejection_reason ?? 'other';
     const closed =
         order.closed_at === null
@@ -79,7 +83,7 @@ export function outcome(
             : formatRelativeDateTime(order.closed_at, locale);
     const base = {
         title: t(`orders:results.${kind}_title`),
-        heading: t(`orders:results.${kind}_heading`, { name }),
+        heading: t(`orders:results.${kind}_heading`, { name, context }),
     };
 
     switch (kind) {
@@ -106,8 +110,9 @@ export function outcome(
                 icon: CheckmarkCircle02Icon,
                 tone: 'info',
                 description: t('orders:results.partial_description', {
-                    rejected: dropped.map((item) => item.name).join(' + '),
-                    kept: lines.map((item) => item.name).join(' + '),
+                    rejected: nouns(dropped),
+                    kept: nouns(lines),
+                    context,
                 }),
                 entries: [
                     reference,
@@ -143,7 +148,9 @@ export function outcome(
                 ...base,
                 icon: CancelCircleIcon,
                 tone: 'warning',
-                description: t('orders:results.cancelled_description'),
+                description: t('orders:results.cancelled_description', {
+                    context,
+                }),
                 entries: [
                     reference,
                     row('product', 'product', products),
@@ -155,7 +162,10 @@ export function outcome(
                 ...base,
                 icon: CancelCircleIcon,
                 tone: 'danger',
-                description: t('orders:results.rejected_description', { name }),
+                description: t('orders:results.rejected_description', {
+                    name,
+                    context,
+                }),
                 entries: [
                     reference,
                     row(

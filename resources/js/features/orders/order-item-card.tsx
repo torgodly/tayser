@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { OrderItem } from './types';
 
 /**
- * A line of the order in the side panel (Product Card 334:163, 4148:54395): Surface, 1 px Border/Default, radius 16,
+ * A line of the order in the side panel (Product Card 334:163, 4148:54395): Surface, 1 px Border/Default, radius 16 (photo 12),
  * px12 py10, gap12; the name, «جوالات · أسود · سعرك 3,750.00 د.ل», the locked customer price (Number/MD) and the
  * «الكمية 1 · فرع قرجي» pill, then the 96 px photo (or the placeholder glyph) at the inline end. A bundle line lists its
  * products; a rejected line says why.
@@ -35,7 +35,7 @@ export function OrderItemCard({
     return (
         <article
             className={cn(
-                'flex items-center gap-3 rounded-2xl border border-border bg-surface px-3 py-2.5',
+                'flex items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5',
                 rejected && 'opacity-60',
             )}
         >
@@ -81,7 +81,7 @@ export function OrderItemCard({
                           })}
                 </span>
             </div>
-            <span className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface">
+            <span className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface">
                 {item.image === null ? (
                     <Icon
                         icon={item.is_bundle ? PackageIcon : SmartPhone01Icon}
