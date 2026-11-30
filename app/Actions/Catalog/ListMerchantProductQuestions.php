@@ -33,6 +33,7 @@ class ListMerchantProductQuestions
             ->with(['product', 'answeredBy'])
             ->orderByRaw("case status when 'unanswered' then 0 else 1 end")
             ->latest()
+            ->orderByDesc('id')
             ->paginate(min(max($perPage, 1), 100));
     }
 }

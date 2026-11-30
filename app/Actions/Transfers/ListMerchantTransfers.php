@@ -31,9 +31,9 @@ class ListMerchantTransfers
         Gate::forUser($actor)->authorize('viewMerchant', [MerchantTransfer::class, $merchant]);
 
         $received = $merchant->merchantTransfers()->whereState('status', Received::class);
-        $lastThree = (clone $received)->orderByDesc('received_at')->take(3)->pluck('amount');
-        $last = (clone $received)->orderByDesc('received_at')->first();
-        $next = $merchant->merchantTransfers()->whereIn('status', MerchantTransferStatus::openValues())->orderBy('scheduled_on')->first();
+        $lastThree = (clone $received)->orderByDesc('received_at')->orderByDesc('id')->take(3)->pluck('amount');
+        $last = (clone $received)->orderByDesc('received_at')->orderByDesc('id')->first();
+        $next = $merchant->merchantTransfers()->whereIn('status', MerchantTransferStatus::openValues())->orderBy('scheduled_on')->orderBy('id')->first();
         $yearStart = DeductionCalendar::today()->startOfYear()->utc();
 
         $items = $merchant->merchantTransfers()->with(['merchant', 'bank'])->orderByDesc('month')->orderByDesc('id')

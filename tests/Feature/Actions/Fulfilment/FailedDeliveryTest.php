@@ -26,6 +26,8 @@ use Tests\Support\Fulfilment;
 use Tests\Support\Orders;
 
 beforeEach(function (): void {
+    // Deadlines are asserted to the second (24-hour choice, 3-day pickup), so the clock must not tick mid-test.
+    $this->freezeSecond();
     Notification::fake();
     $this->branch = Orders::branch();
     $this->manager = staffMember(MerchantRole::BranchManager, branch: $this->branch);

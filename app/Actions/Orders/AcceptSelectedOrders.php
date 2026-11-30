@@ -67,7 +67,7 @@ class AcceptSelectedOrders
 
         /** @var list<string> $ids */
         $ids = $request->validated('orders');
-        $orders = Order::query()->whereBelongsTo($merchant)->whereIn('public_id', $ids)->orderBy('respond_by')->get();
+        $orders = Order::query()->whereBelongsTo($merchant)->whereIn('public_id', $ids)->orderBy('respond_by')->orderBy('id')->get();
         Inertia::flash('order_result', ['kind' => 'bulk_accepted', ...$this->handle($actor, $orders)]);
 
         return back();

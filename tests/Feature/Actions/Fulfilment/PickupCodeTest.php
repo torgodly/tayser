@@ -50,7 +50,10 @@ it('reveals a 4-digit code once the order is ready, the same on every reveal, an
 
     expect($first->code)->toMatch('/^\d{4}$/')
         ->and(RevealPickupCode::run($customer, $this->order)->code)->toBe($first->code)
-        ->and(PickupCode::query()->sole()->code_hash)->not->toContain($first->code)
+        // Stored as its keyed hash, never in clear. (A substring check flaked: a random 4-digit code
+        // sits inside a random 64-hex hash about once in 800 runs.)
+        ->and(PickupCode::query()->sole()->code_hash)->toBe(PickupCode::hashFor($this->order->merchant_id, $first->code))
+        ->and(PickupCode::query()->sole()->getRawOriginal('code'))->not->toBe($first->code)
         ->and(PickupCode::query()->sole()->toArray())->not->toHaveKeys(['code', 'code_hash']);
 
     $refreshed = RevealPickupCode::run($customer, $this->order, refresh: true);

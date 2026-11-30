@@ -24,7 +24,7 @@ class ListPublicProductQuestions
     {
         $product->loadMissing('merchant');
 
-        return array_values($product->questions()->published()->latest('answered_at')->limit(50)->get()
+        return array_values($product->questions()->published()->latest('answered_at')->orderByDesc('id')->limit(50)->get()
             ->map(fn (ProductQuestion $question): array => [
                 'public_id' => $question->public_id,
                 'question' => $question->question,

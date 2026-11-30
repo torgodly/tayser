@@ -119,7 +119,7 @@ class ShowMerchantDashboard
 
         if ($user->hasPermissionTo(Can::OrdersView)) {
             $waiting = Order::query()->visibleTo($user)->when($branch !== null, fn ($scoped) => $scoped->whereBelongsTo($branch))
-                ->whereState('status', NewOrder::class)->orderBy('respond_by');
+                ->whereState('status', NewOrder::class)->orderBy('respond_by')->orderBy('id');
             $first = (clone $waiting)->limit(2)->get(['reference', 'respond_by']);
             $tasks[] = ['key' => 'awaiting_reply', 'count' => $waiting->count(), 'references' => array_values(array_filter($first->pluck('reference')->all(), is_string(...))), 'respond_by' => $first->first()?->respond_by->toIso8601String()];
         }

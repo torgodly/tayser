@@ -94,3 +94,13 @@ it('lists the store inbox, unanswered first, for the store only', function (): v
         ->and(ListMerchantProductQuestions::run($owner, $product->merchant, ProductQuestionStatus::Published)->total())->toBe(1)
         ->and(fn () => ListMerchantProductQuestions::run(staffMember(MerchantRole::Owner), $product->merchant))->toThrow(AuthorizationException::class);
 });
+
+it('lists questions asked in the same second newest first, the same way on every load', function (): void {
+    $this->freezeSecond();
+    $product = Catalog::product(Catalog::branch());
+    $first = askedQuestion($product);
+    $second = askedQuestion($product);
+
+    expect(ListMerchantProductQuestions::run(staffMember(MerchantRole::Owner, $product->merchant), $product->merchant)->pluck('id')->all())
+        ->toBe([$second->id, $first->id]);
+});
