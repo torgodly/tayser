@@ -14,10 +14,12 @@ use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 /**
- * The import template (MW-2.3 «تحميل القالب») for staff who may add products; the future route
- * downloads it with Excel::download().
+ * The import template (MW-2.3 «تحميل القالب») for staff who may add products, downloaded as
+ * «قالب منتجات تيسير شوب.xlsx»: the Arabic name in `filename*=UTF-8''…` with an ASCII `filename`
+ * fallback (RFC 6266).
  */
 class DownloadProductImportTemplate
 {
@@ -34,6 +36,8 @@ class DownloadProductImportTemplate
     {
         [$actor, $merchant] = PortalContext::merchantStaff($request);
 
-        return Excel::download($this->handle($actor, $merchant), ProductImportTemplate::FILE_NAME);
+        $response = Excel::download($this->handle($actor, $merchant), ProductImportTemplate::FILE_NAME);
+
+        return $response->setContentDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, ProductImportTemplate::FILE_NAME, ProductImportTemplate::ASCII_FILE_NAME);
     }
 }

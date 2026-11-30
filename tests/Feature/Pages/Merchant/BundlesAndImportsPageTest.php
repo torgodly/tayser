@@ -69,7 +69,7 @@ it('refuses a bundle with another store\'s product, and sellers', function (): v
 it('downloads the template, starts an import and shows it in the window and on its page', function (): void {
     Queue::fake();
 
-    $this->actingAs($this->owner)->get(route('merchant.products.import-template'))->assertOk()->assertHeader('content-disposition', "attachment; filename=\"kalb mntgat tysyr shob.xlsx\"; filename*=utf-8''".rawurlencode('قالب منتجات تيسير شوب.xlsx'));
+    $this->actingAs($this->owner)->get(route('merchant.products.import-template'))->assertOk()->assertHeader('content-disposition', "attachment; filename=tayser-products-template.xlsx; filename*=utf-8''".rawurlencode('قالب منتجات تيسير شوب.xlsx'));
     $this->post(route('merchant.products.imports.store'), ['file' => UploadedFile::fake()->create('catalog.xlsx', 10), 'branch' => $this->branch->public_id])
         ->assertRedirect();
 
@@ -81,6 +81,13 @@ it('downloads the template, starts an import and shows it in the window and on i
     $this->get(route('merchant.products.imports.show', $import))
         ->assertInertia(fn (Assert $page): Assert => $page->component('merchant/product-import')->where('import.public_id', $import->public_id));
     $this->get(route('merchant.products.imports.errors', $import))->assertNotFound();
+});
+
+it('refuses a one-product bundle with its own Arabic message', function (): void {
+    $this->owner->forceFill(['locale' => 'ar'])->save();
+
+    $this->actingAs($this->owner)->post(route('merchant.bundles.store'), ['name' => 'باقة', 'products' => [$this->phone->public_id], 'price' => '100'])
+        ->assertSessionHasErrors(['products' => 'اختر منتجين على الأقل للباقة.']);
 });
 
 it('hides another store\'s import', function (): void {

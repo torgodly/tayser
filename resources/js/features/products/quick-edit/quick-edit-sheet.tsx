@@ -14,6 +14,11 @@ import type { CategoryOption, NamedRef, ProductDetails } from '../types';
 import { QuickEditHeader } from './quick-edit-header';
 import { QuickEditLine } from './quick-edit-line';
 
+/** The id of a variant's price field in «تعديل سريع». */
+function quickPriceId(variant: string): string {
+    return `quick-price-${variant}`;
+}
+
 /**
  * «تعديل سريع» (MW-2.0 4119:25763 / 4119:25921): each variant's price and its quantity at one branch (the staff
  * member's own, or the branch the owner filters by, else the first), without leaving the table; «تعديل كامل للمنتج»
@@ -24,6 +29,7 @@ export function QuickEditSheet({
     branches,
     branch,
     categories,
+    focusField = null,
     onClose,
     onFull,
 }: {
@@ -31,6 +37,8 @@ export function QuickEditSheet({
     branches: NamedRef[];
     branch: string | null;
     categories: CategoryOption[];
+    /** The price field to focus on open (back from the list's «تعديل السعر»), else the title. */
+    focusField?: string | null;
     onClose: () => void;
     onFull: () => void;
 }) {
@@ -86,6 +94,10 @@ export function QuickEditSheet({
                                 ) ?? 0,
                             previous: priceOf(Math.max(changed, 0)) ?? 0,
                             panel: 'quick',
+                            field: quickPriceId(
+                                form.data.variants[Math.max(changed, 0)]
+                                    ?.public_id ?? '',
+                            ),
                             url,
                             data: form.data,
                         },
@@ -134,6 +146,8 @@ export function QuickEditSheet({
                 {form.data.variants.map((line, index) => (
                     <QuickEditLine
                         key={line.public_id}
+                        id={quickPriceId(line.public_id)}
+                        focusPrice={focusField === quickPriceId(line.public_id)}
                         label={product.variants[index]?.label || product.name}
                         price={line.price}
                         quantity={line.quantity}
@@ -153,7 +167,7 @@ export function QuickEditSheet({
                 ))}
             <Button
                 size="xl"
-                className="w-full text-sm font-bold"
+                className="h-12 w-full rounded-lg text-sm font-bold"
                 loading={form.processing}
                 onClick={save}
             >

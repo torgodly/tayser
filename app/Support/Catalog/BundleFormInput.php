@@ -32,6 +32,22 @@ final class BundleFormInput
     }
 
     /**
+     * Arabic-first wording for the product count («اختر منتجين على الأقل للباقة.») instead of the generic array rule.
+     *
+     * @return array<string, string>
+     */
+    public static function messages(): array
+    {
+        $min = (string) __('catalog.bundle_form.products_min');
+
+        return [
+            'products.required' => $min,
+            'products.min' => $min,
+            'products.max' => (string) __('catalog.bundle_form.products_max'),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $input
      */
     public static function details(Merchant $merchant, array $input): BundleDetails

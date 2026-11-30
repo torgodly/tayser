@@ -9,6 +9,7 @@ use App\Actions\Catalog\ArchiveProducts;
 use App\Actions\Catalog\ChangeProductPrices;
 use App\Actions\Catalog\ChangeProductsVisibility;
 use App\Actions\Catalog\CountProductImportRows;
+use App\Actions\Catalog\DismissLastImportNotice;
 use App\Actions\Catalog\DownloadProductImportErrors;
 use App\Actions\Catalog\DownloadProductImportTemplate;
 use App\Actions\Catalog\PreviewBundlePrice;
@@ -141,6 +142,7 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
             Route::post('products/imports/count', CountProductImportRows::class)->name('products.imports.count');
             Route::get('products/imports/{import}', ShowProductImport::class)->name('products.imports.show');
             Route::get('products/imports/{import}/errors', DownloadProductImportErrors::class)->name('products.imports.errors');
+            Route::post('products/imports/notice/dismiss', DismissLastImportNotice::class)->name('products.imports.notice.dismiss');
             Route::put('products/{product}', SaveMerchantProduct::class)->name('products.update');
             Route::put('products/{product}/quick', QuickEditProduct::class)->name('products.quick.update');
             Route::put('products/{product}/options', SaveProductOptions::class)->name('products.options.update');

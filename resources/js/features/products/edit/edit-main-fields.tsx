@@ -41,6 +41,7 @@ export function EditMainFields({
     form,
     categories,
     initialPrice,
+    focusPrice = false,
     initialDirham,
     openOrders,
 }: {
@@ -54,6 +55,7 @@ export function EditMainFields({
     };
     categories: CategoryOption[];
     initialPrice: string;
+    focusPrice?: boolean;
     initialDirham: number | null;
     openOrders: number;
 }) {
@@ -97,6 +99,7 @@ export function EditMainFields({
                     <MoneyInput
                         id="product-price"
                         icon
+                        stepFocus={focusPrice}
                         value={form.data.price}
                         onChange={(price) => form.setData('price', price)}
                     />

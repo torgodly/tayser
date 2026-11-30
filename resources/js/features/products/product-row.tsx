@@ -8,6 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Icon } from '@/components/ui/icon';
 import { TableCell, TableRow } from '@/components/ui/table';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 import {
@@ -108,15 +113,26 @@ export function ProductRow({
                     )}
                 >
                     {archived && onRestore !== null ? (
-                        <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label={t('table.restore', { name: row.name })}
-                            title={t('table.restore', { name: row.name })}
-                            onClick={onRestore}
-                        >
-                            <Icon icon={ArrowTurnBackwardIcon} size={18} />
-                        </Button>
+                        <Tooltip>
+                            <TooltipTrigger
+                                describes={false}
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        aria-label={t('table.restore', {
+                                            name: row.name,
+                                        })}
+                                        onClick={onRestore}
+                                    />
+                                }
+                            >
+                                <Icon icon={ArrowTurnBackwardIcon} size={18} />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                {t('table.restore_tip')}
+                            </TooltipContent>
+                        </Tooltip>
                     ) : (
                         onEdit !== null && (
                             <Button

@@ -24,7 +24,7 @@ export const columns = {
     price: 'w-32.5 [&>button]:flex',
     available: 'w-27.5',
     installments: 'hidden w-27.5 xl:table-cell',
-    visibility: 'w-30 px-3',
+    visibility: 'w-25 px-3',
     edit: 'w-14',
 } as const;
 

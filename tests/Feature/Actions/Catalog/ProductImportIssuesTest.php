@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Excel as ExcelType;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Support\Catalog;
 
 beforeEach(function (): void {
@@ -92,4 +93,29 @@ it('writes the errors file with Arabic headings, the problem and the fix', funct
         ->and($rows[0][1])->toBe('الاسم')
         ->and(array_slice($rows[0], -2))->toBe(['المشكلة', 'الحل'])
         ->and(array_slice($rows[1], -2))->toBe(['الاسم فارغ', 'اكتب اسم المنتج']);
+});
+
+it('reports a negative price as negative, not as «السعر 0» or a bad format', function (): void {
+    $import = StartProductImport::run($this->owner, $this->branch, arabicImportFile([
+        ProductImportColumns::headings(),
+        ['سامسونج A55', '', 'هواتف', 3750, '', 8],
+        ['ساعة', '', 'هواتف', -5, '-2.5', 1],
+    ]))->fresh() ?? throw new RuntimeException;
+
+    expect($import->row_errors[0]['issues'] ?? [])->toBe([
+        ['problem' => 'السعر بالسالب', 'fix' => 'اكتب السعر بالدينار، أكبر من 0', 'severity' => 'error'],
+        ['problem' => 'سعر الكاش بالسالب', 'fix' => 'اكتب السعر بالدينار أكبر من 0، أو اتركه فارغاً', 'severity' => 'error'],
+    ]);
+});
+
+it('names the errors file\'s sheet in Arabic, right to left', function (): void {
+    $import = StartProductImport::run($this->owner, $this->branch, arabicImportFile([
+        ProductImportColumns::headings(),
+        ['سامسونج A55', '', 'هواتف', 3750, '', 8],
+        ['', '', 'هواتف', 100, '', 1],
+    ]))->fresh() ?? throw new RuntimeException;
+
+    $sheet = IOFactory::load($import->getFirstMedia(ProductImport::ERRORS)?->getPath() ?? '')->getActiveSheet();
+
+    expect($sheet->getTitle())->toBe('الأخطاء')->and($sheet->getRightToLeft())->toBeTrue();
 });

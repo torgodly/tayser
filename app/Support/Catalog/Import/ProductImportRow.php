@@ -46,7 +46,8 @@ final readonly class ProductImportRow
         }
 
         $lookup = [...$cells, ProductImportColumns::CATEGORY => mb_strtolower($cells[ProductImportColumns::CATEGORY])];
-        $amount = ['nullable', 'numeric', 'gt:0', 'regex:/^\d{1,9}(\.\d{1,3})?$/'];
+        // The sign is left to gt:0, so «-5» is reported as a negative price rather than a malformed one.
+        $amount = ['nullable', 'numeric', 'gt:0', 'regex:/^-?\d{1,9}(\.\d{1,3})?$/'];
 
         $validator = Validator::make($lookup, [
             ProductImportColumns::NAME => ['required', 'string', 'min:2', 'max:160'],

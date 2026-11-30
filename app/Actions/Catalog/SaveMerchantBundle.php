@@ -43,6 +43,14 @@ class SaveMerchantBundle
         return BundleFormInput::rules();
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationMessages(): array
+    {
+        return BundleFormInput::messages();
+    }
+
     public function asController(ActionRequest $request, Bundle $bundle): RedirectResponse
     {
         [$actor, $merchant] = PortalContext::merchantStaff($request);

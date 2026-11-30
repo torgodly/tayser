@@ -13,6 +13,8 @@ import { QuantityStepper } from './quantity-stepper';
  * them; the list and the edit panel show what is left for sale.
  */
 export function QuickEditLine({
+    id,
+    focusPrice = false,
     label,
     price,
     quantity,
@@ -21,6 +23,9 @@ export function QuickEditLine({
     onPrice,
     onQuantity,
 }: {
+    id: string;
+    /** Focus the price when the panel opens (back from «تعديل السعر»). */
+    focusPrice?: boolean;
     label: string;
     price: string;
     quantity: number;
@@ -61,6 +66,8 @@ export function QuickEditLine({
                 </span>
             </span>
             <MoneyInput
+                id={id}
+                stepFocus={focusPrice}
                 value={price}
                 onChange={onPrice}
                 label={t('quick.price_of', { label })}

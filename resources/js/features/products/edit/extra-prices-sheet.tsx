@@ -28,10 +28,13 @@ export function ExtraPricesSheet({
     product,
     category,
     offeredMonths,
+    focusField = null,
     onClose,
     onBack,
 }: {
     product: ProductDetails;
+    /** The price field to focus on open (back from the list's «تعديل السعر»). */
+    focusField?: string | null;
     category: CategoryOption | null;
     offeredMonths: number[];
     onClose: () => void;
@@ -98,6 +101,7 @@ export function ExtraPricesSheet({
                             price: toDirham(form.data.cash_price) ?? 0,
                             previous: product.prices.cash ?? 0,
                             panel: 'prices',
+                            field: 'price-cash_price',
                             url,
                             data,
                         },
@@ -131,6 +135,7 @@ export function ExtraPricesSheet({
     return (
         <DetailSheet
             title={t('prices.title')}
+            focusTitle={focusField !== null}
             open
             onOpenChange={(open) => !open && onClose()}
         >
@@ -138,6 +143,7 @@ export function ExtraPricesSheet({
                 <MoneyField
                     key={field.key}
                     id={`price-${field.key}`}
+                    stepFocus={focusField === `price-${field.key}`}
                     label={t(`prices.${field.key}`)}
                     hint={field.hint}
                     placeholder={field.placeholder}

@@ -30,6 +30,10 @@ return [
         'variant_has_reservations' => 'This option cannot be removed: open orders have reserved :reserved pieces of it.',
         'variant_on_open_order' => 'This option is on an open order. Remove it once the order is complete.',
     ],
+    'bundle_form' => [
+        'products_min' => 'Choose at least 2 products for the bundle.',
+        'products_max' => 'A bundle holds at most 5 products.',
+    ],
     'import' => [
         'variant_sku_required' => 'This product has several options: give the option SKU to update its quantity.',
         'large_price_change' => 'The price changes by more than 30% (from :old to :new)',
@@ -45,7 +49,7 @@ return [
             'brand' => 'Brand',
             'warranty_months' => 'Warranty (months)',
         ],
-        'errors_file' => ['row' => 'Row', 'problem' => 'Problem', 'fix' => 'Fix'],
+        'errors_file' => ['row' => 'Row', 'problem' => 'Problem', 'fix' => 'Fix', 'sheet' => 'Errors'],
         'issues' => [
             'name' => [
                 'required' => ['problem' => 'The name is empty', 'fix' => 'Write the product name'],
@@ -62,11 +66,13 @@ return [
                 'numeric' => ['problem' => 'The price is not a number', 'fix' => 'Write the price in dinars, e.g. 3750.00'],
                 'regex' => ['problem' => 'The price format is wrong', 'fix' => 'Write the price in dinars, e.g. 3750.00'],
                 'gt' => ['problem' => 'The price is 0', 'fix' => 'Write the price in dinars'],
+                'negative' => ['problem' => 'The price is negative', 'fix' => 'Write the price in dinars, above 0'],
             ],
             'cash_price' => [
                 'numeric' => ['problem' => 'The cash price is not a number', 'fix' => 'Write the price in dinars, e.g. 3600.00'],
                 'regex' => ['problem' => 'The cash price format is wrong', 'fix' => 'Write the price in dinars, e.g. 3600.00'],
                 'gt' => ['problem' => 'The cash price is 0', 'fix' => 'Write the price in dinars or leave it empty'],
+                'negative' => ['problem' => 'The cash price is negative', 'fix' => 'Write the price in dinars above 0, or leave it empty'],
             ],
             'quantity' => [
                 'required' => ['problem' => 'The quantity is empty', 'fix' => 'Write 0 or more'],

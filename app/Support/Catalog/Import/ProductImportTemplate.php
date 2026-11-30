@@ -20,8 +20,11 @@ use Maatwebsite\Excel\Events\AfterSheet;
  */
 final class ProductImportTemplate implements FromArray, ShouldAutoSize, WithEvents, WithHeadings, WithTitle
 {
-    /** The download's file name, as the upload window shows it. */
+    /** The download's file name, as the upload window shows it (sent as `filename*=UTF-8''…`). */
     public const string FILE_NAME = 'قالب منتجات تيسير شوب.xlsx';
+
+    /** The plain `filename` for clients that cannot read the UTF-8 one. */
+    public const string ASCII_FILE_NAME = 'tayser-products-template.xlsx';
 
     /**
      * @return list<string>

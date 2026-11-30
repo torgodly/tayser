@@ -21,7 +21,7 @@ import { ProductsTable } from './products-table';
 import { PublishReviewDialog } from './review/publish-review-dialog';
 import type { ProductsPageProps } from './types';
 import { useProductsSummary } from './use-products-summary';
-import { useProductsUrl, type ProductPanel } from './use-products-url';
+import { useProductsUrl } from './use-products-url';
 
 /**
  * «المنتجات» (MW-2.0 4103:41324): the header actions (new product, Excel import, bundles), the store and price
@@ -36,6 +36,7 @@ export function ProductsScreen(page: ProductsPageProps) {
     const [bundles, setBundles] = useState(false);
     const [bulk, setBulk] = useState<BulkAction | null>(null);
     const [notice, setNotice] = useState<PriceNotice | null>(null);
+    const [focusField, setFocusField] = useState<string | null>(null);
     const empty = page.setup !== null;
 
     return (
@@ -57,10 +58,12 @@ export function ProductsScreen(page: ProductsPageProps) {
                 {notice !== null && (
                     <PriceNoticeAlert
                         notice={notice}
+                        panelOpen={url.panel !== null}
                         onChange={setNotice}
-                        onEdit={(publicId, panel) =>
-                            url.openProduct(publicId, panel as ProductPanel)
-                        }
+                        onEdit={(check) => {
+                            setFocusField(check.field);
+                            url.openProduct(check.publicId, check.panel);
+                        }}
                     />
                 )}
                 {page.last_import !== null && notice === null && (
@@ -88,16 +91,17 @@ export function ProductsScreen(page: ProductsPageProps) {
                             check={
                                 notice?.kind === 'check' ? notice.check : null
                             }
-                            onEdit={(publicId) =>
-                                url.openProduct(publicId, 'quick')
-                            }
+                            onEdit={(publicId) => {
+                                setFocusField(null);
+                                url.openProduct(publicId, 'quick');
+                            }}
                             onBulk={(action, publicIds) =>
                                 setBulk({ action, publicIds })
                             }
                         />
                     </>
                 )}
-                <ProductPanels page={page} url={url} />
+                <ProductPanels page={page} url={url} focusField={focusField} />
                 {creating && (
                     <ProductCreateSheet
                         page={page}

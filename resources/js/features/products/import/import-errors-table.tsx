@@ -80,7 +80,7 @@ export function ImportErrorsTable({ rows }: { rows: ImportRowError[] }) {
                                             {row.name ??
                                                 t('import.table.no_name')}
                                         </span>
-                                        <bdi className="text-xs text-muted-foreground">
+                                        <bdi className="self-start text-xs text-muted-foreground">
                                             {row.sku ??
                                                 t('import.table.no_name')}
                                         </bdi>
