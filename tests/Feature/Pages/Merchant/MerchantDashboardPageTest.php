@@ -30,12 +30,14 @@ it('greets the branch manager and loads the KPIs, tasks, today\'s orders and sal
             ->where('store.status', 'active')
             ->where('is_first_day', false)
             ->where('branches', [])
-            ->where('can', ['financials' => true, 'installments' => false, 'sell' => true, 'orders' => true])
+            ->where('tour_seen', false)
+            // The branch manager sees their branch's installments (MW-1.0 4103:40202 is drawn for هدى · مديرة فرع قرجي).
+            ->where('can', ['financials' => true, 'installments' => true, 'sell' => true, 'orders' => true])
             ->missing('kpis')
             ->missing('sales')
             ->loadDeferredProps('home', fn (Assert $reload): Assert => $reload
                 ->where('kpis.new', 1)
-                ->where('kpis.installments', null)
+                ->where('kpis.installments', ['count' => 0, 'amount' => 0])
                 ->where('tasks.0.key', 'awaiting_reply')
                 ->where('tasks.0.count', 1)
                 ->where('today_orders.total', 1)

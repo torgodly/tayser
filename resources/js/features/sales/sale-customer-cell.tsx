@@ -6,7 +6,7 @@ import type { SaleRow } from './types';
 
 /**
  * The sales list's customer cell (4103:43885): the 32 px avatar, the abbreviated name over the masked phone; before
- * anyone is linked «—» over «لم يُمسح الرمز» (or the number typed, masked).
+ * anyone is linked Figma's placeholder avatar («س») and «—» over «لم يُمسح الرمز» (or the number typed, masked).
  */
 export function SaleCustomerCell({
     customer,
@@ -19,7 +19,8 @@ export function SaleCustomerCell({
         <span className="flex items-center gap-2.5">
             <Avatar size="sm">
                 <AvatarFallback>
-                    {(customer?.name ?? t('customer_fallback')).slice(0, 1)}
+                    {customer?.name?.slice(0, 1) ??
+                        t('table.avatar_placeholder')}
                 </AvatarFallback>
             </Avatar>
             <span className="flex flex-col items-start">

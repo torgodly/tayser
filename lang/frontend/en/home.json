@@ -34,15 +34,17 @@
             "title_other": "{{count}} orders await your reply",
             "description": "{{references}} · 24 hours to answer from arrival."
         },
-        "installments_retrying": {
-            "title_one": "1 installment not collected",
-            "title_other": "{{count}} installments not collected",
-            "description": "Second attempt this month."
+        "installments_not_deducted": {
+            "title_one": "An installment was not deducted",
+            "title_other": "{{count}} installments were not deducted",
+            "description": "{{references}} · second attempt this month."
         },
         "running_low": {
             "title_one": "1 product running low",
             "title_other": "{{count}} products running low",
-            "description": "Check the stock before orders stop."
+            "description": "Check the stock before orders stop.",
+            "stock_one": "{{product}}: 1 piece left, {{reserved}} reserved by orders.",
+            "stock_other": "{{product}}: {{available}} pieces left, {{reserved}} reserved by orders."
         },
         "open_label": "Open: {{title}}"
     },

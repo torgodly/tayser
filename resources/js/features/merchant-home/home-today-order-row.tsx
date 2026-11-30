@@ -6,12 +6,20 @@ import { MoneyText } from '@/components/money-text';
 import { buttonVariants } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { TableCell, TableRow } from '@/components/ui/table';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import merchant from '@/routes/merchant';
 
 import { HomeOrderStatus } from './home-order-status';
 import type { HomeOrderRow } from './types';
 
-/** One row of «طلبات اليوم»: reference, product over customer (wrapping), price or «—», status and the view link. */
+/**
+ * One row of «طلبات اليوم» (60 px): reference, product over customer (one line each, the full product name in a
+ * tooltip), price or «—», status and the view link.
+ */
 export function HomeTodayOrderRow({
     order,
     showPrice,
@@ -26,12 +34,17 @@ export function HomeTodayOrderRow({
             <TableCell>
                 <bdi>{order.reference}</bdi>
             </TableCell>
-            <TableCell className="whitespace-normal">
-                <span className="flex flex-col">
-                    <span className="font-medium">
-                        <bdi>{order.product}</bdi>
-                    </span>
-                    <span className="text-xs text-muted-foreground">
+            <TableCell>
+                <span className="flex min-w-0 flex-col">
+                    <Tooltip>
+                        <TooltipTrigger
+                            render={<span className="truncate font-medium" />}
+                        >
+                            <bdi>{order.product}</bdi>
+                        </TooltipTrigger>
+                        <TooltipContent>{order.product}</TooltipContent>
+                    </Tooltip>
+                    <span className="truncate text-xs text-muted-foreground">
                         {order.customer}
                     </span>
                 </span>

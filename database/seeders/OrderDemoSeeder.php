@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\DB;
  * conditioner ready, and the closed ones (auto-rejected, cancelled by the customer, rejected as sold out), plus a
  * partly accepted order, holds (the customer's limit changed, the bank not answering) and an open in-store cart.
  * Placed through the Orders placement (the confirmation code step is skipped), moved on by the real actions, then
- * dated back. Idempotent: skipped once the store has orders.
+ * dated back. Idempotent: skipped once the store has orders from the last few days.
  */
 class OrderDemoSeeder extends Seeder
 {
@@ -57,7 +57,7 @@ class OrderDemoSeeder extends Seeder
         $branch = $merchant?->branches()->where('name', 'فرع قرجي')->first();
         $customers = Customer::query()->whereState('status', Active::class)->orderBy('id')->get()->keyBy(fn (Customer $customer): string => $customer->name);
 
-        if ($merchant === null || $branch === null || $customers->count() < 10 || $merchant->orders()->exists()) {
+        if ($merchant === null || $branch === null || $customers->count() < 10 || $this->seeded($merchant)) {
             return;
         }
 
@@ -160,6 +160,14 @@ class OrderDemoSeeder extends Seeder
     }
 
     /**
+     * Its orders are the store's last few days (MerchantHistoryDemoSeeder's months are older): there are some already.
+     */
+    private function seeded(Merchant $merchant): bool
+    {
+        return $merchant->orders()->where('created_at', '>=', now()->subDays(5))->exists();
+    }
+
+    /**
      * The bank lowers the customer's limit so their installments exceed it by `$dirham` a month.
      */
     private function lowerLimit(Customer $customer, int $dirham): void
@@ -167,34 +175,5 @@ class OrderDemoSeeder extends Seeder
         $customer->forceFill(['available_amount' => 0])->save();
         $committed = app(OrderCapacity::class)->overcommitment($customer->refresh())->dirham();
         $customer->forceFill(['available_amount' => $committed - $dirham])->save();
-    }
-
-    /**
-     * Dates an order and its timeline back: placed at `$placed`, answered by `respond_by` 24 hours later, and the
-     * other moments given (`accepted_at`, `ready_at`, `closed_at`); each timeline step takes the matching moment.
-     *
-     * @param  array<string, CarbonImmutable>  $moments
-     */
-    private function dated(Order $order, CarbonImmutable $placed, array $moments = []): void
-    {
-        $order->refresh();
-        $times = ['created_at' => $placed, 'respond_by' => $placed->addHours($order->branch->response_hours), ...$moments];
-        Order::query()->whereKey($order->id)->update(array_map(fn (CarbonImmutable $time): string => $time->utc()->toDateTimeString(), $times));
-
-        $events = [
-            OrderEventType::Placed->value => $placed,
-            OrderEventType::Accepted->value => $moments['accepted_at'] ?? null,
-            OrderEventType::AutoAccepted->value => $moments['accepted_at'] ?? null,
-            OrderEventType::Preparing->value => isset($moments['accepted_at']) ? $moments['accepted_at']->addMinutes(5) : null,
-            OrderEventType::Ready->value => $moments['ready_at'] ?? null,
-            OrderEventType::AutoRejected->value => $moments['closed_at'] ?? null,
-            OrderEventType::CancelledByCustomer->value => $moments['closed_at'] ?? null,
-            OrderEventType::Rejected->value => $moments['closed_at'] ?? null,
-            OrderEventType::PartiallyAccepted->value => $placed->addMinutes(20),
-        ];
-
-        foreach (array_filter($events) as $type => $time) {
-            $order->events()->where('type', $type)->update(['created_at' => $time->utc()->toDateTimeString()]);
-        }
     }
 }

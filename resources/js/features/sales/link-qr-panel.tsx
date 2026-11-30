@@ -12,7 +12,8 @@ import merchant from '@/routes/merchant';
 
 import type { SaleDetails } from './types';
 
-const LINK_CODE_MINUTES = 10;
+/** How long a link code (and a request sent by phone) is valid: SaleSession::LINK_CODE_MINUTES. */
+export const LINK_CODE_MINUTES = 10;
 
 function issueLinkCode(session: string, onBusy: (busy: boolean) => void) {
     router.post(

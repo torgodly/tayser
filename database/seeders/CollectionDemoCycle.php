@@ -44,14 +44,19 @@ final readonly class CollectionDemoCycle
 
     /**
      * @param  Closure(string): void  $at  moves the clock to a Tripoli moment
+     * @param  (Closure(): void)|null  $beforeNovember  sales handed over after October's transfer, due from November
      */
-    public function run(Closure $at): void
+    public function run(Closure $at, ?Closure $beforeNovember = null): void
     {
         $officer = $this->bank->users()->holdingStaffRole([BankRole::CollectionOfficer])->firstOrFail();
         $september = CarbonImmutable::create(2026, 9, 1, 0, 0, 0, 'Africa/Tripoli');
         $this->collectInFull($officer, $at, $september, 'JMH-ST-20417');
         $this->collectInFull($officer, $at, $september->addMonthNoOverflow(), 'JMH-ST-20931');
         $november = $september->addMonthsNoOverflow(2);
+
+        if ($beforeNovember !== null) {
+            $beforeNovember();
+        }
 
         $installments = Installment::query()->ofMerchant($this->merchant)->whereDate('due_month', $november->toDateString())->orderBy('id')->get()->values();
         $at('2026-11-25 06:10');

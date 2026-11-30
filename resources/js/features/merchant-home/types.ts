@@ -24,10 +24,12 @@ export type ActivationStep = {
 };
 
 export type HomeTask = {
-    key: 'awaiting_reply' | 'installments_retrying' | 'running_low';
+    key: 'awaiting_reply' | 'installments_not_deducted' | 'running_low';
     count: number;
     references: string[];
     respond_by: string | null;
+    /** «منتج قارب على النفاد»: the first product running low, what is left and what accepted orders hold. */
+    stock?: { product: string; available: number; reserved: number } | null;
 };
 
 export type HomeOrderRow = {
@@ -61,6 +63,8 @@ export type MerchantHomeProps = {
         suspension_reason: string | null;
     };
     activation: ActivationStep[] | null;
+    /** The user finished or skipped the home tour (on any device). */
+    tour_seen: boolean;
     is_first_day: boolean;
     branches: HomeBranch[];
     selected_branch: string | null;

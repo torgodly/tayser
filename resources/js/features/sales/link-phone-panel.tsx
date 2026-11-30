@@ -3,10 +3,11 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
 import { LinkPhoneField } from './link-phone-field';
+import { LINK_CODE_MINUTES } from './link-qr-panel';
 import type { SaleDetails } from './types';
 
 type LinkPhonePanelProps = {
@@ -81,6 +82,7 @@ export function LinkPhonePanel({
                     {t('link.phone_caption', {
                         reference: sale.reference,
                         amount: formatMoney(sale.amount, i18n.language),
+                        minutes: formatNumber(LINK_CODE_MINUTES, i18n.language),
                     })}
                 </p>
             </div>

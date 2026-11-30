@@ -31,6 +31,7 @@ use App\Actions\Catalog\StartProductImport;
 use App\Actions\Catalog\StopBundle;
 use App\Actions\Catalog\StoreMerchantBundle;
 use App\Actions\Catalog\StoreMerchantProduct;
+use App\Actions\Dashboard\DismissHomeTour;
 use App\Actions\Dashboard\ShowMerchantDashboard;
 use App\Actions\Fulfilment\HandOverOrder;
 use App\Actions\Fulfilment\PreviewHandover;
@@ -53,6 +54,7 @@ use App\Actions\Orders\TransferOrderToBranch;
 use App\Actions\Sales\CancelSaleSession;
 use App\Actions\Sales\IssueSaleSessionLinkCode;
 use App\Actions\Sales\LinkSaleSessionCustomer;
+use App\Actions\Sales\RequestSaleLimitIncrease;
 use App\Actions\Sales\ResendSaleSession;
 use App\Actions\Sales\ShowInStoreSales;
 use App\Actions\Sales\StartSaleSession;
@@ -76,6 +78,7 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
 
     Route::middleware(['auth', 'auth.session', 'portal:merchant', 'portal.idle'])->group(function () use ($portal): void {
         Route::get('/', ShowMerchantDashboard::class)->name('dashboard');
+        Route::post('home-tour', DismissHomeTour::class)->name('home-tour.dismiss');
         Route::post('session/keep-alive', KeepSessionAlive::class)->middleware('throttle:keep-alive')->name('session.keep-alive');
 
         // MW-1.3 notifications: the page, the bell's feed, opening one, and marking all read.
@@ -93,6 +96,7 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
             Route::post('sales/{saleSession}/link', LinkSaleSessionCustomer::class)->name('sales.link.store');
             Route::post('sales/{saleSession}/cancellation', CancelSaleSession::class)->name('sales.cancellation.store');
             Route::post('sales/{saleSession}/resend', ResendSaleSession::class)->name('sales.resend.store');
+            Route::post('sales/{saleSession}/limit-increase', RequestSaleLimitIncrease::class)->name('sales.limit-increase.store');
         });
 
         // MW-1.4 the global «سلّم برمز الاستلام» window (JSON).

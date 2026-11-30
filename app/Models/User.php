@@ -43,6 +43,7 @@ use Propaganistas\LaravelPhone\PhoneNumber;
  * @property int $failed_sign_in_attempts
  * @property Carbon|null $locked_until
  * @property Carbon|null $last_login_at
+ * @property Carbon|null $home_tour_seen_at
  * @property Carbon|null $suspended_at
  * @property int|null $suspended_by_id
  * @property string|null $suspension_reason
@@ -72,6 +73,7 @@ class User extends Authenticatable implements HasLocalePreference
         'failed_sign_in_attempts' => 0,
         'locked_until' => null,
         'last_login_at' => null,
+        'home_tour_seen_at' => null,
         'suspended_at' => null,
         'suspended_by_id' => null,
         'suspension_reason' => null,
@@ -89,6 +91,7 @@ class User extends Authenticatable implements HasLocalePreference
             'failed_sign_in_attempts' => 'integer',
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
+            'home_tour_seen_at' => 'datetime',
             'suspended_at' => 'datetime',
         ];
     }

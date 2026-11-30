@@ -18,9 +18,9 @@ it('seeds the Figma catalog example idempotently', function (): void {
     $a55 = Product::query()->where('sku', 'SM-A556')->sole();
     $quote = QuoteCustomerPrice::run($a55->variants()->firstOrFail());
 
-    // 17 for الريادة (the MW-2 list states and the MW-3 orders examples: published, drafts with and without images,
+    // 19 for الريادة (the MW-2 list states, the MW-3 orders examples and the merchant home's watch and laptop: published, drafts with and without images,
     // hidden, archived), 2 drafts from its demo import and دار الأناقة's watch, sold in BillingDemoSeeder's September.
-    expect(Product::query()->count())->toBe(20)
+    expect(Product::query()->count())->toBe(22)
         ->and(Product::query()->where('name', '!=', 'مكيف شارب 12000 وحدة')->whereNotIn('sku', ['ANK-Q20', 'SM-25W'])->whereDoesntHave('media')->count())->toBe(0)
         ->and(ProductImport::query()->count())->toBe(1)
         ->and(Category::query()->where('installments_allowed', false)->count())->toBe(1)

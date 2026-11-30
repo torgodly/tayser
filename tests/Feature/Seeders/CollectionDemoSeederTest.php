@@ -44,7 +44,9 @@ it('seeds الريادة\'s plans through real sales, paid September and October
         ->and((clone $november)->whereState('status', MovedToEnd::class)->count())->toBe(1)
         ->and((clone $november)->whereState('status', Retrying::class)->count())->toBe(0)
         ->and((clone $november)->where('deduction_method', 'branch')->count())->toBe(1)
-        ->and((int) (clone $november)->whereIn('status', ['deducted', 'transferred'])->sum('amount'))->toBe(45_630_000)
+        // 45,630.00 of the iPhones' plus the seven plans handed over in early November (7,980.00): 54,780.00 due in all.
+        ->and((int) (clone $november)->whereIn('status', ['deducted', 'transferred'])->sum('amount'))->toBe(53_610_000)
+        ->and((int) (clone $november)->sum('amount'))->toBe(54_780_000)
         ->and(Installment::query()->where('created_at', '>', now())->exists())->toBeFalse()
         ->and(MerchantTransfer::query()->where('updated_at', '>', now())->exists())->toBeFalse();
 });

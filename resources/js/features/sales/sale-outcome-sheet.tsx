@@ -1,5 +1,4 @@
 import {
-    Alert02Icon,
     CheckmarkCircle02Icon,
     HourglassIcon,
     InformationCircleIcon,
@@ -29,13 +28,19 @@ type SaleOutcomeSheetProps = {
 const icons = {
     confirmed: CheckmarkCircle02Icon,
     pending: HourglassIcon,
-    over_limit: Alert02Icon,
+    over_limit: HourglassIcon,
+} as const;
+
+const tones = {
+    confirmed: 'success',
+    pending: 'warning',
+    over_limit: 'info',
 } as const;
 
 /**
  * The sale's panel after the check or the customer's answer (MW-1.2): «الزبون أكّد» (4113:19691) the order is accepted
- * and handed over with the pickup code; «فوق متاح الزبون» (4113:19198) only the monthly difference, with a limit
- * increase when allowed; «الزبون قيد التفعيل» (4113:19447) the cart is saved for the named customer and sent to them as
+ * and handed over with the pickup code; «فوق متاح الزبون» (4113:19198) only the monthly difference (checked again on
+ * every visit), the hourglass in info, and a limit increase when allowed; «الزبون قيد التفعيل» (4113:19447) the cart is saved for the named customer and sent to them as
  * soon as the bank activates them. Focus lands on the outcome's heading.
  */
 export function SaleOutcomeSheet({
@@ -64,20 +69,18 @@ export function SaleOutcomeSheet({
                     role={undefined}
                 >
                     <AlertDescription className="text-xs text-warning-subtle-foreground">
-                        {difference === null
-                            ? t('over_limit.alert_plain')
-                            : t('over_limit.alert', {
-                                  difference: formatMoney(
-                                      difference,
-                                      i18n.language,
-                                  ),
-                              })}
+                        {t('over_limit.alert', {
+                            difference: formatMoney(
+                                difference ?? 0,
+                                i18n.language,
+                            ),
+                        })}
                     </AlertDescription>
                 </Alert>
             )}
             <ResultPanel
                 icon={icons[kind]}
-                tone={kind === 'confirmed' ? 'success' : 'warning'}
+                tone={tones[kind]}
                 title={
                     kind === 'pending'
                         ? undefined

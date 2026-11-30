@@ -16,7 +16,7 @@ import type { HomeTask } from './types';
 
 const tones = {
     awaiting_reply: 'warning',
-    installments_retrying: 'info',
+    installments_not_deducted: 'info',
     running_low: 'danger',
 } as const;
 
@@ -26,8 +26,8 @@ const hrefs = {
 
 /**
  * «يحتاج إجراء» (MW-1.0 4103:40214): one alert per kind of task, in the tone of its urgency: orders waiting for a
- * reply with their references and the 24-hour deadline (warning), installments in their second attempt (info) and
- * products running low (danger). As drawn, only the orders waiting for a reply carry «افتح» (named for screen readers).
+ * reply with their references and the 24-hour deadline (warning), this month's installments not deducted at the
+ * first attempt (info, the first one's customer and order) and products running low (danger, the first one's stock). As drawn, only the orders waiting for a reply carry «افتح» (named for screen readers).
  * A list, not live regions: the tasks are content, not announcements.
  */
 export function HomeTasks({ tasks }: { tasks: HomeTask[] }) {
@@ -60,12 +60,25 @@ export function HomeTasks({ tasks }: { tasks: HomeTask[] }) {
                                     })}
                                 </AlertTitle>
                                 <AlertDescription>
-                                    {t(`tasks.${task.key}.description`, {
-                                        references: formatList(
-                                            task.references,
-                                            i18n.language,
-                                        ),
-                                    })}
+                                    {task.stock
+                                        ? t('tasks.running_low.stock', {
+                                              count: task.stock.available,
+                                              available: formatNumber(
+                                                  task.stock.available,
+                                                  i18n.language,
+                                              ),
+                                              reserved: formatNumber(
+                                                  task.stock.reserved,
+                                                  i18n.language,
+                                              ),
+                                              product: task.stock.product,
+                                          })
+                                        : t(`tasks.${task.key}.description`, {
+                                              references: formatList(
+                                                  task.references,
+                                                  i18n.language,
+                                              ),
+                                          })}
                                 </AlertDescription>
                                 {task.key === 'awaiting_reply' && (
                                     <AlertActions>

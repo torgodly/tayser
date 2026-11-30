@@ -8,20 +8,23 @@ use App\Actions\Catalog\CountMerchantProducts;
 use App\Actions\Orders\CountMerchantOrders;
 use App\Actions\Orders\ListMerchantOrders;
 use App\Actions\Orders\SummarizeMerchantSales;
-use App\Actions\Plans\ListMerchantInstallments;
 use App\Data\Catalog\ProductFilter;
 use App\Data\Orders\OrderListFilter;
 use App\Enums\Identity\Permissions\MerchantPermission as Can;
 use App\Enums\Organizations\MerchantStatus;
 use App\Http\Portals\PortalContext;
 use App\Models\Branch;
+use App\Models\BranchStock;
+use App\Models\InstallmentPlan;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\User;
+use App\States\Catalog\ProductStatus\Archived;
 use App\States\Orders\OrderStatus\NewOrder;
 use App\Support\Dashboard\HomeTrends;
 use App\Support\Dashboard\StoreActivationSteps;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Lorisleiva\Actions\ActionRequest;
@@ -36,7 +39,7 @@ class ShowMerchantDashboard
 {
     use AsAction;
 
-    public const int TODAY_ORDERS = 5;
+    public const int TODAY_ORDERS = 4;
 
     /**
      * @return array<string, mixed>
@@ -55,12 +58,14 @@ class ShowMerchantDashboard
             ],
             'store' => ['status' => $merchant->status->value, 'suspension_reason' => $merchant->suspension_reason],
             'activation' => $merchant->status === MerchantStatus::PendingActivation ? StoreActivationSteps::for($merchant) : null,
+            // The home tour (MW-1.0 4103:43398) runs once per user, on any device (DismissHomeTour).
+            'tour_seen' => $user->home_tour_seen_at !== null,
             'is_first_day' => $merchant->isActive() && Order::query()->whereBelongsTo($merchant)->doesntExist(),
             'branches' => $this->branches($user, $merchant),
             'selected_branch' => $branch?->public_id,
             'can' => [
                 'financials' => $user->hasPermissionTo(Can::OrdersViewFinancials),
-                'installments' => $user->hasPermissionTo(Can::InstallmentsView),
+                'installments' => $this->seesInstallments($user, $merchant),
                 'sell' => $user->hasPermissionTo(Can::SalesCreate),
                 'orders' => $user->hasPermissionTo(Can::OrdersView),
             ],
@@ -75,9 +80,7 @@ class ShowMerchantDashboard
     private function kpis(User $user, Merchant $merchant, ?Branch $branch): array
     {
         $orders = CountMerchantOrders::run($user, $merchant, $branch);
-        $installments = $user->hasPermissionTo(Can::InstallmentsView)
-            ? ListMerchantInstallments::run($user, $merchant, CarbonImmutable::now(OrderListFilter::TIMEZONE), null, 1)->summary['expected']
-            : null;
+        $installments = $this->seesInstallments($user, $merchant) ? SummarizeHomeInstallments::run($user, $merchant, $branch)['expected'] : null;
 
         return [
             'new' => $orders['new'],
@@ -111,7 +114,7 @@ class ShowMerchantDashboard
      * «يحتاج إجراء»: orders waiting for an answer (with their deadline), installments in their second attempt, and
      * products running low. Each task only for staff who may open its page.
      *
-     * @return list<array{key: string, count: int, references: list<string>, respond_by: string|null}>
+     * @return list<array{key: string, count: int, references: list<string>, respond_by: string|null, stock?: array{product: string, available: int, reserved: int}|null}>
      */
     private function tasks(User $user, Merchant $merchant, ?Branch $branch): array
     {
@@ -124,14 +127,14 @@ class ShowMerchantDashboard
             $tasks[] = ['key' => 'awaiting_reply', 'count' => $waiting->count(), 'references' => array_values(array_filter($first->pluck('reference')->all(), is_string(...))), 'respond_by' => $first->first()?->respond_by->toIso8601String()];
         }
 
-        if ($user->hasPermissionTo(Can::InstallmentsView)) {
-            $retrying = ListMerchantInstallments::run($user, $merchant, CarbonImmutable::now(OrderListFilter::TIMEZONE), null, 1)->summary['second_attempt'];
-            $tasks[] = ['key' => 'installments_retrying', 'count' => is_int($retrying['count'] ?? null) ? $retrying['count'] : 0, 'references' => [], 'respond_by' => null];
+        if ($this->seesInstallments($user, $merchant)) {
+            $notDeducted = SummarizeHomeInstallments::run($user, $merchant, $branch)['not_deducted'];
+            $tasks[] = ['key' => 'installments_not_deducted', 'count' => $notDeducted['count'], 'references' => $notDeducted['first'] === null ? [] : [$notDeducted['first']], 'respond_by' => null];
         }
 
         if ($user->hasPermissionTo(Can::ProductsView)) {
             $low = CountMerchantProducts::run($user, $merchant)[ProductFilter::RUNNING_LOW];
-            $tasks[] = ['key' => 'running_low', 'count' => $low, 'references' => [], 'respond_by' => null];
+            $tasks[] = ['key' => 'running_low', 'count' => $low, 'references' => [], 'respond_by' => null, 'stock' => $low === 0 ? null : $this->lowStock($user, $merchant)];
         }
 
         return array_values(array_filter($tasks, fn (array $task): bool => $task['count'] > 0));
@@ -166,6 +169,27 @@ class ShowMerchantDashboard
                 'respond_by' => $order->status instanceof NewOrder ? $order->respond_by->toIso8601String() : null,
             ])->all()),
         ];
+    }
+
+    /**
+     * The first product running low in the user's scope, for «سامسونج A55: بقيت قطعتان، والطلبات المحجوزة 3»
+     * (4103:40214); null when only a product without any stock row is low.
+     *
+     * @return array{product: string, available: int, reserved: int}|null
+     */
+    private function lowStock(User $user, Merchant $merchant): ?array
+    {
+        $row = BranchStock::query()->runningLow()->with('variant.product')
+            ->whereHas('variant.product', fn ($product) => $product->whereBelongsTo($merchant)->whereNotState('status', Archived::class))
+            ->when($user->branch_id !== null, fn ($scoped) => $scoped->where('branch_id', $user->branch_id))
+            ->orderBy('id')->first();
+
+        return $row === null ? null : ['product' => $row->variant->product->name, 'available' => $row->available(), 'reserved' => $row->reserved];
+    }
+
+    private function seesInstallments(User $user, Merchant $merchant): bool
+    {
+        return Gate::forUser($user)->allows('viewHomeSummary', [InstallmentPlan::class, $merchant]);
     }
 
     public function authorize(ActionRequest $request): bool
