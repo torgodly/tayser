@@ -30,6 +30,7 @@ class ListMerchantBundles
             ->with(['products', 'lastEditedBy'])
             ->orderByRaw("case status when 'active' then 0 when 'auto_stopped' then 1 else 2 end")
             ->latest('updated_at')
+            ->orderByDesc('id')
             ->get();
     }
 }

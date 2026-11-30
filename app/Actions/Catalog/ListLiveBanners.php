@@ -28,6 +28,7 @@ class ListLiveBanners
             ->with(['target', 'media'])
             ->orderBy('position')
             ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->get()
             ->filter(fn (Banner $banner): bool => $banner->showsInCity($city))
             ->map(fn (Banner $banner): array => [

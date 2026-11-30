@@ -85,6 +85,7 @@ it('keeps the four Figma fields of steps 1 and 2: tax number (optional), owner n
 });
 
 it('verifies the owner\'s phone by code and opens a draft kept 30 days (MW-0.4 0.1-0.2)', function (): void {
+    $this->freezeSecond(); // the expiry date is compared with today's, which changes at midnight
     $application = verifiedDraft($this->phone);
 
     expect($application->status)->toBeInstanceOf(Draft::class)
