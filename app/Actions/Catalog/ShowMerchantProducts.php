@@ -6,6 +6,7 @@ namespace App\Actions\Catalog;
 
 use App\Data\Catalog\PlanOffer;
 use App\Data\Catalog\ProductFilter;
+use App\Enums\Catalog\ProductImportStatus;
 use App\Enums\Identity\Permissions\MerchantPermission as Can;
 use App\Enums\Plans\PlanDuration;
 use App\Http\Portals\PortalContext;
@@ -58,6 +59,7 @@ class ShowMerchantProducts
                 'search' => $filter->search,
                 'category' => $filter->category?->public_id,
                 'branch' => $filter->branch?->public_id,
+                'sort' => $filter->sort,
             ],
             'branches' => $this->branches($actor, $merchant)->map(fn (Branch $branch): array => ['public_id' => $branch->public_id, 'name' => $branch->name])->values()->all(),
             'categories' => $this->categories(),
@@ -91,26 +93,27 @@ class ShowMerchantProducts
             'product' => fn (): ?array => $this->product($request, $actor, $merchant, 'product'),
             'review' => fn (): ?array => $this->review($request, $actor, $merchant),
             'import' => fn (): ?array => $this->import($request, $actor, $merchant),
+            'last_import' => fn (): ?array => $this->lastImport($actor, $merchant),
             'bundles' => Inertia::optional(fn (): array => $this->bundles($actor, $merchant)),
         ]);
     }
 
     /**
      * The «الباقات» panel: every bundle, how many are active out of the limit, and the products a
-     * bundle may hold (not archived).
+     * bundle may hold (not archived), each saying why it would stop the bundle (a draft, hidden or sold out).
      *
      * @return array<string, mixed>
      */
     private function bundles(User $actor, Merchant $merchant): array
     {
         $bundles = OpenOrders::countOnBundles(ListMerchantBundles::run($actor, $merchant)->load(['media', 'merchant', 'products.category', 'products.media', 'products.variants.stocks']));
-        $candidates = $merchant->products()->whereNotState('status', Archived::class)->with(['category', 'media'])->orderBy('name')->get();
+        $candidates = $merchant->products()->whereNotState('status', Archived::class)->with(['category', 'media', 'variants.stocks'])->orderBy('name')->get();
 
         return [
             'list' => array_values($bundles->map(fn (Bundle $bundle): array => MerchantBundlePresenter::row($bundle))->all()),
             'active' => $bundles->filter(fn (Bundle $bundle): bool => $bundle->isActive())->count(),
             'max' => Bundle::MAX_ACTIVE_PER_MERCHANT,
-            'candidates' => array_values($candidates->map(fn (Product $product): array => MerchantBundlePresenter::product($product))->all()),
+            'candidates' => array_values($candidates->map(fn (Product $product): array => MerchantBundlePresenter::candidate($product))->all()),
         ];
     }
 
@@ -119,6 +122,7 @@ class ShowMerchantProducts
         $tab = $request->query('stock') === 'low' ? ProductFilter::RUNNING_LOW : $request->query('tab');
         $category = $request->query('category');
         $branch = $request->query('branch');
+        $sort = $request->query('sort');
 
         return new ProductFilter(
             tab: is_string($tab) && in_array($tab, ProductFilter::TABS, true) ? $tab : ProductFilter::ALL,
@@ -126,6 +130,7 @@ class ShowMerchantProducts
             perPage: 8,
             category: is_string($category) ? Category::query()->where('public_id', $category)->firstOrFail() : null,
             branch: $actor->branch_id === null && is_string($branch) ? $merchant->branches()->where('public_id', $branch)->firstOrFail() : null,
+            sort: is_string($sort) && in_array($sort, ProductFilter::SORTS, true) ? $sort : null,
         );
     }
 
@@ -171,8 +176,8 @@ class ShowMerchantProducts
     {
         $publicId = $request->query($key);
 
-        if (! is_string($publicId)) {
-            return null;
+        if (! is_string($publicId) || ! $actor->hasPermissionTo(Can::ProductsManage)) {
+            return null; // the panels edit; read-only staff are never offered them
         }
 
         $product = $merchant->products()->where('public_id', $publicId)->firstOrFail();
@@ -188,7 +193,7 @@ class ShowMerchantProducts
     {
         $publicId = $request->query('review');
 
-        if (! is_string($publicId)) {
+        if (! is_string($publicId) || ! $actor->hasPermissionTo(Can::ProductsManage)) {
             return null;
         }
 
@@ -208,6 +213,31 @@ class ShowMerchantProducts
             'months' => array_map(fn (PlanOffer $plan): int => $plan->months->value, $review->quote->plans),
             'stock' => MerchantProductPresenter::stocks($product)->sum('quantity'),
             'images' => $product->getMedia(Product::IMAGES)->count(),
+        ];
+    }
+
+    /**
+     * The store's latest import of the past week that left rows to fix, for the list's «آخر استيراد» notice
+     * (MW-2.3): it links to the import's page and its errors file. Only for staff who import.
+     *
+     * @return array{public_id: string, file_name: string|null, error_rows: int}|null
+     */
+    private function lastImport(User $actor, Merchant $merchant): ?array
+    {
+        if (! $actor->hasPermissionTo(Can::ProductsManage)) {
+            return null;
+        }
+
+        $import = ProductImport::query()->whereBelongsTo($merchant)->with('media')
+            ->whereIn('status', [ProductImportStatus::Partial, ProductImportStatus::Failed])
+            ->where('error_rows', '>', 0)
+            ->where('created_at', '>=', now()->subWeek())
+            ->latest('id')->first();
+
+        return $import === null ? null : [
+            'public_id' => $import->public_id,
+            'file_name' => ProductImportPresenter::originalName($import->getFirstMedia(ProductImport::SOURCE)),
+            'error_rows' => $import->error_rows,
         ];
     }
 

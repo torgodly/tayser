@@ -44,7 +44,7 @@ export function ProductKpis({
 
     if (counts === undefined) {
         return (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+            <div className="flex flex-wrap gap-3 *:min-w-40 *:flex-1">
                 {cards.map((card) => (
                     <Skeleton key={card.tab} className="h-28 rounded-[14px]" />
                 ))}
@@ -61,11 +61,14 @@ export function ProductKpis({
         drafts: t('kpis.drafts_sub'),
         cash_only: t('kpis.cash_only_sub'),
         running_low: t('kpis.running_low_sub'),
-        published: t('kpis.published_sub', { total: number(counts.all) }),
+        published: t('kpis.published_sub', {
+            count: counts.all,
+            total: number(counts.all),
+        }),
     };
 
     return (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <div className="flex flex-wrap gap-3 *:min-w-40 *:flex-1">
             {cards.map((card) => (
                 <FocusCard
                     key={card.tab}

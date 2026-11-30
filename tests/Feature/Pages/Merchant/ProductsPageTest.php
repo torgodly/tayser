@@ -35,7 +35,7 @@ it('lists the products with explicit fields, the deferred KPI counts and the man
                 ->where('public_id', $this->product->public_id)
                 ->where('price', 3_750_000)
                 ->where('visibility', 'published')
-                ->where('stock', ['available' => 8, 'reserved' => 0, 'tracked' => true])
+                ->where('stock', ['available' => 8, 'reserved' => 0, 'tracked' => true, 'low' => null])
                 ->etc())
             ->missing('products.data.0.id')
             ->missing('products.data.0.cost_amount')

@@ -10,7 +10,9 @@ use App\Models\Bundle;
 use App\Models\Merchant;
 use App\Models\User;
 use App\Support\Catalog\BundleFormInput;
+use App\Support\Catalog\CatalogRules;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -22,6 +24,9 @@ class StoreMerchantBundle
 {
     use AsAction;
 
+    /** The new-bundle form's «صورة الباقة» tiles. */
+    public const int MAX_IMAGES = 3;
+
     public function handle(User $actor, Merchant $merchant, BundleDetails $details, bool $active): Bundle
     {
         return CreateBundle::run($actor, $merchant, $details, $active);
@@ -32,14 +37,25 @@ class StoreMerchantBundle
      */
     public function rules(): array
     {
-        return BundleFormInput::rules();
+        return [
+            ...BundleFormInput::rules(),
+            'images' => ['sometimes', 'array', 'max:'.self::MAX_IMAGES],
+            'images.*' => CatalogRules::image()['image'],
+        ];
     }
 
     public function asController(ActionRequest $request): RedirectResponse
     {
         [$actor, $merchant] = PortalContext::merchantStaff($request);
 
-        $this->handle($actor, $merchant, BundleFormInput::details($merchant, $request->validated()), $request->boolean('active', true));
+        $bundle = $this->handle($actor, $merchant, BundleFormInput::details($merchant, $request->validated()), $request->boolean('active', true));
+
+        // «صورة الباقة» chosen in the new-bundle form, validated above, are added once the bundle exists.
+        foreach ((array) $request->file('images', []) as $image) {
+            if ($image instanceof UploadedFile) {
+                AddBundleImage::run($actor, $bundle, $image);
+            }
+        }
 
         return back()->with('status', 'bundle_saved');
     }

@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { formatDate } from '@/lib/format';
+import { formatRelativeDateTime } from '@/lib/format';
 
 /**
- * The MW-2.1 footer (4103:41129): «حفظ» and «إلغاء» at the start, «آخر تعديل: …» (who and when, from the audit) and
+ * The MW-2.1 footer (4103:41129): «حفظ» and «إلغاء» at the start, «آخر تعديل: …» (who, and when: «اليوم 9:00 ص») and
  * «أرشفة المنتج» in Text/Danger at the end.
  */
 export function EditFooter({
@@ -25,7 +25,7 @@ export function EditFooter({
     const { t, i18n } = useTranslation('products');
 
     return (
-        <>
+        <div className="flex w-full flex-nowrap items-center gap-3">
             <Button loading={processing} onClick={onSave}>
                 {t('edit.save')}
                 <Icon icon={Tick02Icon} />
@@ -35,25 +35,25 @@ export function EditFooter({
             </Button>
             <span className="flex-1" />
             {lastEdited !== null && (
-                <p className="text-xs text-muted-foreground">
+                <p className="min-w-0 truncate text-xs text-muted-foreground">
                     {t('edit.last_edited', {
                         by: lastEdited.by,
-                        at: formatDate(lastEdited.at, i18n.language, {
-                            dateStyle: 'medium',
-                            timeStyle: 'short',
-                        }),
+                        at: formatRelativeDateTime(
+                            lastEdited.at,
+                            i18n.language,
+                        ).replace(' · ', ' '),
                     })}
                 </p>
             )}
             {onArchive !== null && (
                 <Button
                     variant="outline"
-                    className="text-destructive-subtle-foreground"
+                    className="shrink-0 text-destructive-subtle-foreground"
                     onClick={onArchive}
                 >
                     {t('edit.archive')}
                 </Button>
             )}
-        </>
+        </div>
     );
 }

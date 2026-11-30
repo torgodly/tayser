@@ -48,6 +48,16 @@ class SaveMerchantProduct
     }
 
     /**
+     * The product's category, not the onboarding «نوع النشاط» the shared attribute names.
+     *
+     * @return array<string, string>
+     */
+    public function getValidationAttributes(): array
+    {
+        return ['category' => (string) __('catalog.import.columns.category')];
+    }
+
+    /**
      * @return array<string, list<mixed>>
      */
     public function rules(): array

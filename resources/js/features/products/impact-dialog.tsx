@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { DetailRow, DetailSection } from '@/components/detail-sheet';
 import { ResultDialog } from '@/components/result-dialog';
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
+import { FormMessage } from '@/components/form-message';
 
 /**
  * A destructive confirmation that states its impact (MW-2.1 «أرشفة المنتج» 4133:44594, MW-2.4 «إيقاف الباقة»
@@ -33,6 +33,7 @@ export function ImpactDialog({
 }) {
     return (
         <ResultDialog
+            alert
             title={title}
             open
             onOpenChange={(open) => !open && onClose()}
@@ -61,7 +62,7 @@ export function ImpactDialog({
                 ))}
             </DetailSection>
             {error !== undefined && error !== null && (
-                <FieldError>{error}</FieldError>
+                <FormMessage>{error}</FormMessage>
             )}
         </ResultDialog>
     );

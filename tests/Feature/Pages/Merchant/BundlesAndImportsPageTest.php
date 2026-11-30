@@ -69,7 +69,7 @@ it('refuses a bundle with another store\'s product, and sellers', function (): v
 it('downloads the template, starts an import and shows it in the window and on its page', function (): void {
     Queue::fake();
 
-    $this->actingAs($this->owner)->get(route('merchant.products.import-template'))->assertOk()->assertDownload('tayser-products-template.xlsx');
+    $this->actingAs($this->owner)->get(route('merchant.products.import-template'))->assertOk()->assertHeader('content-disposition', "attachment; filename=\"kalb mntgat tysyr shob.xlsx\"; filename*=utf-8''".rawurlencode('قالب منتجات تيسير شوب.xlsx'));
     $this->post(route('merchant.products.imports.store'), ['file' => UploadedFile::fake()->create('catalog.xlsx', 10), 'branch' => $this->branch->public_id])
         ->assertRedirect();
 

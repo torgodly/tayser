@@ -92,6 +92,17 @@ export function ImportResultDialog({
             actions={
                 <>
                     {download(true)}
+                    <a
+                        href={merchant.products.imports.show.url(
+                            result.public_id,
+                        )}
+                        className={buttonVariants({
+                            variant: 'link',
+                            className: 'self-center',
+                        })}
+                    >
+                        {t('import.details')}
+                    </a>
                     <Button
                         size="xl"
                         variant={done ? 'default' : 'ghost'}

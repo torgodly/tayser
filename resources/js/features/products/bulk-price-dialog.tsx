@@ -20,6 +20,7 @@ import { formatList, formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
 import { LargePriceAlert } from './large-price-alert';
+import { usePriceNotice } from './price-notice';
 
 /**
  * «تعديل السعر» for the selected products (MW-2.0 bulk action): one percentage (− lowers) applied to both of each
@@ -36,6 +37,7 @@ export function BulkPriceDialog({
 }) {
     const { t, i18n } = useTranslation('products');
     const id = useId();
+    const announce = usePriceNotice();
     const form = useForm({
         products: publicIds,
         percent: '',
@@ -49,7 +51,14 @@ export function BulkPriceDialog({
         form.post(merchant.products.prices.store.url(), {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: onClose,
+            onSuccess: () => {
+                announce(
+                    publicIds.length === 1
+                        ? { kind: 'updated', name: names[0] ?? '' }
+                        : { kind: 'updated_many', count: publicIds.length },
+                );
+                onClose();
+            },
         });
     };
     const warning = (form.errors as Record<string, string | undefined>)
@@ -60,6 +69,7 @@ export function BulkPriceDialog({
             title={t('bulk.price_title', {
                 count: publicIds.length,
                 formatted: formatNumber(publicIds.length, i18n.language),
+                name: names[0] ?? '',
             })}
             open
             onOpenChange={(open) => !open && onClose()}

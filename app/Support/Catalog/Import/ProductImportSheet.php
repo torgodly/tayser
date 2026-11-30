@@ -6,15 +6,15 @@ namespace App\Support\Catalog\Import;
 
 use Maatwebsite\Excel\Concerns\ToArray;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 /**
- * Reads a product import file as rows keyed by the template's heading row.
+ * Reads a product import file's cells as they are, heading row included: ProductImportReader maps
+ * the Arabic or English headings to the template's columns itself.
  */
-final class ProductImportSheet implements ToArray, WithCalculatedFormulas, WithHeadingRow
+final class ProductImportSheet implements ToArray, WithCalculatedFormulas
 {
     /**
-     * @param  array<int, array<string, mixed>>  $array
+     * @param  array<int, array<int, mixed>>  $array
      */
     public function array(array $array): void
     {

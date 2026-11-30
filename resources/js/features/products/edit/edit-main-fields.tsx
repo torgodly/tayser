@@ -25,15 +25,16 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { formatMoney, formatNumber } from '@/lib/format';
+import { formatAmount, formatNumber } from '@/lib/format';
 
 import { MoneyInput } from '../money-input';
+import { toDirham } from '../price-notice';
 import type { CategoryOption } from '../types';
 
 type MainFields = { name: string; category: string; price: string };
 
 /**
- * MW-2.1's main fields (4103:41129): the product name, then the price (money-03, «كان …» under it) beside the
+ * MW-2.1's main fields (4103:41129): the product name, then the price (money-03, «كان …» under it once changed) beside the
  * category; a changed price on a product with open orders warns that they keep the old price (4133:44881).
  */
 export function EditMainFields({
@@ -60,8 +61,8 @@ export function EditMainFields({
     const old =
         initialDirham === null
             ? null
-            : formatMoney(initialDirham, i18n.language);
-    const changed = form.data.price !== initialPrice;
+            : formatAmount(initialDirham, i18n.language);
+    const changed = toDirham(form.data.price) !== toDirham(initialPrice);
 
     return (
         <>
@@ -99,7 +100,7 @@ export function EditMainFields({
                         value={form.data.price}
                         onChange={(price) => form.setData('price', price)}
                     />
-                    {old !== null && (
+                    {old !== null && changed && (
                         <FieldDescription>
                             {t('edit.was', { price: old })}
                         </FieldDescription>

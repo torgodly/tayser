@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { DetailSheet } from '@/components/detail-sheet';
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
+import { FormMessage } from '@/components/form-message';
 import merchant from '@/routes/merchant';
 
 import type { ProductDetails } from '../types';
@@ -12,6 +12,13 @@ import { SpecsCard } from './specs-card';
 import { VariantsCard } from './variants-card';
 
 type Group = { name: string; values: string[]; selected: string[] };
+
+/** Figma's order (4119:25967): colour, then capacity, then any other option. */
+function rank(defaults: string[], name: string): number {
+    const at = defaults.indexOf(name);
+
+    return at === -1 ? defaults.length : at;
+}
 
 /** The option groups the product's variants use; a product without any starts from colour and capacity (4119:25967). */
 function groupsOf(product: ProductDetails, defaults: string[]): Group[] {
@@ -25,7 +32,12 @@ function groupsOf(product: ProductDetails, defaults: string[]): Group[] {
         }
     }
 
-    const names = groups.size === 0 ? defaults : [...groups.keys()];
+    const names =
+        groups.size === 0
+            ? defaults
+            : [...groups.keys()].sort(
+                  (a, b) => rank(defaults, a) - rank(defaults, b),
+              );
 
     return names.map((name) => ({
         name,
@@ -93,13 +105,17 @@ export function OptionsSheet({
                     }
                 />
             ))}
-            <VariantsCard variants={product.variants} />
+            <VariantsCard
+                product={product.public_id}
+                variants={product.variants}
+                order={initial.map((group) => group.name)}
+            />
             <SpecsCard
                 specs={form.data.specs}
                 onChange={(specs) => form.setData('specs', specs)}
             />
             {Object.entries(form.errors).map(([key, message]) => (
-                <FieldError key={key}>{message}</FieldError>
+                <FormMessage key={key}>{message}</FormMessage>
             ))}
             <Button
                 size="xl"

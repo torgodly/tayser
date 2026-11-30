@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DetailSheet } from '@/components/detail-sheet';
+import { FormMessage } from '@/components/form-message';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -12,6 +13,7 @@ import merchant from '@/routes/merchant';
 import type { BundleRow, BundlesPanel } from '../types';
 import { usePriceQuote } from '../use-price-quote';
 import { BundleActiveSwitch } from './bundle-active-switch';
+import { BundleImages } from './bundle-images';
 import { BundlePrice, type BundleQuote } from './bundle-price';
 import { BundleProducts } from './bundle-products';
 import { StopBundleDialog } from './stop-bundle-dialog';
@@ -32,7 +34,14 @@ export function BundleFormSheet({
 }) {
     const { t } = useTranslation('products');
     const [stopping, setStopping] = useState(false);
-    const form = useForm({
+    const form = useForm<{
+        name: string;
+        products: string[];
+        price: string;
+        active: boolean;
+        images: File[];
+    }>({
+        images: [],
         name: bundle?.name ?? '',
         products: bundle?.products.map((product) => product.public_id) ?? [],
         price: formatAmountInput(bundle?.price ?? null),
@@ -52,18 +61,30 @@ export function BundleFormSheet({
         preview.ask(
             products.length === 0 || price === '' ? null : { products, price },
         );
-    const submit = () =>
-        bundle === null
-            ? form.post(merchant.bundles.store.url(), {
-                  preserveScroll: true,
-                  preserveState: true,
-                  onSuccess: onClose,
-              })
-            : form.put(merchant.bundles.update.url(bundle.public_id), {
-                  preserveScroll: true,
-                  preserveState: true,
-                  onSuccess: onClose,
-              });
+    const submit = () => {
+        const options = {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: onClose,
+        };
+
+        if (bundle === null) {
+            form.post(merchant.bundles.store.url(), {
+                ...options,
+                forceFormData: true,
+            });
+
+            return;
+        }
+
+        form.transform((data) => ({
+            name: data.name,
+            products: data.products,
+            price: data.price,
+            active: data.active,
+        }));
+        form.put(merchant.bundles.update.url(bundle.public_id), options);
+    };
 
     return (
         <DetailSheet
@@ -73,6 +94,10 @@ export function BundleFormSheet({
             open
             onOpenChange={(open) => !open && onClose()}
         >
+            <BundleImages
+                bundle={bundle}
+                onFiles={(images) => form.setData('images', images)}
+            />
             <Field invalid={form.errors.name !== undefined} required>
                 <FieldLabel htmlFor="bundle-name">
                     {t('bundles.name')}
@@ -118,12 +143,12 @@ export function BundleFormSheet({
             />
             {(form.errors as Record<string, string | undefined>).general !==
                 undefined && (
-                <FieldError>
+                <FormMessage>
                     {
                         (form.errors as Record<string, string | undefined>)
                             .general
                     }
-                </FieldError>
+                </FormMessage>
             )}
             <Button
                 size="xl"

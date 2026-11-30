@@ -13,10 +13,15 @@ import {
     InputGroupInput,
 } from '@/components/ui/input-group';
 
+import { formatNumber } from '@/lib/format';
+
 import { ProductThumb } from '../product-thumb';
 import type { BundleProduct } from '../types';
 
-/** «إضافة منتج» to a bundle (MW-2.4): search the store's products that are not archived and tick up to what is left of 5. */
+/**
+ * «إضافة منتج» to a bundle (MW-2.4): search the store's products that are not archived and tick up to what is left of
+ * 5. A draft, hidden or sold-out product would stop the bundle at once, so it is listed disabled with the reason.
+ */
 export function BundleProductPicker({
     candidates,
     remaining,
@@ -28,7 +33,7 @@ export function BundleProductPicker({
     onPick: (publicIds: string[]) => void;
     onClose: () => void;
 }) {
-    const { t } = useTranslation('products');
+    const { t, i18n } = useTranslation('products');
     const [search, setSearch] = useState('');
     const [picked, setPicked] = useState<string[]>([]);
     const shown = candidates.filter((product) =>
@@ -46,7 +51,10 @@ export function BundleProductPicker({
                     disabled={picked.length === 0}
                     onClick={() => onPick(picked)}
                 >
-                    {t('bundles.picker_add', { count: picked.length })}
+                    {t('bundles.picker_add', {
+                        count: picked.length,
+                        formatted: formatNumber(picked.length, i18n.language),
+                    })}
                 </Button>
             }
         >
@@ -77,7 +85,9 @@ export function BundleProductPicker({
                                 <Checkbox
                                     checked={checked}
                                     disabled={
-                                        !checked && picked.length >= remaining
+                                        (product.unavailable ?? null) !==
+                                            null ||
+                                        (!checked && picked.length >= remaining)
                                     }
                                     onCheckedChange={(on) =>
                                         setPicked(
@@ -92,8 +102,17 @@ export function BundleProductPicker({
                                     }
                                 />
                                 <ProductThumb src={product.image} />
-                                <span className="flex-1 text-sm font-medium text-foreground">
-                                    {product.name}
+                                <span className="flex flex-1 flex-col gap-0.5">
+                                    <span className="text-sm font-medium text-foreground">
+                                        {product.name}
+                                    </span>
+                                    {(product.unavailable ?? null) !== null && (
+                                        <span className="text-xs text-warning-subtle-foreground">
+                                            {t(
+                                                `bundles.unavailable.${product.unavailable}`,
+                                            )}
+                                        </span>
+                                    )}
                                 </span>
                                 {product.price !== null && (
                                     <MoneyText

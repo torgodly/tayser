@@ -26,8 +26,10 @@ type ServerPaginationProps = {
     url: string;
     query: UrlQuery;
     only?: string[];
-    /** Noun for the summary ("طلب"); defaults to the generic one. */
+    /** Noun for the summary ("طلب"); defaults to the generic one, `''` for none («عرض 1–8 من 214»). */
     noun?: string;
+    /** Where «عرض 1–8 من 214» sits: the inline end (default) or the inline start with the pager at the end (MW-2.0 4103:41474). */
+    summaryAt?: 'start' | 'end';
 };
 
 /** Pages to show: first, last, current ±1, with gaps as null. */
@@ -53,6 +55,7 @@ export function ServerPagination({
     query,
     only,
     noun,
+    summaryAt = 'end',
 }: ServerPaginationProps) {
     const { t, i18n } = useTranslation('ui');
     const apply = useUrlQuery({ url, query, only });
@@ -65,8 +68,20 @@ export function ServerPagination({
     const first = meta.current_page <= 1;
     const last = meta.current_page >= meta.last_page;
 
+    const summary = (
+        <PaginationSummary>
+            {t('table.summary', {
+                from: number(from),
+                to: number(to),
+                total: number(meta.total),
+                noun: noun ?? t('table.rows'),
+            }).trim()}
+        </PaginationSummary>
+    );
+
     return (
         <div className="flex min-h-15 flex-wrap items-center justify-between gap-3 px-4 py-3">
+            {summaryAt === 'start' && summary}
             <Pagination>
                 <PaginationPrevious
                     render={<button type="button" />}
@@ -99,14 +114,7 @@ export function ServerPagination({
                     onClick={() => !last && go(meta.current_page + 1)}
                 />
             </Pagination>
-            <PaginationSummary>
-                {t('table.summary', {
-                    from: number(from),
-                    to: number(to),
-                    total: number(meta.total),
-                    noun: noun ?? t('table.rows'),
-                })}
-            </PaginationSummary>
+            {summaryAt === 'end' && summary}
         </div>
     );
 }

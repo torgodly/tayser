@@ -7,7 +7,7 @@ import type { useProductsUrl } from './use-products-url';
 
 /**
  * The product's open panel (from the URL): «تعديل سريع» (MW-2.0), «تعديل منتج», «أسعار إضافية» and «الخيارات
- * والمخزون» (MW-2.1). Each is keyed by the product so a reload shows fresh values.
+ * والمخزون» (MW-2.1), for staff who edit products only. Each is keyed by the product so a reload shows fresh values.
  */
 export function ProductPanels({
     page,
@@ -18,7 +18,7 @@ export function ProductPanels({
 }) {
     const product = page.product;
 
-    if (product === null || url.panel === null) {
+    if (product === null || url.panel === null || !page.can.manage) {
         return null;
     }
 

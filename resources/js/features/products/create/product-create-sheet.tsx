@@ -28,10 +28,7 @@ export function ProductCreateSheet({
 }) {
     const { t } = useTranslation('products');
     const form = useForm<ProductForm>(
-        emptyProductForm(page.categories[0]?.public_id ?? '', [
-            t('options.color'),
-            t('options.capacity'),
-        ]),
+        emptyProductForm([t('options.color'), t('options.capacity')]),
     );
     const category =
         page.categories.find((each) => each.public_id === form.data.category) ??
@@ -64,12 +61,7 @@ export function ProductCreateSheet({
         }
     };
     const submit = (publish: boolean) => {
-        form.transform((data) =>
-            toPayload(data, publish, cashOnly, {
-                brand: t('create.brand'),
-                warranty: t('create.warranty'),
-            }),
-        );
+        form.transform((data) => toPayload(data, publish, cashOnly));
         form.post(merchant.products.store.url(), {
             forceFormData: true,
             onSuccess: onClose,

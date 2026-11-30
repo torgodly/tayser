@@ -56,6 +56,7 @@ enum AuditEvent: string
     case ProductPricesChanged = 'catalog.product_prices_changed';
     case ProductPublished = 'catalog.product_published';
     case ProductArchived = 'catalog.product_archived';
+    case ProductRestored = 'catalog.product_restored';
     case ProductHidden = 'catalog.product_hidden';
     case ProductUnhidden = 'catalog.product_unhidden';
     case ProductStoreHidden = 'catalog.product_store_hidden';

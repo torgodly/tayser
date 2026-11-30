@@ -36,7 +36,10 @@ final class ProductImportPresenter
             'row_errors' => array_map(fn (array $row): array => [
                 'row' => $row['row'],
                 'name' => $row['name'] ?? null,
+                'sku' => $row['sku'] ?? null,
                 'messages' => $row['messages'],
+                // Imports finished before the fixes were recorded only have their messages.
+                'issues' => $row['issues'] ?? array_map(fn (string $message): array => ['problem' => $message, 'fix' => (string) __('catalog.import.fixes.default'), 'severity' => 'error'], $row['messages']),
             ], $import->row_errors ?? []),
             'has_errors_file' => $import->getFirstMedia(ProductImport::ERRORS) !== null,
             'created_at' => $import->created_at->toIso8601String(),

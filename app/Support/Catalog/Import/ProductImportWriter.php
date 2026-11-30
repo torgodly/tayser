@@ -59,16 +59,6 @@ final class ProductImportWriter
         });
     }
 
-    /**
-     * The messages of a refused row, for the errors table and file.
-     *
-     * @return list<string>
-     */
-    public static function messagesOf(CatalogRefusal|ValidationException $refusal): array
-    {
-        return $refusal instanceof ValidationException ? array_values($refusal->validator->errors()->all()) : [$refusal->userMessage()];
-    }
-
     private static function create(ProductImport $import, ProductDetails $details): Product
     {
         $product = new Product($details->toAttributes());
@@ -130,7 +120,7 @@ final class ProductImportWriter
 
         foreach ([[$product->merchantInstallmentPrice(), $details->merchantInstallmentPrice], [$product->merchantCashPrice(), $details->merchantCashPrice]] as [$old, $new]) {
             if (ProductGuard::isLargeChange($old, $new)) {
-                throw ValidationException::withMessages(['price' => __('catalog.import.large_price_change', ['old' => $old?->format(), 'new' => $new?->format()])]);
+                throw ValidationException::withMessages(['large_price_change' => __('catalog.import.large_price_change', ['old' => $old?->format(), 'new' => $new?->format()])]);
             }
         }
     }

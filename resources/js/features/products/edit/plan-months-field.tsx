@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { FormMessage } from '@/components/form-message';
 import {
     Field,
-    FieldDescription,
-    FieldError,
     FieldLabel,
     FieldSet,
     FieldLegend,
@@ -57,8 +56,10 @@ export function PlanMonthsField({
                     </FieldLabel>
                 </Field>
             ))}
-            <FieldDescription>{t('prices.plan_months_hint')}</FieldDescription>
-            {error !== undefined && <FieldError>{error}</FieldError>}
+            <p className="text-xs text-muted-foreground">
+                {t('prices.plan_months_hint')}
+            </p>
+            {error !== undefined && <FormMessage>{error}</FormMessage>}
         </FieldSet>
     );
 }

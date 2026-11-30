@@ -23,6 +23,8 @@ export type FilterDefinition = {
     allLabel: string;
     /** Behind «+», values that do not bring the chip out (MW-3.0: the tab a KPI card already shows). */
     idleValues?: string[];
+    /** A fixed scope shown as a chip without a menu or clear (a branch-bound staff member's own branch). */
+    readOnly?: boolean;
 };
 
 /** The chip's trigger fills the whole 32 px chip (2.5.8): the chip is one control, as drawn. */
@@ -100,6 +102,20 @@ type FilterChipProps = {
 export function FilterChip({ filter, value, onChange }: FilterChipProps) {
     const { t } = useTranslation('ui');
     const selected = filter.options.find((option) => option.value === value);
+
+    if (filter.readOnly === true) {
+        return (
+            <FilterChipFrame>
+                <span className="inline-flex h-full min-w-0 items-center gap-1.5 ps-2.5">
+                    <FilterChipLabel
+                        icon={filter.icon}
+                        label={filter.label}
+                        value={selected?.label ?? filter.allLabel}
+                    />
+                </span>
+            </FilterChipFrame>
+        );
+    }
 
     return (
         <FilterChipFrame

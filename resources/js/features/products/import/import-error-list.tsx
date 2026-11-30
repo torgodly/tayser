@@ -44,14 +44,11 @@ export function ImportErrorList({
                                 {t('import.row', {
                                     row: formatNumber(row.row, i18n.language),
                                 })}
-                                {row.name !== null && (
-                                    <span className="ms-2 font-medium text-foreground-secondary">
-                                        {row.name}
-                                    </span>
-                                )}
                             </span>
                             <span className="text-xs text-muted-foreground">
-                                {row.messages.join(' · ')}
+                                {row.issues
+                                    .map((issue) => issue.problem)
+                                    .join(' · ')}
                             </span>
                         </span>
                     </li>

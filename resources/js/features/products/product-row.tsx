@@ -1,50 +1,75 @@
-import { PencilEdit01Icon } from '@hugeicons/core-free-icons';
+import {
+    ArrowTurnBackwardIcon,
+    PencilEdit01Icon,
+} from '@hugeicons/core-free-icons';
 import { useTranslation } from 'react-i18next';
 
-import { MoneyText } from '@/components/money-text';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Icon } from '@/components/ui/icon';
 import { TableCell, TableRow } from '@/components/ui/table';
-import { formatNumber } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
-import { InstallmentBadge, VisibilityBadge } from './product-badges';
-import { ProductThumb } from './product-thumb';
+import {
+    InstallmentBadge,
+    VisibilityBadge,
+    type RowBadge,
+} from './product-badges';
+import { AvailableCell, PriceCell, ProductCell } from './product-row-cells';
+import { columns } from './products-table-head';
 import type { ProductRow as Row } from './types';
 
 const divided = 'border-e border-border-subtle';
+const cell = 'h-16';
+
+/** Whether an ISO time falls on the viewer's today. */
+function isToday(value: string): boolean {
+    return new Date(value).toDateString() === new Date().toDateString();
+}
 
 /**
- * One MW-2.0 table row (4103:41401): the checkbox, the product (40 px image, name, SKU and its one option), category,
- * the merchant's own price, the quantity available after reservations («بعد 3 محجوزة», «نفد»), installments and
- * visibility badges, and the quick-edit pencil for staff who edit products.
+ * One MW-2.0 table row (4103:41401), 64 high: the checkbox, the product, category, the merchant's price, the quantity
+ * available, installments and «الظهور» (or today's price state), and the quick-edit pencil (the whole row opens it
+ * too); an archived row offers «استعادة» instead.
  */
 export function ProductRow({
     row,
     selected,
+    lowBasis,
+    pendingPrice,
     onSelect,
     onEdit,
+    onRestore,
 }: {
     row: Row;
     selected: boolean | null;
+    lowBasis: boolean;
+    pendingPrice: number | null;
     onSelect: (selected: boolean) => void;
     onEdit: (() => void) | null;
+    onRestore: (() => void) | null;
 }) {
-    const { t, i18n } = useTranslation('products');
-    const sub =
-        row.stock.available === 0
-            ? t('table.sold_out')
-            : row.stock.reserved > 0
-              ? t('table.after_reserved', {
-                    count: row.stock.reserved,
-                    reserved: formatNumber(row.stock.reserved, i18n.language),
-                })
-              : t('table.no_reserved');
+    const { t } = useTranslation('products');
+    const changedToday =
+        row.price_change !== null && isToday(row.price_change.at);
+    const archived = row.status === 'archived';
+    const open = archived ? null : onEdit;
+    const badge: RowBadge =
+        pendingPrice !== null
+            ? 'price_check'
+            : changedToday && row.visibility === 'published'
+              ? 'price_changed'
+              : row.visibility;
 
     return (
-        <TableRow data-state={selected === true ? 'selected' : undefined}>
+        <TableRow
+            data-state={selected === true ? 'selected' : undefined}
+            className="relative"
+        >
             {selected !== null && (
-                <TableCell className="w-14">
+                <TableCell
+                    className={cn(cell, columns.select, 'relative z-10')}
+                >
                     <Checkbox
                         aria-label={t('table.select', { name: row.name })}
                         checked={selected}
@@ -52,57 +77,59 @@ export function ProductRow({
                     />
                 </TableCell>
             )}
-            <TableCell className={divided}>
-                <span className="flex items-center gap-3">
-                    <ProductThumb src={row.image} />
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate font-medium">{row.name}</span>
-                        <bdi className="truncate text-xs text-muted-foreground">
-                            {[
-                                row.sku === null
-                                    ? null
-                                    : t('table.sku', { sku: row.sku }),
-                                row.options,
-                            ]
-                                .filter((part) => part !== null)
-                                .join(' · ')}
-                        </bdi>
-                    </span>
-                </span>
+            <TableCell className={cn(cell, divided, 'max-w-0')}>
+                <ProductCell row={row} onOpen={open} />
             </TableCell>
-            <TableCell className="w-30">{row.category.name}</TableCell>
-            <TableCell className="w-32.5 font-medium">
-                {row.price === null ? (
-                    t('table.no_price')
-                ) : (
-                    <MoneyText dirham={row.price} />
-                )}
+            <TableCell className={cn(cell, columns.category, 'truncate')}>
+                {row.category.name}
             </TableCell>
-            <TableCell className={`w-27.5 ${divided}`}>
-                <span className="flex flex-col gap-0.5">
-                    <span className="font-medium tabular-nums">
-                        {formatNumber(row.stock.available, i18n.language)}
-                    </span>
-                    <span className="text-xs text-muted-foreground">{sub}</span>
-                </span>
+            <TableCell className={cn(cell, columns.price)}>
+                <PriceCell
+                    row={row}
+                    changedToday={changedToday}
+                    pending={pendingPrice}
+                />
             </TableCell>
-            <TableCell className="w-27.5">
+            <TableCell className={cn(cell, columns.available, divided)}>
+                <AvailableCell row={row} lowBasis={lowBasis} />
+            </TableCell>
+            <TableCell className={cn(cell, columns.installments)}>
                 <InstallmentBadge allowed={row.installments} />
             </TableCell>
-            <TableCell className="w-25">
-                <VisibilityBadge value={row.visibility} />
+            <TableCell className={cn(cell, columns.visibility)}>
+                <VisibilityBadge value={badge} />
             </TableCell>
-            {onEdit !== null && (
-                <TableCell className="w-14 text-center">
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="in-data-[state=selected]:bg-surface"
-                        aria-label={t('table.edit', { name: row.name })}
-                        onClick={onEdit}
-                    >
-                        <Icon icon={PencilEdit01Icon} size={18} />
-                    </Button>
+            {(onEdit !== null || onRestore !== null) && (
+                <TableCell
+                    className={cn(
+                        cell,
+                        columns.edit,
+                        'relative z-10 px-3 text-center',
+                    )}
+                >
+                    {archived && onRestore !== null ? (
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={t('table.restore', { name: row.name })}
+                            title={t('table.restore', { name: row.name })}
+                            onClick={onRestore}
+                        >
+                            <Icon icon={ArrowTurnBackwardIcon} size={18} />
+                        </Button>
+                    ) : (
+                        onEdit !== null && (
+                            <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                className="in-data-[state=selected]:bg-surface"
+                                aria-label={t('table.edit', { name: row.name })}
+                                onClick={onEdit}
+                            >
+                                <Icon icon={PencilEdit01Icon} size={18} />
+                            </Button>
+                        )
+                    )}
                 </TableCell>
             )}
         </TableRow>

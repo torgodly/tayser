@@ -18,6 +18,8 @@ const counts = {
     archived: 12,
     cash_only: 3,
     running_low: 7,
+    publishable_drafts: 2,
+    price_changed_today: 1,
     refreshed_at: '2026-11-29T07:00:00Z',
 };
 
@@ -66,11 +68,13 @@ describe('QuantityStepper', () => {
 
         expect(
             screen
-                .getByRole('button', { name: 'Decrease Black' })
+                .getByRole('button', { name: 'Decrease the quantity of Black' })
                 .hasAttribute('disabled'),
         ).toBe(true);
         await userEvent.click(
-            screen.getByRole('button', { name: 'Increase Black' }),
+            screen.getByRole('button', {
+                name: 'Increase the quantity of Black',
+            }),
         );
 
         expect(onChange).toHaveBeenCalledWith(3);

@@ -3,20 +3,21 @@ import { PencilEdit01Icon } from '@hugeicons/core-free-icons';
 import { useTranslation } from 'react-i18next';
 
 import { DetailSheet } from '@/components/detail-sheet';
+import { FormMessage } from '@/components/form-message';
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
 import { Icon } from '@/components/ui/icon';
 import { formatAmountInput } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
-import { LargePriceAlert } from '../large-price-alert';
+import { isLargePriceRefusal, toDirham, usePriceNotice } from '../price-notice';
 import type { CategoryOption, NamedRef, ProductDetails } from '../types';
 import { QuickEditHeader } from './quick-edit-header';
 import { QuickEditLine } from './quick-edit-line';
 
 /**
- * «تعديل سريع» (MW-2.0 4119:25763): each variant's price and its quantity at one branch (the staff member's own, or
- * the branch the owner filters by, else the first), without leaving the table; «تعديل كامل للمنتج» opens MW-2.1.
+ * «تعديل سريع» (MW-2.0 4119:25763 / 4119:25921): each variant's price and its quantity at one branch (the staff
+ * member's own, or the branch the owner filters by, else the first), without leaving the table; «تعديل كامل للمنتج»
+ * opens MW-2.1. A price moved above 30% closes the sheet and the list asks to confirm it (4103:43087).
  */
 export function QuickEditSheet({
     product,
@@ -34,6 +35,7 @@ export function QuickEditSheet({
     onFull: () => void;
 }) {
     const { t } = useTranslation('products');
+    const announce = usePriceNotice();
     const branchId = branch ?? branches[0]?.public_id ?? null;
     const cashOnly =
         categories.find((category) => category.public_id === product.category)
@@ -42,33 +44,56 @@ export function QuickEditSheet({
         product.variants[index]?.stocks.find(
             (line) => line.branch.public_id === branchId,
         );
+    const priceOf = (index: number) => {
+        const variant = product.variants[index];
+
+        return (cashOnly ? variant?.cash_price : variant?.price) ?? null;
+    };
     const form = useForm({
         branch: branchId,
-        confirm_large_price_change: false,
-        variants: product.variants.map((variant) => ({
+        variants: product.variants.map((variant, index) => ({
             public_id: variant.public_id,
-            price: formatAmountInput(
-                cashOnly ? variant.cash_price : variant.price,
-            ),
-            quantity:
-                variant.stocks.find(
-                    (line) => line.branch.public_id === branchId,
-                )?.quantity ?? 0,
+            price: formatAmountInput(priceOf(index)),
+            quantity: stockOf(index)?.quantity ?? 0,
         })),
     });
-    const warning = (form.errors as Record<string, string | undefined>)
-        .large_price_change;
-    const save = (confirm: boolean) => {
-        form.transform((data) => ({
-            ...data,
-            confirm_large_price_change: confirm,
-        }));
-        form.put(merchant.products.quick.update.url(product.public_id), {
+    const changed = form.data.variants.findIndex(
+        (line, index) => toDirham(line.price) !== priceOf(index),
+    );
+    const url = merchant.products.quick.update.url(product.public_id);
+    const save = () =>
+        form.put(url, {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: onClose,
+            onSuccess: () => {
+                if (changed !== -1) {
+                    announce({ kind: 'updated', name: product.name });
+                }
+
+                onClose();
+            },
+            onError: (errors) => {
+                if (isLargePriceRefusal(errors)) {
+                    announce({
+                        kind: 'check',
+                        check: {
+                            publicId: product.public_id,
+                            name: product.name,
+                            price:
+                                toDirham(
+                                    form.data.variants[Math.max(changed, 0)]
+                                        ?.price ?? '',
+                                ) ?? 0,
+                            previous: priceOf(Math.max(changed, 0)) ?? 0,
+                            panel: 'quick',
+                            url,
+                            data: form.data,
+                        },
+                    });
+                    onClose();
+                }
+            },
         });
-    };
     const update = (
         index: number,
         changes: Partial<(typeof form.data.variants)[number]>,
@@ -83,19 +108,16 @@ export function QuickEditSheet({
     return (
         <DetailSheet
             title={t('quick.title')}
+            variant="flow"
+            focusTitle
             open
             onOpenChange={(open) => !open && onClose()}
         >
-            <QuickEditHeader product={product} cashOnly={cashOnly} />
-            {warning !== undefined && (
-                <LargePriceAlert
-                    name={product.name}
-                    message={warning}
-                    processing={form.processing}
-                    onConfirm={() => save(true)}
-                    onEdit={() => undefined}
-                />
-            )}
+            <QuickEditHeader
+                product={product}
+                cashOnly={cashOnly}
+                onEdit={onFull}
+            />
             <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-foreground">
                     {t('quick.options')}
@@ -127,19 +149,23 @@ export function QuickEditSheet({
             {Object.entries(form.errors)
                 .filter(([key]) => key !== 'large_price_change')
                 .map(([key, message]) => (
-                    <FieldError key={key}>{message}</FieldError>
+                    <FormMessage key={key}>{message}</FormMessage>
                 ))}
             <Button
-                size="lg"
-                className="w-full"
+                size="xl"
+                className="w-full text-sm font-bold"
                 loading={form.processing}
-                onClick={() => save(false)}
+                onClick={save}
             >
                 {t('quick.save')}
             </Button>
-            <Button variant="link" className="self-center" onClick={onFull}>
-                <Icon icon={PencilEdit01Icon} />
+            <Button
+                variant="link"
+                className="self-center text-xs font-medium"
+                onClick={onFull}
+            >
                 {t('quick.full_edit')}
+                <Icon icon={PencilEdit01Icon} size="sm" />
             </Button>
         </DetailSheet>
     );

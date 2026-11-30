@@ -17,20 +17,20 @@ use LogicException;
 
 /**
  * One row of an import file, validated: either the product details and branch quantity it
- * stands for, or the messages explaining what to fix.
+ * stands for, or the issues saying what is wrong and how to fix it.
  */
 final readonly class ProductImportRow
 {
     /**
      * @param  array<string, string>  $cells
-     * @param  list<string>  $errors
+     * @param  list<ProductImportIssue>  $issues
      */
     private function __construct(
         public int $number,
         public array $cells,
         public ?ProductDetails $details,
         public int $quantity,
-        public array $errors,
+        public array $issues,
     ) {}
 
     /**
@@ -59,10 +59,10 @@ final readonly class ProductImportRow
             ProductImportColumns::DESCRIPTION => ['nullable', 'string', 'max:5000'],
             ProductImportColumns::BRAND => ['nullable', 'string', 'max:'.CatalogRules::BRAND_MAX],
             ProductImportColumns::WARRANTY_MONTHS => ['nullable', 'integer', 'min:0', 'max:'.CatalogRules::WARRANTY_MAX_MONTHS],
-        ]);
+        ], [], array_combine(ProductImportColumns::ALL, array_map(fn (string $column): string => (string) __("catalog.import.columns.{$column}"), ProductImportColumns::ALL)));
 
         if ($validator->fails()) {
-            return new self($number, $cells, null, 0, array_values($validator->errors()->all()));
+            return new self($number, $cells, null, 0, ProductImportIssue::fromValidator($validator));
         }
 
         return new self($number, $cells, self::details($lookup, $merchant, $categories), (int) $cells[ProductImportColumns::QUANTITY], []);
@@ -70,7 +70,7 @@ final readonly class ProductImportRow
 
     public function isValid(): bool
     {
-        return $this->errors === [] && $this->details !== null;
+        return $this->issues === [] && $this->details !== null;
     }
 
     /**

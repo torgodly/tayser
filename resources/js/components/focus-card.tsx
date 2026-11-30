@@ -63,7 +63,7 @@ export function FocusCard({
                 asFilter &&
                     'cursor-pointer outline-none hover:bg-hover focus-visible:shadow-focus',
                 selected &&
-                    'border-2 border-border-brand bg-brand-subtle hover:bg-brand-subtle',
+                    'border-border-brand bg-brand-subtle ring-1 ring-border-brand ring-inset hover:bg-brand-subtle',
                 className,
             )}
         >

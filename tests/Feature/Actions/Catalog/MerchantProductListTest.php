@@ -30,7 +30,7 @@ it('counts and lists each KPI tab, leaving archived products out of "all"', func
 
     expect(CountMerchantProducts::run($owner, $branch->merchant))->toBe([
         ProductFilter::ALL => 4, ProductFilter::DRAFTS => 1, ProductFilter::PUBLISHED => 3, ProductFilter::ARCHIVED => 1,
-        ProductFilter::CASH_ONLY => 1, ProductFilter::RUNNING_LOW => 2, 'publishable_drafts' => 0,
+        ProductFilter::CASH_ONLY => 1, ProductFilter::RUNNING_LOW => 2, 'publishable_drafts' => 0, 'price_changed_today' => 0,
     ])->and(ListMerchantProducts::run($owner, $branch->merchant, new ProductFilter(ProductFilter::RUNNING_LOW))->pluck('name')->sort()->values()->all())
         ->toBe(['سماعات JBL', 'مسودة'])
         ->and(ListMerchantProducts::run($owner, $branch->merchant, new ProductFilter(search: 'SM-A5'))->pluck('name')->all())->toBe(['سامسونج A55'])

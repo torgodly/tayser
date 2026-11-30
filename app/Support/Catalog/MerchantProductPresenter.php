@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Catalog;
 
+use App\Enums\Catalog\StockLevel;
 use App\Models\BranchStock;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -47,7 +48,33 @@ final class MerchantProductPresenter
                 'available' => $stocks->sum(fn (BranchStock $stock): int => $stock->available()),
                 'reserved' => $stocks->sum('reserved'),
                 'tracked' => $stocks->isNotEmpty(),
+                'low' => self::lowest($product),
             ],
+        ];
+    }
+
+    /**
+     * The scarcest stock line that makes the product «قاربت على النفاد» (fewer than 3 available at one
+     * branch for one variant, the same basis as the running-low tab), with its branch and options;
+     * null when no line is low. Needs variants.stocks.branch loaded.
+     *
+     * @return array{available: int, branch: string, variant: string|null}|null
+     */
+    public static function lowest(Product $product): ?array
+    {
+        $lines = $product->variants->flatMap(fn (ProductVariant $variant): Collection => $variant->stocks
+            ->map(fn (BranchStock $stock): array => ['stock' => $stock, 'variant' => $variant]));
+        $low = $lines->filter(fn (array $line): bool => $line['stock']->available() < StockLevel::LOW_THRESHOLD)
+            ->sortBy(fn (array $line): int => $line['stock']->available())->first();
+
+        if ($low === null) {
+            return null;
+        }
+
+        return [
+            'available' => $low['stock']->available(),
+            'branch' => $low['stock']->branch->name,
+            'variant' => $product->variants->count() > 1 && $low['variant']->options !== [] ? $low['variant']->optionsLabel() : null,
         ];
     }
 

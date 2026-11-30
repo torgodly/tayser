@@ -1,25 +1,26 @@
-import { useForm } from '@inertiajs/react';
-import { Download04Icon, File01Icon } from '@hugeicons/core-free-icons';
+import { useForm, useHttp } from '@inertiajs/react';
+import { ArrowRight01Icon, Download04Icon } from '@hugeicons/core-free-icons';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CheckOption } from '@/components/check-option';
 import { FileDropzone } from '@/components/file-dropzone';
-import { FileItem } from '@/components/file-item';
+import { FormMessage } from '@/components/form-message';
 import { ResultDialog } from '@/components/result-dialog';
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
 import { Icon } from '@/components/ui/icon';
-import { formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
 import type { NamedRef } from '../types';
 import { ImportBranchPicker } from './import-branch-picker';
+import { ImportFileRow, type ImportRowCount } from './import-file-row';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /**
  * «استيراد من Excel» (MW-2.3 4133:45886): 1 · the template (its columns), 2 · the file (.xlsx, .xls or .csv up to
- * 5 MB), the branch whose quantities it sets (the owner picks one), and «ابدأ الاستيراد». Images are added later.
+ * 5 MB, its rows counted by the server as soon as it is picked), then «ابدأ الاستيراد». The owner also picks the
+ * branch whose quantities the file sets (one per file), and may confirm price moves above 30% for the whole file.
  */
 export function ImportUploadDialog({
     branches,
@@ -28,7 +29,11 @@ export function ImportUploadDialog({
     branches: NamedRef[];
     onClose: () => void;
 }) {
-    const { t, i18n } = useTranslation('products');
+    const { t } = useTranslation('products');
+    const [count, setCount] = useState<ImportRowCount | null>(null);
+    const counter = useHttp<{ file: File | null }, ImportRowCount>({
+        file: null,
+    });
     const form = useForm<{
         file: File | null;
         branch: string;
@@ -39,6 +44,21 @@ export function ImportUploadDialog({
         confirm_large_price_changes: false,
     });
     const file = form.data.file;
+    const choose = (picked: File | null) => {
+        form.setData('file', picked);
+        setCount(null);
+
+        if (picked !== null) {
+            counter.transform(() => ({ file: picked }));
+            counter
+                .post(merchant.products.imports.count.url(), {
+                    onSuccess: setCount,
+                    onHttpException: () => false,
+                    onNetworkError: () => false,
+                })
+                .catch(() => undefined);
+        }
+    };
 
     return (
         <ResultDialog
@@ -48,7 +68,11 @@ export function ImportUploadDialog({
             actions={
                 <Button
                     size="xl"
-                    disabled={file === null}
+                    disabled={
+                        file === null ||
+                        counter.processing ||
+                        (count !== null && count.failure_reason !== null)
+                    }
                     loading={form.processing}
                     onClick={() =>
                         form.post(merchant.products.imports.store.url(), {
@@ -79,6 +103,7 @@ export function ImportUploadDialog({
                         {t('import.template_columns')}
                     </span>
                 </span>
+                <Icon icon={ArrowRight01Icon} className="text-icon-tertiary" />
             </a>
             <h3 className="text-base font-bold text-foreground">
                 {t('import.step_file')}
@@ -90,26 +115,18 @@ export function ImportUploadDialog({
                     accept={['.xlsx', '.xls', '.csv']}
                     maxSizeBytes={MAX_BYTES}
                     error={form.errors.file}
-                    onFilesAccepted={(files) =>
-                        form.setData('file', files[0] ?? null)
-                    }
+                    onFilesAccepted={(files) => choose(files[0] ?? null)}
                 />
             ) : (
-                <FileItem
-                    name={file.name}
-                    state="done"
-                    icon={File01Icon}
-                    meta={t('import.file_size', {
-                        size: formatNumber(
-                            Math.ceil(file.size / 1024),
-                            i18n.language,
-                        ),
-                    })}
-                    onRemove={() => form.setData('file', null)}
+                <ImportFileRow
+                    file={file}
+                    count={count}
+                    counting={counter.processing}
+                    onReplace={() => choose(null)}
                 />
             )}
             {form.errors.file !== undefined && file !== null && (
-                <FieldError>{form.errors.file}</FieldError>
+                <FormMessage>{form.errors.file}</FormMessage>
             )}
             {branches.length > 1 && (
                 <ImportBranchPicker

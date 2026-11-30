@@ -19,6 +19,7 @@ use App\Actions\Catalog\QuickEditProduct;
 use App\Actions\Catalog\RemoveBundleImage;
 use App\Actions\Catalog\RemoveProductImage;
 use App\Actions\Catalog\RemoveProductVariant;
+use App\Actions\Catalog\RestoreProduct;
 use App\Actions\Catalog\SaveMerchantBundle;
 use App\Actions\Catalog\SaveMerchantProduct;
 use App\Actions\Catalog\SaveProductOptions;
@@ -142,6 +143,7 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
             Route::delete('products/{product}/variants/{variant}', RemoveProductVariant::class)->name('products.variants.destroy');
             Route::post('products/{product}/publication', PublishProduct::class)->name('products.publication.store');
             Route::post('products/{product}/archive', ArchiveProduct::class)->name('products.archive.store');
+            Route::post('products/{product}/restore', RestoreProduct::class)->name('products.restore.store');
             Route::post('products/{product}/images', AddProductImage::class)->name('products.images.store');
             Route::delete('products/{product}/images/{media}', RemoveProductImage::class)->whereUuid('media')->name('products.images.destroy');
             Route::post('bundles', StoreMerchantBundle::class)->name('bundles.store');

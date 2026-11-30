@@ -83,7 +83,7 @@ export function FilterBar({
 
     return (
         <div data-slot="filter-bar" className="flex flex-col bg-surface">
-            <div className="flex items-center gap-3 border-b border-border-subtle px-5 py-3.5">
+            <div className="flex items-center gap-3 border-b border-border-subtle px-5 py-3.5 focus-within:ring-2 focus-within:ring-border-brand focus-within:ring-inset">
                 <Icon
                     icon={Search01Icon}
                     size="md"

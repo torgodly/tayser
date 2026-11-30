@@ -6,14 +6,35 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
+import type { BulkKind } from './bulk-bar';
 import { BulkPriceDialog } from './bulk-price-dialog';
 import type { ProductRow } from './types';
 
-export type BulkAction = { action: 'hide' | 'price'; publicIds: string[] };
+export type BulkAction = { action: BulkKind; publicIds: string[] };
+
+/** Each confirmed bulk action's request: the store's hide or show (not an archive) and publishing drafts. */
+const requests = {
+    hide: (products: string[]) => ({
+        url: merchant.products.visibility.update.url(),
+        method: 'put' as const,
+        data: { products, hidden: true },
+    }),
+    show: (products: string[]) => ({
+        url: merchant.products.visibility.update.url(),
+        method: 'put' as const,
+        data: { products, hidden: false },
+    }),
+    publish: (products: string[]) => ({
+        url: merchant.products.publishMany.store.url(),
+        method: 'post' as const,
+        data: { products },
+    }),
+};
 
 /**
- * The selection bar's windows: «إخفاء» archives the selected products after a confirmation (they leave the store at
- * once and come back from «مؤرشف»); «تعديل السعر» moves their prices by a percentage.
+ * The selection bar's windows: «إخفاء» hides the selected products from customers (they keep their status, stock
+ * and prices, and come back with «إظهار»), «نشر» publishes the selected drafts that have an image, and «تعديل
+ * السعر» moves their prices by a percentage.
  */
 export function BulkDialogs({
     bulk,
@@ -30,33 +51,41 @@ export function BulkDialogs({
     const names = rows
         .filter((row) => bulk?.publicIds.includes(row.public_id))
         .map((row) => row.name);
+    const kind = bulk !== null && bulk.action !== 'price' ? bulk.action : null;
+    const plural = {
+        count,
+        formatted: formatNumber(count, i18n.language),
+        name: names[0] ?? '',
+    };
 
     return (
         <>
             <ConfirmDialog
-                open={bulk?.action === 'hide'}
+                open={kind !== null}
                 onOpenChange={(open) => !open && onClose()}
-                tone="danger"
-                title={t('bulk.hide_title', {
-                    count,
-                    formatted: formatNumber(count, i18n.language),
-                })}
-                description={t('bulk.hide_description')}
-                confirmLabel={t('bulk.hide_confirm')}
+                tone={kind === 'hide' ? 'danger' : 'brand'}
+                title={kind === null ? '' : t(`bulk.${kind}_title`, plural)}
+                description={
+                    kind === null ? '' : t(`bulk.${kind}_description`, plural)
+                }
+                confirmLabel={kind === null ? '' : t(`bulk.${kind}`)}
                 cancelLabel={t('common.back')}
                 processing={processing}
-                onConfirm={() =>
-                    router.post(
-                        merchant.products.archiveMany.store.url(),
-                        { products: bulk?.publicIds ?? [] },
-                        {
-                            preserveScroll: true,
-                            onStart: () => setProcessing(true),
-                            onFinish: () => setProcessing(false),
-                            onSuccess: onClose,
-                        },
-                    )
-                }
+                onConfirm={() => {
+                    if (kind === null || bulk === null) {
+                        return;
+                    }
+
+                    const request = requests[kind](bulk.publicIds);
+                    router.visit(request.url, {
+                        method: request.method,
+                        data: request.data,
+                        preserveScroll: true,
+                        onStart: () => setProcessing(true),
+                        onFinish: () => setProcessing(false),
+                        onSuccess: onClose,
+                    });
+                }}
             />
             {bulk?.action === 'price' && (
                 <BulkPriceDialog

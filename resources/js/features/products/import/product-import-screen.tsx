@@ -61,6 +61,7 @@ export function ProductImportScreen({ result }: { result: ProductImport }) {
             title={t('import.page_title')}
             icon={DashboardSquare01Icon}
             description={t('import.page_description', {
+                count: result.total_rows,
                 file: result.file_name ?? '',
                 rows: number(result.total_rows),
             })}

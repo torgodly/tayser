@@ -34,6 +34,6 @@ class DownloadProductImportTemplate
     {
         [$actor, $merchant] = PortalContext::merchantStaff($request);
 
-        return Excel::download($this->handle($actor, $merchant), 'tayser-products-template.xlsx');
+        return Excel::download($this->handle($actor, $merchant), ProductImportTemplate::FILE_NAME);
     }
 }

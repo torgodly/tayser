@@ -6,6 +6,7 @@ use App\Actions\Catalog\QuoteCustomerPrice;
 use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImport;
 use Database\Seeders\DatabaseSeeder;
 
 beforeEach(fn () => config(['app.demo_password' => 'demo-password-2026']));
@@ -17,7 +18,11 @@ it('seeds the Figma catalog example idempotently', function (): void {
     $a55 = Product::query()->where('sku', 'SM-A556')->sole();
     $quote = QuoteCustomerPrice::run($a55->variants()->firstOrFail());
 
-    expect(Product::query()->count())->toBe(14) // with دار الأناقة's watch (BillingDemoSeeder's September) and the MW-3 orders examples
+    // 17 for الريادة (the MW-2 list states and the MW-3 orders examples: published, drafts with and without images,
+    // hidden, archived), 2 drafts from its demo import and دار الأناقة's watch, sold in BillingDemoSeeder's September.
+    expect(Product::query()->count())->toBe(20)
+        ->and(Product::query()->where('name', '!=', 'مكيف شارب 12000 وحدة')->whereNotIn('sku', ['ANK-Q20', 'SM-25W'])->whereDoesntHave('media')->count())->toBe(0)
+        ->and(ProductImport::query()->count())->toBe(1)
         ->and(Category::query()->where('installments_allowed', false)->count())->toBe(1)
         ->and(Bundle::query()->active()->count())->toBe(1)
         ->and($a55->merchant_installment_amount)->toBe(3_750_000)

@@ -37,6 +37,8 @@ export type Application = {
         birth_date: string;
         expires_on: string;
     } | null;
+    /** Step 3 «الاسم الكامل» from step 1's owner name, until a passport is saved. */
+    passport_prefill: { full_name: string } | null;
     branches: Branch[];
     documents: ApplicationDocument[];
     transfer_account: {

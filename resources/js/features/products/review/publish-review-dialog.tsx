@@ -6,7 +6,7 @@ import { ResultDialog } from '@/components/result-dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
+import { FormMessage } from '@/components/form-message';
 import { formatList, formatMoney, formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
@@ -156,7 +156,7 @@ export function PublishReviewDialog({
                     />
                 ))}
             </ul>
-            {error !== null && <FieldError>{error}</FieldError>}
+            {error !== null && <FormMessage>{error}</FormMessage>}
         </ResultDialog>
     );
 }

@@ -1,13 +1,16 @@
 import { useTranslation } from 'react-i18next';
 
+import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import { MoneyInput } from '../money-input';
 import { QuantityStepper } from './quantity-stepper';
 
 /**
- * One variant in «تعديل سريع» (4119:25763): Background/Subtle row, radius 12; the options and «متوفر» / «نفد» at
- * the start, then the price field and the quantity stepper for the chosen branch.
+ * One variant in «تعديل سريع» (4119:25921): Background/Subtle row, radius 12; the options (Body/MD/Medium) over
+ * «متوفر» (Text/Secondary) or «نفد» (Text/Warning) with the reserved pieces, then the 96 px price field and the
+ * stepper. The stepper counts the pieces in the branch («في المخزن»), reservations included, so it never goes below
+ * them; the list and the edit panel show what is left for sale.
  */
 export function QuickEditLine({
     label,
@@ -26,36 +29,48 @@ export function QuickEditLine({
     onPrice: (value: string) => void;
     onQuantity: (value: number) => void;
 }) {
-    const { t } = useTranslation('products');
+    const { t, i18n } = useTranslation('products');
     const available = quantity - reserved > 0;
+    const status = [
+        t(available ? 'quick.in_stock' : 'quick.sold_out'),
+        reserved > 0
+            ? t('quick.reserved', {
+                  count: reserved,
+                  formatted: formatNumber(reserved, i18n.language),
+              })
+            : null,
+    ]
+        .filter((part) => part !== null)
+        .join(' · ');
 
     return (
         <li className="flex flex-wrap items-center gap-3 rounded-xl bg-subtle px-2.5 py-2.5">
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 ps-1">
-                <span className="truncate text-sm font-bold text-foreground">
+                <bdi className="truncate text-sm font-medium text-foreground">
                     {label}
-                </span>
+                </bdi>
                 <span
                     className={cn(
                         'text-xs',
                         available
-                            ? 'text-muted-foreground'
-                            : 'text-destructive-subtle-foreground',
+                            ? 'text-foreground-secondary'
+                            : 'text-warning-subtle-foreground',
                     )}
                 >
-                    {t(available ? 'quick.in_stock' : 'quick.sold_out')}
+                    {status}
                 </span>
             </span>
             <MoneyInput
                 value={price}
                 onChange={onPrice}
                 label={t('quick.price_of', { label })}
-                className="w-32"
+                compact
+                className="w-24"
             />
             <QuantityStepper
                 value={quantity}
                 min={reserved}
-                label={t('quick.quantity_of', { label })}
+                label={label}
                 disabled={!canStock}
                 onChange={onQuantity}
             />

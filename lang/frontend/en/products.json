@@ -1,9 +1,5 @@
 {
     "title": "Products",
-    "description_one": "1 product · updated today at {{time}}",
-    "description_other": "{{formatted}} products · updated today at {{time}}",
-    "description_count_one": "1 product",
-    "description_count_other": "{{formatted}} products",
     "currency": "LYD",
     "common": {
         "back": "Go back"
@@ -23,8 +19,9 @@
         "running_low": "Running low",
         "running_low_sub": "Fewer than 3 pieces",
         "published": "Published",
-        "published_sub": "Of {{total}} products",
-        "archived": "Archived"
+        "archived": "Archived",
+        "published_sub_one": "of 1 product",
+        "published_sub_other": "of {{total}} products"
     },
     "filters": {
         "category": "Category",
@@ -36,12 +33,6 @@
     "table": {
         "label": "Products table",
         "search": "Search by name or SKU…",
-        "count_all_one": "1 product",
-        "count_all_other": "{{formatted}} products",
-        "count_archived_one": "1 archived product",
-        "count_archived_other": "{{formatted}} archived products",
-        "count_results_one": "1 result",
-        "count_results_other": "{{formatted}} results",
         "noun": "products",
         "product": "Product",
         "category": "Category",
@@ -62,7 +53,20 @@
         "no_results_title": "No results for “{{search}}”",
         "no_results_description": "Try a shorter name or the SKU, or remove the branch filter.",
         "empty_filtered_title": "No products here",
-        "empty_filtered_description": "No product matches this filter. Choose “All” or change the filters."
+        "empty_filtered_description": "No product matches this filter. Choose “All” or change the filters.",
+        "count_all_one": "1 product",
+        "count_all_other": "{{formatted}} products",
+        "count_all_zero": "No products",
+        "count_archived_one": "1 archived product",
+        "count_archived_other": "{{formatted}} archived products",
+        "count_archived_zero": "No archived products",
+        "count_results_one": "1 result",
+        "count_results_other": "{{formatted}} results",
+        "count_results_zero": "No results",
+        "was": "was {{price}}",
+        "check_price": "Check · {{price}}",
+        "low_at": "at {{branch}}",
+        "restore": "Restore {{name}} as a draft"
     },
     "visibility": {
         "published": "Published",
@@ -70,7 +74,10 @@
         "auto_hidden": "Hidden automatically",
         "draft": "Draft",
         "archived": "Archived",
-        "hidden": "Hidden"
+        "hidden": "Hidden by Tayser",
+        "store_hidden": "Hidden",
+        "price_changed": "Changed today",
+        "price_check": "Refused"
     },
     "installments": {
         "allowed": "Available",
@@ -88,22 +95,34 @@
         "clear": "Clear selection",
         "hide": "Hide",
         "price": "Edit price",
-        "hide_title_one": "Hide 1 product?",
-        "hide_title_other": "Hide {{formatted}} products?",
-        "hide_description": "They leave the store at once and move to “Archived”; open orders complete at their price. Restore them any time.",
-        "hide_confirm": "Hide",
-        "price_title_one": "Edit the price of 1 product",
-        "price_title_other": "Edit the price of {{formatted}} products",
         "percent": "Change",
         "percent_sign": "%",
         "percent_hint": "For example 10 to raise or -10 to lower. Applies to the installment and cash prices, rounded to the dinar; orders already sent keep their price.",
-        "price_apply": "Apply"
+        "price_apply": "Apply",
+        "publish": "Publish",
+        "show": "Show",
+        "hide_title_one": "Hide {{name}}?",
+        "hide_title_other": "Hide {{formatted}} products?",
+        "hide_description_one": "Customers stop seeing it at once; it keeps its price and stock, and open orders complete. Show it again any time.",
+        "hide_description_other": "Customers stop seeing them at once; they keep their prices and stock, and open orders complete. Show them again any time.",
+        "show_title_one": "Show {{name}}?",
+        "show_title_other": "Show {{formatted}} products?",
+        "show_description_one": "Customers see it again at once.",
+        "show_description_other": "Customers see them again at once.",
+        "publish_title_one": "Publish {{name}}?",
+        "publish_title_other": "Publish {{formatted}} products?",
+        "publish_description_one": "It goes live if it has an image and meets the publishing conditions; otherwise it stays a draft.",
+        "publish_description_other": "Drafts with an image that meet the publishing conditions go live; the rest stay drafts.",
+        "price_title_one": "Edit the price of {{name}}",
+        "price_title_other": "Edit the price of {{formatted}} products"
     },
     "notices": {
         "read_only": "View only · owners and branch managers add and edit",
         "pending_activation": "Your store is being activated: prepare your products now; customers see them automatically after activation.",
-        "price_updated_title": "Price updated",
-        "price_updated_description": "Customers see the new price at once; orders already sent keep their old price."
+        "price_updated_description": "Customers see the new price at once; orders already sent keep their old price.",
+        "price_updated_title": "Price of {{name}} updated",
+        "prices_updated_title_one": "Price of 1 product updated",
+        "prices_updated_title_other": "Prices of {{formatted}} products updated"
     },
     "toasts": {
         "product_saved": "Product saved as a draft.",
@@ -115,12 +134,21 @@
         "quick_saved": "Changes saved.",
         "options_saved": "Options and specs saved.",
         "bundle_saved": "Bundle saved.",
-        "bundle_stopped": "Bundle stopped."
+        "bundle_stopped": "Bundle stopped.",
+        "product_restored": "Product restored as a draft: complete it, then publish it.",
+        "products_hidden": "Hidden from customers.",
+        "products_shown": "Shown to customers again.",
+        "drafts_published": "Drafts with images were published; the rest stay drafts.",
+        "variant_deleted": "Option deleted.",
+        "variant_archived": "Option retired; past orders keep it."
     },
     "price_warning": {
         "title": "Check the price of {{name}}",
         "confirm": "Confirm price",
-        "edit": "Edit price"
+        "edit": "Edit price",
+        "higher": "The new price {{price}} is {{percent}}% above its previous price {{previous}}. Check it before customers see it.",
+        "lower": "The new price {{price}} is {{percent}}% below its previous price {{previous}}. Check it before customers see it.",
+        "later": "Later"
     },
     "empty": {
         "title": "No products yet",
@@ -153,23 +181,26 @@
     "offline": {
         "title": "Offline",
         "heading": "No connection",
-        "description": "You are seeing the last copy of your products. Changes are kept and sent when the connection returns; publishing needs a connection.",
+        "description": "Showing the last copy of your products. Edits and publishing need a connection; try again once you are back online.",
         "retry": "Try again"
     },
     "quick": {
         "title": "Quick edit",
-        "variants_one": "1 option",
-        "variants_other": "{{count}} options",
         "options": "Options",
         "price_and_stock": "Price and stock · {{branch}}",
         "in_stock": "In stock",
         "sold_out": "Sold out",
         "price_of": "Price of {{label}}",
-        "quantity_of": "Quantity of {{label}}",
-        "increase": "Increase {{label}}",
-        "decrease": "Decrease {{label}}",
+        "quantity_of": "Quantity in stock · {{label}}",
+        "increase": "Increase the quantity of {{label}}",
+        "decrease": "Decrease the quantity of {{label}}",
         "save": "Save changes",
-        "full_edit": "Edit the full product"
+        "full_edit": "Edit the full product",
+        "variants_one": "1 option",
+        "variants_other": "{{count}} options",
+        "variants_zero": "No options",
+        "reserved_one": "1 reserved",
+        "reserved_other": "{{formatted}} reserved"
     },
     "edit": {
         "title": "Edit product",
@@ -201,7 +232,7 @@
     },
     "archive": {
         "title": "Archive {{name}}?",
-        "description": "It leaves the store at once and open orders complete at their price. Restore it any time from the “Archived” tab.",
+        "description": "It leaves the store at once; open orders complete at their price. Restore it any time from the “Archived” filter.",
         "open_orders": "Open orders",
         "bundles": "Affected bundles",
         "no_bundles": "None",
@@ -248,7 +279,8 @@
         "spec_value": "Value",
         "add_spec": "Add spec",
         "remove_spec": "Remove {{label}}",
-        "save": "Save"
+        "save": "Save",
+        "remove_variant": "Delete the option {{label}}"
     },
     "create": {
         "title": "New product",
@@ -257,7 +289,7 @@
         "images_hint": "At least one image · a white background is preferred",
         "image_add": "Add image",
         "image_alt": "Image {{number}}",
-        "image_remove": "Remove image {{number}}",
+        "image_remove": "Remove {{name}}",
         "product": "Product",
         "name": "Name",
         "category": "Category",
@@ -284,7 +316,10 @@
         "description": "Description",
         "publish": "Publish product",
         "draft": "Save as draft",
-        "publish_hint": "Published at once; you can edit it later"
+        "publish_hint": "Published at once; you can edit it later",
+        "category_placeholder": "Choose the category",
+        "warranty_placeholder": "12",
+        "warranty_unit": "months"
     },
     "review": {
         "title": "Before publishing",
@@ -296,7 +331,7 @@
         "price_detail": "Your price {{price}} · customer {{customer}}",
         "category": "Category allows installments",
         "cash": "Cash is on for this category",
-        "category_detail": "{{category}}",
+        "category_detail": "{{category}} · allowed",
         "stock": "Stock above zero",
         "pieces_zero": "No pieces yet",
         "pieces_one": "1 piece",
@@ -314,11 +349,11 @@
     },
     "import": {
         "title": "Import from Excel",
-        "description": "Add new products or update prices and quantities with one Excel file. Images are added later.",
+        "description": "Add new products or update prices and quantities with one Excel file. Up to 500 rows. Images are added later.",
         "step_template": "1 · The template",
         "step_file": "2 · Upload the file",
         "template_name": "Tayser Shop products template.xlsx",
-        "template_columns": "Columns: name, SKU, category, installment price, cash price, quantity, plan months, description",
+        "template_columns": "Columns: name, SKU, category, installment price, cash price, quantity, plan months, description, brand, warranty",
         "choose": "Choose an Excel file",
         "file_hint": "xlsx, xls or csv · up to 5 MB",
         "file_size": "{{size}} KB",
@@ -326,16 +361,14 @@
         "confirm_large": "Apply large price changes",
         "confirm_large_hint": "A row that moves a price more than 30% is refused unless you confirm it here.",
         "start": "Start import",
-        "processing_title": "Importing your file…",
         "processing_description": "We read the file and check names, prices, quantities and categories. Carry on working; we will tell you when it ends.",
         "file": "File",
         "checked": "Checked",
-        "checking": "In progress",
         "background": "Continue in the background",
         "invalid_title": "We could not read the file",
         "failure": {
-            "invalid_file": "The file is not an Excel file. Use the Tayser Shop template without changing its columns: name, category, price, quantity.",
-            "columns_changed": "The file's column names changed. Use the Tayser Shop template without changing its columns: name, category, price, quantity.",
+            "invalid_file": "The file is not an Excel file. Use the Tayser Shop template without changing its columns: name, category, installment price, cash price, quantity.",
+            "columns_changed": "The file’s column names changed. Use the Tayser Shop template without changing its columns: name, category, installment price, cash price, quantity.",
             "no_rows": "The file is empty. Add your products to the template and upload it again.",
             "all_rows_invalid": "Every row has errors."
         },
@@ -362,7 +395,6 @@
         "done": "Done",
         "view_products": "View products",
         "page_title": "Product import",
-        "page_description": "{{file}} · {{rows}} rows",
         "upload_another": "Upload another file",
         "steps": {
             "upload": "File upload",
@@ -392,8 +424,28 @@
             "problem": "Problem",
             "state": "State",
             "error": "Error",
-            "no_name": "—"
-        }
+            "no_name": "—",
+            "fix": "Fix",
+            "rejected": "Refused",
+            "warning": "Warning"
+        },
+        "replace": "Replace",
+        "rows_one": "1 row",
+        "rows_other": "{{formatted}} rows",
+        "rows_zero": "No rows",
+        "processing_title_one": "Importing 1 product…",
+        "processing_title_other": "Importing {{formatted}} products…",
+        "processing_title_zero": "Importing your file…",
+        "lines": "Rows",
+        "checked_of": "{{done}} of {{total}}",
+        "details": "Import details",
+        "page_description_one": "{{file}} · 1 row",
+        "page_description_other": "{{file}} · {{rows}} rows",
+        "page_description_zero": "{{file}}",
+        "last_title": "Last import: {{file}}",
+        "last_view": "View the errors",
+        "last_description_one": "1 row has errors and was not imported. Fix it, then upload the file again.",
+        "last_description_other": "{{formatted}} rows have errors and were not imported. Fix them, then upload the file again."
     },
     "bundles": {
         "title": "Bundles",
@@ -409,7 +461,6 @@
         "limit_description": "You have {{max}} active bundles. Stop one to create a new bundle.",
         "status_active": "Active · customers see {{price}}",
         "status_stopped": "Stopped · you stopped it on {{date}}",
-        "status_auto": "Stopped · {{product}} sold out",
         "name": "Bundle name",
         "products": "Bundle products",
         "item_line": "Your price · {{price}} · one piece",
@@ -419,9 +470,6 @@
         "picker_title": "Add product",
         "picker_search": "Search by product name",
         "picker_empty": "No matching products",
-        "picker_add_zero": "Choose a product",
-        "picker_add_one": "Add 1 product",
-        "picker_add_other": "Add {{count}} products",
         "price": "Bundle price (your price)",
         "clear_price": "Clear the price",
         "customer_sees": "Customers see {{price}}",
@@ -434,6 +482,31 @@
         "stop": "Stop bundle",
         "stop_title": "Stop “{{name}}”?",
         "stop_description": "It leaves the offers at once and open orders complete at their price. You can turn it on again while you have fewer than 3 active bundles.",
-        "active_after": "Active bundles after stopping"
+        "active_after": "Active bundles after stopping",
+        "image_add": "Bundle image",
+        "open_orders": "Open orders",
+        "status_auto_sold_out": "Stopped · {{product}} sold out",
+        "status_auto_archived": "Stopped · {{product}} archived",
+        "status_auto_hidden": "Stopped · {{product}} hidden",
+        "status_auto_draft": "Stopped · {{product}} is a draft",
+        "unavailable": {
+            "draft": "Draft: publish it first",
+            "archived": "Archived",
+            "hidden": "Hidden from customers",
+            "sold_out": "Sold out at every branch"
+        },
+        "picker_add_one": "Add 1 product",
+        "picker_add_other": "Add {{formatted}} products",
+        "picker_add_zero": "Choose a product"
+    },
+    "summary": {
+        "products_one": "1 product",
+        "products_other": "{{formatted}} products",
+        "products_zero": "No products",
+        "price_checks_one": "1 price alert",
+        "price_checks_other": "{{formatted}} price alerts",
+        "changed_today_one": "1 price changed today",
+        "changed_today_other": "{{formatted}} prices changed today",
+        "refreshed": "updated today at {{time}}"
     }
 }

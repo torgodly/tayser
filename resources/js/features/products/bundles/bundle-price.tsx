@@ -1,12 +1,14 @@
 import { CancelCircleIcon } from '@hugeicons/core-free-icons';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
+import { FormMessage } from '@/components/form-message';
 import { Icon } from '@/components/ui/icon';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatNumber } from '@/lib/format';
 
+import { groupedAmount, plainAmount } from '../amount-input';
 import type { CustomerQuote } from '../types';
 
 export type BundleQuote = CustomerQuote & { saving: number | null };
@@ -27,6 +29,7 @@ export function BundlePrice({
     onChange: (value: string) => void;
 }) {
     const { t, i18n } = useTranslation('products');
+    const [editing, setEditing] = useState(false);
     const money = (dirham: number) => formatMoney(dirham, i18n.language);
     const parts =
         quote?.installment_price === null ||
@@ -40,7 +43,10 @@ export function BundlePrice({
                       ? []
                       : [
                             t('bundles.plan', {
-                                months: quote.plan.months,
+                                months: formatNumber(
+                                    quote.plan.months,
+                                    i18n.language,
+                                ),
                                 monthly: money(quote.plan.monthly_amount),
                             }),
                         ]),
@@ -68,14 +74,15 @@ export function BundlePrice({
                         inputMode="decimal"
                         aria-invalid={error !== undefined || undefined}
                         className="min-w-0 flex-1 bg-transparent text-end text-2xl font-bold text-foreground tabular-nums outline-none"
-                        value={value}
+                        value={
+                            editing
+                                ? value
+                                : groupedAmount(value, i18n.language, false)
+                        }
+                        onFocus={() => setEditing(true)}
+                        onBlur={() => setEditing(false)}
                         onChange={(event) =>
-                            onChange(
-                                event.currentTarget.value.replace(
-                                    /[^\d.,]/g,
-                                    '',
-                                ),
-                            )
+                            onChange(plainAmount(event.currentTarget.value))
                         }
                     />
                     <Button
@@ -93,7 +100,7 @@ export function BundlePrice({
                     {parts.join(' · ')}
                 </p>
             )}
-            {error !== undefined && <FieldError>{error}</FieldError>}
+            {error !== undefined && <FormMessage>{error}</FormMessage>}
         </div>
     );
 }

@@ -7,6 +7,7 @@ import { ResultDialog } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
 import { Button } from '@/components/ui/button';
+import { formatNumber } from '@/lib/format';
 
 import type { NamedRef, ProductImport } from '../types';
 import { ImportResultDialog } from './import-result-dialog';
@@ -16,7 +17,8 @@ const POLL_MS = 2000;
 
 /**
  * MW-2.3 as windows over the list: choose and upload the file, then «جاري الاستيراد» (4133:46166, re-checked every
- * 2 s; the merchant can carry on in the background and is notified at the end), then its result.
+ * 2 s: «نستورد 50 منتجاً…», «تم التحقق 31 من 50»; the merchant can carry on in the background and is notified at
+ * the end), then its result.
  */
 export function ImportFlow({
     branches,
@@ -31,7 +33,8 @@ export function ImportFlow({
     onChoose: (choosing: boolean) => void;
     onClose: () => void;
 }) {
-    const { t } = useTranslation('products');
+    const { t, i18n } = useTranslation('products');
+    const number = (value: number) => formatNumber(value, i18n.language);
     const processing = current?.status === 'processing';
 
     useEffect(() => {
@@ -83,7 +86,10 @@ export function ImportFlow({
             <ResultPanel
                 icon={Loading03Icon}
                 tone="info"
-                title={t('import.processing_title')}
+                title={t('import.processing_title', {
+                    count: current.total_rows,
+                    formatted: number(current.total_rows),
+                })}
                 description={t('import.processing_description')}
             />
             <SummaryList
@@ -94,14 +100,17 @@ export function ImportFlow({
                         value: <bdi>{current.file_name}</bdi>,
                     },
                     {
-                        id: 'branch',
-                        label: t('import.branch'),
-                        value: current.branch,
+                        id: 'rows',
+                        label: t('import.lines'),
+                        value: number(current.total_rows),
                     },
                     {
                         id: 'status',
                         label: t('import.checked'),
-                        value: t('import.checking'),
+                        value: t('import.checked_of', {
+                            done: number(current.processed_rows),
+                            total: number(current.total_rows),
+                        }),
                         emphasis: true,
                     },
                 ]}

@@ -2,12 +2,7 @@ import { Location01Icon } from '@hugeicons/core-free-icons';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-    Field,
-    FieldDescription,
-    FieldError,
-    FieldLabel,
-} from '@/components/ui/field';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import {
@@ -17,10 +12,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { formatMoney } from '@/lib/format';
 
-import { MoneyInput } from '../money-input';
 import type { CategoryOption, CustomerQuote } from '../types';
+import { CreatePriceFields } from './create-price-fields';
 import type { ProductForm } from './product-form';
 
 type Change = <K extends keyof ProductForm>(
@@ -47,10 +41,7 @@ export function CreateProductFields({
     cashOnly: boolean;
     onChange: Change;
 }) {
-    const { t, i18n } = useTranslation('products');
-    const money = (dirham: number) => formatMoney(dirham, i18n.language);
-    const customer = cashOnly ? quote?.cash_price : quote?.installment_price;
-    const priceError = form.errors.price ?? form.errors.cash_price;
+    const { t } = useTranslation('products');
 
     return (
         <>
@@ -71,7 +62,7 @@ export function CreateProductFields({
                 )}
             </Field>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field invalid={form.errors.category !== undefined}>
+                <Field invalid={form.errors.category !== undefined} required>
                     <FieldLabel>{t('create.category')}</FieldLabel>
                     <Select
                         items={categories.map((each) => ({
@@ -88,7 +79,9 @@ export function CreateProductFields({
                             className="w-full"
                         >
                             <Icon icon={Location01Icon} />
-                            <SelectValue />
+                            <SelectValue
+                                placeholder={t('create.category_placeholder')}
+                            />
                         </SelectTrigger>
                         <SelectContent>
                             {categories.map((each) => (
@@ -101,8 +94,11 @@ export function CreateProductFields({
                             ))}
                         </SelectContent>
                     </Select>
+                    {form.errors.category !== undefined && (
+                        <FieldError>{form.errors.category}</FieldError>
+                    )}
                 </Field>
-                <Field>
+                <Field invalid={form.errors.brand !== undefined}>
                     <FieldLabel htmlFor="new-brand">
                         {t('create.brand')}
                     </FieldLabel>
@@ -113,51 +109,21 @@ export function CreateProductFields({
                             onChange('brand', event.currentTarget.value)
                         }
                     />
+                    {form.errors.brand !== undefined && (
+                        <FieldError>{form.errors.brand}</FieldError>
+                    )}
                 </Field>
             </div>
             {check}
             <h3 className="text-base font-bold text-foreground">
                 {t('create.price_and_stock')}
             </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field invalid={priceError !== undefined} required>
-                    <FieldLabel htmlFor="new-price">
-                        {t(cashOnly ? 'create.cash_price' : 'create.price')}
-                    </FieldLabel>
-                    <MoneyInput
-                        id="new-price"
-                        value={form.data.price}
-                        invalid={priceError !== undefined}
-                        onChange={(value) => onChange('price', value)}
-                    />
-                </Field>
-                <Field>
-                    <FieldLabel htmlFor="new-warranty">
-                        {t('create.warranty')}
-                    </FieldLabel>
-                    <Input
-                        id="new-warranty"
-                        value={form.data.warranty}
-                        onChange={(event) =>
-                            onChange('warranty', event.currentTarget.value)
-                        }
-                    />
-                </Field>
-            </div>
-            {customer !== undefined && customer !== null && (
-                <FieldDescription>
-                    {quote?.plan !== null &&
-                    quote?.plan !== undefined &&
-                    !cashOnly
-                        ? t('create.customer_sees_plan', {
-                              price: money(customer),
-                              months: quote.plan.months,
-                              monthly: money(quote.plan.monthly_amount),
-                          })
-                        : t('create.customer_sees', { price: money(customer) })}
-                </FieldDescription>
-            )}
-            {priceError !== undefined && <FieldError>{priceError}</FieldError>}
+            <CreatePriceFields
+                form={form}
+                quote={quote}
+                cashOnly={cashOnly}
+                onChange={onChange}
+            />
         </>
     );
 }

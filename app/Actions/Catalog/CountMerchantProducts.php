@@ -15,7 +15,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 /**
  * The MW-2.0 KPI strip: how many products each tab holds (all, drafts, published, archived,
  * cash only, running low), counted with the same filters as ListMerchantProducts, plus the
- * drafts that have an image and can go out with the bulk «نشر» (`publishable_drafts`).
+ * drafts that have an image and can go out with the bulk «نشر» (`publishable_drafts`) and the
+ * products whose price changed today (the subtitle's «عُدّل سعر واحد اليوم», `price_changed_today`).
  */
 class CountMerchantProducts
 {
@@ -36,6 +37,8 @@ class CountMerchantProducts
 
         $counts['publishable_drafts'] = $merchant->products()->inCatalogTab(ProductFilter::DRAFTS)
             ->whereHas('media', fn (Builder $media) => $media->where('collection_name', Product::IMAGES))->count();
+        $counts['price_changed_today'] = $merchant->products()->inCatalogTab(ProductFilter::ALL)
+            ->where('price_changed_at', '>=', now()->startOfDay())->count();
 
         return $counts;
     }

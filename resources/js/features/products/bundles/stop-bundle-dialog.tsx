@@ -10,7 +10,8 @@ import type { BundleRow, BundlesPanel } from '../types';
 
 /**
  * «إيقاف الباقة» (MW-2.4 4133:43962): the bundle leaves the offers at once and open orders complete at their price;
- * it can be turned on again while fewer than 3 are active. Shows how many stay active.
+ * it can be turned on again while fewer than 3 are active. Shows its open orders («الطلبات القائمة») and how many stay
+ * active.
  */
 export function StopBundleDialog({
     bundle,
@@ -33,6 +34,10 @@ export function StopBundleDialog({
             title={t('bundles.stop_title', { name: bundle.name })}
             description={t('bundles.stop_description')}
             rows={[
+                {
+                    label: t('bundles.open_orders'),
+                    value: formatNumber(bundle.open_orders, i18n.language),
+                },
                 {
                     label: t('bundles.active_after'),
                     value: t('bundles.of_max', {

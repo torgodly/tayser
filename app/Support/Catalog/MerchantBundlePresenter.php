@@ -10,6 +10,8 @@ use App\Enums\Plans\PlanDuration;
 use App\Models\BranchStock;
 use App\Models\Bundle;
 use App\Models\Product;
+use App\States\Catalog\ProductStatus\Archived;
+use App\States\Catalog\ProductStatus\Draft;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -27,8 +29,8 @@ final class MerchantBundlePresenter
      */
     public static function row(Bundle $bundle): array
     {
-        $soldOut = $bundle->status === BundleStatus::AutoStopped
-            ? $bundle->products->first(fn (Product $product): bool => MerchantProductPresenter::stocks($product)->sum(fn (BranchStock $stock): int => $stock->available()) === 0)
+        $stoppedBy = $bundle->status === BundleStatus::AutoStopped
+            ? $bundle->products->map(fn (Product $product): array => ['product' => $product, 'reason' => self::unavailability($product)])->first(fn (array $item): bool => $item['reason'] !== null)
             : null;
 
         return [
@@ -43,8 +45,35 @@ final class MerchantBundlePresenter
             'plan_months' => array_map(fn (PlanDuration $months): int => $months->value, $bundle->planDurations()),
             'quote' => ProductEditorPresenter::quote(QuoteBundlePrice::run($bundle)),
             'stopped_at' => $bundle->status === BundleStatus::Active ? null : ($bundle->auto_stopped_at ?? $bundle->updated_at)->toIso8601String(),
-            'sold_out' => $soldOut?->name,
+            'sold_out' => $stoppedBy === null ? null : $stoppedBy['product']->name,
+            'stop_reason' => $stoppedBy['reason'] ?? null,
         ];
+    }
+
+    /**
+     * Why a product would stop a bundle (ADR 0006 Catalog §11): not published yet, archived, hidden
+     * (by Tayser or the store), or sold out at every branch; null while it is on sale. Needs
+     * variants.stocks loaded.
+     */
+    public static function unavailability(Product $product): ?string
+    {
+        return match (true) {
+            $product->status->equals(Archived::class) => 'archived',
+            $product->status->equals(Draft::class) => 'draft',
+            $product->isHiddenByTayser() || $product->isHiddenByMerchant() => 'hidden',
+            MerchantProductPresenter::stocks($product)->sum(fn (BranchStock $stock): int => $stock->available()) === 0 => 'sold_out',
+            default => null,
+        };
+    }
+
+    /**
+     * A product the bundle picker offers, with why it would stop the bundle (shown disabled).
+     *
+     * @return array{public_id: string, name: string, price: int|null, image: string|null, unavailable: string|null}
+     */
+    public static function candidate(Product $product): array
+    {
+        return [...self::product($product), 'unavailable' => self::unavailability($product)];
     }
 
     /**

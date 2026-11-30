@@ -20,6 +20,8 @@ type ResultDialogProps = {
     actions?: ReactNode;
     /** On open, focus the outcome's heading (a ResultPanel title, `data-step-focus`), else the window's title, instead of the first control. */
     focusStep?: boolean;
+    /** A destructive confirmation that states its impact: announced as an `alertdialog`. */
+    alert?: boolean;
 };
 
 /**
@@ -34,6 +36,7 @@ export function ResultDialog({
     children,
     actions,
     focusStep = false,
+    alert = false,
 }: ResultDialogProps) {
     const { t } = useTranslation('ui');
     const titleRef = useRef<HTMLHeadingElement>(null);
@@ -41,6 +44,7 @@ export function ResultDialog({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
+                role={alert ? 'alertdialog' : undefined}
                 showCloseButton={false}
                 initialFocus={
                     focusStep

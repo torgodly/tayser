@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { formatAmountInput, formatMoney } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
-import { LargePriceAlert } from '../large-price-alert';
 import { MoneyField } from '../money-field';
+import { isLargePriceRefusal, toDirham, usePriceNotice } from '../price-notice';
 import type { CategoryOption, CustomerQuote, ProductDetails } from '../types';
 import { usePriceQuote } from '../use-price-quote';
 import { PlanMonthsField } from './plan-months-field';
@@ -44,14 +44,13 @@ export function ExtraPricesSheet({
         cost: formatAmountInput(product.prices.cost),
         delivery_fee: formatAmountInput(product.prices.delivery_fee),
         plan_months: product.allowed_plan_months,
-        confirm_large_price_change: false,
     });
+    const announce = usePriceNotice();
+    const url = merchant.products.update.url(product.public_id);
     const preview = usePriceQuote<Record<string, string | null>, CustomerQuote>(
         merchant.products.quote.url(),
         product.variants[0]?.quote ?? null,
     );
-    const warning = (form.errors as Record<string, string | undefined>)
-        .large_price_change;
     const set = (key: keyof Prices, value: string) => {
         form.setData(key, value);
 
@@ -67,23 +66,45 @@ export function ExtraPricesSheet({
             );
         }
     };
-    const save = (confirm: boolean) => {
-        form.transform((data) => {
-            const blank = (value: string) => (value === '' ? null : value);
-
-            return {
-                ...data,
-                cash_price: blank(data.cash_price),
-                compare_at: blank(data.compare_at),
-                cost: blank(data.cost),
-                delivery_fee: blank(data.delivery_fee),
-                confirm_large_price_change: confirm,
-            };
-        });
-        form.put(merchant.products.update.url(product.public_id), {
+    const save = () => {
+        const blank = (value: string) => (value === '' ? null : value);
+        const data = {
+            ...form.data,
+            cash_price: blank(form.data.cash_price),
+            compare_at: blank(form.data.compare_at),
+            cost: blank(form.data.cost),
+            delivery_fee: blank(form.data.delivery_fee),
+        };
+        const cashChanged =
+            toDirham(form.data.cash_price) !== product.prices.cash;
+        form.transform(() => data);
+        form.put(url, {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: onBack,
+            onSuccess: () => {
+                if (cashChanged) {
+                    announce({ kind: 'updated', name: product.name });
+                }
+
+                onBack();
+            },
+            onError: (errors) => {
+                if (isLargePriceRefusal(errors)) {
+                    announce({
+                        kind: 'check',
+                        check: {
+                            publicId: product.public_id,
+                            name: product.name,
+                            price: toDirham(form.data.cash_price) ?? 0,
+                            previous: product.prices.cash ?? 0,
+                            panel: 'prices',
+                            url,
+                            data,
+                        },
+                    });
+                    onClose();
+                }
+            },
         });
     };
     const cash = preview.quote?.cash_price;
@@ -113,17 +134,6 @@ export function ExtraPricesSheet({
             open
             onOpenChange={(open) => !open && onClose()}
         >
-            {warning !== undefined && (
-                <LargePriceAlert
-                    name={product.name}
-                    message={warning}
-                    processing={form.processing}
-                    onConfirm={() => save(true)}
-                    onEdit={() =>
-                        document.getElementById('price-cash_price')?.focus()
-                    }
-                />
-            )}
             {fields.map((field) => (
                 <MoneyField
                     key={field.key}
@@ -148,7 +158,7 @@ export function ExtraPricesSheet({
                 size="xl"
                 className="w-full"
                 loading={form.processing}
-                onClick={() => save(false)}
+                onClick={save}
             >
                 {t('prices.save')}
             </Button>

@@ -8,6 +8,7 @@ use App\Enums\Catalog\ProductImportFailure;
 use App\Exceptions\Catalog\CatalogRefusal;
 use App\Models\Category;
 use App\Models\ProductImport;
+use App\Support\Catalog\Import\ProductImportIssue;
 use App\Support\Catalog\Import\ProductImportReader;
 use App\Support\Catalog\Import\ProductImportRow;
 use App\Support\Catalog\Import\ProductImportWriter;
@@ -68,12 +69,12 @@ class ProcessProductImport
             $row = ProductImportRow::parse($index + 2, $raw, $import->merchant, $categories);
 
             if (! $row->isValid()) {
-                $rejected[] = ['row' => $row->number, 'cells' => $row->cells, 'messages' => $row->errors];
+                $rejected[] = $this->rejected($row, $row->issues);
             } else {
                 try {
                     ProductImportWriter::apply($import, $row) ? $created++ : $updated++;
                 } catch (CatalogRefusal|ValidationException $refusal) {
-                    $rejected[] = ['row' => $row->number, 'cells' => $row->cells, 'messages' => ProductImportWriter::messagesOf($refusal)];
+                    $rejected[] = $this->rejected($row, ProductImportIssue::fromRefusal($refusal));
                 }
             }
 
@@ -85,6 +86,22 @@ class ProcessProductImport
         $import->forceFill(['processed_rows' => $processed]);
 
         return FinishProductImport::run($import, null, $rejected, $created, $updated);
+    }
+
+    /**
+     * A refused row for the errors table and file: its cells, the problems and their fixes.
+     *
+     * @param  list<ProductImportIssue>  $issues
+     * @return array{row: int, cells: array<string, string>, messages: list<string>, issues: list<array{problem: string, fix: string, severity: string}>}
+     */
+    private function rejected(ProductImportRow $row, array $issues): array
+    {
+        return [
+            'row' => $row->number,
+            'cells' => $row->cells,
+            'messages' => array_map(fn (ProductImportIssue $issue): string => $issue->problem, $issues),
+            'issues' => array_map(fn (ProductImportIssue $issue): array => $issue->toArray(), $issues),
+        ];
     }
 
     /**

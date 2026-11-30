@@ -26,7 +26,7 @@ class FinishProductImport
     use AsAction;
 
     /**
-     * @param  list<array{row: int, cells: array<string, string>, messages: list<string>}>  $rejected
+     * @param  list<array{row: int, cells: array<string, string>, messages: list<string>, issues: list<array{problem: string, fix: string, severity: string}>}>  $rejected
      */
     public function handle(ProductImport $import, ?ProductImportFailure $failure, array $rejected, int $created, int $updated): ProductImport
     {
@@ -46,7 +46,7 @@ class FinishProductImport
                 'error_rows' => count($rejected),
                 'created_count' => $created,
                 'updated_count' => $updated,
-                'row_errors' => array_map(fn (array $row): array => ['row' => $row['row'], 'name' => $row['cells']['name'] ?? null, 'messages' => $row['messages']], $rejected),
+                'row_errors' => array_map($this->rowError(...), $rejected),
                 'failure_reason' => $failure,
                 'finished_at' => now(),
             ])->save();
@@ -65,7 +65,20 @@ class FinishProductImport
     }
 
     /**
-     * @param  list<array{row: int, cells: array<string, string>, messages: list<string>}>  $rejected
+     * A rejected row as the import keeps it: its line, name and SKU, and its problems with their fixes.
+     *
+     * @param  array{row: int, cells: array<string, string>, messages: list<string>, issues: list<array{problem: string, fix: string, severity: string}>}  $row
+     * @return array{row: int, name: string|null, sku: string|null, messages: list<string>, issues: list<array{problem: string, fix: string, severity: string}>}
+     */
+    private function rowError(array $row): array
+    {
+        $cell = fn (string $column): ?string => ($row['cells'][$column] ?? '') === '' ? null : $row['cells'][$column];
+
+        return ['row' => $row['row'], 'name' => $cell('name'), 'sku' => $cell('sku'), 'messages' => $row['messages'], 'issues' => $row['issues']];
+    }
+
+    /**
+     * @param  list<array{row: int, cells: array<string, string>, messages: list<string>, issues: list<array{problem: string, fix: string, severity: string}>}>  $rejected
      */
     private function storeErrorsFile(ProductImport $import, array $rejected): void
     {

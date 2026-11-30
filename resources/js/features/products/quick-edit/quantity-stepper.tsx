@@ -27,7 +27,7 @@ export function QuantityStepper({
     return (
         <div
             role="group"
-            aria-label={label}
+            aria-label={t('quick.quantity_of', { label })}
             className="flex h-10 shrink-0 items-center gap-1 rounded-lg border border-border bg-surface px-1"
         >
             <Button
@@ -37,7 +37,7 @@ export function QuantityStepper({
                 disabled={disabled}
                 onClick={() => onChange(value + 1)}
             >
-                <Icon icon={PlusSignIcon} />
+                <Icon icon={PlusSignIcon} size={18} />
             </Button>
             <output
                 aria-live="polite"
@@ -52,7 +52,7 @@ export function QuantityStepper({
                 disabled={disabled || value <= min}
                 onClick={() => onChange(Math.max(min, value - 1))}
             >
-                <Icon icon={MinusSignIcon} />
+                <Icon icon={MinusSignIcon} size={18} />
             </Button>
         </div>
     );

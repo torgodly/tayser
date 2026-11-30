@@ -19,8 +19,9 @@ const STATUS_TABS: ProductTab[] = [
 ];
 
 /**
- * The list's URL query and filter chips: category, the branch whose stock the owner looks at (branch-bound staff
- * always see theirs), and the status behind «+» (the way to «مؤرشف», which has no KPI card).
+ * The list's URL query and filter chips: category, the branch whose stock the owner looks at (branch-bound staff see
+ * their own branch as a fixed chip, as Figma draws it for the manager and the seller), and the status behind «+» (the
+ * way to «مؤرشف», which has no KPI card).
  */
 export function useProductFilters(page: ProductsPageProps): {
     query: UrlQuery;
@@ -34,6 +35,7 @@ export function useProductFilters(page: ProductsPageProps): {
         search: filters.search ?? undefined,
         category: filters.category ?? undefined,
         branch: filters.branch ?? undefined,
+        sort: filters.sort ?? undefined,
         page:
             products.meta.current_page > 1
                 ? String(products.meta.current_page)
@@ -52,7 +54,18 @@ export function useProductFilters(page: ProductsPageProps): {
         },
     ];
 
-    if (page.branches.length > 1) {
+    const own = page.branches.length === 1 ? page.branches[0] : undefined;
+
+    if (own !== undefined) {
+        chips.push({
+            key: 'branch',
+            label: t('filters.branch'),
+            icon: Building03Icon,
+            allLabel: own.name,
+            options: [],
+            readOnly: true,
+        });
+    } else if (page.branches.length > 1) {
         chips.push({
             key: 'branch',
             label: t('filters.branch'),

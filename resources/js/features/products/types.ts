@@ -14,6 +14,7 @@ export type ProductVisibility =
     | 'draft'
     | 'archived'
     | 'hidden'
+    | 'store_hidden'
     | 'after_activation'
     | 'auto_hidden';
 
@@ -27,10 +28,25 @@ export type ProductRow = {
     category: { public_id: string; name: string };
     price: number | null;
     status: 'draft' | 'published' | 'archived';
+    hidden_by_store: boolean;
     visibility: ProductVisibility;
     installments: boolean;
-    stock: { available: number; reserved: number; tracked: boolean };
+    price_change: PriceChange | null;
+    stock: {
+        available: number;
+        reserved: number;
+        tracked: boolean;
+        /** The scarcest line under 3 (the running-low basis): its branch and options. */
+        low: {
+            available: number;
+            branch: string;
+            variant: string | null;
+        } | null;
+    };
 };
+
+/** The last merchant price change (MW-2.0 «معدّل اليوم», «كان …»). */
+export type PriceChange = { at: string; previous_price: number | null };
 
 export type NamedRef = { public_id: string; name: string };
 
@@ -89,6 +105,10 @@ export type ProductDetails = {
     category: string;
     status: ProductRow['status'];
     hidden_by_tayser: boolean;
+    hidden_by_store: boolean;
+    brand: string | null;
+    warranty_months: number | null;
+    price_change: PriceChange | null;
     prices: {
         installment: number | null;
         cash: number | null;
@@ -120,8 +140,12 @@ export type PublicationReview = {
 };
 
 export type ProductCounts = Record<ProductTab, number> & {
+    publishable_drafts: number;
+    price_changed_today: number;
     refreshed_at: string;
 };
+
+export type ProductSort = 'price' | '-price';
 
 export type ProductsPageProps = {
     store: { status: 'pending_activation' | 'active' | 'suspended' };
@@ -131,6 +155,7 @@ export type ProductsPageProps = {
         search: string | null;
         category: string | null;
         branch: string | null;
+        sort: ProductSort | null;
     };
     branches: NamedRef[];
     categories: CategoryOption[];
@@ -141,6 +166,12 @@ export type ProductsPageProps = {
     product: ProductDetails | null;
     review: PublicationReview | null;
     import: ProductImport | null;
+    /** The week's latest import that left rows to fix (staff who import). */
+    last_import: {
+        public_id: string;
+        file_name: string | null;
+        error_rows: number;
+    } | null;
     bundles?: BundlesPanel;
 };
 
@@ -150,6 +181,7 @@ export type ProductImport = {
     file_name: string | null;
     branch: string;
     total_rows: number;
+    processed_rows: number;
     valid_rows: number;
     error_rows: number;
     created_count: number;
@@ -160,16 +192,30 @@ export type ProductImport = {
         | 'no_rows'
         | 'all_rows_invalid'
         | null;
-    row_errors: { row: number; name: string | null; messages: string[] }[];
+    row_errors: ImportRowError[];
     has_errors_file: boolean;
     created_at: string;
 };
+
+export type ImportSeverity = 'error' | 'rejected' | 'warning';
+
+export type ImportRowError = {
+    row: number;
+    name: string | null;
+    sku: string | null;
+    messages: string[];
+    issues: { problem: string; fix: string; severity: ImportSeverity }[];
+};
+
+/** Why a product would stop a bundle (ADR 0006 Catalog §11). */
+export type BundleUnavailability = 'draft' | 'archived' | 'hidden' | 'sold_out';
 
 export type BundleProduct = {
     public_id: string;
     name: string;
     price: number | null;
     image: string | null;
+    unavailable?: BundleUnavailability | null;
 };
 
 export type BundleRow = {
@@ -178,11 +224,14 @@ export type BundleRow = {
     status: 'active' | 'stopped' | 'auto_stopped';
     products: BundleProduct[];
     image: string | null;
+    images: ProductImage[];
+    open_orders: number;
     price: number;
     plan_months: number[];
     quote: CustomerQuote;
     stopped_at: string | null;
     sold_out: string | null;
+    stop_reason: BundleUnavailability | null;
 };
 
 export type BundlesPanel = {

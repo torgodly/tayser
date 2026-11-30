@@ -32,11 +32,16 @@ export function DataTableSortHeader({
     children,
 }: DataTableSortHeaderProps) {
     if (!sortable || onSort === undefined) {
-        return <TableHead className={className}>{children}</TableHead>;
+        return (
+            <TableHead scope="col" className={className}>
+                {children}
+            </TableHead>
+        );
     }
 
     return (
         <TableHead
+            scope="col"
             className={className}
             aria-sort={sorted === false ? 'none' : ariaSort[sorted]}
         >

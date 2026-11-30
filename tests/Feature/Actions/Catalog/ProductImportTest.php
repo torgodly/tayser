@@ -153,12 +153,14 @@ it('lets branch managers import into their branch only, never sellers or other s
         ->and(fn () => StartProductImport::run(staffMember(MerchantRole::Owner), $branch, $file))->toThrow(AuthorizationException::class);
 });
 
-it('offers the template with the expected columns', function (): void {
+it('offers the template with the Arabic columns and an example row', function (): void {
     $owner = staffMember(MerchantRole::Owner);
     $template = DownloadProductImportTemplate::run($owner, $owner->organization);
 
     expect($template)->toBeInstanceOf(ProductImportTemplate::class)
-        ->and($template->headings())->toBe(ProductImportColumns::ALL)
+        ->and($template->headings())->toBe(['الاسم', 'SKU', 'الفئة', 'سعر التقسيط', 'سعر الكاش', 'الكمية', 'مدد التقسيط', 'الوصف', 'الماركة', 'الضمان (أشهر)'])
+        ->and(array_map(ProductImportColumns::keyFor(...), $template->headings()))->toBe(ProductImportColumns::ALL)
+        ->and($template->array())->toHaveCount(1)
         ->and(fn () => DownloadProductImportTemplate::run(staffMember(MerchantRole::Seller, $owner->organization), $owner->organization))->toThrow(AuthorizationException::class);
 });
 

@@ -63,7 +63,7 @@ export function StockTable({
                                             inputMode="numeric"
                                             dir="ltr"
                                             min={0}
-                                            className="h-9 w-20"
+                                            className="h-9 w-20 border-transparent bg-transparent shadow-none hover:border-input focus-visible:border-ring"
                                             aria-label={t(
                                                 'edit.stock_available_of',
                                                 { branch: line.branch.name },

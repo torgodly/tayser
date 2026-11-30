@@ -1,4 +1,5 @@
 import {
+    ArrowRight01Icon,
     Cancel01Icon,
     Store01Icon,
     TaskAdd01Icon,
@@ -7,7 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
+import { FormMessage } from '@/components/form-message';
 import { Icon } from '@/components/ui/icon';
 import { formatMoney } from '@/lib/format';
 
@@ -96,7 +97,7 @@ export function BundleProducts({
                                 icon={TaskAdd01Icon}
                                 className="text-icon-secondary"
                             />
-                            <span className="flex flex-col gap-0.5">
+                            <span className="flex flex-1 flex-col gap-0.5">
                                 <span className="text-base font-bold text-foreground">
                                     {t('bundles.add_product')}
                                 </span>
@@ -104,11 +105,15 @@ export function BundleProducts({
                                     {t('bundles.add_product_hint')}
                                 </span>
                             </span>
+                            <Icon
+                                icon={ArrowRight01Icon}
+                                className="text-icon-tertiary"
+                            />
                         </button>
                     </li>
                 )}
             </ul>
-            {error !== undefined && <FieldError>{error}</FieldError>}
+            {error !== undefined && <FormMessage>{error}</FormMessage>}
             {picking && (
                 <BundleProductPicker
                     candidates={candidates.filter(

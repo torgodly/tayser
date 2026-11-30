@@ -32,7 +32,12 @@ export function OwnerPassportStep({
     const saved = application.passport;
     const thisYear = new Date().getFullYear();
     const value = (field: keyof NonNullable<typeof saved>) =>
-        reading?.[field] ?? saved?.[field] ?? '';
+        reading?.[field] ??
+        saved?.[field] ??
+        (field === 'full_name'
+            ? application.passport_prefill?.full_name
+            : undefined) ??
+        '';
     const pick = (file: File) =>
         scan.upload('scan', merchant.application.ownerPassport.scan(), file);
     const nationalities = NATIONALITIES.map((code) => ({

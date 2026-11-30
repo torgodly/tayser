@@ -15,14 +15,12 @@ export type ProductForm = {
     groups: { name: string; values: string[]; selected: string[] }[];
 };
 
-export function emptyProductForm(
-    category: string,
-    groupNames: string[],
-): ProductForm {
+/** A new product starts with no category: the merchant picks it (no silent default). */
+export function emptyProductForm(groupNames: string[]): ProductForm {
     return {
         images: [],
         name: '',
-        category,
+        category: '',
         brand: '',
         warranty: '',
         price: '',
@@ -37,28 +35,24 @@ export function emptyProductForm(
 }
 
 /**
- * What StoreMerchantProduct reads: blanks dropped, the brand and warranty as specs (labelled with the form's own
- * words), the chosen options, and each branch's quantity. In a cash-only category the price is the cash price.
+ * What StoreMerchantProduct reads: blanks dropped, the brand and the warranty (whole months) as their own fields, the
+ * chosen options, and each branch's quantity. In a cash-only category the price is the cash price.
  */
 export function toPayload(
     data: ProductForm,
     publish: boolean,
     cashOnly: boolean,
-    labels: { brand: string; warranty: string },
 ) {
     const blank = (value: string) =>
         value.trim() === '' ? null : value.trim();
-    const specs = [
-        { label: labels.brand, value: data.brand.trim() },
-        { label: labels.warranty, value: data.warranty.trim() },
-    ].filter((spec) => spec.value !== '');
 
     return {
         images: data.images,
         name: data.name,
         category: data.category,
         description: blank(data.description),
-        specs,
+        brand: blank(data.brand),
+        warranty_months: blank(data.warranty),
         price: cashOnly ? null : blank(data.price),
         cash_price: cashOnly ? blank(data.price) : blank(data.cash_price),
         compare_at: blank(data.compare_at),

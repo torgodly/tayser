@@ -23,7 +23,8 @@ type PageHeaderProps = {
  * Panel Header · Shell (470:279): 84 high, px24, py18, gap14, Border/Subtle below. At the inline start a 48 px icon box
  * (Shell/Card, radius 12, 24 px icon) and the title block (Heading/MD 20/30 with an optional sm success count badge;
  * Body/MD/Regular Text/Tertiary line, one line: a long org or branch truncates, full text in the native tooltip); page
- * actions (gap 8) at the inline end, then any shell extras. The h1 takes focus after a page change.
+ * actions (gap 8) at the inline end, then any shell extras. The title block keeps at least 192 px, so on a narrow
+ * panel the actions wrap under it instead of squeezing the title to «ا…» (QA MW2 M12). The h1 takes focus after a page change.
  */
 export function PageHeader({
     title,
@@ -51,7 +52,7 @@ export function PageHeader({
                     <Icon icon={icon} size="lg" />
                 </span>
             )}
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-48 flex-1 flex-col gap-1">
                 {breadcrumbs}
                 <div className="flex items-center gap-2">
                     <h1

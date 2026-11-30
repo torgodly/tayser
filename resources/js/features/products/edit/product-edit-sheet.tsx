@@ -6,7 +6,7 @@ import { DetailSheet } from '@/components/detail-sheet';
 import { formatAmountInput } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
-import { LargePriceAlert } from '../large-price-alert';
+import { isLargePriceRefusal, toDirham, usePriceNotice } from '../price-notice';
 import type { CategoryOption, ProductDetails } from '../types';
 import type { ProductPanel } from '../use-products-url';
 import { ArchiveDialog } from './archive-dialog';
@@ -19,7 +19,7 @@ import { PublishSwitch } from './publish-switch';
 /**
  * «تعديل منتج» (MW-2.1 4103:41129): name, category and price (with the open orders that keep their old price), the
  * stock per branch, publishing, the images, the links to «أسعار إضافية» and «الخيارات والمخزون», who edited it last,
- * and «أرشفة المنتج». A price move above 30% waits for confirmation.
+ * and «أرشفة المنتج». A price move above 30% closes the sheet and the list asks to confirm it (4103:43087).
  */
 export function ProductEditSheet({
     product,
@@ -41,34 +41,61 @@ export function ProductEditSheet({
     const initialPrice = formatAmountInput(
         cashOnly ? product.prices.cash : product.prices.installment,
     );
+    const announce = usePriceNotice();
+    const initialDirham = cashOnly
+        ? product.prices.cash
+        : product.prices.installment;
     const form = useForm({
         name: product.name,
         category: product.category,
         price: initialPrice,
         stock: {} as Record<string, Record<string, number>>,
-        confirm_large_price_change: false,
     });
-    const warning = (form.errors as Record<string, string | undefined>)
-        .large_price_change;
-    const save = (confirm: boolean) => {
-        form.transform((data) => ({
-            name: data.name,
-            category: data.category,
-            [priceKey]: data.price,
-            confirm_large_price_change: confirm,
-            stock: Object.entries(data.stock).flatMap(([variant, branches]) =>
-                Object.entries(branches).map(([branch, quantity]) => ({
-                    variant,
-                    branch,
-                    quantity,
-                    is_available: true,
-                })),
-            ),
-        }));
-        form.put(merchant.products.update.url(product.public_id), {
+    const url = merchant.products.update.url(product.public_id);
+    const payload = () => ({
+        name: form.data.name,
+        category: form.data.category,
+        [priceKey]: form.data.price,
+        stock: Object.entries(form.data.stock).flatMap(([variant, branches]) =>
+            Object.entries(branches).map(([branch, quantity]) => ({
+                variant,
+                branch,
+                quantity,
+                is_available: true,
+            })),
+        ),
+    });
+    const save = () => {
+        const data = payload();
+        const priceChanged = toDirham(form.data.price) !== initialDirham;
+        form.transform(() => data);
+        form.put(url, {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: onClose,
+            onSuccess: () => {
+                if (priceChanged) {
+                    announce({ kind: 'updated', name: form.data.name });
+                }
+
+                onClose();
+            },
+            onError: (errors) => {
+                if (isLargePriceRefusal(errors)) {
+                    announce({
+                        kind: 'check',
+                        check: {
+                            publicId: product.public_id,
+                            name: form.data.name,
+                            price: toDirham(form.data.price) ?? 0,
+                            previous: initialDirham ?? 0,
+                            panel: 'edit',
+                            url,
+                            data,
+                        },
+                    });
+                    onClose();
+                }
+            },
         });
     };
 
@@ -85,7 +112,7 @@ export function ProductEditSheet({
                 <EditFooter
                     lastEdited={product.last_edited}
                     processing={form.processing}
-                    onSave={() => save(false)}
+                    onSave={save}
                     onCancel={onClose}
                     onArchive={
                         product.status === 'archived'
@@ -95,24 +122,11 @@ export function ProductEditSheet({
                 />
             }
         >
-            {warning !== undefined && (
-                <LargePriceAlert
-                    name={product.name}
-                    message={warning}
-                    processing={form.processing}
-                    onConfirm={() => save(true)}
-                    onEdit={() =>
-                        document.getElementById('product-price')?.focus()
-                    }
-                />
-            )}
             <EditMainFields
                 form={form}
                 categories={categories}
                 initialPrice={initialPrice}
-                initialDirham={
-                    cashOnly ? product.prices.cash : product.prices.installment
-                }
+                initialDirham={initialDirham}
                 openOrders={product.open_orders}
             />
             <EditStockSection

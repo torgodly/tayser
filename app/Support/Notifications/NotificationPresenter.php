@@ -106,6 +106,11 @@ final class NotificationPresenter
             return route('merchant.sales.new', ['session' => $subject['sale_session']], false);
         }
 
+        // «انتهى الاستيراد» opens the import's own page (MW-2.3 4103:41515), with its rows and errors file.
+        if ($portal === 'merchant' && $domain === 'catalog' && is_string($subject['import'] ?? null)) {
+            return route('merchant.products.imports.show', ['import' => $subject['import']], false);
+        }
+
         $page = $portal === 'merchant' ? (self::MERCHANT_TARGETS[$domain] ?? null) : null;
 
         return $page !== null && Route::has("merchant.{$page}") ? route("merchant.{$page}", [], false) : null;

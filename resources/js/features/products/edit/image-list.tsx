@@ -8,7 +8,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, buttonVariants } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
+import { FormMessage } from '@/components/form-message';
 import { Icon } from '@/components/ui/icon';
 import { formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
@@ -116,7 +116,7 @@ export function ImageList({
                     }
                 }}
             />
-            {error !== null && <FieldError>{error}</FieldError>}
+            {error !== null && <FormMessage>{error}</FormMessage>}
         </section>
     );
 }

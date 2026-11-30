@@ -32,7 +32,7 @@ class ChangeProductPrices
      */
     public function handle(User $actor, Merchant $merchant, array $publicIds, int $percent, bool $confirmLargePriceChange): int
     {
-        $products = $merchant->products()->with('category')->whereIn('public_id', $publicIds)->get();
+        $products = $merchant->products()->with(['category', 'merchant'])->whereIn('public_id', $publicIds)->get();
 
         DB::transaction(function () use ($actor, $merchant, $products, $percent, $confirmLargePriceChange): void {
             foreach ($products as $product) {
