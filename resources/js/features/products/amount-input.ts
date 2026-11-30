@@ -23,6 +23,16 @@ export function groupedAmount(
     });
 }
 
+/**
+ * The amount a focused field starts from: no grouping and no trailing zero decimals («4000.00» → «4000», «3750.50»
+ * → «3750.5»), so the merchant edits the number itself rather than a «.00» they did not type.
+ */
+export function editableAmount(value: string): string {
+    const plain = plainAmount(value);
+
+    return plain.includes('.') ? plain.replace(/\.?0+$/, '') : plain;
+}
+
 /** What an amount field keeps while typing: digits and the decimal point («3,750.00» → «3750.00»). */
 export function plainAmount(typed: string): string {
     return typed.replace(/[^\d.]/g, '');

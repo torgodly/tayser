@@ -39,7 +39,7 @@ final readonly class ProductImportIssue
 
         foreach ($validator->failed() as $column => $rules) {
             foreach (array_keys($rules) as $rule) {
-                $key = 'catalog.import.issues.'.$column.'.'.Str::snake((string) $rule);
+                $key = 'catalog.import.issues.'.$column.'.'.self::ruleKey((string) $rule, $validator->getData()[$column] ?? null);
                 $issues[] = Lang::has($key)
                     ? new self((string) __("{$key}.problem", ['value' => (string) ($validator->getData()[$column] ?? '')]), (string) __("{$key}.fix"))
                     : new self((string) ($validator->errors()->first($column)), (string) __('catalog.import.fixes.default'));
@@ -47,6 +47,14 @@ final readonly class ProductImportIssue
         }
 
         return $issues;
+    }
+
+    /**
+     * The wording a failed rule maps to: a price below zero fails `gt` as «negative», not «0».
+     */
+    private static function ruleKey(string $rule, mixed $value): string
+    {
+        return $rule === 'Gt' && is_numeric($value) && (float) $value < 0 ? 'negative' : Str::snake($rule);
     }
 
     /**

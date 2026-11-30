@@ -9,6 +9,12 @@ return [
     // Libyan numbers (propaganistas/laravel-phone's `phone` rule).
     'phone' => 'The :attribute is not valid. Enter a valid Libyan number, such as 091 234 5678.',
     'custom' => [
+        'price' => ['decimal' => 'Write the price in dinars with at most three decimals, e.g. 3750.50.'],
+        'cash_price' => ['decimal' => 'Write the price in dinars with at most three decimals, e.g. 3750.50.'],
+        'variants.*.price' => ['decimal' => 'Write the price in dinars with at most three decimals, e.g. 3750.50.'],
+        'compare_at' => ['decimal' => 'Write the amount in dinars with at most three decimals, e.g. 3750.50.'],
+        'cost' => ['decimal' => 'Write the amount in dinars with at most three decimals, e.g. 3750.50.'],
+        'delivery_fee' => ['decimal' => 'Write the amount in dinars with at most three decimals, e.g. 3750.50.'],
         'cr_number' => ['regex' => 'Enter the register number as written on it: capital Latin letters, digits and dashes, e.g. TRP-2019-04417.'],
         'passport_number' => ['regex' => 'Enter the passport number as written: 6 to 12 capital Latin letters or digits.'],
         'expires_on' => [

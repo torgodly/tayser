@@ -24,10 +24,13 @@ import { PublishSwitch } from './publish-switch';
 export function ProductEditSheet({
     product,
     categories,
+    focusField = null,
     onClose,
     onPanel,
 }: {
     product: ProductDetails;
+    /** The price field to focus on open (back from the list's «تعديل السعر»). */
+    focusField?: string | null;
     categories: CategoryOption[];
     onClose: () => void;
     onPanel: (panel: ProductPanel) => void;
@@ -89,6 +92,7 @@ export function ProductEditSheet({
                             price: toDirham(form.data.price) ?? 0,
                             previous: initialDirham ?? 0,
                             panel: 'edit',
+                            field: 'product-price',
                             url,
                             data,
                         },
@@ -106,6 +110,7 @@ export function ProductEditSheet({
                 .filter((part) => part !== null)
                 .join(' · ')}
             className="max-w-140"
+            focusTitle={focusField !== null}
             open
             onOpenChange={(open) => !open && onClose()}
             actions={
@@ -127,6 +132,7 @@ export function ProductEditSheet({
                 categories={categories}
                 initialPrice={initialPrice}
                 initialDirham={initialDirham}
+                focusPrice={focusField === 'product-price'}
                 openOrders={product.open_orders}
             />
             <EditStockSection

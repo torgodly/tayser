@@ -7,18 +7,14 @@ import { formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
 import type { BulkKind } from './bulk-bar';
+import { BulkHideDialog } from './bulk-hide-dialog';
 import { BulkPriceDialog } from './bulk-price-dialog';
 import type { ProductRow } from './types';
 
 export type BulkAction = { action: BulkKind; publicIds: string[] };
 
-/** Each confirmed bulk action's request: the store's hide or show (not an archive) and publishing drafts. */
+/** Each confirmed bulk action's request: the store's show (undoing its hide) and publishing drafts. */
 const requests = {
-    hide: (products: string[]) => ({
-        url: merchant.products.visibility.update.url(),
-        method: 'put' as const,
-        data: { products, hidden: true },
-    }),
     show: (products: string[]) => ({
         url: merchant.products.visibility.update.url(),
         method: 'put' as const,
@@ -32,9 +28,9 @@ const requests = {
 };
 
 /**
- * The selection bar's windows: «إخفاء» hides the selected products from customers (they keep their status, stock
- * and prices, and come back with «إظهار»), «نشر» publishes the selected drafts that have an image, and «تعديل
- * السعر» moves their prices by a percentage.
+ * The selection bar's windows: «إخفاء» hides the selected products from customers (BulkHideDialog: they keep their
+ * status, stock and prices, and come back with «إظهار»), «إظهار» and «نشر» (the selected drafts that have an image)
+ * confirm in a compact dialog, and «تعديل السعر» moves their prices by a percentage.
  */
 export function BulkDialogs({
     bulk,
@@ -51,7 +47,10 @@ export function BulkDialogs({
     const names = rows
         .filter((row) => bulk?.publicIds.includes(row.public_id))
         .map((row) => row.name);
-    const kind = bulk !== null && bulk.action !== 'price' ? bulk.action : null;
+    const kind =
+        bulk !== null && (bulk.action === 'show' || bulk.action === 'publish')
+            ? bulk.action
+            : null;
     const plural = {
         count,
         formatted: formatNumber(count, i18n.language),
@@ -63,7 +62,7 @@ export function BulkDialogs({
             <ConfirmDialog
                 open={kind !== null}
                 onOpenChange={(open) => !open && onClose()}
-                tone={kind === 'hide' ? 'danger' : 'brand'}
+                tone="brand"
                 title={kind === null ? '' : t(`bulk.${kind}_title`, plural)}
                 description={
                     kind === null ? '' : t(`bulk.${kind}_description`, plural)
@@ -87,6 +86,13 @@ export function BulkDialogs({
                     });
                 }}
             />
+            {bulk?.action === 'hide' && (
+                <BulkHideDialog
+                    publicIds={bulk.publicIds}
+                    names={names}
+                    onClose={onClose}
+                />
+            )}
             {bulk?.action === 'price' && (
                 <BulkPriceDialog
                     publicIds={bulk.publicIds}

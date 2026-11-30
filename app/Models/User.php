@@ -46,6 +46,7 @@ use Propaganistas\LaravelPhone\PhoneNumber;
  * @property Carbon|null $suspended_at
  * @property int|null $suspended_by_id
  * @property string|null $suspension_reason
+ * @property Carbon|null $import_notice_dismissed_at
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -75,6 +76,7 @@ class User extends Authenticatable implements HasLocalePreference
         'suspended_at' => null,
         'suspended_by_id' => null,
         'suspension_reason' => null,
+        'import_notice_dismissed_at' => null,
     ];
 
     /**
@@ -90,6 +92,7 @@ class User extends Authenticatable implements HasLocalePreference
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'import_notice_dismissed_at' => 'datetime',
         ];
     }
 

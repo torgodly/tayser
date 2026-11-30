@@ -17,6 +17,7 @@ export function MoneyField({
     placeholder,
     required = false,
     icon = false,
+    stepFocus = false,
     onChange,
 }: {
     id: string;
@@ -27,6 +28,7 @@ export function MoneyField({
     placeholder?: string;
     required?: boolean;
     icon?: boolean;
+    stepFocus?: boolean;
     onChange: (value: string) => void;
 }) {
     return (
@@ -35,6 +37,7 @@ export function MoneyField({
             <MoneyInput
                 id={id}
                 icon={icon}
+                stepFocus={stepFocus}
                 value={value}
                 placeholder={placeholder}
                 invalid={error !== undefined}

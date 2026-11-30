@@ -1,5 +1,4 @@
 import { Money03Icon } from '@hugeicons/core-free-icons';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/ui/icon';
@@ -12,11 +11,11 @@ import {
 } from '@/components/ui/input-group';
 import { cn } from '@/lib/utils';
 
-import { groupedAmount, plainAmount } from './amount-input';
+import { useAmountField } from './use-amount-field';
 
 /**
- * A dinar amount field (Input Add-on Currency): the amount typed left-to-right with «د.ل» at the end, grouped once the
- * field loses focus; `icon` adds the money-03 glyph at the start (MW-2.1 price), `compact` is the quick edit's 40 px
+ * A dinar amount field (Input Add-on Currency): the amount typed left-to-right with «د.ل» at the end, grouped at rest
+ * and selected whole on focus (useAmountField); `icon` adds the money-03 glyph at the start (MW-2.1 price), `compact` is the quick edit's 40 px
  * field (radius 10, Body/MD/Bold value, a 12 px «د.ل» without the divider, 4119:25921).
  */
 export function MoneyInput({
@@ -30,6 +29,7 @@ export function MoneyInput({
     describedBy,
     label,
     className,
+    stepFocus = false,
 }: {
     id?: string;
     value: string;
@@ -41,9 +41,16 @@ export function MoneyInput({
     describedBy?: string;
     label?: string;
     className?: string;
+    /** The field a reopened panel focuses first (DetailSheet `focusTitle` looks for `data-step-focus`). */
+    stepFocus?: boolean;
 }) {
     const { t, i18n } = useTranslation('products');
-    const [editing, setEditing] = useState(false);
+    const field = useAmountField({
+        value,
+        onChange,
+        locale: i18n.language,
+        compact,
+    });
 
     return (
         <InputGroup
@@ -59,20 +66,12 @@ export function MoneyInput({
                 dir="ltr"
                 inputMode="decimal"
                 className={cn('text-start', compact && 'font-bold')}
-                value={
-                    editing
-                        ? value
-                        : groupedAmount(value, i18n.language, compact)
-                }
                 placeholder={placeholder}
                 aria-label={label}
                 aria-invalid={invalid || undefined}
                 aria-describedby={describedBy}
-                onFocus={() => setEditing(true)}
-                onBlur={() => setEditing(false)}
-                onChange={(event) =>
-                    onChange(plainAmount(event.currentTarget.value))
-                }
+                data-step-focus={stepFocus || undefined}
+                {...field}
             />
             <InputGroupAddon align="inline-end">
                 {!compact && <InputGroupSeparator />}

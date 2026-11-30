@@ -83,7 +83,8 @@
         "was": "كان {{price}}",
         "check_price": "تحقق · {{price}}",
         "low_at": "في {{branch}}",
-        "restore": "استعادة {{name}} كمسودة"
+        "restore": "استعادة {{name}} كمسودة",
+        "restore_tip": "استعادة كمسودة"
     },
     "visibility": {
         "published": "منشور",
@@ -160,7 +161,14 @@
         "price_title_two": "تعديل سعر منتجين",
         "price_title_few": "تعديل سعر {{formatted}} منتجات",
         "price_title_many": "تعديل سعر {{formatted}} منتجاً",
-        "price_title_other": "تعديل سعر {{formatted}} منتج"
+        "price_title_other": "تعديل سعر {{formatted}} منتج",
+        "hide_rows": {
+            "products": "المنتجات",
+            "customers": "يراها الزبائن",
+            "customers_value": "لا، حتى تُظهرها",
+            "bundles": "الباقات التي تضمها",
+            "bundles_value": "تتوقف وتعود معها"
+        }
     },
     "notices": {
         "read_only": "عرض فقط · الإضافة والتعديل للمالك ومدير الفرع",

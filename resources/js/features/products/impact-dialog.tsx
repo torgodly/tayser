@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button';
 import { FormMessage } from '@/components/form-message';
 
 /**
- * A destructive confirmation that states its impact (MW-2.1 «أرشفة المنتج» 4133:44594, MW-2.4 «إيقاف الباقة»
- * 4133:43962): the title with the close, a Body/MD description, Detail Rows of what it touches, then the danger
- * action and «تراجع» stacked full width.
+ * A confirmation that states its impact (MW-2.1 «أرشفة المنتج» 4133:44594, MW-2.4 «إيقاف الباقة» 4133:43962): the
+ * title with the close, a Body/MD description, Detail Rows of what it touches, then the action and «تراجع» stacked
+ * full width. The action is danger red for what cannot simply be undone; `tone="brand"` (the primary button) is for a
+ * reversible change such as the store's «إخفاء». Announced as an `alertdialog` either way.
  */
 export function ImpactDialog({
     title,
+    tone = 'danger',
     description,
     rows,
     confirmLabel,
@@ -22,6 +24,7 @@ export function ImpactDialog({
     onClose,
 }: {
     title: string;
+    tone?: 'danger' | 'brand';
     description: string;
     rows: { label: string; value: ReactNode }[];
     confirmLabel: string;
@@ -41,7 +44,7 @@ export function ImpactDialog({
                 <>
                     <Button
                         size="xl"
-                        variant="destructive"
+                        variant={tone === 'danger' ? 'destructive' : 'default'}
                         loading={processing}
                         onClick={onConfirm}
                     >

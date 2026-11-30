@@ -12,9 +12,12 @@ import type { useProductsUrl } from './use-products-url';
 export function ProductPanels({
     page,
     url,
+    focusField,
 }: {
     page: ProductsPageProps;
     url: ReturnType<typeof useProductsUrl>;
+    /** The price field to focus when the panel opens from the list's «تعديل السعر». */
+    focusField: string | null;
 }) {
     const product = page.product;
 
@@ -29,6 +32,7 @@ export function ProductPanels({
             return (
                 <QuickEditSheet
                     key={key}
+                    focusField={focusField}
                     product={product}
                     onClose={url.closeProduct}
                     branches={page.branches}
@@ -41,6 +45,7 @@ export function ProductPanels({
             return (
                 <ProductEditSheet
                     key={key}
+                    focusField={focusField}
                     product={product}
                     onClose={url.closeProduct}
                     categories={page.categories}
@@ -51,6 +56,7 @@ export function ProductPanels({
             return (
                 <ExtraPricesSheet
                     key={key}
+                    focusField={focusField}
                     product={product}
                     onClose={url.closeProduct}
                     category={

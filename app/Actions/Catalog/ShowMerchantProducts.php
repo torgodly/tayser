@@ -218,7 +218,8 @@ class ShowMerchantProducts
 
     /**
      * The store's latest import of the past week that left rows to fix, for the list's «آخر استيراد» notice
-     * (MW-2.3): it links to the import's page and its errors file. Only for staff who import.
+     * (MW-2.3): it links to the import's page and its errors file. Only for staff who import, and not once they
+     * dismissed it after that import (DismissLastImportNotice).
      *
      * @return array{public_id: string, file_name: string|null, error_rows: int}|null
      */
@@ -232,6 +233,7 @@ class ShowMerchantProducts
             ->whereIn('status', [ProductImportStatus::Partial, ProductImportStatus::Failed])
             ->where('error_rows', '>', 0)
             ->where('created_at', '>=', now()->subWeek())
+            ->when($actor->import_notice_dismissed_at !== null, fn ($recent) => $recent->where('created_at', '>', $actor->import_notice_dismissed_at))
             ->latest('id')->first();
 
         return $import === null ? null : [

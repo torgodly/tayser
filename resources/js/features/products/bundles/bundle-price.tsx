@@ -1,5 +1,4 @@
 import { CancelCircleIcon } from '@hugeicons/core-free-icons';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Badge } from '@/components/ui/badge';
@@ -8,8 +7,8 @@ import { FormMessage } from '@/components/form-message';
 import { Icon } from '@/components/ui/icon';
 import { formatMoney, formatNumber } from '@/lib/format';
 
-import { groupedAmount, plainAmount } from '../amount-input';
 import type { CustomerQuote } from '../types';
+import { useAmountField } from '../use-amount-field';
 
 export type BundleQuote = CustomerQuote & { saving: number | null };
 
@@ -29,7 +28,7 @@ export function BundlePrice({
     onChange: (value: string) => void;
 }) {
     const { t, i18n } = useTranslation('products');
-    const [editing, setEditing] = useState(false);
+    const field = useAmountField({ value, onChange, locale: i18n.language });
     const money = (dirham: number) => formatMoney(dirham, i18n.language);
     const parts =
         quote?.installment_price === null ||
@@ -74,16 +73,7 @@ export function BundlePrice({
                         inputMode="decimal"
                         aria-invalid={error !== undefined || undefined}
                         className="min-w-0 flex-1 bg-transparent text-end text-2xl font-bold text-foreground tabular-nums outline-none"
-                        value={
-                            editing
-                                ? value
-                                : groupedAmount(value, i18n.language, false)
-                        }
-                        onFocus={() => setEditing(true)}
-                        onBlur={() => setEditing(false)}
-                        onChange={(event) =>
-                            onChange(plainAmount(event.currentTarget.value))
-                        }
+                        {...field}
                     />
                     <Button
                         variant="ghost"

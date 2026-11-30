@@ -14,13 +14,16 @@ export type PriceCheck = {
     price: number;
     previous: number;
     panel: ProductPanel;
+    /** The id of the price field «تعديل السعر» goes back to. */
+    field: string;
     url: string;
     data: Record<string, unknown>;
 };
 
+/** A notice the list shows; `check`, and an update confirmed from the alert itself, take focus once no panel is open. */
 export type PriceNotice =
     | { kind: 'check'; check: PriceCheck }
-    | { kind: 'updated'; name: string }
+    | { kind: 'updated'; name: string; focus?: boolean }
     | { kind: 'updated_many'; count: number };
 
 /** Sets (or clears) the list's price notice; provided by ProductsScreen. */

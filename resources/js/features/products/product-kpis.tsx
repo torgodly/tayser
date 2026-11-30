@@ -26,6 +26,13 @@ const cards = [
 ] as const;
 
 /**
+ * Five in one row from 1360 px, as in Figma's 1440 frame (narrower, «غير متاحة للتقسيط» would be cut); below that
+ * the cards wrap three to a row (3 + 2 at 768–1359, each row's cards growing to fill it), and two to a row on phones.
+ */
+const strip =
+    'flex flex-wrap gap-3 *:min-w-0 *:grow *:basis-[calc((100%-0.75rem)/2)] md:max-[1359px]:*:basis-[calc((100%-1.5rem)/3)] min-[1360px]:*:basis-0';
+
+/**
  * The MW-2.0 KPI strip (4103:41330), five focus cards that double as the list's tabs: all (with the refresh time),
  * drafts, not on installments (cash only, value in Text/Danger), running low (fewer than 3) and published (of all).
  * The counts are deferred; skeleton cards hold their place.
@@ -44,7 +51,7 @@ export function ProductKpis({
 
     if (counts === undefined) {
         return (
-            <div className="flex flex-wrap gap-3 *:min-w-40 *:flex-1">
+            <div className={strip}>
                 {cards.map((card) => (
                     <Skeleton key={card.tab} className="h-28 rounded-[14px]" />
                 ))}
@@ -68,7 +75,7 @@ export function ProductKpis({
     };
 
     return (
-        <div className="flex flex-wrap gap-3 *:min-w-40 *:flex-1">
+        <div className={strip}>
             {cards.map((card) => (
                 <FocusCard
                     key={card.tab}
