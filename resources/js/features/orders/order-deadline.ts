@@ -13,6 +13,18 @@ export const awaitsReply = (order: Pick<OrderRow, 'status' | 'held_from'>) =>
     order.status === 'new' ||
     (order.status === 'on_hold' && order.held_from === 'new');
 
+/** Whether the order's response window is over (awaiting a reply, deadline not paused): the server refuses a decision. */
+export const deadlinePassed = (
+    order: Pick<
+        OrderRow,
+        'status' | 'held_from' | 'deadline_paused' | 'respond_by'
+    >,
+    now: number,
+) =>
+    awaitsReply(order) &&
+    !order.deadline_paused &&
+    secondsBetween(now, order.respond_by) === 0;
+
 /** «يتبقى 18 ساعة», «يتبقى 40 دقيقة» under an hour, «انتهت المهلة» at zero. */
 export function timeLeft(t: TFunction, seconds: number): string {
     if (seconds <= 0) {

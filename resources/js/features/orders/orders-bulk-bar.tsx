@@ -5,16 +5,19 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { useNow } from '@/hooks/use-now';
 import { formatNumber } from '@/lib/format';
 
 import { BulkAcceptDialog } from './bulk-accept-dialog';
+import { deadlinePassed } from './order-deadline';
 import { OrderReceipts } from './order-receipts';
 import type { OrderRow } from './types';
 
 /**
  * The bulk bar over the orders table (4148:53688, Brand/Subtle, px20 py8, gap8), in reading order: «2 محددة» and
  * «إلغاء التحديد» at the inline start, then «طباعة إيصالات التسليم» and «قبول المحدد» (the new orders among them, for
- * those who may answer, after its confirmation window) at the inline end.
+ * those who may answer, after its confirmation window) at the inline end. Orders past their response deadline are left
+ * out of the acceptance (the server refuses them).
  */
 export function OrdersBulkBar({
     selected,
@@ -28,7 +31,11 @@ export function OrdersBulkBar({
     const { t, i18n } = useTranslation('orders');
     const [confirming, setConfirming] = useState(false);
     const acceptRef = useRef<HTMLButtonElement>(null);
-    const waiting = selected.filter((order) => order.status === 'new');
+    const now = useNow();
+    // The server refuses an order whose response window is over, so it is neither listed nor counted.
+    const waiting = selected.filter(
+        (order) => order.status === 'new' && !deadlinePassed(order, now),
+    );
     const print = () => {
         document.documentElement.dataset.printing = 'receipts';
         window.print();

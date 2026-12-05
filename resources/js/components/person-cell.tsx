@@ -6,12 +6,14 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
  */
 export function PersonCell({ name, phone }: { name: string; phone: string }) {
     return (
-        <span className="flex items-center gap-2.5">
+        <span className="flex min-w-0 items-center gap-2.5">
             <Avatar size="sm">
                 <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
             </Avatar>
-            <span className="flex flex-col items-start gap-0.5">
-                <span className="font-medium">{name}</span>
+            <span className="flex min-w-0 flex-col items-start gap-0.5">
+                <span title={name} className="max-w-full truncate font-medium">
+                    {name}
+                </span>
                 <bdi dir="ltr" className="text-xs text-muted-foreground">
                     {phone}
                 </bdi>

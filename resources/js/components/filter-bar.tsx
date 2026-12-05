@@ -23,7 +23,7 @@ type FilterBarProps = {
     /** The period chip («الفترة»), kept as `from` / `to` (YYYY-MM-DD) in the URL. */
     period?: { label: string; allLabel: string };
     onExport?: () => void;
-    /** Result line at the inline end ("3 جديدة", "عرض 1–10 من 118"). */
+    /** Result line at the inline end ("3 جديدة", "عرض 1–10 من 118"), or a Skeleton while the list reloads. */
     summary?: ReactNode;
 };
 
@@ -149,7 +149,9 @@ export function FilterBar({
                 )}
                 <span className="flex-1" />
                 {summary !== undefined && (
-                    <p className="text-xs text-muted-foreground">{summary}</p>
+                    <div className="text-xs text-muted-foreground">
+                        {summary}
+                    </div>
                 )}
                 {onExport !== undefined && (
                     <Button variant="outline" size="sm" onClick={onExport}>

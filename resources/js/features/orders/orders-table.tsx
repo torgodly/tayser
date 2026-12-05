@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { DataTable } from '@/components/data-table';
 import { FilterBar } from '@/components/filter-bar';
 import { ServerPagination } from '@/components/server-pagination';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useListLoading } from '@/hooks/use-list-loading';
 import { formatNumber } from '@/lib/format';
 import merchant from '@/routes/merchant';
@@ -19,7 +20,8 @@ import { useOrderFilters } from './use-order-filters';
 /**
  * The MW-3.0 Data Table (4147:60944, radius 16): search by order number or customer name, the branch, «الاستلام» and
  * period chips (more behind «+») with the result line at the inline end («3 جديدة»), the bulk bar once rows are
- * selected, the rows at fixed widths (skeletons while a filter reloads) and server pagination. With no rows only the
+ * selected, the rows at fixed widths (skeletons while a filter or tab reloads, the result line too, so it never shows
+ * the previous tab's count) and server pagination. With no rows only the
  * centred Empty State shows (4147:63259 package icon, 4147:65240 search), without header, count or pager.
  */
 export function OrdersTable({
@@ -54,18 +56,20 @@ export function OrdersTable({
                     allLabel: t('filters.all'),
                 }}
                 summary={
-                    meta.total === 0
-                        ? undefined
-                        : t(
-                              `table.count_${page.filters.status ?? 'all'}${count}`,
-                              {
-                                  count: meta.total,
-                                  formatted: formatNumber(
-                                      meta.total,
-                                      i18n.language,
-                                  ),
-                              },
-                          )
+                    loading ? (
+                        <Skeleton className="h-4 w-20" />
+                    ) : meta.total === 0 ? undefined : (
+                        t(
+                            `table.count_${page.filters.status ?? 'all'}${count}`,
+                            {
+                                count: meta.total,
+                                formatted: formatNumber(
+                                    meta.total,
+                                    i18n.language,
+                                ),
+                            },
+                        )
+                    )
                 }
             />
             {selected.length > 0 && (

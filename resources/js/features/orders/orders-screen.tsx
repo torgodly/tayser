@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { OfflineRetryDialog } from '@/components/offline-retry-dialog';
 import { PanelPage } from '@/components/panel-page';
 
-import type { OrderRowAction } from './order-columns';
 import { OrderDialogs } from './order-dialogs';
 import { OrderKpis } from './order-kpis';
 import { closedKind } from './order-outcomes';
@@ -12,17 +11,18 @@ import { OrderPanel } from './order-panel';
 import { OrdersHeaderActions } from './orders-header-actions';
 import { OrdersNotices } from './orders-notices';
 import { OrdersTable } from './orders-table';
-import type { OrderRow, OrdersPageProps } from './types';
+import type { OrdersPageProps } from './types';
 import { useOrderFilters } from './use-order-filters';
 import { useOrderFlow } from './use-order-flow';
 import { useOrdersPolling } from './use-orders-polling';
 import { useOrdersUrl } from './use-orders-url';
+import { useRowDecisions } from './use-row-decisions';
 
 /**
  * «الطلبات» (MW-3.0 4147:60894): the header (the branch and how it accepts orders; «إعدادات القبول», «تصدير»), the
  * deadline and auto-acceptance tags, the KPI tabs and the table. A row opens its side panel (MW-3.1), or for an order
- * on hold or closed its window (MW-3.4); decisions open over it (MW-3.2, MW-3.3). The ready order's «تسليم برمز
- * الاستلام» opens the shell's handover window. The list, counts and sidebar refresh in the background.
+ * on hold or closed its window (MW-3.4); decisions open over it (MW-3.2, MW-3.3), or alone from the row's ⋯ menu.
+ * The ready order's «تسليم برمز الاستلام» opens the shell's handover window. The list, counts and sidebar refresh in the background.
  */
 export function OrdersScreen({
     page,
@@ -37,27 +37,14 @@ export function OrdersScreen({
     const filters = useOrderFilters(page);
     const order = page.order;
     useOrdersPolling(flow.step !== null || flow.result !== null);
+    const rows = useRowDecisions(order, flow, url);
     const panelOpen =
         order !== null &&
         flow.result === null &&
+        order.public_id !== rows.fromRow &&
         order.status !== 'on_hold' &&
         closedKind(order) === null;
-    const onAction = (action: OrderRowAction, row: OrderRow) => {
-        if (action === 'transfer') {
-            flow.setStep({ name: 'transfer', row });
 
-            return;
-        }
-
-        if (action !== 'open') {
-            flow.setStep({
-                name: action === 'reject' ? 'reasons' : action,
-                order: row.public_id,
-            });
-        }
-
-        url.openOrder(row.public_id);
-    };
     return (
         <PanelPage
             title={t('title')}
@@ -86,7 +73,7 @@ export function OrdersScreen({
                 tab={page.filters.status}
                 onTab={url.setTab}
             />
-            <OrdersTable page={page} onAction={onAction} />
+            <OrdersTable page={page} onAction={rows.onAction} />
             {order !== null && (
                 <OrderPanel
                     key={order.public_id}

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
+import { I18nextProvider } from 'react-i18next';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createI18n } from '@/lib/i18n';
@@ -11,6 +12,7 @@ import { bulkResultToast } from './bulk-result';
 import { deadlineText } from './order-deadline';
 import { holdContent } from './order-holds';
 import { outcome } from './order-outcomes';
+import { OrderStatusBadge } from './order-status-badge';
 import { PrepareActions } from './prepare-actions';
 import type { OrderDetails, OrderRow } from './types';
 
@@ -83,6 +85,31 @@ describe('Arabic agreement and counted nouns (MW3 QA M5, M8, m11)', () => {
 
         expect(content.heading).toBe('ألغت رحاب الطلب');
         expect(content.description).toContain('فأعدنا لها المتاح');
+    });
+
+    it('says who cancelled on the status badge, in the feminine for a woman (NEW-5)', () => {
+        const cancelled = (gender: OrderRow['customer_gender']) =>
+            row({ status: 'cancelled_by_customer', customer_gender: gender });
+        const badge = (gender: OrderRow['customer_gender']) => {
+            cleanup();
+            render(
+                <I18nextProvider i18n={createI18n('ar', { orders: ar })}>
+                    <OrderStatusBadge order={cancelled(gender)} />
+                </I18nextProvider>,
+            );
+
+            return document.body.textContent;
+        };
+
+        expect(badge('female')).toBe('ألغته الزبونة');
+        expect(badge('male')).toBe('ألغاه الزبون');
+        expect(badge(null)).toBe('ألغاه الزبون');
+
+        cleanup();
+        renderWithProviders(<OrderStatusBadge order={cancelled('female')} />, {
+            orders: en,
+        });
+        expect(document.body.textContent).toBe('Cancelled by the customer');
     });
 
     it('names the sold-out product by its noun and counts the pieces elsewhere', () => {

@@ -33,6 +33,7 @@ export function BulkAcceptDialog({
         <ResultDialog
             title={t('bulk_confirm.title')}
             open
+            focusStep
             onOpenChange={(open) => !open && onClose()}
         >
             <p className="text-sm text-foreground-secondary">

@@ -9,7 +9,8 @@ import type { OrderRow } from './types';
 
 /**
  * «الطلب» (4147:60975): the reference (a button that opens the panel) over its products, «Galaxy A55 + سماعات JBL»,
- * with « · كاش» for a cash order and « · من محلين» for the store's part of a two-store order.
+ * with « · كاش» for a cash order and « · من محلين» for the store's part of a two-store order. The products line stays
+ * inside the column (an ellipsis, the full line in its `title`), so it never runs under «الزبون».
  */
 export function OrderCell({
     order,
@@ -29,7 +30,7 @@ export function OrderCell({
           : items;
 
     return (
-        <span className="flex flex-col items-start gap-0.5">
+        <span className="flex max-w-full min-w-0 flex-col items-start gap-0.5">
             <button
                 type="button"
                 onClick={onOpen}
@@ -39,7 +40,12 @@ export function OrderCell({
             >
                 <bdi>{order.reference}</bdi>
             </button>
-            <span className="text-xs text-muted-foreground">{summary}</span>
+            <span
+                title={summary}
+                className="max-w-full truncate text-xs text-muted-foreground"
+            >
+                {summary}
+            </span>
         </span>
     );
 }

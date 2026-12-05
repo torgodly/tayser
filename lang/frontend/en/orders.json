@@ -92,6 +92,8 @@
         "partially_rejected": "Partly accepted",
         "auto_rejected": "Rejected automatically",
         "cancelled_by_customer": "Cancelled by the customer",
+        "cancelled_by_customer_male": "Cancelled by the customer",
+        "cancelled_by_customer_female": "Cancelled by the customer",
         "on_hold": "On hold",
         "delivery_failed": "Delivery failed"
     },

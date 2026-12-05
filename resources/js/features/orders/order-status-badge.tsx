@@ -23,12 +23,12 @@ const tones = {
 /**
  * An order's status as the merchant reads it in the table (MW-3.0 «الحالة»): a dotted badge, «جديد» (or «جديد · كاش»)
  * in Warning, «قيد التجهيز» in Info, «جاهز» and «مسلّم» in Success, «رفضته» and «مرفوض تلقائياً» in Danger and
- * «ألغاه الزبون» in Neutral.
+ * «ألغاه الزبون» in Neutral («ألغته الزبونة» for a woman, the customer's gender as the i18next context).
  */
 export function OrderStatusBadge({
     order,
 }: {
-    order: Pick<OrderRow, 'status' | 'payment_type'>;
+    order: Pick<OrderRow, 'status' | 'payment_type' | 'customer_gender'>;
 }) {
     const { t } = useTranslation('orders');
     const cash = order.status === 'new' && order.payment_type === 'cash';
@@ -36,7 +36,9 @@ export function OrderStatusBadge({
     return (
         <Badge tone={tones[order.status]}>
             <BadgeDot />
-            {t(cash ? 'status.new_cash' : `status.${order.status}`)}
+            {t(cash ? 'status.new_cash' : `status.${order.status}`, {
+                context: order.customer_gender ?? undefined,
+            })}
         </Badge>
     );
 }
