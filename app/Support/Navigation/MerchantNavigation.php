@@ -24,7 +24,7 @@ final class MerchantNavigation implements PortalNavigation
             new NavGroup('sales', [
                 NavItem::page('orders', 'orders', Can::OrdersView),
                 NavItem::page('delivery', 'delivery', Can::FulfilmentHandover)->activeOn('delivery.*'),
-                NavItem::placeholder('exchanges', 'exchanges', Can::ReplacementsManage),
+                NavItem::page('exchanges', 'exchanges', Can::ReplacementsManage),
                 NavItem::placeholder('limit_requests', 'limit-requests', Can::LimitRequestsCreate),
             ]),
             new NavGroup('store', [

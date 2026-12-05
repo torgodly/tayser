@@ -10,6 +10,7 @@ use App\Enums\Plans\PlanDuration;
 use App\Models\Concerns\HasCatalog;
 use App\Models\Concerns\HasDriversAndRatings;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\HasReplacementRequests;
 use App\Models\Concerns\HasSales;
 use App\Models\Concerns\HasShareBilling;
 use App\Models\Concerns\HasTransferAccounts;
@@ -68,7 +69,7 @@ use Illuminate\Support\Collection;
 class Merchant extends Model implements Organization
 {
     /** @use HasFactory<MerchantFactory> */
-    use HasCatalog, HasDriversAndRatings, HasFactory, HasPublicId, HasSales, HasShareBilling, HasTransferAccounts, IsOrganization;
+    use HasCatalog, HasDriversAndRatings, HasFactory, HasPublicId, HasReplacementRequests, HasSales, HasShareBilling, HasTransferAccounts, IsOrganization;
 
     /**
      * @var array<string, mixed>

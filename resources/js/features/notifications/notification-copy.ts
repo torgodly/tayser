@@ -35,6 +35,8 @@ const warning = new Set([
     'orders.sale_expired',
     'fulfilment.choice_lapsed',
     'fulfilment.pickup_window_lapsed',
+    'replacements.escalated',
+    'replacements.disputed',
     'billing.invoice_reminder',
     'billing.suspension_suggested',
     'limit_increase.bank_overdue',

@@ -10,6 +10,7 @@ use App\Enums\Governance\SensitiveField;
 use App\Enums\Identity\Portal;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\HasPurchases;
+use App\Models\Concerns\HasReplacementRequests;
 use App\Models\Contracts\HasSensitiveFields;
 use App\Models\Contracts\Shopper;
 use App\States\Customers\CustomerStatus;
@@ -70,7 +71,7 @@ use Spatie\ModelStates\HasStates;
 class Customer extends Model implements HasSensitiveFields, Shopper
 {
     /** @use HasFactory<CustomerFactory> */
-    use HasFactory, HasPublicId, HasPurchases, HasStates;
+    use HasFactory, HasPublicId, HasPurchases, HasReplacementRequests, HasStates;
 
     /**
      * @var array<string, mixed>

@@ -38,6 +38,7 @@ use App\Models\OrderEvent;
 use App\Models\OrderItem;
 use App\Models\OrderRating;
 use App\Models\PickupCode;
+use App\Models\ReplacementRequest;
 use App\Models\SaleSession;
 use App\Models\TayserInvoice;
 use App\Support\Billing\FakeAutoDebitGateway;
@@ -151,6 +152,7 @@ class DomainServiceProvider extends ServiceProvider
             'cash_collection' => CashCollection::class,
             'driver_cash_settlement' => DriverCashSettlement::class,
             'order_rating' => OrderRating::class,
+            'replacement_request' => ReplacementRequest::class,
         ]);
         Event::listen(OrderDelivered::class, AccrueCashShareOnDelivery::class);
     }
