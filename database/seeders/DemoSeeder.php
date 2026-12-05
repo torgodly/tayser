@@ -54,8 +54,9 @@ class DemoSeeder extends Seeder
         $this->call(FulfilmentDemoSeeder::class);
         $this->call(CollectionDemoSeeder::class);
         $this->call(BillingDemoSeeder::class);
-        $this->call(MerchantHomeDemoSeeder::class);
+        // Before the home history: its month tops up to Figma's figures around the replacement demo's delivered orders.
         $this->call(ReplacementDemoSeeder::class);
+        $this->call(MerchantHomeDemoSeeder::class);
 
         $this->command?->info("Demo accounts (password: {$password}). The first sign-in on a browser asks for an SMS code: see storage/logs/sms.log.");
         $this->command?->table(['Portal', 'Organization', 'Role', 'Name', 'Phone'], $this->credentials);

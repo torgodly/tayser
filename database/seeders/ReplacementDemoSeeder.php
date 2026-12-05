@@ -87,6 +87,7 @@ class ReplacementDemoSeeder extends Seeder
 
         $washer = $this->requestOn($this->owner, $this->customer('+218923003318'), $this->gargi, 'غسالة LG 9 كيلو', 3, MerchantHomeDemoPlan::at(2, '12:40'),
             ['لا تعصر', 'الغسالة لا تبدأ دورة العصر وتتوقف برسالة خطأ.'], 'EX-2043');
+        $this->pieceInStock($this->owner, $this->gargi, 'غسالة LG 9 كيلو');
         ConfirmReplacement::run($this->owner, AcceptReplacementForInspection::run($this->owner, $washer, InspectionMethod::CustomerBrings));
 
         $fridge = $this->requestOn($this->owner, $this->customer('+218925550101'), $this->gargi, 'ثلاجة LG 420 لتر', 5, MerchantHomeDemoPlan::at(3, '13:10'),
@@ -98,6 +99,7 @@ class ReplacementDemoSeeder extends Seeder
     {
         $lg = $this->requestOn($this->owner, $this->customer('+218940002210'), $this->gargi, 'ثلاجة LG 18 قدم', 6, MerchantHomeDemoPlan::at(4, '10:20'),
             ['صوت عالٍ من المحرك', 'صوت طنين عالٍ من المحرك طوال الليل.'], 'EX-2035');
+        $this->pieceInStock($this->owner, $this->dahra, 'ثلاجة LG 18 قدم');
         $ready = ConfirmReplacement::run($this->owner, MarkReplacementReceived::run($this->owner, AcceptReplacementForInspection::run($this->owner, $lg, InspectionMethod::CustomerBrings)), $this->dahra);
         HandOverReplacement::run($this->owner, $ready, (string) $ready->handover_code);
         $this->moveBack($lg, ['replaced_at' => MerchantHomeDemoPlan::at(2, '12:00'), 'closed_at' => MerchantHomeDemoPlan::at(2, '12:00')]);

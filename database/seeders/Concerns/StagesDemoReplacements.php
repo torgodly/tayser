@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Concerns;
 
+use App\Actions\Catalog\SetBranchStock;
 use App\Actions\Fulfilment\AssignDriver;
 use App\Actions\Fulfilment\HandOverOrder;
 use App\Actions\Fulfilment\RevealPickupCode;
@@ -63,6 +64,8 @@ trait StagesDemoReplacements
 
     private function deliveredOrder(User $staff, Customer $customer, Branch $branch, string $product, ?string $address): Order
     {
+        $this->pieceInStock($staff, $branch, $product);
+
         if ($address === null) {
             return $this->handOverPickup($staff, $branch, $this->order($customer, $branch, [$product]));
         }
@@ -73,6 +76,20 @@ trait StagesDemoReplacements
         $this->deliverByDriver($staff, $branch, $order->refresh(), $driver);
 
         return $order->refresh();
+    }
+
+    /**
+     * Receives one piece of the product at the branch when the other demos left none available (as the owner would
+     * through SetBranchStock), so the order or the replacement takes it and the row ends where it was.
+     */
+    private function pieceInStock(User $staff, Branch $branch, string $product): void
+    {
+        $variant = $this->variant($branch->merchant, $product);
+        $row = $branch->stocks()->whereBelongsTo($variant, 'variant')->first();
+
+        if ($row === null || $row->quantity - $row->reserved < 1) {
+            SetBranchStock::run($staff, $variant, $branch, ($row === null ? 0 : $row->reserved) + 1);
+        }
     }
 
     private function deliverByDriver(User $staff, Branch $branch, Order $order, Driver $driver): void
