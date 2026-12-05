@@ -29,6 +29,7 @@ use Database\Seeders\MerchantHomeDemoPlan;
  */
 trait StagesDemoReplacements
 {
+    use DatesDemoDeliveries;
     use DrawsDemoDefectPhotos;
     use PlacesDemoOrders;
 
@@ -42,6 +43,12 @@ trait StagesDemoReplacements
         $order = $this->deliveredOrder($staff, $customer, $branch, $product, $address);
         $delivered = MerchantHomeDemoPlan::at($deliveredDaysAgo, '16:40');
         $this->dated($order, $delivered->subHours(5), ['delivered_at' => $delivered]);
+
+        if ($address !== null) {
+            // The driver's steps on the delivery day, after the order was ready (3 hours after it was placed).
+            $this->datedDelivery($order, ['assigned_at' => $delivered->subMinutes(100), 'dispatched_at' => $delivered->subMinutes(80), 'delivered_at' => $delivered]);
+        }
+
         Order::query()->whereKey($order->id)->update(['closed_at' => null]);
 
         $item = $order->refresh()->items()->with('order')->firstOrFail();
