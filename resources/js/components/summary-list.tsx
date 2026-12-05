@@ -8,6 +8,8 @@ export type SummaryEntry = {
     value: ReactNode;
     /** Brand value (a status or a date to note, e.g. «جاهز للتسليم»). */
     emphasis?: boolean;
+    /** A value that warns («لم يُعيَّن بعد», Text/Warning) or reports a failure or debt («لم تُرسل», Text/Danger). */
+    tone?: 'warning' | 'danger';
 };
 
 /**
@@ -65,9 +67,13 @@ export function SummaryList({
                     <dd
                         className={cn(
                             'min-w-0 truncate font-medium',
-                            entry.emphasis === true
-                                ? 'text-brand-subtle-foreground'
-                                : 'text-foreground',
+                            entry.tone === 'warning'
+                                ? 'text-warning-subtle-foreground'
+                                : entry.tone === 'danger'
+                                  ? 'text-destructive-subtle-foreground'
+                                  : entry.emphasis === true
+                                    ? 'text-brand-subtle-foreground'
+                                    : 'text-foreground',
                         )}
                     >
                         {entry.value}

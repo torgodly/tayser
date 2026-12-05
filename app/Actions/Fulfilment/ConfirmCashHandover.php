@@ -11,15 +11,20 @@ use App\Enums\Governance\AuditEvent;
 use App\Enums\Identity\Permissions\MerchantPermission;
 use App\Enums\Orders\OrderEventType;
 use App\Exceptions\Fulfilment\FulfilmentRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\CashCollection;
 use App\Models\User;
 use App\Support\Fulfilment\CashLedger;
+use App\Support\Fulfilment\DeliveryOutcome;
 use App\Support\Fulfilment\FulfilmentAudit;
+use App\Support\Fulfilment\FulfilmentPresenter;
 use App\Support\Money\Lyd;
 use App\Support\Orders\OrderLifecycle;
 use App\Support\Orders\OrderTimeline;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -71,5 +76,37 @@ class ConfirmCashHandover
 
             return $locked;
         });
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        return ['received_amount' => ['required', 'decimal:0,3', 'min:0', 'max:10000000']];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationAttributes(): array
+    {
+        return ['received_amount' => __('fulfilment.attributes.received_amount')];
+    }
+
+    /**
+     * «استلمت 3,410.00 د.ل كاملاً» or «المبلغ مختلف» (MW-4.3): «تم استلام الكاش», or «فرق في الكاش» recorded on the driver.
+     */
+    public function asController(ActionRequest $request, CashCollection $cashCollection): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $collection = $this->handle($actor, $cashCollection, Lyd::of((string) $request->validated('received_amount')));
+
+        return DeliveryOutcome::flash($collection->status === CashCollectionStatus::Received ? 'cash_received' : 'cash_discrepancy', $collection->order, [
+            'driver' => $collection->driver === null ? null : FulfilmentPresenter::driverRef($collection->driver),
+            'expected_amount' => $collection->expected_amount,
+            'received_amount' => $collection->received_amount,
+            'difference_amount' => $collection->difference_amount,
+        ]);
     }
 }

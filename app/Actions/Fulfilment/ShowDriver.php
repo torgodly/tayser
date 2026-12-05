@@ -34,7 +34,7 @@ class ShowDriver
         $loaded = DriverLoad::withLoad(Driver::query()->whereKey($driver->id))->with('branch')->firstOrFail();
         $today = Date::now()->setTimezone((string) config('app.display_timezone'))->startOfDay()->utc();
 
-        $attempts = $loaded->deliveries()->with(['order.customer', 'driver'])
+        $attempts = $loaded->deliveries()->with(['order.customer', 'order.items', 'driver'])
             ->where(fn (Builder $recent) => $recent->where('assigned_at', '>=', $today)->orWhere('updated_at', '>=', $today))
             ->latest('id')->get();
         $cash = $loaded->cashCollections()->with(['order', 'driver', 'settlement'])
@@ -45,7 +45,7 @@ class ShowDriver
             ...DriverLoad::row($loaded),
             'today' => $attempts->map(fn (Delivery $attempt): array => [
                 ...FulfilmentPresenter::delivery($attempt),
-                'order' => ['public_id' => $attempt->order->public_id, 'reference' => $attempt->order->reference, 'customer' => $attempt->order->customer->shopperDisplayName()],
+                'order' => ['public_id' => $attempt->order->public_id, 'reference' => $attempt->order->reference, 'customer' => $attempt->order->customer->shopperDisplayName(), 'item' => $attempt->order->items->first()?->name],
             ])->all(),
             'cash' => $cash->map(fn (CashCollection $collection): array => [
                 ...FulfilmentPresenter::cash($collection),

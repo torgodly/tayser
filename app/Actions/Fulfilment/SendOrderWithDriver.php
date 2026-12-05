@@ -8,15 +8,19 @@ use App\Enums\Fulfilment\FulfilmentMessage;
 use App\Enums\Fulfilment\FulfilmentRefusalReason;
 use App\Enums\Orders\OrderEventType;
 use App\Exceptions\Fulfilment\FulfilmentRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Delivery;
 use App\Models\User;
 use App\States\Fulfilment\DeliveryStatus\Assigned;
 use App\States\Fulfilment\DeliveryStatus\WithDriver as DeliveryWithDriver;
 use App\States\Orders\OrderStatus\Ready;
 use App\States\Orders\OrderStatus\WithDriver;
+use App\Support\Fulfilment\DeliveryOutcome;
 use App\Support\Orders\OrderLifecycle;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -47,5 +51,16 @@ class SendOrderWithDriver
 
             return $attempt->setRelation('order', $order);
         });
+    }
+
+    /**
+     * «خرج مع السائق»: the assigned order leaves with its driver; the customer is told it is on the way.
+     */
+    public function asController(ActionRequest $request, Delivery $delivery): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $attempt = $this->handle($actor, $delivery);
+
+        return DeliveryOutcome::flash('dispatched', $attempt->order);
     }
 }

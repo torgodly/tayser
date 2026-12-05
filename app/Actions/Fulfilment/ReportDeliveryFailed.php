@@ -11,6 +11,7 @@ use App\Enums\Governance\AuditEvent;
 use App\Enums\Locale;
 use App\Enums\Orders\OrderEventType;
 use App\Exceptions\Fulfilment\FulfilmentRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Delivery;
 use App\Models\User;
 use App\States\Fulfilment\DeliveryStatus\Failed;
@@ -18,10 +19,14 @@ use App\States\Fulfilment\DeliveryStatus\WithDriver as DeliveryWithDriver;
 use App\States\Orders\OrderStatus\DeliveryFailed;
 use App\States\Orders\OrderStatus\WithDriver;
 use App\Support\Fulfilment\DeliveryFlow;
+use App\Support\Fulfilment\DeliveryOutcome;
 use App\Support\Fulfilment\FulfilmentAudit;
 use App\Support\Orders\OrderLifecycle;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -66,5 +71,44 @@ class ReportDeliveryFailed
 
             return $attempt;
         });
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'reason' => ['required', 'string', Rule::in(array_map(fn (DeliveryFailureReason $reason): string => $reason->value, DeliveryFailureReason::merchantChoices()))],
+            'note' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationAttributes(): array
+    {
+        return ['reason' => __('fulfilment.attributes.reason'), 'note' => __('fulfilment.attributes.note')];
+    }
+
+    /**
+     * «تعذّر التوصيل» with its reason: the second attempt's window next (MW-4.2 «موعد المحاولة الثانية»), or after
+     * the last attempt «تعذّر التوصيل مرتين» with the order back at the branch for 3 days.
+     */
+    public function asController(ActionRequest $request, Delivery $delivery): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $note = $request->validated('note');
+        $attempt = $this->handle($actor, $delivery, DeliveryFailureReason::from($request->string('reason')->toString()), is_string($note) ? $note : null);
+        $attempt->loadMissing('order.branch');
+
+        return DeliveryOutcome::flash($attempt->pickup_by === null ? 'failed' : 'returned_after_two', $attempt->order, [
+            'delivery' => $attempt->public_id,
+            'attempt_no' => $attempt->attempt_no,
+            'reason' => $request->string('reason')->toString(),
+            'branch' => $attempt->order->branch->name,
+            'pickup_by' => $attempt->pickup_by?->toIso8601String(),
+        ]);
     }
 }

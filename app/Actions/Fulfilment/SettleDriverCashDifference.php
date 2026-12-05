@@ -10,16 +10,21 @@ use App\Enums\Fulfilment\CashSettlementMethod;
 use App\Enums\Fulfilment\FulfilmentRefusalReason;
 use App\Enums\Governance\AuditEvent;
 use App\Exceptions\Fulfilment\FulfilmentRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\CashCollection;
 use App\Models\DriverCashSettlement;
 use App\Models\User;
+use App\Support\Fulfilment\DeliveryOutcome;
 use App\Support\Fulfilment\FulfilmentAudit;
 use App\Support\Ledger\LedgerPostings;
 use App\Support\Money\Lyd;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -71,5 +76,36 @@ class SettleDriverCashDifference
         } catch (UniqueConstraintViolationException) {
             throw new FulfilmentRefusal(FulfilmentRefusalReason::AlreadySettled);
         }
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'method' => ['required', 'string', Rule::enum(CashSettlementMethod::class)],
+            'note' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationAttributes(): array
+    {
+        return ['method' => __('fulfilment.attributes.method'), 'note' => __('fulfilment.attributes.note')];
+    }
+
+    /**
+     * «تأكيد التسوية» (MW-4.4 «تسوية فرق الكاش»): saved to the audit log with the actor's name.
+     */
+    public function asController(ActionRequest $request, CashCollection $cashCollection): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $note = $request->validated('note');
+        $settlement = $this->handle($actor, $cashCollection, CashSettlementMethod::from($request->string('method')->toString()), is_string($note) ? $note : null);
+
+        return DeliveryOutcome::flash('settled', null, ['method' => $settlement->method->value, 'amount' => $settlement->amount]);
     }
 }

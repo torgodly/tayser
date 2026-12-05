@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\Fulfilment\DriverStatus;
 use App\Models\Concerns\HasPublicId;
+use App\Support\Text\AbbreviatedName;
 use Database\Factories\DriverFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -105,6 +106,14 @@ class Driver extends Model
     public function cashSettlements(): HasMany
     {
         return $this->hasMany(DriverCashSettlement::class);
+    }
+
+    /**
+     * «فرج ك.»: how lists, the board and the windows name the driver (MW-4.0, MW-4.4).
+     */
+    public function shortName(): string
+    {
+        return AbbreviatedName::of($this->name);
     }
 
     public function isActive(): bool

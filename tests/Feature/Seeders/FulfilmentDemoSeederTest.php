@@ -19,7 +19,7 @@ beforeEach(function (): void {
     Notification::fake();
 });
 
-it('seeds drivers, a delivery in each state, cash with a driver and a cash shortage for الريادة, idempotently', function (): void {
+it('seeds drivers, a delivery in each state, Figma\'s board rows, cash with drivers and a cash shortage for الريادة, idempotently', function (): void {
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
@@ -29,8 +29,8 @@ it('seeds drivers, a delivery in each state, cash with a driver and a cash short
 
     expect(Driver::query()->count())->toBe(4)
         ->and(Driver::query()->where('status', DriverStatus::Suspended)->value('name'))->toBe('حمزة الفيتوري')
-        ->and($statuses)->toBe(['assigned', 'delivered', 'delivered', 'failed', 'returned', 'with_driver'])
-        ->and(CashCollection::query()->whereHas('order', fn ($order) => $order->where('fulfilment', 'delivery'))->pluck('status')->map->value->sort()->values()->all())->toBe([CashCollectionStatus::AwaitingCash->value, CashCollectionStatus::Discrepancy->value])
+        ->and($statuses)->toBe(['assigned', 'delivered', 'delivered', 'delivered', 'failed', 'returned', 'with_driver', 'with_driver'])
+        ->and(CashCollection::query()->whereHas('order', fn ($order) => $order->where('fulfilment', 'delivery'))->pluck('status')->map->value->sort()->values()->all())->toBe([CashCollectionStatus::AwaitingCash->value, CashCollectionStatus::AwaitingCash->value, CashCollectionStatus::Discrepancy->value])
         ->and(CashCollection::query()->where('status', CashCollectionStatus::Discrepancy)->value('difference_amount'))->toBe(50_000)
         ->and(OrderRating::query()->count())->toBe(1)
         ->and($riyada->ratings_count)->toBe(1)

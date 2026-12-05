@@ -7,9 +7,9 @@ namespace App\Enums\Fulfilment;
 use App\Enums\Concerns\LabelledInFulfilment;
 
 /**
- * Why a delivery attempt failed (MW-4.2 «تعذّر التوصيل · السبب»). The Figma options were not
- * extracted; this list is ADR 0006 Fulfilment §6. `other` needs a note. The reason is logged and
- * texted to the customer.
+ * Why a delivery attempt failed (MW-4.2 «تعذّر التوصيل · السبب»): ADR 0006 Fulfilment §6, of which the
+ * merchant portal offers Figma's five (merchantChoices()). `other` needs a note. The reason is logged
+ * and texted to the customer.
  */
 enum DeliveryFailureReason: string
 {
@@ -22,4 +22,14 @@ enum DeliveryFailureReason: string
     case CustomerPostponed = 'customer_postponed';
     case VehicleIssue = 'vehicle_issue';
     case Other = 'other';
+
+    /**
+     * Figma's reasons (MW-4.2 «لماذا تعذّر التوصيل؟» 4159:62671), in its order.
+     *
+     * @return list<self>
+     */
+    public static function merchantChoices(): array
+    {
+        return [self::CustomerUnreachable, self::WrongAddress, self::CustomerPostponed, self::CustomerRefused, self::Other];
+    }
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonCell } from '@/components/person-cell';
 import { secondsBetween, useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
 
@@ -44,25 +44,13 @@ export function OrderCell({
     );
 }
 
-/** «الزبون» (4147:60974): the 32 px avatar with the first letter, the abbreviated name over the masked phone. */
+/** «الزبون» (4147:60974): the abbreviated name over the masked phone. */
 export function OrderCustomerCell({
     customer,
 }: {
     customer: OrderRow['customer'];
 }) {
-    return (
-        <span className="flex items-center gap-2.5">
-            <Avatar size="sm">
-                <AvatarFallback>{customer.name.slice(0, 1)}</AvatarFallback>
-            </Avatar>
-            <span className="flex flex-col items-start gap-0.5">
-                <span className="font-medium">{customer.name}</span>
-                <bdi dir="ltr" className="text-xs text-muted-foreground">
-                    {customer.phone}
-                </bdi>
-            </span>
-        </span>
-    );
+    return <PersonCell name={customer.name} phone={customer.phone} />;
 }
 
 /** «المهلة» (4147:60972): live while the store has to answer (the shared minute clock), in Text/Warning under two hours. */

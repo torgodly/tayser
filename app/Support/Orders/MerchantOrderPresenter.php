@@ -57,16 +57,8 @@ final class MerchantOrderPresenter
      */
     public static function panel(Order $order, bool $withFinancials, Collection $splitCheckouts, ?int $monthlyDifference): array
     {
-        $stocks = self::stocks($order, [$order->branch_id]);
         $details = OrderPresenter::details($order, $withFinancials);
-        $details['items'] = $order->items->map(fn (OrderItem $item): array => [
-            ...OrderPresenter::item($item),
-            'merchant_unit_amount' => $order->isInstallment() ? $item->merchant_installment_unit_amount : $item->merchant_cash_unit_amount,
-            'category' => $item->variant?->product->category->name(),
-            'image' => $item->variant === null ? null : self::image($item->variant->product),
-            'available' => $item->variant === null ? null : ($stocks->get("{$item->product_variant_id}:{$order->branch_id}")?->available() ?? 0),
-            ...self::noun($item),
-        ])->values()->all();
+        $details['items'] = self::items($order);
 
         return [
             ...self::row($order, $splitCheckouts),
@@ -74,6 +66,26 @@ final class MerchantOrderPresenter
             'customer_first_name' => self::firstName($order),
             'hold' => self::hold($order, $monthlyDifference),
         ];
+    }
+
+    /**
+     * The order's lines as the side panels' Product Card draws them (MW-3.1, MW-4.1): the store's own price, the
+     * category, the photo and the stock left at the order's branch. Needs items.variant.product (category, media).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function items(Order $order): array
+    {
+        $stocks = self::stocks($order, [$order->branch_id]);
+
+        return $order->items->map(fn (OrderItem $item): array => [
+            ...OrderPresenter::item($item),
+            'merchant_unit_amount' => $order->isInstallment() ? $item->merchant_installment_unit_amount : $item->merchant_cash_unit_amount,
+            'category' => $item->variant?->product->category->name(),
+            'image' => $item->variant === null ? null : self::image($item->variant->product),
+            'available' => $item->variant === null ? null : ($stocks->get("{$item->product_variant_id}:{$order->branch_id}")?->available() ?? 0),
+            ...self::noun($item),
+        ])->values()->all();
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Models\Contracts\HasSensitiveFields;
 use App\Models\Contracts\Shopper;
 use App\States\Customers\CustomerStatus;
 use App\Support\Money\Lyd;
+use App\Support\Text\AbbreviatedName;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -228,15 +229,6 @@ class Customer extends Model implements HasSensitiveFields, Shopper
      */
     public function shopperDisplayName(): string
     {
-        $words = preg_split('/\s+/u', trim($this->name), -1, PREG_SPLIT_NO_EMPTY) ?: [$this->name];
-
-        if (count($words) < 2) {
-            return $words[0];
-        }
-
-        $family = (string) end($words);
-        $family = mb_strlen($family) > 2 && str_starts_with($family, 'ال') ? mb_substr($family, 2) : $family;
-
-        return $words[0].' '.mb_substr($family, 0, 1).'.';
+        return AbbreviatedName::of($this->name);
     }
 }

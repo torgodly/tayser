@@ -1,0 +1,128 @@
+{
+    "title": "السائقون",
+    "description": "للتنظيم فقط · لا تطبيق للسائق",
+    "actions": {
+        "add": "إضافة سائق",
+        "export": "تصدير"
+    },
+    "kpis": {
+        "label": "ملخص السائقين",
+        "active": "نشطون",
+        "active_sub": "يمكن التعيين لهم",
+        "cash": "كاش بعهدتهم",
+        "cash_sub": "د.ل لم يُسلَّم للفرع",
+        "suspended": "موقوفون",
+        "suspended_sub": "لا يُعيَّن لهم",
+        "with_orders": "معهم طلبات الآن",
+        "with_orders_sub": "في الطريق"
+    },
+    "table": {
+        "label": "جدول السائقين",
+        "search": "ابحث باسم السائق أو هاتفه…",
+        "noun": "سائق",
+        "driver": "السائق",
+        "cash": "كاش بعهدته",
+        "status": "الحالة",
+        "actions": "إجراءات",
+        "open": "فتح السائق {{name}}",
+        "count_zero": "لا سائقين",
+        "count_one": "سائق واحد",
+        "count_two": "سائقان",
+        "count_few": "{{formatted}} سائقين",
+        "count_many": "{{formatted}} سائقاً",
+        "count_other": "{{formatted}} سائق",
+        "today": {
+            "title": "اليوم",
+            "with": "{{count}} مع السائق",
+            "delivered": "{{count}} سلّمت اليوم",
+            "none": "لا طلبات اليوم",
+            "suspended": "موقوف · {{date}}",
+            "by": "أوقفه: {{name}}"
+        }
+    },
+    "status": {
+        "active": "نشط",
+        "suspended": "موقوف"
+    },
+    "row_menu": {
+        "open": "فتح السائق",
+        "edit": "تعديل البيانات",
+        "settle": "تسوية الفرق",
+        "suspend": "إيقاف السائق",
+        "reactivate": "إعادة تفعيل السائق"
+    },
+    "filters": {
+        "branch": "الفرع",
+        "all_branches": "كل الفروع"
+    },
+    "empty": {
+        "title": "لا سائقين بعد",
+        "description": "أضف سائقي متجرك بالاسم ورقم الهاتف لتعيّنهم لطلبات التوصيل. لا يحتاج السائق أي تطبيق.",
+        "no_results_title": "لا نتائج",
+        "no_results_description": "لا سائق يطابق البحث. جرّب اسماً أو رقماً آخر."
+    },
+    "form": {
+        "add_title": "إضافة سائق",
+        "edit_title": "تعديل بيانات {{name}}",
+        "description": "للتنظيم فقط: لا ينشئ حساباً ولا تطبيقاً للسائق. نستخدم الرقم لإرسال تفاصيل الطلبات برسالة نصية.",
+        "name": "الاسم الكامل",
+        "name_placeholder": "اكتب اسم السائق",
+        "phone": "رقم الهاتف",
+        "phone_placeholder": "09X XXX XXXX",
+        "branch": "الفرع",
+        "vehicle": "المركبة",
+        "vehicle_placeholder": "مثال: فان، سيارة صغيرة، دراجة نارية",
+        "vehicle_hint": "اختياري · يساعدك في اختيار السائق المناسب للطلب",
+        "save": "حفظ السائق",
+        "save_changes": "حفظ التعديلات",
+        "cancel": "إلغاء"
+    },
+    "panel": {
+        "added": "أُضيف {{date}}",
+        "phone": "الهاتف",
+        "now": "معه الآن",
+        "nothing": "لا شيء",
+        "delivered": "سلّم اليوم",
+        "orders_zero": "لا طلبات",
+        "orders_one": "طلب واحد",
+        "orders_two": "طلبان",
+        "orders_few": "{{formatted}} طلبات",
+        "orders_many": "{{formatted}} طلباً",
+        "orders_other": "{{formatted}} طلب",
+        "cash": "كاش بعهدته",
+        "difference": "فرق غير مسوّى",
+        "settle": "تسوية الفرق",
+        "edit": "تعديل البيانات",
+        "suspend": "إيقاف السائق",
+        "reactivate": "إعادة تفعيل السائق"
+    },
+    "settle": {
+        "title": "تسوية فرق الكاش",
+        "description": "الفرق مسجّل من طلب {{reference}}. اختر كيف سُوّي، ويُحفظ في سجل التدقيق باسمك.",
+        "handed_over": "سلّم السائق المبلغ نقداً",
+        "deducted_by_agreement": "خُصم من مستحقاته بالاتفاق",
+        "confirm": "تأكيد التسوية",
+        "back": "تراجع"
+    },
+    "suspend": {
+        "title": "إيقاف {{name}}؟",
+        "description": "لن يظهر في قائمة التعيين. الطلبات المعيّنة له تعود «بانتظار سائق»، ويبقى الكاش بعهدته حتى يسلّمه.",
+        "load_zero": "لا طلبات معه الآن",
+        "load_one": "معه طلب واحد الآن",
+        "load_two": "معه طلبان الآن",
+        "load_few": "معه {{formatted}} طلبات الآن",
+        "load_many": "معه {{formatted}} طلباً الآن",
+        "load_other": "معه {{formatted}} طلب الآن",
+        "load_description": "{{order}}. تأكد من استلام الطلب أو المبلغ منه قبل الإيقاف.",
+        "cash": "كاش بعهدته",
+        "confirm": "إيقاف السائق",
+        "back": "تراجع"
+    },
+    "results": {
+        "driver_added": "أُضيف {{name}} إلى السائقين",
+        "driver_updated": "حُفظت بيانات {{name}}",
+        "driver_suspended": "أُوقف {{name}}: لا يُعيَّن له حتى تعيد تفعيله",
+        "driver_reactivated": "أُعيد تفعيل {{name}}: يمكن التعيين له",
+        "settled": "سُوّي فرق {{amount}} وسُجّل في سجل التدقيق"
+    }
+}
