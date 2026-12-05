@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Organizations;
 
+use App\Support\Calendar\BusinessDays;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -15,21 +16,10 @@ final class ReviewDeadline
 {
     public const int BUSINESS_DAYS = 2;
 
-    public const string TIMEZONE = 'Africa/Tripoli';
+    public const string TIMEZONE = BusinessDays::TIMEZONE;
 
     public static function after(CarbonInterface $submittedAt): CarbonImmutable
     {
-        $due = CarbonImmutable::instance($submittedAt)->setTimezone(self::TIMEZONE);
-        $added = 0;
-
-        while ($added < self::BUSINESS_DAYS) {
-            $due = $due->addDay();
-
-            if (! $due->isFriday() && ! $due->isSaturday()) {
-                $added++;
-            }
-        }
-
-        return $due->utc();
+        return BusinessDays::after($submittedAt, self::BUSINESS_DAYS);
     }
 }

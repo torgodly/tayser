@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\HasReplacementRequests;
 use App\Support\Money\Lyd;
 use Database\Factories\ProductVariantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -39,7 +40,7 @@ use Illuminate\Support\Carbon;
 class ProductVariant extends Model
 {
     /** @use HasFactory<ProductVariantFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, HasReplacementRequests;
 
     /**
      * @var array<string, mixed>

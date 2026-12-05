@@ -15,6 +15,7 @@ const OWN_OFFLINE = [
     'merchant/products',
     'merchant/orders',
     'merchant/delivery',
+    'merchant/exchanges',
 ];
 
 type BranchProps = {

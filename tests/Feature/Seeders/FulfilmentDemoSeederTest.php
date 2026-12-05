@@ -27,7 +27,8 @@ it('seeds drivers, a delivery in each state, Figma\'s board rows, cash with driv
     $this->seed(DatabaseSeeder::class);
 
     // BillingDemoSeeder's October and September cash sales are pickups paid at the branch; these are the deliveries'.
-    $statuses = Delivery::query()->pluck('status')->map(fn ($status): string => (string) $status)->sort()->values()->all();
+    // ReplacementDemoSeeder's delivered TV (EX-2039) is the replacement story's, not one of these.
+    $statuses = Delivery::query()->whereDoesntHave('order.replacementRequests')->pluck('status')->map(fn ($status): string => (string) $status)->sort()->values()->all();
     $riyada = Merchant::query()->where('trade_name', 'الريادة للإلكترونيات')->sole();
 
     expect(Driver::query()->count())->toBe(4)
