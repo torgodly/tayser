@@ -112,6 +112,8 @@
         "partially_rejected": "قبول جزئي",
         "auto_rejected": "مرفوض تلقائياً",
         "cancelled_by_customer": "ألغاه الزبون",
+        "cancelled_by_customer_male": "ألغاه الزبون",
+        "cancelled_by_customer_female": "ألغته الزبونة",
         "on_hold": "معلّق",
         "delivery_failed": "تعذّر التسليم"
     },
