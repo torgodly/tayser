@@ -24,8 +24,10 @@ import type { DeliveryRow } from './types';
 const helper = createColumnHelper<DataTableFeatures, DeliveryRow>();
 
 /**
- * The board's columns in Figma's reading order (4158:67044, Global DS header): «الطلب» with the 18 px cart glyph,
- * «الزبون», «القيمة», «السائق», «الحالة» and the ⋯ menu at the inline end (the order's steps, then «فتح الطلب»).
+ * The board's columns in Figma's reading order (4158:67541, Global DS header) at Figma's fixed widths, as on the
+ * orders list: «الطلب» (the rest, 382 at 1440) with the 18 px cart glyph, «الزبون» 200, «القيمة» 150, «السائق» 130,
+ * «الحالة» 150 and the ⋯ menu 64 at the inline end (the order's steps, then «فتح الطلب»). Under 1024 the amount gives
+ * way (it is in the panel), so the driver, status and ⋯ stay in reach.
  */
 export function deliveryColumns(
     t: TFunction,
@@ -54,6 +56,7 @@ export function deliveryColumns(
         helper.accessor('customer', {
             enableSorting: false,
             header: t('table.customer'),
+            meta: { className: 'w-40 xl:w-50' },
             cell: (info) => (
                 <PersonCell
                     name={info.getValue().name}
@@ -64,6 +67,7 @@ export function deliveryColumns(
         helper.accessor('total_amount', {
             enableSorting: false,
             header: t('table.amount'),
+            meta: { className: 'hidden w-37.5 lg:table-cell' },
             cell: (info) => (
                 <MoneyText dirham={info.getValue()} className="font-medium" />
             ),
@@ -71,15 +75,18 @@ export function deliveryColumns(
         helper.display({
             id: 'driver',
             header: t('table.driver.title'),
+            meta: { className: 'w-32.5' },
             cell: (info) => <DeliveryDriverCell row={info.row.original} />,
         }),
         helper.accessor('tab', {
             enableSorting: false,
             header: t('table.state'),
+            meta: { className: 'w-32.5 xl:w-37.5' },
             cell: (info) => <DeliveryStateBadge tab={info.getValue()} />,
         }),
         helper.display({
             id: 'actions',
+            meta: { className: 'w-16' },
             header: () => <span className="sr-only">{t('table.actions')}</span>,
             cell: (info) => {
                 const row = info.row.original;

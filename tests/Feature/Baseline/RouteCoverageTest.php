@@ -34,7 +34,7 @@ function publicRouteNames(): array
     ];
 
     return [
-        'home', 'locale.update', 'legal.terms', 'legal.privacy', 'storage.local', 'storage.local.upload',
+        'home', 'fallback', 'locale.update', 'legal.terms', 'legal.privacy', 'storage.local', 'storage.local.upload',
         ...collect(['merchant', 'bank', 'admin'])->crossJoin($perPortal)->map(fn (array $pair): string => implode('.', $pair))->all(),
         ...array_map(fn (string $name): string => "merchant.{$name}", $application),
     ];

@@ -10,6 +10,7 @@
     },
     "kpis": {
         "label": "Delivery summary",
+        "loading": "Loading the delivery board",
         "awaiting_driver": "Waiting for a driver",
         "awaiting_driver_sub": "Assign one from the table",
         "awaiting_cash": "Cash to collect",
@@ -22,7 +23,6 @@
     "table": {
         "label": "Delivery table",
         "search": "Search by order number, customer or driver…",
-        "noun": "orders",
         "order": "Order",
         "customer": "Customer",
         "amount": "Amount",
@@ -220,8 +220,7 @@
     "code": {
         "title": "Code from the driver",
         "description": "Ask {{driver}} to read the code in the customer's app at the door, then enter it here.",
-        "label_one": "Pickup code, {{count}} digit",
-        "label_other": "Pickup code, {{count}} digits",
+        "label": "Pickup code, {{min}} to {{max}} digits",
         "hint": "Enter it as soon as you hear it",
         "submit": "Confirm the handover"
     },

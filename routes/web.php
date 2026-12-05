@@ -15,6 +15,10 @@ Route::post('/locale', SwitchLocale::class)->name('locale.update');
 Route::inertia('/terms', 'legal/terms')->name('legal.terms');
 Route::inertia('/privacy', 'legal/privacy')->name('legal.privacy');
 
+// An unknown address runs through the web middleware (session, sign-in, locale), so its 404 is the app's error page in
+// the visitor's portal shell rather than a session-less bare page (RenderErrorPage).
+Route::fallback(fn () => abort(404))->name('fallback');
+
 // The UI kit preview (docs/design-system.md): a local-only dev page, never registered outside `local` (ADR 0001).
 if (app()->isLocal()) {
     Route::inertia('/dev/kit', 'dev/kit')->name('dev.kit');

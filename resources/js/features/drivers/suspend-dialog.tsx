@@ -2,7 +2,7 @@ import { AlertCircleIcon } from '@hugeicons/core-free-icons';
 import { Form } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
-import { ResultDialog } from '@/components/result-dialog';
+import { ResultDialog, resultDialogActions } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,7 @@ export function SuspendDialog({
         <ResultDialog
             title={t('suspend.title', { name: driver.short_name })}
             open
-            focusStep
+            focusStep="title"
             alert
             onOpenChange={(open) => !open && onClose()}
         >
@@ -75,7 +75,7 @@ export function SuspendDialog({
                 )}
                 options={{ preserveScroll: true }}
                 onSuccess={onClose}
-                className="flex flex-col gap-2.5 pt-3 pb-8.5"
+                className={resultDialogActions()}
             >
                 {({ processing }) => (
                     <>

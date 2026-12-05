@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { DetailSheet } from '@/components/detail-sheet';
 import { Button } from '@/components/ui/button';
+import { focusFirstError } from '@/lib/focus-first-error';
 import merchant from '@/routes/merchant';
 
 import { DriverFormFields } from './driver-form-fields';
@@ -47,6 +48,7 @@ export function DriverFormSheet({
                 {...route}
                 options={{ preserveScroll: true }}
                 onSuccess={onClose}
+                onError={() => focusFirstError()}
                 className="flex flex-col gap-4"
             >
                 {({ processing, errors }) => (

@@ -2,6 +2,7 @@ import { UserAdd01Icon } from '@hugeicons/core-free-icons';
 import { Form, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -37,7 +38,7 @@ export function NoDriversContent({
                         title={t('assign.none.title')}
                         description={t('assign.none.description')}
                     />
-                    <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+                    <ResultDialogActions>
                         {canAddDriver && (
                             <Link
                                 href={merchant.delivery.drivers.url({
@@ -56,7 +57,7 @@ export function NoDriversContent({
                         >
                             {t('assign.none.pickup')}
                         </Button>
-                    </div>
+                    </ResultDialogActions>
                 </>
             )}
         </Form>

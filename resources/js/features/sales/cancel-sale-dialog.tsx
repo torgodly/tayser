@@ -1,7 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
-import { ResultDialog } from '@/components/result-dialog';
+import { ResultDialog, resultDialogActions } from '@/components/result-dialog';
 import { SummaryList } from '@/components/summary-list';
 import { Button } from '@/components/ui/button';
 import merchant from '@/routes/merchant';
@@ -40,7 +40,7 @@ export function CancelSaleDialog({
             <Form
                 {...merchant.sales.cancellation.store.form(sale.public_id)}
                 options={{ preserveScroll: true }}
-                className="flex flex-col gap-2.5 pt-3 pb-8.5"
+                className={resultDialogActions()}
             >
                 {({ processing }) => (
                     <>

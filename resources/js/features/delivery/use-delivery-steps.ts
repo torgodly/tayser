@@ -13,7 +13,7 @@ type StepTarget = Pick<DeliveryRow, 'public_id' | 'delivery'>;
 /**
  * Runs a step from a row's ⋯ menu or the panel: sending out and resending the text post at once, the pickup at the
  * branch opens the shell's handover window, and every other step opens its window over the order's panel (opened
- * first when the step came from the table).
+ * first, and loaded, when the step came from the table).
  */
 export function useDeliverySteps({
     openOrder,
@@ -52,19 +52,25 @@ export function useDeliverySteps({
             return;
         }
 
-        if (step === 'reschedule' && attempt !== null) {
-            flow.setStep({
-                name: 'reschedule',
-                order: target.public_id,
-                delivery: attempt.public_id,
-                reason: attempt.failure_reason,
-            });
-        } else if (step !== 'open' && step !== 'reschedule') {
-            flow.setStep({ name: step, order: target.public_id });
-        }
+        const show = () => {
+            if (step === 'reschedule' && attempt !== null) {
+                flow.setStep({
+                    name: 'reschedule',
+                    order: target.public_id,
+                    delivery: attempt.public_id,
+                    reason: attempt.failure_reason,
+                });
+            } else if (step !== 'open' && step !== 'reschedule') {
+                flow.setStep({ name: step, order: target.public_id });
+            }
+        };
 
-        if (openOrder !== target.public_id) {
-            url.openOrder(target.public_id);
+        // From the table, the panel opens first and the window over it once it has: each takes focus in turn, so the
+        // window lands on its title and Escape gives focus back to the panel, not to the page behind both.
+        if (openOrder === target.public_id) {
+            show();
+        } else {
+            url.openOrder(target.public_id, show);
         }
     };
 }

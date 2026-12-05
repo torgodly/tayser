@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { FilterDefinition } from '@/components/filter-chip';
 import type { UrlQuery } from '@/hooks/use-url-query';
+import { shortBranch } from '@/lib/short-branch';
 
 import type { OrdersPageProps, OrderTab } from './types';
 
@@ -23,10 +24,6 @@ const TABS: OrderTab[] = [
 ];
 
 const KPI_TABS: string[] = ['all', 'new', 'preparing', 'ready', 'delivered'];
-
-/** «قرجي» for «فرع قرجي»: the chip's value and the windows' «الفرع» row, as Figma writes them. */
-export const shortBranch = (name: string): string =>
-    name.replace(/^فرع\s+/u, '');
 
 /**
  * The orders list's URL query and filter chips (4147:60949, in reading order): «الفرع» (the owner's choice; the

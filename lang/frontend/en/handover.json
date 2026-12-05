@@ -6,8 +6,7 @@
         "hint": "Type the digits or scan them with the barcode reader.",
         "verify": "Verify",
         "network_error": "Could not connect. Check the internet and try again.",
-        "label_one": "Pickup code, {{count}} digit",
-        "label_other": "Pickup code, {{count}} digits",
+        "label": "Pickup code, {{min}} to {{max}} digits",
         "scan": "Scan with the camera"
     },
     "preview": {

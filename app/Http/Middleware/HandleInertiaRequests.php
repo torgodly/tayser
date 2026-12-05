@@ -66,7 +66,8 @@ class HandleInertiaRequests extends Middleware
             // Tayser support's phone for «تواصل مع الدعم» on public screens; null until configured.
             'support_phone' => config('services.support.phone'),
             'flash' => [
-                'status' => $request->session()->get('status'),
+                // An error page before the session started (maintenance) has no flash.
+                'status' => $request->hasSession() ? $request->session()->get('status') : null,
             ],
             // The portal shell (sidebar, context card, links) for a signed-in member of the current portal.
             'shell' => fn (): ?array => $this->shell($request),

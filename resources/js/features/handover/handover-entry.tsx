@@ -2,6 +2,13 @@ import { Camera01Icon } from '@hugeicons/core-free-icons';
 import { useId, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
+import {
+    isPickupCodeReady,
+    PICKUP_CODE_MAX,
+    PICKUP_CODE_MIN,
+    PickupCodeInput,
+} from '@/components/pickup-code-input';
 import { Button } from '@/components/ui/button';
 import {
     Field,
@@ -10,16 +17,10 @@ import {
     FieldLabel,
 } from '@/components/ui/field';
 import { Icon } from '@/components/ui/icon';
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
-import { onlyLatinDigits } from '@/lib/digits';
 
 type HandoverEntryProps = {
     code: string;
-    /** Digits of a pickup code (operations setting `pickup_code_length`, 4 to 8). */
+    /** The slots drawn (operations setting `pickup_code_length`); 4 to 8 digits are taken. */
     length: number;
     error?: string;
     processing: boolean;
@@ -29,7 +30,7 @@ type HandoverEntryProps = {
 };
 
 /**
- * «رمز الاستلام · إدخال» (MW-1.4 4113:19927): where the customer finds the code, one slot per digit (typed, pasted,
+ * «رمز الاستلام · إدخال» (MW-1.4 4113:19927): where the customer finds the code, one slot per digit (4 to 8; typed, pasted,
  * or read by a barcode reader, which types and presses Enter), «تحقق», and «امسح بالكاميرا». Codes do not rotate,
  * so there is no «يتغيّر الرمز» hint.
  */
@@ -44,7 +45,7 @@ export function HandoverEntry({
 }: HandoverEntryProps) {
     const { t } = useTranslation('handover');
     const id = useId();
-    const complete = code.length === length;
+    const complete = isPickupCodeReady(code);
     const submit = (event: FormEvent) => {
         event.preventDefault();
 
@@ -63,24 +64,20 @@ export function HandoverEntry({
                 className="items-center gap-3 text-center"
             >
                 <FieldLabel htmlFor={id} className="sr-only">
-                    {t('entry.label', { count: length })}
+                    {t('entry.label', {
+                        min: PICKUP_CODE_MIN,
+                        max: PICKUP_CODE_MAX,
+                    })}
                 </FieldLabel>
-                <InputOTP
+                <PickupCodeInput
                     id={id}
                     autoFocus
-                    maxLength={length}
+                    length={length}
                     value={code}
-                    onChange={(value) => onChange(onlyLatinDigits(value))}
+                    onChange={onChange}
                     disabled={processing}
-                    aria-invalid={error !== undefined || undefined}
-                    containerClassName="justify-center"
-                >
-                    <InputOTPGroup>
-                        {Array.from({ length }, (_, index) => (
-                            <InputOTPSlot key={index} index={index} />
-                        ))}
-                    </InputOTPGroup>
-                </InputOTP>
+                    invalid={error !== undefined}
+                />
                 {error === undefined ? (
                     <FieldDescription className="text-center">
                         {t('entry.hint')}
@@ -89,7 +86,7 @@ export function HandoverEntry({
                     <FieldError className="justify-center">{error}</FieldError>
                 )}
             </Field>
-            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+            <ResultDialogActions>
                 <Button
                     type="submit"
                     size="xl"
@@ -108,7 +105,7 @@ export function HandoverEntry({
                     <Icon icon={Camera01Icon} />
                     {t('entry.scan')}
                 </Button>
-            </div>
+            </ResultDialogActions>
         </form>
     );
 }

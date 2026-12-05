@@ -22,6 +22,18 @@ export function useDeliveryUrl() {
     const { url } = usePage();
     const params = new URL(url, 'http://localhost').searchParams;
 
+    /** Once React has committed the visit and the closing panel has let go of focus (two frames), the row's reference. */
+    const focusTrigger = (publicId: string) =>
+        requestAnimationFrame(() =>
+            requestAnimationFrame(() =>
+                document
+                    .querySelector<HTMLElement>(
+                        `[data-order-trigger="${publicId}"]`,
+                    )
+                    ?.focus(),
+            ),
+        );
+
     const visit = (
         changes: Record<string, string | null>,
         only: string[],
@@ -50,22 +62,21 @@ export function useDeliveryUrl() {
     };
 
     return {
-        openOrder: (publicId: string) =>
-            visit({ order: publicId }, ['delivery']),
+        /** Opens an order's panel; `then` runs once it has loaded (a step's window over it). */
+        openOrder: (publicId: string, then?: () => void) =>
+            visit({ order: publicId }, ['delivery'], then),
         /** Closes the panel and gives focus back to the order's reference in the table (Escape, ✕). */
         closeOrder: (publicId: string) =>
-            visit({ order: null }, ['delivery'], () =>
-                document
-                    .querySelector<HTMLElement>(
-                        `[data-order-trigger="${publicId}"]`,
-                    )
-                    ?.focus(),
-            ),
+            visit({ order: null }, ['delivery'], () => focusTrigger(publicId)),
         /** After a step: the panel shows the order where it is now, and the list and counts follow. */
         refresh: () => visit({}, ['delivery', ...LIST_PROPS]),
-        /** Back to the list with fresh rows and counts («العودة إلى الطلبات»). */
-        closeAndRefresh: () =>
-            visit({ order: null }, ['delivery', ...LIST_PROPS]),
+        /** Back to the list with fresh rows and counts («العودة إلى الطلبات», Escape), focus on the order's reference. */
+        closeAndRefresh: (publicId: string | null) =>
+            visit({ order: null }, ['delivery', ...LIST_PROPS], () => {
+                if (publicId !== null) {
+                    focusTrigger(publicId);
+                }
+            }),
         setTab: (tab: DeliveryTab | null) =>
             visit({ tab, page: null, order: null }, [
                 ...LIST_PROPS,

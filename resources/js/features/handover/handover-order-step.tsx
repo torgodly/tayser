@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -73,7 +74,7 @@ export function HandoverOrderStep({
                     </FieldLabel>
                 </Field>
             )}
-            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+            <ResultDialogActions>
                 {done ? (
                     <>
                         <Button size="xl" onClick={onClose}>
@@ -101,7 +102,7 @@ export function HandoverOrderStep({
                         {t('preview.complete')}
                     </Button>
                 )}
-            </div>
+            </ResultDialogActions>
         </>
     );
 }

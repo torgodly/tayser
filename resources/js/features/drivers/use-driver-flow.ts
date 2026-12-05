@@ -21,10 +21,13 @@ export type DriverWindow =
  */
 export function useDriverFlow({
     adding,
+    openDriverId,
     openDriver,
 }: {
     adding: boolean;
-    openDriver: (publicId: string) => void;
+    /** The driver whose panel is open, if any. */
+    openDriverId: string | null;
+    openDriver: (publicId: string, then?: () => void) => void;
 }) {
     const { t, i18n } = useTranslation('drivers');
     const flashed = (usePage().flash as { delivery_result?: DriverResult })
@@ -71,10 +74,18 @@ export function useDriverFlow({
                     );
                     break;
                 case 'settle':
-                case 'suspend':
-                    setOpen({ name: step, driver: driver.public_id });
-                    openDriver(driver.public_id);
+                case 'suspend': {
+                    // From the table, the window opens once the panel has loaded, so it (not the panel) takes focus.
+                    const show = () =>
+                        setOpen({ name: step, driver: driver.public_id });
+
+                    if (openDriverId === driver.public_id) {
+                        show();
+                    } else {
+                        openDriver(driver.public_id, show);
+                    }
                     break;
+                }
                 default:
                     openDriver(driver.public_id);
             }

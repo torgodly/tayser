@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
 import { SummaryList } from '@/components/summary-list';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -57,11 +58,11 @@ export function HandoverNotReady({
             <Alert tone="warning" role={undefined}>
                 <AlertDescription>{refusal.message}</AlertDescription>
             </Alert>
-            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+            <ResultDialogActions>
                 <Button size="xl" onClick={onClose}>
                     {t('not_handoverable.ok')}
                 </Button>
-            </div>
+            </ResultDialogActions>
         </div>
     );
 }

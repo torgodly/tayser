@@ -4,7 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { ChoiceList } from '@/components/choice-list';
 import { FormMessage } from '@/components/form-message';
-import { ResultDialog } from '@/components/result-dialog';
+import {
+    ResultDialog,
+    ResultDialogActions,
+    resultDialogActions,
+} from '@/components/result-dialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
@@ -53,7 +57,11 @@ export function FailureDialog({
             onOpenChange={(open) => !open && onClose()}
         >
             <ChoiceList
-                className={form.data.reason === 'other' ? undefined : 'pb-8.5'}
+                className={
+                    form.data.reason === 'other'
+                        ? undefined
+                        : resultDialogActions({ spacing: 'end' })
+                }
                 label={t('failure.title')}
                 chosen={form.data.reason === '' ? null : form.data.reason}
                 onChoose={(reason) => {
@@ -96,7 +104,7 @@ export function FailureDialog({
                         />
                         <FieldError>{form.errors.note}</FieldError>
                     </Field>
-                    <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+                    <ResultDialogActions>
                         <Button
                             type="submit"
                             size="xl"
@@ -104,7 +112,7 @@ export function FailureDialog({
                         >
                             {t('failure.submit')}
                         </Button>
-                    </div>
+                    </ResultDialogActions>
                 </form>
             )}
         </ResultDialog>
