@@ -34,9 +34,26 @@ use App\Actions\Catalog\StoreMerchantBundle;
 use App\Actions\Catalog\StoreMerchantProduct;
 use App\Actions\Dashboard\DismissHomeTour;
 use App\Actions\Dashboard\ShowMerchantDashboard;
+use App\Actions\Fulfilment\AddDriver;
+use App\Actions\Fulfilment\AssignDriver;
+use App\Actions\Fulfilment\ConfirmCashHandover;
+use App\Actions\Fulfilment\ExportDeliveryBoard;
+use App\Actions\Fulfilment\ExportDrivers;
 use App\Actions\Fulfilment\HandOverOrder;
+use App\Actions\Fulfilment\HandOverOrderFromDriver;
 use App\Actions\Fulfilment\PreviewHandover;
+use App\Actions\Fulfilment\ReactivateDriver;
+use App\Actions\Fulfilment\ReportDeliveryFailed;
+use App\Actions\Fulfilment\RescheduleDelivery;
+use App\Actions\Fulfilment\ResendDriverText;
+use App\Actions\Fulfilment\ReturnDeliveryToBranch;
+use App\Actions\Fulfilment\SendOrderWithDriver;
+use App\Actions\Fulfilment\SettleDriverCashDifference;
+use App\Actions\Fulfilment\ShowMerchantDelivery;
+use App\Actions\Fulfilment\ShowMerchantDrivers;
+use App\Actions\Fulfilment\SuspendDriver;
 use App\Actions\Fulfilment\TransferOrderForHandover;
+use App\Actions\Fulfilment\UpdateDriver;
 use App\Actions\Identity\KeepSessionAlive;
 use App\Actions\Notifications\MarkNotificationsRead;
 use App\Actions\Notifications\OpenNotification;
@@ -120,6 +137,32 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
             Route::post('orders/{order}/ready', MarkOrderReady::class)->name('orders.ready.store');
             Route::post('orders/{order}/transfer', TransferOrderToBranch::class)->name('orders.transfer.store');
             Route::post('orders/{order}/resumption', ResumeHeldOrder::class)->name('orders.resumption.store');
+        });
+
+        // MW-4 delivery: the board with the order's panel and export; each step on an order or its cash, which the
+        // domain actions authorize per order (another store 404, another branch 404).
+        Route::middleware('can:'.MerchantPermission::FulfilmentHandover->value)->group(function (): void {
+            Route::get('delivery', ShowMerchantDelivery::class)->name('delivery');
+            Route::get('delivery/export', ExportDeliveryBoard::class)->name('delivery.export');
+            Route::post('delivery/orders/{order}/driver', AssignDriver::class)->name('delivery.driver.store');
+            Route::post('delivery/orders/{order}/handover', HandOverOrderFromDriver::class)->name('delivery.handover.store');
+            Route::post('delivery/orders/{order}/return', ReturnDeliveryToBranch::class)->name('delivery.return.store');
+            Route::post('delivery/attempts/{delivery}/dispatch', SendOrderWithDriver::class)->name('delivery.dispatch.store');
+            Route::post('delivery/attempts/{delivery}/failure', ReportDeliveryFailed::class)->name('delivery.failure.store');
+            Route::post('delivery/attempts/{delivery}/reschedule', RescheduleDelivery::class)->name('delivery.reschedule.store');
+            Route::post('delivery/attempts/{delivery}/text', ResendDriverText::class)->name('delivery.text.store');
+            Route::post('delivery/cash/{cashCollection}/receipt', ConfirmCashHandover::class)->name('delivery.cash.store');
+        });
+
+        // MW-4.4 drivers: the registry under «التسليم», its panel, export, and every change (owner, branch manager).
+        Route::middleware('can:'.MerchantPermission::DriversManage->value)->group(function (): void {
+            Route::get('delivery/drivers', ShowMerchantDrivers::class)->name('delivery.drivers');
+            Route::get('delivery/drivers/export', ExportDrivers::class)->name('delivery.drivers.export');
+            Route::post('delivery/drivers', AddDriver::class)->name('delivery.drivers.store');
+            Route::put('delivery/drivers/{driver}', UpdateDriver::class)->name('delivery.drivers.update');
+            Route::post('delivery/drivers/{driver}/suspension', SuspendDriver::class)->name('delivery.drivers.suspension.store');
+            Route::post('delivery/drivers/{driver}/reactivation', ReactivateDriver::class)->name('delivery.drivers.reactivation.store');
+            Route::post('delivery/cash/{cashCollection}/settlement', SettleDriverCashDifference::class)->name('delivery.cash.settlement.store');
         });
 
         // MW-2 products and bundles: the list with its panels; every change below needs «products.manage»,

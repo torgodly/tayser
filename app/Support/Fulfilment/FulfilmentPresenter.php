@@ -10,6 +10,7 @@ use App\Models\Driver;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Support\Orders\OrderPresenter;
+use App\Support\Phone\LibyanPhone;
 
 /**
  * The allow-listed shapes of fulfilment records (docs/domain.md §8.2): public ids, statuses,
@@ -88,8 +89,8 @@ final class FulfilmentPresenter
     }
 
     /**
-     * The driver as staff see them: the phone in full, since the store calls its own drivers.
-     * Needs branch loaded.
+     * The driver as staff see them: the phone in full, since the store calls its own drivers (grouped
+     * `092 345 6610` for the edit form; lists draw it masked). Needs branch loaded.
      *
      * @return array<string, mixed>
      */
@@ -98,18 +99,23 @@ final class FulfilmentPresenter
         return [
             ...self::driverRef($driver),
             'phone' => $driver->phone->formatNational(),
+            'phone_display' => LibyanPhone::display($driver->phone),
             'vehicle' => $driver->vehicle,
             'status' => $driver->status->value,
             'status_label' => $driver->status->label(),
             'branch' => ['public_id' => $driver->branch->public_id, 'name' => $driver->branch->name],
+            'created_at' => $driver->created_at->toIso8601String(),
+            'suspended_at' => $driver->suspended_at?->toIso8601String(),
         ];
     }
 
     /**
-     * @return array{public_id: string, name: string}
+     * The driver on an order or a cash record: the name, «فرج ك.» and the masked phone (`092 ••• 6610`).
+     *
+     * @return array{public_id: string, name: string, short_name: string, phone_masked: string}
      */
     public static function driverRef(Driver $driver): array
     {
-        return ['public_id' => $driver->public_id, 'name' => $driver->name];
+        return ['public_id' => $driver->public_id, 'name' => $driver->name, 'short_name' => $driver->shortName(), 'phone_masked' => LibyanPhone::mask($driver->phone)];
     }
 }

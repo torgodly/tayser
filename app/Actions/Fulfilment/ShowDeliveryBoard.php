@@ -44,7 +44,10 @@ class ShowDeliveryBoard
 
         $rows = DeliveryBoardQuery::onTab($scoped(), $filter->tab)
             ->when(trim((string) $filter->search) !== '', fn (Builder $query) => DeliveryBoardQuery::search($query, trim((string) $filter->search)))
-            ->with(['customer', 'branch', 'latestDelivery.driver', 'cashCollection'])
+            ->when($filter->fulfilment !== null, fn (Builder $query) => $query->where('fulfilment', $filter->fulfilment))
+            ->when($filter->from !== null, fn (Builder $query) => $query->where('ready_at', '>=', $filter->from?->startOfDay()->utc()))
+            ->when($filter->to !== null, fn (Builder $query) => $query->where('ready_at', '<', $filter->to?->addDay()->startOfDay()->utc()))
+            ->with(['customer', 'branch', 'items', 'latestDelivery.driver', 'cashCollection'])
             ->orderByDesc('ready_at')->orderByDesc('id')
             ->paginate(min(max($filter->perPage, 1), 100))
             ->through(fn (Order $order): array => self::row($order));
@@ -62,11 +65,14 @@ class ShowDeliveryBoard
             'tab' => DeliveryBoardQuery::tabOf($order)?->value,
             'fulfilment' => $order->fulfilment->value,
             'delivery_address' => $order->delivery_address,
+            'items' => $order->items->pluck('name')->values()->all(),
+            'ready_at' => $order->ready_at?->toIso8601String(),
             'delivery' => $order->latestDelivery === null ? null : FulfilmentPresenter::delivery($order->latestDelivery),
             'cash' => $order->cashCollection === null ? null : [
                 'public_id' => $order->cashCollection->public_id,
                 'status' => $order->cashCollection->status->value,
                 'expected_amount' => $order->cashCollection->expected_amount,
+                'collected_at' => $order->cashCollection->collected_at->toIso8601String(),
             ],
         ];
     }

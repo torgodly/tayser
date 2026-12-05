@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Actions\Fulfilment;
 
+use App\Http\Portals\PortalContext;
 use App\Models\Delivery;
 use App\Models\User;
 use App\Support\Fulfilment\DeliveryFlow;
+use App\Support\Fulfilment\DeliveryOutcome;
 use App\Support\Orders\OrderLifecycle;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -32,5 +37,33 @@ class RescheduleDelivery
 
             return DeliveryFlow::reschedule($order, $attempt, $slot, $actor);
         });
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function rules(): array
+    {
+        return ['scheduled_for' => ['nullable', 'date']];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationAttributes(): array
+    {
+        return ['scheduled_for' => __('fulfilment.attributes.scheduled_for')];
+    }
+
+    /**
+     * «موعد المحاولة الثانية» (MW-4.2): a slot the store chose; the order waits for a driver again.
+     */
+    public function asController(ActionRequest $request, Delivery $delivery): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $slot = $request->validated('scheduled_for');
+        $next = $this->handle($actor, $delivery, is_string($slot) ? Date::parse($slot)->toImmutable() : null);
+
+        return DeliveryOutcome::flash('rescheduled', $next->order, ['attempt_no' => $next->attempt_no, 'scheduled_for' => $next->scheduled_for?->toIso8601String()]);
     }
 }

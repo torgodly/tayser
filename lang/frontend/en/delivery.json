@@ -1,0 +1,337 @@
+{
+    "title": "Delivery",
+    "description": "{{branch}} · {{drivers}} · no driver app",
+    "all_branches": "All branches",
+    "active_drivers_one": "{{formatted}} active driver",
+    "active_drivers_other": "{{formatted}} active drivers",
+    "actions": {
+        "drivers": "Drivers",
+        "export": "Export"
+    },
+    "kpis": {
+        "label": "Delivery summary",
+        "awaiting_driver": "Waiting for a driver",
+        "awaiting_driver_sub": "Assign one from the table",
+        "awaiting_cash": "Cash to collect",
+        "awaiting_cash_sub": "From drivers",
+        "with_driver": "With drivers",
+        "with_driver_sub": "On the road now",
+        "in_branch": "At the branch",
+        "in_branch_sub": "Collected with the customer's code"
+    },
+    "table": {
+        "label": "Delivery table",
+        "search": "Search by order number, customer or driver…",
+        "noun": "orders",
+        "order": "Order",
+        "customer": "Customer",
+        "amount": "Amount",
+        "state": "Status",
+        "actions": "Actions",
+        "open": "Open order {{reference}}",
+        "count_one": "{{formatted}} to hand over",
+        "count_other": "{{formatted}} to hand over",
+        "summary": {
+            "pickup": "{{product}} · at the branch",
+            "cash": "{{product}} · cash · {{area}}",
+            "delivery": "{{product}} · delivery to {{area}}"
+        },
+        "driver": {
+            "title": "Driver",
+            "none": "Not assigned",
+            "pick": "Assign from the «…» menu",
+            "pickup": "Branch pickup",
+            "with_code": "With the pickup code",
+            "returned": "Back at the branch",
+            "assigned": "Assigned {{time}}",
+            "with_driver": "Left {{time}}",
+            "failed": "Failed {{time}}",
+            "awaiting_cash": "Delivered {{time}}"
+        }
+    },
+    "state": {
+        "in_branch": "At the branch",
+        "awaiting_driver": "Waiting for a driver",
+        "assigned": "Assigned",
+        "with_driver": "With the driver",
+        "failed": "Delivery failed",
+        "awaiting_cash": "Cash to collect"
+    },
+    "row_menu": {
+        "open": "Open order",
+        "assign": "Assign a driver",
+        "reassign": "Change driver",
+        "dispatch": "Out with the driver",
+        "resend": "Resend the text",
+        "code": "Enter the driver's code",
+        "failure": "Delivery failed",
+        "reschedule": "Reschedule",
+        "return": "Return to the branch",
+        "cash": "Collect the cash",
+        "handover": "Hand over with the pickup code"
+    },
+    "filters": {
+        "branch": "Branch",
+        "all_branches": "All branches",
+        "fulfilment": "Pickup",
+        "all": "All",
+        "pickup": "At the branch",
+        "delivery": "Delivery",
+        "period": "Period",
+        "state": "Status"
+    },
+    "empty": {
+        "title": "No orders ready to hand over",
+        "description": "Orders you prepare show here, to assign a driver or hand over at the branch with the pickup code.",
+        "no_results_title": "No results",
+        "no_results_description": "No order matches the search or filters. Try another number or clear the filters."
+    },
+    "panel": {
+        "timeline": "Order stages",
+        "attempt_ordinal": {
+            "1": "1",
+            "2": "2"
+        },
+        "tag": {
+            "awaiting_driver": "Waiting for a driver",
+            "assigned": "Assigned · not out yet",
+            "with_driver": "With the driver",
+            "awaiting_cash": "Delivered · cash to collect",
+            "failed": "Delivery failed",
+            "in_branch": "At the branch",
+            "returned": "Back at the branch",
+            "done": "Complete"
+        },
+        "title": {
+            "awaiting_driver": "Ready and waiting for a driver",
+            "assigned": "With {{driver}}, not out yet",
+            "with_driver": "On the way with {{driver}}",
+            "awaiting_cash": "Collect the cash from {{driver}}",
+            "failed": "Delivery failed · attempt {{attempt}}",
+            "in_branch": "Ready for pickup at the branch",
+            "returned": "Back at the branch after a failed delivery",
+            "done": "Order delivered"
+        },
+        "sub": {
+            "awaiting_driver": "The branch manager assigns the driver from the web portal. You are notified when the order leaves with the driver.",
+            "assigned": "The driver was texted the details. Record the departure when they take the order, and we tell the customer.",
+            "with_driver": "At the door the driver asks for the pickup code in the customer's app and tells you; enter it here. The driver hands nothing over before it is confirmed.",
+            "awaiting_cash": "The driver delivered the order and collected the money. Record it when it reaches the branch; any difference is recorded against the driver.",
+            "failed": "We told the customer why; they choose until {{choice_by}}: a second attempt or pickup at the branch. Or reschedule now.",
+            "in_branch": "The customer collects it at the branch with the pickup code.",
+            "returned": "The customer collects it at the branch with the pickup code until {{pickup_by}}.",
+            "done": "The handover is complete."
+        },
+        "item": {
+            "cash": "Cash",
+            "price": "Your price {{price}}",
+            "quantity": "Qty {{quantity}} · {{branch}}"
+        },
+        "summary": {
+            "customer": "Customer",
+            "address": "Address",
+            "plan": "Plan",
+            "plan_value": "{{months}} × {{amount}}",
+            "driver": "Driver",
+            "no_driver": "Not assigned yet",
+            "collects": "Driver collects",
+            "collects_value": "{{amount}} cash",
+            "due": "Amount due",
+            "delivered": "Delivered",
+            "sms": "Text",
+            "sms_sent": "Sent",
+            "sms_failed": "Not sent",
+            "sms_pending": "Sending",
+            "reason": "Reason",
+            "attempt": "Attempt",
+            "attempt_of": "{{attempt}} of 2"
+        },
+        "notes": {
+            "awaiting_driver": "The driver hands it over only after the pickup code",
+            "assigned": "Hand the order to the driver, then record the departure",
+            "with_driver": "Enter the code the driver tells you",
+            "failed": "The customer chooses within 24 hours, or reschedule now",
+            "awaiting_cash": "Count the money before recording it",
+            "in_branch": "The customer collects it with the pickup code"
+        },
+        "buttons": {
+            "assign": "Assign a driver",
+            "reassign": "Change driver",
+            "dispatch": "Out with the driver",
+            "resend": "Resend the text",
+            "code": "Confirm with the customer's code",
+            "failure": "Delivery failed",
+            "reschedule": "Reschedule",
+            "return": "Return to the branch",
+            "cash": "Collect the cash from the driver",
+            "handover": "Hand over with the pickup code"
+        }
+    },
+    "timeline": {
+        "accepted": "Accepted",
+        "ready": "Ready",
+        "assign": "Assign a driver",
+        "assign_time": "From the portal",
+        "assigned": "Driver assigned",
+        "assigned_time": "{{driver}} · {{time}}",
+        "dispatch": "Out with the driver",
+        "dispatch_time": "Not out yet",
+        "out": "Out with the driver",
+        "door": "Handover with the pickup code",
+        "door_time": "At the customer's door",
+        "failed": "Delivery failed",
+        "reschedule": "Second attempt",
+        "choice_time": "The customer chooses until {{time}}",
+        "branch": "Handover with the pickup code",
+        "branch_time": "At the branch",
+        "delivered": "Delivered to the customer",
+        "cash": "Cash from the driver",
+        "installments": "Installments from the bank",
+        "installments_time": "{{months}} × {{amount}} a month"
+    },
+    "reasons": {
+        "customer_unreachable": "Customer not answering the phone",
+        "wrong_address": "Wrong or incomplete address",
+        "customer_postponed": "Customer asked for another time",
+        "customer_refused": "Customer refused the order",
+        "customer_absent": "Customer not at the address",
+        "vehicle_issue": "Vehicle problem",
+        "other": "Another reason"
+    },
+    "assign": {
+        "title": "Assign a driver · {{reference}}",
+        "description": "Delivery to {{area}} · {{product}}. We text the driver the order number, address and customer phone.",
+        "list": "Active drivers",
+        "name": "{{name}} · {{vehicle}}",
+        "load_one": "Has one order now",
+        "load_other": "Has {{formatted}} orders now",
+        "free": "Available",
+        "free_delivered_one": "Available · delivered one order today",
+        "free_delivered_other": "Available · delivered {{formatted}} orders today",
+        "submit": "Assign {{driver}} and send the text",
+        "cancel": "Cancel",
+        "none": {
+            "title": "No active drivers",
+            "description": "Add a driver with a name and phone number to assign them, or offer the customer pickup at the branch.",
+            "add": "Add a driver",
+            "pickup": "Switch to branch pickup"
+        }
+    },
+    "code": {
+        "title": "Code from the driver",
+        "description": "Ask {{driver}} to read the code in the customer's app at the door, then enter it here.",
+        "label_one": "Pickup code, {{count}} digit",
+        "label_other": "Pickup code, {{count}} digits",
+        "hint": "Enter it as soon as you hear it",
+        "submit": "Confirm the handover"
+    },
+    "failure": {
+        "title": "Why did the delivery fail?",
+        "note": "Write the reason",
+        "note_placeholder": "The customer gets it by text",
+        "submit": "Record the reason"
+    },
+    "reschedule": {
+        "title": "Second attempt",
+        "today_evening": "Today · 5 – 8 pm",
+        "tomorrow_morning": "Tomorrow · 10 am – 1 pm",
+        "tomorrow_evening": "Tomorrow · 4 – 7 pm",
+        "customer": "The customer chooses in the app"
+    },
+    "cash": {
+        "title": "Cash from {{driver}}",
+        "description": "Count the money in front of the driver. If it is less than due, choose «Different amount» to record the difference against them.",
+        "order": "Order",
+        "due": "Amount due",
+        "driver": "Driver",
+        "full": "Received {{amount}} in full",
+        "different": "Different amount",
+        "received": "Amount received (LYD)",
+        "received_hint": "{{amount}} is due. The difference is recorded against the driver.",
+        "record": "Record the amount",
+        "back": "Back"
+    },
+    "return": {
+        "title": "Return {{reference}} to the branch?",
+        "description": "The customer collects it at {{branch}} with the pickup code within 3 days; we text them.",
+        "confirm": "Return to the branch",
+        "cancel": "Back"
+    },
+    "results": {
+        "done": "Done",
+        "back": "Back to orders",
+        "dispatched": "{{reference}} left with the driver; the customer was told",
+        "returned": "{{reference}} is back at the branch for pickup with the code",
+        "rows": {
+            "order": "Order",
+            "driver": "Driver",
+            "sms": "Text",
+            "next": "Next",
+            "attempt": "Attempt",
+            "reason": "Reason",
+            "where": "Where it is now",
+            "until": "Pickup deadline",
+            "amount": "Amount",
+            "state": "Status",
+            "due": "Due",
+            "received": "Received",
+            "difference": "Difference on the driver"
+        },
+        "sms": {
+            "sent": "Sent",
+            "failed": "Not sent",
+            "pending": "Sending"
+        },
+        "assigned": {
+            "title": "Driver assigned",
+            "heading": "You assigned {{driver}}",
+            "description": "We texted {{driver}} the order number, address and customer phone. Record the departure when the order leaves, and we tell the customer it is on its way."
+        },
+        "sms_failed": {
+            "title": "Driver assignment",
+            "heading": "{{driver}} is assigned but the text did not arrive",
+            "description": "The text could not be sent now. Resend it, or call the driver with the details.",
+            "resend": "Resend the text",
+            "call": "I'll call them"
+        },
+        "delivered": {
+            "title": "Delivered",
+            "heading": "{{driver}} delivered the order to {{customer}}",
+            "description_cash": "We confirmed the pickup code and told the customer. The cash is still to collect from the driver back at the branch.",
+            "description": "We confirmed the pickup code and told the customer. Their installments start with the bank.",
+            "next": "Collect {{amount}} from the driver",
+            "cash": "Collect the cash from the driver"
+        },
+        "rescheduled": {
+            "title": "Rescheduled",
+            "heading": "Delivery rescheduled",
+            "description_customer": "We texted the customer to choose a time in the app. The order goes back to «Waiting for a driver» for the manager to assign.",
+            "description_slot": "Second attempt {{when}}; the customer was told. The order goes back to «Waiting for a driver» for the manager to assign.",
+            "attempt": "2 of 2"
+        },
+        "returned_after_two": {
+            "title": "Delivery failed",
+            "heading": "Delivery failed twice",
+            "description": "The driver brought the order back. We told the customer to collect it at {{branch}} within 3 days with the pickup code."
+        },
+        "cash_received": {
+            "title": "Cash received",
+            "heading": "Received {{amount}}",
+            "description": "We recorded the money from {{driver}} and the order is complete. Tayser Shop's share of this sale is on this month's invoice.",
+            "complete": "Complete"
+        },
+        "cash_discrepancy": {
+            "title": "Cash difference",
+            "heading": "Cash difference",
+            "short": "{{amount}} short",
+            "over": "{{amount}} over",
+            "description": "We recorded the difference against {{driver}} and told the store owner. Settle it from «Drivers» in the portal."
+        }
+    },
+    "offline": {
+        "title": "Offline",
+        "heading": "No connection",
+        "description": "Handing over with the customer's code needs a connection to check it. Do not hand over before «Code correct» shows.",
+        "retry": "Try again"
+    }
+}

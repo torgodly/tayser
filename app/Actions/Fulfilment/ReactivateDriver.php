@@ -6,11 +6,15 @@ namespace App\Actions\Fulfilment;
 
 use App\Enums\Fulfilment\DriverStatus;
 use App\Enums\Governance\AuditEvent;
+use App\Http\Portals\PortalContext;
 use App\Models\Driver;
 use App\Models\User;
+use App\Support\Fulfilment\DeliveryOutcome;
 use App\Support\Fulfilment\FulfilmentAudit;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -35,5 +39,16 @@ class ReactivateDriver
 
             return $locked;
         });
+    }
+
+    /**
+     * «إعادة تفعيل» of a suspended driver (MW-4.4): assignable again.
+     */
+    public function asController(ActionRequest $request, Driver $driver): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $active = $this->handle($actor, $driver);
+
+        return DeliveryOutcome::flash('driver_reactivated', null, ['driver' => ['public_id' => $active->public_id, 'short_name' => $active->shortName()]]);
     }
 }

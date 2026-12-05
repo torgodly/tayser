@@ -7,16 +7,20 @@ namespace App\Actions\Fulfilment;
 use App\Enums\Fulfilment\DriverStatus;
 use App\Enums\Governance\AuditEvent;
 use App\Enums\Orders\OrderEventType;
+use App\Http\Portals\PortalContext;
 use App\Models\Delivery;
 use App\Models\Driver;
 use App\Models\User;
 use App\States\Fulfilment\DeliveryStatus\Assigned;
 use App\States\Fulfilment\DeliveryStatus\AwaitingDriver;
+use App\Support\Fulfilment\DeliveryOutcome;
 use App\Support\Fulfilment\FulfilmentAudit;
 use App\Support\Orders\OrderLifecycle;
 use App\Support\Orders\OrderTimeline;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -65,5 +69,16 @@ class SuspendDriver
             $attempt->status->transitionTo(AwaitingDriver::class);
             OrderTimeline::record($order, OrderEventType::DriverUnassigned, $actor, ['delivery' => $attempt->public_id]);
         });
+    }
+
+    /**
+     * «إيقاف السائق» (MW-4.4 «إيقاف سائق · تأكيد»).
+     */
+    public function asController(ActionRequest $request, Driver $driver): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $suspended = $this->handle($actor, $driver);
+
+        return DeliveryOutcome::flash('driver_suspended', null, ['driver' => ['public_id' => $suspended->public_id, 'short_name' => $suspended->shortName()]]);
     }
 }

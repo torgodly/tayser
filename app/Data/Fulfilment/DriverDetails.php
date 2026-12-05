@@ -7,7 +7,9 @@ namespace App\Data\Fulfilment;
 use App\Enums\Fulfilment\FulfilmentRefusalReason;
 use App\Exceptions\Fulfilment\FulfilmentRefusal;
 use App\Models\Branch;
+use App\Models\Merchant;
 use App\Support\Phone\LibyanPhone;
+use Illuminate\Http\Request;
 use Propaganistas\LaravelPhone\PhoneNumber;
 
 /**
@@ -26,6 +28,21 @@ final readonly class DriverDetails
         public Branch $branch,
         public ?string $vehicle = null,
     ) {}
+
+    /**
+     * The «إضافة سائق» / «تعديل سائق» form (MW-4.4): the branch by its public id, within the store.
+     */
+    public static function fromRequest(Request $request, Merchant $merchant): self
+    {
+        $vehicle = $request->input('vehicle');
+
+        return new self(
+            name: $request->string('name')->toString(),
+            phone: $request->string('phone')->toString(),
+            branch: $merchant->branches()->where('public_id', $request->string('branch')->toString())->firstOrFail(),
+            vehicle: is_string($vehicle) ? $vehicle : null,
+        );
+    }
 
     /**
      * @return array{name: string, phone: PhoneNumber, vehicle: string|null}

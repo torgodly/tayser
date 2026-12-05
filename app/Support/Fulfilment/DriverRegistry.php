@@ -28,12 +28,7 @@ final class DriverRegistry
             throw new FulfilmentRefusal(FulfilmentRefusalReason::BranchNotEligible);
         }
 
-        $taken = Driver::query()->where('merchant_id', $driver->merchant_id)->where('phone', $fields['phone']->formatE164())
-            ->when($driver->exists, fn ($others) => $others->whereKeyNot($driver->id))->exists();
-
-        if ($taken) {
-            throw new FulfilmentRefusal(FulfilmentRefusalReason::PhoneTaken);
-        }
+        self::refuseTakenPhone($driver, $fields['phone']->formatE164());
 
         $before = $driver->exists ? ['name' => $driver->name, 'branch' => $driver->branch_id, 'vehicle' => $driver->vehicle] : [];
 
@@ -46,7 +41,22 @@ final class DriverRegistry
                 return $driver;
             });
         } catch (UniqueConstraintViolationException) {
-            throw new FulfilmentRefusal(FulfilmentRefusalReason::PhoneTaken);
+            self::refuseTakenPhone($driver, $fields['phone']->formatE164());
+
+            throw new FulfilmentRefusal(FulfilmentRefusalReason::PhoneTaken, ['driver' => '']);
+        }
+    }
+
+    /**
+     * MW-4.4 «الرقم مسجّل»: one phone per driver in a store; the refusal names the driver who has it («فرج ك.»).
+     */
+    private static function refuseTakenPhone(Driver $driver, string $phone): void
+    {
+        $holder = Driver::query()->where('merchant_id', $driver->merchant_id)->where('phone', $phone)
+            ->when($driver->exists, fn ($others) => $others->whereKeyNot($driver->id))->first();
+
+        if ($holder !== null) {
+            throw new FulfilmentRefusal(FulfilmentRefusalReason::PhoneTaken, ['driver' => $holder->shortName()]);
         }
     }
 }

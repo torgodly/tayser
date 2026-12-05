@@ -6,11 +6,16 @@ namespace App\Actions\Fulfilment;
 
 use App\Enums\Fulfilment\FulfilmentRefusalReason;
 use App\Exceptions\Fulfilment\FulfilmentRefusal;
+use App\Http\Portals\PortalContext;
 use App\Models\Delivery;
 use App\Models\User;
 use App\States\Fulfilment\DeliveryStatus\Assigned;
 use App\States\Fulfilment\DeliveryStatus\WithDriver;
+use App\Support\Fulfilment\DeliveryOutcome;
+use App\Support\Fulfilment\FulfilmentPresenter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
@@ -31,5 +36,21 @@ class ResendDriverText
         }
 
         return TextDriverAssignment::run($delivery);
+    }
+
+    /**
+     * «إعادة إرسال الرسالة» (MW-4.1 «تعذّر إرسال الرسالة للسائق»).
+     */
+    public function asController(ActionRequest $request, Delivery $delivery): RedirectResponse
+    {
+        [$actor] = PortalContext::merchantStaff($request);
+        $attempt = $this->handle($actor, $delivery);
+        $driver = $attempt->driver;
+
+        return DeliveryOutcome::flash('assigned', $attempt->order, [
+            'delivery' => $attempt->public_id,
+            'driver' => $driver === null ? null : FulfilmentPresenter::driverRef($driver),
+            'sms_status' => $attempt->sms_status?->value,
+        ]);
     }
 }

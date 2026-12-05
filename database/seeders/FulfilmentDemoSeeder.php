@@ -87,6 +87,36 @@ class FulfilmentDemoSeeder extends Seeder
         }
 
         $this->dated($cash['with_driver'], MerchantHomeDemoPlan::today(0.55), ['accepted_at' => MerchantHomeDemoPlan::today(0.58), 'ready_at' => MerchantHomeDemoPlan::today(0.6)]);
+        $this->figmaBoard($owner, $branch, $farag, $ali);
+    }
+
+    /**
+     * MW-4.0's rows at Figma's magnitudes (4158:66976): خالد's TCL 55 waiting for a driver to الظهرة, أسامة's cash
+     * fridge out with فرج to جنزور, and سالم's cash washer handed over by علي with its cash still with him (وليد's air
+     * conditioner, ready at the branch, is OrderDemoSeeder's). Cash orders accepted on the last day of last month,
+     * so this month's home figures (MW-1.0, accepted installment sales and best sellers) stay as Figma draws them.
+     */
+    private function figmaBoard(User $owner, Branch $branch, Driver $farag, Driver $ali): void
+    {
+        $customers = Customer::query()->whereIn('name', ['خالد البرعصي', 'أسامة العبيدي', 'سالم الورفلي'])->get()->keyBy('name');
+
+        if ($customers->count() < 3) {
+            return;
+        }
+
+        $cash = fn (string $customer, string $product, string $address): Order => $this->order($customers[$customer], $branch, [$product], paymentType: PaymentType::Cash, fulfilment: FulfilmentMethod::Delivery, address: $address);
+        [$tv, $fridge, $washer] = $this->withCashSwitchOn(fn (): array => array_map(fn (Order $order): Order => $this->ready($owner, $order), [
+            $cash('خالد البرعصي', 'تلفزيون TCL 55', 'طرابلس، الظهرة، قرب جامع الظهرة'),
+            $cash('أسامة العبيدي', 'ثلاجة LG 18 قدم', 'طرابلس، جنزور، الشارع الرئيسي'),
+            $cash('سالم الورفلي', 'غسالة LG 9 كيلو', 'طرابلس، السراج، شارع الجامعة'),
+        ]));
+        SendOrderWithDriver::run($owner, AssignDriver::run($owner, $fridge, $farag));
+        $this->deliverWith($owner, $branch, $washer, $ali);
+        $lastMonth = MerchantHomeDemoPlan::now()->startOfMonth()->subDay()->setTime(17, 30);
+
+        foreach ([[$tv, 0.7], [$fridge, 0.62], [$washer, 0.45]] as [$order, $ready]) {
+            $this->dated($order, $lastMonth, ['accepted_at' => $lastMonth->addMinutes(20), 'ready_at' => MerchantHomeDemoPlan::today($ready)]);
+        }
     }
 
     /**
