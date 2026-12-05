@@ -46,7 +46,7 @@ it('dates each delivery step to its own moment of today\'s shift, after the orde
     $this->seed(DatabaseSeeder::class);
     $now = CarbonImmutable::now();
     $shiftStart = CarbonImmutable::parse('2026-11-29 08:00', 'Africa/Tripoli');
-    $attempts = Delivery::query()->with('order')->get();
+    $attempts = Delivery::query()->whereDoesntHave('order.replacementRequests')->with('order')->get(); // EX-2039 is the replacement story's
     $steps = $attempts->flatMap(fn (Delivery $attempt): array => array_filter([$attempt->assigned_at, $attempt->dispatched_at, $attempt->failed_at, $attempt->delivered_at, $attempt->returned_at]));
 
     expect($steps->map->toDateTimeString()->unique()->count())->toBe($steps->count())
