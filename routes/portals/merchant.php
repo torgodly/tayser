@@ -69,6 +69,8 @@ use App\Actions\Orders\ResumeHeldOrder;
 use App\Actions\Orders\ShowMerchantOrders;
 use App\Actions\Orders\StartPreparingOrder;
 use App\Actions\Orders\TransferOrderToBranch;
+use App\Actions\Plans\ExportMerchantInstallments;
+use App\Actions\Plans\ShowMerchantInstallments;
 use App\Actions\Replacements\AcceptReplacementForInspection;
 use App\Actions\Replacements\AddDisputeEvidence;
 use App\Actions\Replacements\ConfirmReplacement;
@@ -87,6 +89,9 @@ use App\Actions\Sales\ResendSaleSession;
 use App\Actions\Sales\ShowInStoreSales;
 use App\Actions\Sales\StartSaleSession;
 use App\Actions\Sales\UpdateSaleSessionCart;
+use App\Actions\Transfers\DownloadTransferStatement;
+use App\Actions\Transfers\ExportMerchantTransfers;
+use App\Actions\Transfers\ShowMerchantBankTransfers;
 use App\Enums\Identity\Permissions\MerchantPermission;
 use App\Enums\Identity\Portal;
 use App\Support\Navigation\PlaceholderRoutes;
@@ -226,6 +231,19 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
             Route::post('bundles/{bundle}/stop', StopBundle::class)->name('bundles.stop');
             Route::post('bundles/{bundle}/images', AddBundleImage::class)->name('bundles.images.store');
             Route::delete('bundles/{bundle}/images/{media}', RemoveBundleImage::class)->whereUuid('media')->name('bundles.images.destroy');
+        });
+
+        // MW-6 installments: the month's installments with the customer's plan panel, and the bank's transfers under
+        // them with a transfer's panel and statement (the owner; no salary or limit ever).
+        Route::middleware('can:'.MerchantPermission::InstallmentsView->value)->group(function (): void {
+            Route::get('installments', ShowMerchantInstallments::class)->name('installments');
+            Route::get('installments/export', ExportMerchantInstallments::class)->name('installments.export');
+        });
+
+        Route::middleware('can:'.MerchantPermission::FinanceView->value)->group(function (): void {
+            Route::get('installments/transfers', ShowMerchantBankTransfers::class)->name('installments.transfers');
+            Route::get('installments/transfers/export', ExportMerchantTransfers::class)->name('installments.transfers.export');
+            Route::get('installments/transfers/{transfer}/statement', DownloadTransferStatement::class)->name('installments.transfers.statement');
         });
 
         // Nav pages not built yet: the registry in App\Support\Navigation\MerchantNavigation.

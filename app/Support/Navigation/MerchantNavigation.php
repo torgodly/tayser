@@ -32,7 +32,7 @@ final class MerchantNavigation implements PortalNavigation
                 NavItem::placeholder('branches', 'branches', Can::UsersManage),
             ]),
             new NavGroup('finance', [
-                NavItem::placeholder('installments', 'installments', Can::InstallmentsView),
+                NavItem::page('installments', 'installments', Can::InstallmentsView)->activeOn('installments.*'),
                 NavItem::placeholder('tayser_dues', 'tayser-dues', Can::FinanceView),
                 NavItem::placeholder('accounting', 'accounting', Can::FinanceView),
             ]),

@@ -11,6 +11,7 @@ use App\Actions\Plans\ShowInstallmentPlan;
 use App\Actions\Transfers\ListBankTransfers;
 use App\Actions\Transfers\ListMerchantTransfers;
 use App\Actions\Transfers\ShowMerchantTransfer;
+use App\Data\Plans\InstallmentListFilter;
 use App\Enums\Identity\MerchantRole;
 use App\Models\Customer;
 use App\Models\InstallmentPlan;
@@ -68,7 +69,7 @@ it('lists the failed deductions with their attempts, and a batch result (B-5.2, 
 });
 
 it('shows the store its installments without salary or limit, a customer plan and its transfers (MW-6.0, MW-6.2, MW-6.3)', function (): void {
-    $installments = ListMerchantInstallments::run($this->owner, $this->branch->merchant, $this->october);
+    $installments = ListMerchantInstallments::run($this->owner, $this->branch->merchant, new InstallmentListFilter($this->october));
     $plan = ShowInstallmentPlan::run($this->owner, $this->plans[2]);
     $transfers = ListMerchantTransfers::run($this->owner, $this->branch->merchant);
     $transfer = ShowMerchantTransfer::run($this->owner, $this->bank->merchantTransfers()->sole());
@@ -87,7 +88,7 @@ it('shows the store its installments without salary or limit, a customer plan an
         ->and($transfers->summary['last_transfer']['amount'])->toBe(64_000)
         ->and($transfers->summary['this_year'])->toBe(64_000)
         ->and($transfer->items->total())->toBe(2)
-        ->and(ListMerchantInstallments::run($this->owner, $this->branch->merchant, $this->october, 'لا أحد')->items->total())->toBe(0);
+        ->and(ListMerchantInstallments::run($this->owner, $this->branch->merchant, new InstallmentListFilter($this->october, search: 'لا أحد'))->items->total())->toBe(0);
 });
 
 it('shows the bank its transfers and both sides the arrears aging (B-6.1, R8.3)', function (): void {
@@ -105,10 +106,10 @@ it('shows the bank its transfers and both sides the arrears aging (B-6.1, R8.3)'
 it('shows empty months and keeps the queries per page fixed', function (): void {
     expect(ShowDeductionDashboard::run($this->officer, $this->bank, CarbonImmutable::create(2028, 5, 1))->items->total())->toBe(0);
 
-    ListMerchantInstallments::run($this->owner, $this->branch->merchant, $this->october); // warms the permission cache
+    ListMerchantInstallments::run($this->owner, $this->branch->merchant, new InstallmentListFilter($this->october)); // warms the permission cache
     DB::enableQueryLog();
     ShowDeductionDashboard::run($this->officer, $this->bank, $this->october);
-    ListMerchantInstallments::run($this->owner, $this->branch->merchant, $this->october);
+    ListMerchantInstallments::run($this->owner, $this->branch->merchant, new InstallmentListFilter($this->october));
     $baseline = count(DB::getQueryLog());
 
     $headphones = $this->branch->merchant->products()->firstOrFail()->variants()->firstOrFail();
@@ -118,7 +119,7 @@ it('shows empty months and keeps the queries per page fixed', function (): void 
 
     DB::flushQueryLog();
     ShowDeductionDashboard::run($this->officer, $this->bank, $this->october);
-    ListMerchantInstallments::run($this->owner, $this->branch->merchant, $this->october);
+    ListMerchantInstallments::run($this->owner, $this->branch->merchant, new InstallmentListFilter($this->october));
 
     expect(count(DB::getQueryLog()))->toBe($baseline);
 });

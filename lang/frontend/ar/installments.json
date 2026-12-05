@@ -1,0 +1,219 @@
+{
+    "title": "الأقساط",
+    "description": "{{month}} · يحوّلها المصرف في {{day}}",
+    "description_no_transfer": "{{month}}",
+    "actions": {
+        "transfers": "تحويلات المصرف",
+        "installments": "الأقساط",
+        "export": "تصدير"
+    },
+    "count_zero": "لا أقساط",
+    "count_one": "قسط واحد",
+    "count_two": "قسطان",
+    "count_few": "{{formatted}} أقساط",
+    "count_many": "{{formatted}} قسطاً",
+    "count_other": "{{formatted}} قسط",
+    "kpis": {
+        "label": "ملخص أقساط الشهر",
+        "expected": "متوقعة",
+        "second_attempt": "محاولة ثانية",
+        "collected": "محصّلة",
+        "moved_to_end": "نُقلت لآخر الخطة"
+    },
+    "notice": {
+        "stale": "تعذّر تحديث بيانات المصرف · آخر تحديث {{time}} · نعيد المحاولة تلقائياً",
+        "stale_unknown": "تعذّر تحديث بيانات المصرف · نعيد المحاولة تلقائياً",
+        "awaiting_zero": "لا أقساط بانتظار نتيجة {{bank}}",
+        "awaiting_one": "قسط واحد بانتظار نتيجة {{bank}}",
+        "awaiting_two": "قسطان بانتظار نتيجة {{bank}}",
+        "awaiting_few": "{{formatted}} أقساط بانتظار نتيجة {{bank}}",
+        "awaiting_many": "{{formatted}} قسطاً بانتظار نتيجة {{bank}}",
+        "awaiting_other": "{{formatted}} قسط بانتظار نتيجة {{bank}}"
+    },
+    "table": {
+        "label": "أقساط الشهر",
+        "search": "ابحث برقم الطلب أو اسم الزبون…",
+        "noun": "قسط",
+        "order": "الطلب والقسط",
+        "customer": "الزبون",
+        "amount": "القسط",
+        "details": "التفاصيل",
+        "state": "الحالة",
+        "actions": "إجراءات",
+        "open": "فتح أقساط {{reference}}",
+        "sequence": "{{product}} · {{sequence}} من {{of}}",
+        "sequence_only": "{{sequence}} من {{of}}"
+    },
+    "filters": {
+        "branch": "الفرع",
+        "all_branches": "كل الفروع",
+        "fulfilment": "الاستلام",
+        "all": "الكل",
+        "pickup": "من الفرع",
+        "delivery": "توصيل",
+        "period": "الفترة"
+    },
+    "state": {
+        "failed": "فشل",
+        "salary_moved": "نقل مرتبه",
+        "moved": "نُقل",
+        "collected": "محصّل",
+        "awaiting": "بانتظار المصرف",
+        "expected": "متوقع"
+    },
+    "details": {
+        "second_attempt": "محاولة ثانية",
+        "salary_moved": "نقل مرتبه",
+        "bank_follows": "المصرف يتابع",
+        "installment_n": "القسط {{sequence}}",
+        "awaiting": "بانتظار نتيجة المصرف",
+        "deduction_day": "يوم الخصم"
+    },
+    "row_menu": {
+        "plan": "عرض أقساط الزبون",
+        "failure": "تفاصيل الفشل",
+        "awaiting": "بانتظار المصرف"
+    },
+    "empty": {
+        "title": "لا أقساط بعد",
+        "description": "يبدأ القسط الأول بعد شهر من أول تسليم بالتقسيط، ويحوله المصرف إلى حسابك في بداية الشهر التالي.",
+        "no_results_title": "لا نتائج",
+        "no_results_description": "لا أقساط تطابق البحث أو الفلاتر. جرّب كلمة أخرى أو امسح الفلاتر."
+    },
+    "plan": {
+        "title": "{{customer}} · {{reference}}",
+        "meta": "قسط شهري · {{reference}} · {{product}}",
+        "meta_no_product": "قسط شهري · {{reference}}",
+        "tag": {
+            "failed": "محاولة ثانية {{day}}",
+            "salary_moved": "نقل مرتبه إلى مصرف آخر",
+            "moved": "قسط نُقل لآخر الخطة",
+            "collected": "محصّل · {{day}}",
+            "awaiting": "بانتظار نتيجة المصرف",
+            "expected": "قادم · {{day}}"
+        },
+        "order_total": "قيمة الطلب",
+        "paid": "المحصّل",
+        "remaining": "المتبقي",
+        "last": "آخر قسط",
+        "last_moved": "{{month}} · بدلاً من {{original}}",
+        "status": "الحالة",
+        "status_salary_moved": "موقوف عن الشراء · المصرف يتابع",
+        "schedule": "جدول الأقساط · {{count}}",
+        "line": "{{month}} · {{sequence}} من {{of}}",
+        "line_moved_in": "{{month}} · القسط {{sequence}}",
+        "line_sub": {
+            "collected": "محصّل · {{day}}",
+            "moved": "فشلت المحاولتان · نُقل إلى {{month}}",
+            "failed": "فشل الخصم · محاولة ثانية {{day}}",
+            "awaiting": "بانتظار نتيجة المصرف",
+            "expected": "قادم · {{day}}",
+            "salary_moved": "قادم · متابعة المصرف",
+            "moved_in": "قادم · قسط نُقل لآخر الخطة"
+        }
+    },
+    "failure": {
+        "title": "فشل خصم قسط",
+        "heading": "تعذّر خصم قسط {{name}}",
+        "description": "لم يتمكن المصرف من خصم القسط هذا الشهر. أبلغنا الزبون، ونعيد المحاولة تلقائياً. إن فشلت يُنقل القسط لآخر الخطة. لا يلزمك أي إجراء.",
+        "installment": "القسط",
+        "installment_value": "{{sequence}} من {{of}} · {{amount}}",
+        "second_attempt": "المحاولة الثانية",
+        "if_fails": "إن فشلت",
+        "moves_to": "يُنقل إلى {{month}}",
+        "action": "عرض أقساط الزبون"
+    },
+    "awaiting": {
+        "title": "بانتظار المصرف",
+        "heading": "المصرف يسجّل نتائج الخصم",
+        "description": "يعمل {{bank}} بالوضع اليدوي: يُخصم القسط ثم يسجّل المصرف النتيجة خلال 3 أيام عمل. تظهر النتائج هنا فور تسجيلها.",
+        "bank": "المصرف",
+        "pending": "أقساط بانتظار النتيجة",
+        "pending_value": "{{count}} · {{amount}}",
+        "expected_by": "متوقع حتى",
+        "action": "العودة إلى الأقساط"
+    },
+    "transfers": {
+        "title": "تحويلات المصرف",
+        "description": "{{bank}} ···· {{last4}} · حصة تيسير شوب تُفوتر منفصلة",
+        "description_no_account": "حصة تيسير شوب تُفوتر منفصلة",
+        "late": "تحويل {{month}} متأخر {{days}} · تابعنا مع {{bank}} ويصل عادة خلال يوم عمل",
+        "days_one": "يوماً واحداً",
+        "days_two": "يومين",
+        "days_few": "{{formatted}} أيام",
+        "days_many": "{{formatted}} يوماً",
+        "days_other": "{{formatted}} يوم",
+        "kpis": {
+            "label": "ملخص التحويلات",
+            "next": "التحويل القادم",
+            "next_sub": "متوقع {{day}}",
+            "next_sub_unknown": "لا أقساط محصّلة بانتظار التحويل",
+            "this_year": "هذا العام",
+            "this_year_sub": "منذ بداية العام",
+            "last": "آخر تحويل",
+            "last_none": "لا تحويلات بعد",
+            "average": "متوسط الشهر",
+            "average_sub": "آخر 3 أشهر"
+        },
+        "table": {
+            "label": "تحويلات المصرف",
+            "noun": "تحويل",
+            "transfer": "التحويل",
+            "amount": "المبلغ",
+            "arrival": "الوصول",
+            "state": "الحالة",
+            "actions": "إجراءات",
+            "name": "تحويل {{month}}",
+            "open": "فتح تفاصيل تحويل {{month}}",
+            "forecast_sub": "متوقع · {{count}} حتى الآن",
+            "pending_sub": "لم يصل بعد · {{count}}",
+            "received_sub": "{{reference}} · {{count}}",
+            "late_days": "متأخر {{days}}",
+            "followed_up": "تابعنا مع المصرف",
+            "expected_on": "متوقع {{day}}",
+            "count_zero": "لا تحويلات",
+            "count_one": "تحويل واحد",
+            "count_two": "تحويلان",
+            "count_few": "{{formatted}} تحويلات",
+            "count_many": "{{formatted}} تحويلاً",
+            "count_other": "{{formatted}} تحويل"
+        },
+        "state": {
+            "expected": "متوقع",
+            "scheduled": "متوقع",
+            "paused": "موقوف",
+            "late": "متأخر",
+            "failed": "تعذّر",
+            "sent": "أُرسل",
+            "received": "وصل"
+        },
+        "row_menu": {
+            "open": "تفاصيل التحويل",
+            "statement": "تحميل كشف التحويل"
+        },
+        "empty": {
+            "title": "لا تحويلات بعد",
+            "description": "يحوّل المصرف أقساط كل شهر إلى حسابك في بداية الشهر التالي."
+        },
+        "panel": {
+            "meta_received": "وصل حساب {{bank}} ···· {{last4}} · {{day}}",
+            "meta_pending": "متوقع في حساب {{bank}} · {{day}}",
+            "collected": "أقساط محصّلة",
+            "second_attempt": "منها بعد محاولة ثانية",
+            "reference": "مرجع التحويل",
+            "share": "حصة تيسير شوب",
+            "share_value": "تُفوتر منفصلة · M7",
+            "installments": "الأقساط · {{count}}",
+            "line_title": "{{customer}} · {{reference}}",
+            "line_sub": "{{sequence}} من {{of}}",
+            "more": "يعرض {{shown}} من {{total}} · الكل في الكشف",
+            "statement": "تحميل كشف التحويل · Excel"
+        }
+    },
+    "offline": {
+        "title": "بدون اتصال",
+        "heading": "لا يوجد اتصال",
+        "description": "تعرض آخر أرقام محفوظة. حالات الخصم والتحويل تتحدّث عند عودة الاتصال.",
+        "retry": "إعادة المحاولة"
+    }
+}

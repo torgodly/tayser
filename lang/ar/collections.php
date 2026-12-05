@@ -32,6 +32,20 @@ return [
         'purchases_resumed' => 'تيسير: :name، تقدر تشتري بالتقسيط من جديد.',
         'plan_completed' => 'تيسير: :name، دفعت آخر قسط لـ :store. خطتك اكتملت.',
     ],
+    'export' => [
+        'installments' => [
+            'title' => 'الأقساط', 'order' => 'الطلب', 'customer' => 'الزبون', 'phone' => 'الهاتف', 'product' => 'المنتج',
+            'sequence' => 'القسط', 'month' => 'الشهر', 'amount' => 'المبلغ', 'status' => 'الحالة', 'deducted_at' => 'تاريخ التحصيل',
+        ],
+        'transfers' => [
+            'title' => 'تحويلات المصرف', 'reference' => 'التحويل', 'month' => 'شهر الخصم', 'scheduled_on' => 'موعد التحويل',
+            'amount' => 'المبلغ', 'count' => 'عدد الأقساط', 'bank_reference' => 'مرجع المصرف', 'status' => 'الحالة', 'received_at' => 'الوصول',
+        ],
+        'statement' => [
+            'title' => 'كشف التحويل', 'order' => 'الطلب', 'customer' => 'الزبون', 'sequence' => 'القسط', 'month' => 'الشهر',
+            'amount' => 'المبلغ', 'method' => 'طريقة التحصيل', 'deducted_at' => 'تاريخ التحصيل',
+        ],
+    ],
     'enums' => [
         'installment_plan_status' => ['active' => 'نشطة', 'completed' => 'منتهية', 'cancelled' => 'ملغاة'],
         'installment_status' => [

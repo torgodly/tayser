@@ -19,8 +19,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * The store's bank transfers (MW-6.3, GS8-01): the KPIs (the monthly average of the last three
- * transfers, the last transfer, this year's total, the next transfer and its expected date) and a
- * page of the monthly transfers, newest first, a late or paused one with its reason (GS8-02).
+ * transfers, the last transfer, this year's total, the next transfer, its installments and its
+ * expected date) and a page of the monthly transfers, newest first, a late or paused one with its reason (GS8-02).
  */
 class ListMerchantTransfers
 {
@@ -45,21 +45,29 @@ class ListMerchantTransfers
             'last_transfer' => $last === null ? null : ['amount' => $last->amount, 'received_at' => $last->received_at?->toIso8601String()],
             'this_year' => (int) (clone $received)->where('received_at', '>=', $yearStart)->sum('amount'),
             'next_transfer' => $next === null ? $this->forecast($merchant) : [
-                'amount' => $next->amount, 'expected_on' => $next->scheduled_on->toDateString(), 'status' => $next->status->getValue(),
-                'paused_reason' => $next->paused_reason?->value,
+                'amount' => $next->amount, 'installment_count' => $next->installment_count, 'expected_on' => $next->scheduled_on->toDateString(),
+                'status' => $next->status->getValue(), 'paused_reason' => $next->paused_reason?->value,
             ],
         ], $items);
     }
 
     /**
-     * Before the month's transfer is prepared: what has been deducted and not yet transferred.
+     * Before the month's transfer is prepared: what has been deducted and not yet transferred, and the bank's transfer
+     * day after the oldest of those months (1 December for November).
      *
-     * @return array{amount: int, expected_on: null, status: null, paused_reason: null}
+     * @return array{amount: int, installment_count: int, expected_on: string|null, status: null, paused_reason: null}
      */
     private function forecast(Merchant $merchant): array
     {
-        $amount = Installment::query()->ofMerchant($merchant)->whereState('status', Deducted::class)->whereNull('merchant_transfer_id')->sum('amount');
+        $pending = Installment::query()->ofMerchant($merchant)->whereState('status', Deducted::class)->whereNull('merchant_transfer_id');
+        $oldest = (clone $pending)->with('plan.bank')->orderBy('due_month')->orderBy('id')->first();
 
-        return ['amount' => (int) $amount, 'expected_on' => null, 'status' => null, 'paused_reason' => null];
+        return [
+            'amount' => (int) (clone $pending)->sum('amount'),
+            'installment_count' => (clone $pending)->count(),
+            'expected_on' => $oldest === null ? null : DeductionCalendar::transferDate($oldest->plan->bank, $oldest->due_month)->toDateString(),
+            'status' => null,
+            'paused_reason' => null,
+        ];
     }
 }

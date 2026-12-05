@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Actions\Plans\FindCollectionMonth;
+use App\Actions\Plans\ListMerchantInstallments;
+use App\Data\Plans\InstallmentListFilter;
 use App\Enums\Ledger\SaleType;
 use App\Models\BranchStock;
 use App\Models\Installment;
@@ -10,13 +13,16 @@ use App\Models\Merchant;
 use App\Models\MerchantTransfer;
 use App\Models\Order;
 use App\Models\ShareAccrual;
+use App\Models\User;
 use App\States\Plans\InstallmentStatus\MovedToEnd;
 use App\States\Plans\InstallmentStatus\Retrying;
 use App\States\Transfers\MerchantTransferStatus\Received;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-29 10:00', 'Africa/Tripoli')); // the demo is anchored to Figma's dates (October–November 2026)
     config(['app.demo_password' => 'demo-password-2026']);
     Notification::fake();
 });
@@ -41,12 +47,30 @@ it('seeds الريادة\'s plans through real sales, paid September and October
         ->and((int) ShareAccrual::query()->whereBelongsTo($riyada)->where('sale_type', SaleType::Installment)->whereDate('accrued_on', '2026-10-01')->sum('share_amount'))->toBe(7_800_000)
         ->and((int) ShareAccrual::query()->whereBelongsTo($riyada)->where('sale_type', SaleType::Installment)->whereDate('accrued_on', '2026-11-01')->sum('share_amount'))->toBe(7_800_000)
         ->and(ShareAccrual::query()->where('source_type', 'installment')->count())->toBe(80)
-        ->and((clone $november)->whereState('status', MovedToEnd::class)->count())->toBe(1)
+        ->and((clone $november)->whereState('status', MovedToEnd::class)->count())->toBe(2)
         ->and((clone $november)->whereState('status', Retrying::class)->count())->toBe(0)
         ->and((clone $november)->where('deduction_method', 'branch')->count())->toBe(1)
-        // 45,630.00 of the iPhones' plus the seven plans handed over in early November (7,980.00): 54,780.00 due in all.
-        ->and((int) (clone $november)->whereIn('status', ['deducted', 'transferred'])->sum('amount'))->toBe(53_610_000)
+        // 44,460.00 of the iPhones' (two moved to the end of their plans) plus the seven plans handed over in early November (7,980.00): 54,780.00 due in all.
+        ->and((int) (clone $november)->whereIn('status', ['deducted', 'transferred'])->sum('amount'))->toBe(52_440_000)
         ->and((int) (clone $november)->sum('amount'))->toBe(54_780_000)
         ->and(Installment::query()->where('created_at', '>', now())->exists())->toBeFalse()
         ->and(MerchantTransfer::query()->where('updated_at', '>', now())->exists())->toBeFalse();
+});
+
+it('gives «الأقساط» Figma\'s November: a retry collected, two installments moved to the end, one customer who moved his salary', function (): void {
+    $this->seed(DatabaseSeeder::class);
+    $owner = User::query()->where('phone', '+218941000001')->sole();
+    $merchant = Merchant::query()->where('trade_name', 'الريادة للإلكترونيات')->sole();
+    $month = FindCollectionMonth::run($merchant);
+
+    $page = ListMerchantInstallments::run($owner, $merchant, new InstallmentListFilter($month, perPage: 3));
+    $rows = collect($page->items->items());
+
+    expect($month->format('Y-m'))->toBe('2026-11')
+        ->and($page->summary['expected'])->toBe(['count' => 47, 'amount' => 54_780_000])
+        ->and($page->summary['moved_to_end']['count'])->toBe(2)
+        ->and($rows->pluck('customer')->all())->toBe(['نوري ح.', 'عادل ك.', 'سالم و.'])
+        ->and($rows->pluck('status')->all())->toBe(['moved_to_end', 'moved_to_end', 'deducted'])
+        ->and($rows->pluck('salary_moved')->all())->toBe([false, true, false])
+        ->and($rows[2]['deducted_at'])->toStartWith('2026-11-28');
 });

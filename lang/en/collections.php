@@ -32,6 +32,20 @@ return [
         'purchases_resumed' => 'Tayser: :name, you can buy on installments again.',
         'plan_completed' => 'Tayser: :name, you paid your last installment for :store. Your plan is complete.',
     ],
+    'export' => [
+        'installments' => [
+            'title' => 'Installments', 'order' => 'Order', 'customer' => 'Customer', 'phone' => 'Phone', 'product' => 'Product',
+            'sequence' => 'Installment', 'month' => 'Month', 'amount' => 'Amount', 'status' => 'Status', 'deducted_at' => 'Collected on',
+        ],
+        'transfers' => [
+            'title' => 'Bank transfers', 'reference' => 'Transfer', 'month' => 'Deduction month', 'scheduled_on' => 'Transfer day',
+            'amount' => 'Amount', 'count' => 'Installments', 'bank_reference' => 'Bank reference', 'status' => 'Status', 'received_at' => 'Received',
+        ],
+        'statement' => [
+            'title' => 'Transfer statement', 'order' => 'Order', 'customer' => 'Customer', 'sequence' => 'Installment', 'month' => 'Month',
+            'amount' => 'Amount', 'method' => 'Collected by', 'deducted_at' => 'Collected on',
+        ],
+    ],
     'enums' => [
         'installment_plan_status' => ['active' => 'Active', 'completed' => 'Completed', 'cancelled' => 'Cancelled'],
         'installment_status' => [

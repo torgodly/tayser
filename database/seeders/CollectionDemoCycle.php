@@ -33,12 +33,20 @@ use Illuminate\Database\Eloquent\Collection;
  * collection officer would (manual bank: the file is sent, results are marked and approved).
  * September and October: every installment deducted, the month closed and الريادة paid 46,800.00
  * on 1 October (JMH-ST-20417) and on 1 November (JMH-ST-20931). November: four failures on the 25th, one paid at the branch with
- * receipt RC-7781, two collected on the 28th and one moved to the end of its plan.
+ * receipt RC-7781, one collected on the 28th and two moved to the end of their plans, one of a customer who moved his
+ * salary to another bank on the 26th (MW-6.2 «نقل مرتبه»).
  */
 final readonly class CollectionDemoCycle
 {
-    /** Positions (in the seeded order) of the customers whose November deduction fails on the 25th. */
-    private const array NOVEMBER_FAILURES = [3 => 'insufficient', 7 => 'partial', 12 => 'salary', 20 => 'insufficient'];
+    /**
+     * Positions (in the seeded order) of the customers whose November deduction fails on the 25th, named as MW-6.0 draws
+     * them: سالم و. is collected on the 28th, عمر و. pays at the branch, نوري ح. fails again and عادل ك., who moved his
+     * salary to another bank, too; both move to the end of their plans.
+     */
+    private const array NOVEMBER_FAILURES = [0 => 'insufficient', 7 => 'partial', 16 => 'insufficient', 32 => 'salary'];
+
+    /** The positions that fail the retry on the 28th, with the bank's reason. */
+    private const array RETRY_FAILURES = [16 => 'insufficient', 32 => 'salary'];
 
     public function __construct(private Bank $bank, private Merchant $merchant) {}
 
@@ -63,10 +71,9 @@ final readonly class CollectionDemoCycle
         $this->settle($officer, RunDeductionAttempt::run($this->bank, $november, DeductionBatch::FIRST_ATTEMPT), $this->novemberFailures($installments));
         $at('2026-11-26 11:00');
         MarkInstallmentsPaidAtBranch::run($officer, $this->bank, [new BranchPayment($installments[7], 'RC-7781')]);
+        $installments[32]->load('plan.customer')->plan->customer->forceFill(['salary_transferred_at' => now()])->save();
         $at('2026-11-28 06:10');
-        $this->settle($officer, RunDeductionAttempt::run($this->bank, $november, DeductionBatch::RETRY_ATTEMPT), [
-            $installments[12]->reference => new ReportedDeduction($installments[12]->reference, DeductionResult::Failed, DeductionFailureReason::SalaryNotReceived, 0),
-        ]);
+        $this->settle($officer, RunDeductionAttempt::run($this->bank, $november, DeductionBatch::RETRY_ATTEMPT), $this->retryFailures($installments));
     }
 
     /**
@@ -104,6 +111,22 @@ final readonly class CollectionDemoCycle
 
         MarkDeductionResults::run($officer, $batch, array_values($marks->all()));
         ApproveDeductionBatch::run($officer, ReconcileDeductionBatch::run($officer, $batch));
+    }
+
+    /**
+     * @param  Collection<int, Installment>  $installments
+     * @return array<string, ReportedDeduction>
+     */
+    private function retryFailures(Collection $installments): array
+    {
+        $failures = [];
+
+        foreach (self::RETRY_FAILURES as $position => $kind) {
+            $reference = $installments[$position]->reference;
+            $failures[$reference] = ReportedDeduction::failure($reference, $kind === 'salary' ? DeductionFailureReason::SalaryNotReceived : DeductionFailureReason::InsufficientBalance);
+        }
+
+        return $failures;
     }
 
     /**
