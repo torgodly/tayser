@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-29 10:00', 'Africa/Tripoli')); // the demo is anchored to Figma's dates (October–November 2026)
     config(['app.demo_password' => 'demo-password-2026']);
     Notification::fake();
 });
@@ -58,5 +59,5 @@ it('seeds الريادة\'s October of rules.md §5 from real transfers and cash
         ->and(TayserInvoice::query()->where('created_at', '>', now())->exists())->toBeFalse()
         ->and(MerchantPayment::query()->where('created_at', '>', now())->exists())->toBeFalse()
         ->and(MerchantPayment::query()->unapplied()->count())->toBe(1)
-        ->and(Carbon::getTestNow())->toBe($clock); // the replay's fixed clock is put back
+        ->and(Carbon::getTestNow())->toEqual($clock); // the replay's fixed clock is put back
 });

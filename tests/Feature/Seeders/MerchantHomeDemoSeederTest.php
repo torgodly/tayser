@@ -16,12 +16,14 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\States\Orders\OrderStatus\NewOrder;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\MerchantHomeDemoPlan;
 use Database\Seeders\MerchantHomeDemoSeeder;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-29 10:00', 'Africa/Tripoli')); // the demo is anchored to Figma's dates (October–November 2026)
     config(['app.demo_password' => 'demo-password-2026']);
     Notification::fake();
 });
