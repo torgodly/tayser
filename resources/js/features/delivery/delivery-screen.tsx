@@ -9,6 +9,7 @@ import { DeliveryDialogs } from './delivery-dialogs';
 import { DeliveryHeaderActions } from './delivery-header-actions';
 import { DeliveryKpis } from './delivery-kpis';
 import { DeliveryPanel } from './delivery-panel';
+import { DeliverySkeleton } from './delivery-skeleton';
 import { DeliveryTable } from './delivery-table';
 import type { DeliveryPageProps } from './types';
 import { useDeliveryFilters } from './use-delivery-filters';
@@ -18,7 +19,7 @@ import { useDeliveryUrl } from './use-delivery-url';
 
 /**
  * «التسليم» (MW-4.0 4158:66976): the header (the branch, its active drivers, no driver app; «السائقون», «تصدير»), the
- * KPI tabs and the table. A row opens its side panel (MW-4.1 – 4.3); steps open over it. A pickup at the branch opens
+ * KPI tabs and the table (three skeleton blocks until the deferred counts arrive, 4234:79389). A row opens its side panel (MW-4.1 – 4.3); steps open over it. A pickup at the branch opens
  * the shell's «سلّم برمز الاستلام» window.
  */
 export function DeliveryScreen({
@@ -60,12 +61,18 @@ export function DeliveryScreen({
                 />
             }
         >
-            <DeliveryKpis
-                counts={page.counts}
-                tab={page.filters.tab}
-                onTab={url.setTab}
-            />
-            <DeliveryTable page={page} onStep={onStep} />
+            {page.counts === undefined ? (
+                <DeliverySkeleton />
+            ) : (
+                <>
+                    <DeliveryKpis
+                        counts={page.counts}
+                        tab={page.filters.tab}
+                        onTab={url.setTab}
+                    />
+                    <DeliveryTable page={page} onStep={onStep} />
+                </>
+            )}
             {order !== null && (
                 <DeliveryPanel
                     key={order.public_id}

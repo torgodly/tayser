@@ -34,8 +34,9 @@ const icons = {
 const helper = createColumnHelper<DataTableFeatures, DriverRow>();
 
 /**
- * The registry's columns in Figma's reading order (4158:67962, Global DS header): «السائق» with the 18 px glyph,
- * «كاش بعهدته», «اليوم», «الحالة» and the ⋯ menu (open, edit, settle a difference, suspend or reactivate).
+ * The registry's columns in Figma's reading order (4158:68030, Global DS header) at Figma's fixed widths: «السائق»
+ * (the rest, 582 at 1440) with the 18 px glyph, «كاش بعهدته» 150, «اليوم» 130, «الحالة» 150 and the ⋯ menu 64 (open,
+ * edit, settle a difference, suspend or reactivate).
  */
 export function driverColumns(
     t: TFunction,
@@ -64,6 +65,7 @@ export function driverColumns(
         helper.accessor('cash_in_custody_amount', {
             enableSorting: false,
             header: t('table.cash'),
+            meta: { className: 'w-32.5 xl:w-37.5' },
             cell: (info) => (
                 <MoneyText dirham={info.getValue()} className="font-medium" />
             ),
@@ -71,15 +73,18 @@ export function driverColumns(
         helper.display({
             id: 'today',
             header: t('table.today.title'),
+            meta: { className: 'w-32.5' },
             cell: (info) => <DriverTodayCell driver={info.row.original} />,
         }),
         helper.accessor('status', {
             enableSorting: false,
             header: t('table.status'),
+            meta: { className: 'w-32.5 xl:w-37.5' },
             cell: (info) => <DriverStatusBadge status={info.getValue()} />,
         }),
         helper.display({
             id: 'actions',
+            meta: { className: 'w-16' },
             header: () => <span className="sr-only">{t('table.actions')}</span>,
             cell: (info) => {
                 const driver = info.row.original;

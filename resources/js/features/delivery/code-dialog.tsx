@@ -2,7 +2,13 @@ import { Form } from '@inertiajs/react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ResultDialog } from '@/components/result-dialog';
+import {
+    isPickupCodeReady,
+    PICKUP_CODE_MAX,
+    PICKUP_CODE_MIN,
+    PickupCodeInput,
+} from '@/components/pickup-code-input';
+import { ResultDialog, ResultDialogActions } from '@/components/result-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Field,
@@ -10,12 +16,7 @@ import {
     FieldError,
     FieldLabel,
 } from '@/components/ui/field';
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
-import { onlyLatinDigits } from '@/lib/digits';
+import { focusFirstError } from '@/lib/focus-first-error';
 import merchant from '@/routes/merchant';
 
 import { driverFirstName } from './delivery-text';
@@ -23,8 +24,10 @@ import type { DeliveryDetails } from './types';
 
 /**
  * «الرمز من السائق» (MW-4.1 4159:62234): ask the driver to read the code in the customer's app at the door, one slot
- * per digit, «تأكيد التسليم». A wrong code says how many tries are left; three lock it for 15 minutes. Codes do not
- * rotate (ADR 0006 Fulfilment §2), so Figma's «يتغير الرمز كل 5 دقائق» hint is not shown (as in MW-1.4).
+ * per digit, «تأكيد التسليم». The window opens on its title. The slots follow `pickup_code_length`, but 4 to 8 digits
+ * are taken (an older code stays valid). A wrong code says how many tries are left and puts focus back in the empty
+ * slots; three lock it for 15 minutes. Codes do not rotate (ADR 0006 Fulfilment §2), so Figma's «يتغير الرمز كل 5
+ * دقائق» hint is not shown (as in MW-1.4).
  */
 export function CodeDialog({
     order,
@@ -38,13 +41,14 @@ export function CodeDialog({
     const { t } = useTranslation('delivery');
     const id = useId();
     const [code, setCode] = useState('');
-    const complete = code.length === length;
+    const complete = isPickupCodeReady(code);
     const driver = driverFirstName(order.deliveries.at(-1)?.driver);
 
     return (
         <ResultDialog
             title={t('code.title')}
             open
+            focusStep="title"
             onOpenChange={(open) => !open && onClose()}
         >
             <Form
@@ -52,7 +56,10 @@ export function CodeDialog({
                 transform={(data) => ({ ...data, code })}
                 options={{ preserveScroll: true }}
                 onBefore={() => complete}
-                onError={() => setCode('')}
+                onError={() => {
+                    setCode('');
+                    focusFirstError();
+                }}
                 className="flex flex-col gap-4"
             >
                 {({ processing, errors }) => (
@@ -65,31 +72,18 @@ export function CodeDialog({
                             className="items-center gap-3 text-center"
                         >
                             <FieldLabel htmlFor={id} className="sr-only">
-                                {t('code.label', { count: length })}
+                                {t('code.label', {
+                                    min: PICKUP_CODE_MIN,
+                                    max: PICKUP_CODE_MAX,
+                                })}
                             </FieldLabel>
-                            <InputOTP
+                            <PickupCodeInput
                                 id={id}
-                                autoFocus
-                                maxLength={length}
+                                length={length}
                                 value={code}
-                                onChange={(value) =>
-                                    setCode(onlyLatinDigits(value))
-                                }
-                                disabled={processing}
-                                aria-invalid={
-                                    errors.code !== undefined || undefined
-                                }
-                                containerClassName="justify-center"
-                            >
-                                <InputOTPGroup>
-                                    {Array.from({ length }, (_, index) => (
-                                        <InputOTPSlot
-                                            key={index}
-                                            index={index}
-                                        />
-                                    ))}
-                                </InputOTPGroup>
-                            </InputOTP>
+                                onChange={setCode}
+                                invalid={errors.code !== undefined}
+                            />
                             {errors.code === undefined &&
                             errors.order === undefined ? (
                                 <FieldDescription className="text-center">
@@ -101,7 +95,7 @@ export function CodeDialog({
                                 </FieldError>
                             )}
                         </Field>
-                        <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+                        <ResultDialogActions>
                             <Button
                                 type="submit"
                                 size="xl"
@@ -111,7 +105,7 @@ export function CodeDialog({
                             >
                                 {t('code.submit')}
                             </Button>
-                        </div>
+                        </ResultDialogActions>
                     </>
                 )}
             </Form>

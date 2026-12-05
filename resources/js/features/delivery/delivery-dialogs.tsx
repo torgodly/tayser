@@ -22,7 +22,8 @@ export function DeliveryDialogs({
     page: DeliveryPageProps;
     flow: ReturnType<typeof useDeliveryFlow>;
     codeLength: number;
-    onDone: () => void;
+    /** Back to the list; focus returns to this order's row. */
+    onDone: (publicId: string | null) => void;
 }) {
     const order = page.delivery;
     const step = flow.step;
@@ -42,8 +43,9 @@ export function DeliveryDialogs({
                     }
                 }}
                 onClose={() => {
+                    const publicId = flow.result?.order?.public_id ?? null;
                     flow.dismissResult();
-                    onDone();
+                    onDone(publicId);
                 }}
             />
         );

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Identity\Portal;
 use App\Exceptions\DomainRefusal;
+use App\Http\Errors\RenderErrorPage;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\CaptureAuditContext;
 use App\Http\Middleware\EnforceIdleTimeout;
@@ -23,6 +24,7 @@ use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -111,4 +113,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 : back()->withErrors($errors)->withInput($request->except(['password', 'password_confirmation', 'code']))
                     ->with($refusal->status() === null ? [] : ['status' => $refusal->status()]);
         });
+
+        // A 403, 404, 419, 429, 500 or 503 page is the app's translated error page inside the portal shell (QA MW4 M4).
+        Inertia::handleExceptionsUsing(new RenderErrorPage);
     })->create();

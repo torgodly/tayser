@@ -19,7 +19,6 @@
     "table": {
         "label": "Drivers table",
         "search": "Search by driver name or phone…",
-        "noun": "drivers",
         "driver": "Driver",
         "cash": "Cash in custody",
         "status": "Status",

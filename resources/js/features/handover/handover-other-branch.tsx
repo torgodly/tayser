@@ -2,6 +2,7 @@ import { HourglassIcon } from '@hugeicons/core-free-icons';
 import { usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
 import { Button } from '@/components/ui/button';
@@ -66,7 +67,7 @@ export function HandoverOtherBranch({
                     ]}
                 />
             )}
-            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+            <ResultDialogActions>
                 {named && here !== null ? (
                     <Button size="xl" onClick={onTransfer} loading={processing}>
                         {t('other_branch.transfer', {
@@ -78,7 +79,7 @@ export function HandoverOtherBranch({
                         {t('other_branch.ok')}
                     </Button>
                 )}
-            </div>
+            </ResultDialogActions>
         </ResultPanel>
     );
 }

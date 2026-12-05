@@ -67,6 +67,7 @@ export function DriversTable({
                 })}
             />
             <DataTable
+                fixed
                 data={rows}
                 columns={driverColumns(t, onStep)}
                 getRowId={(row) => row.public_id}
@@ -78,11 +79,15 @@ export function DriversTable({
                     narrowed ? (
                         <EmptyStatePreset
                             preset="no_results"
+                            size="page"
+                            className="max-w-none px-6"
                             title={t('empty.no_results_title')}
                             description={t('empty.no_results_description')}
                         />
                     ) : (
                         <EmptyState
+                            size="page"
+                            className="max-w-none px-6"
                             icon={UserAdd01Icon}
                             title={t('empty.title')}
                             description={t('empty.description')}
@@ -97,7 +102,7 @@ export function DriversTable({
                         url={merchant.delivery.drivers.url()}
                         query={query}
                         only={LIST_PROPS}
-                        noun={t('table.noun')}
+                        noun=""
                     />
                 </div>
             )}

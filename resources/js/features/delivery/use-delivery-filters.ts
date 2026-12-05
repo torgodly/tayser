@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { FilterDefinition } from '@/components/filter-chip';
 import type { UrlQuery } from '@/hooks/use-url-query';
+import { shortBranch } from '@/lib/short-branch';
 
 import type { DeliveryPageProps, DeliveryTab } from './types';
 
@@ -28,8 +29,9 @@ const KPI_TABS: string[] = [
 ];
 
 /**
- * The board's URL query and filter chips (4158:67031, in reading order): «الفرع» (the owner's choice; a branch-bound
- * member's own branch), «الاستلام» (pickup or delivery) and the period (the FilterBar's own); behind «+» the status.
+ * The board's URL query and filter chips (4158:67531–34, in reading order): «الفرع» (the owner's choice; a branch-bound
+ * member's own branch, «قرجي» as drawn), «الاستلام» (pickup or delivery) and the period (the FilterBar's own); behind
+ * «+» the status. As in MW-3.0, these chips carry ✕ even at «الكل» (it takes them off the bar; «+» brings them back).
  */
 export function useDeliveryFilters(page: DeliveryPageProps): {
     query: UrlQuery;
@@ -62,19 +64,20 @@ export function useDeliveryFilters(page: DeliveryPageProps): {
                 key: 'branch',
                 label: t('filters.branch'),
                 icon: Building03Icon,
+                removable: true,
                 allLabel: bound
-                    ? (page.branch?.name ?? '')
+                    ? shortBranch(page.branch?.name ?? '')
                     : t('filters.all_branches'),
-                readOnly: bound,
                 options: branches.map((branch) => ({
                     value: branch.public_id,
-                    label: branch.name,
+                    label: shortBranch(branch.name),
                 })),
             },
             {
                 key: 'fulfilment',
                 label: t('filters.fulfilment'),
                 icon: DeliveryTruck01Icon,
+                removable: true,
                 allLabel: t('filters.all'),
                 options: (['pickup', 'delivery'] as const).map((value) => ({
                     value,

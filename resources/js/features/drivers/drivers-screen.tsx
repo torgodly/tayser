@@ -24,6 +24,7 @@ export function DriversScreen({ page }: { page: DriversPageProps }) {
     const url = useDriversUrl();
     const flow = useDriverFlow({
         adding: url.adding,
+        openDriverId: page.driver?.public_id ?? null,
         openDriver: url.openDriver,
     });
     const driver = page.driver;

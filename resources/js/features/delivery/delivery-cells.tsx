@@ -34,7 +34,7 @@ export function DeliveryOrderCell({
     const { t } = useTranslation('delivery');
 
     return (
-        <span className="flex flex-col items-start gap-0.5">
+        <span className="flex max-w-full min-w-0 flex-col items-start gap-0.5">
             <button
                 type="button"
                 onClick={onOpen}
@@ -44,7 +44,7 @@ export function DeliveryOrderCell({
             >
                 <bdi>{row.reference}</bdi>
             </button>
-            <span className="text-xs text-muted-foreground">
+            <span className="max-w-full truncate text-xs text-muted-foreground">
                 {orderSummary(t, row)}
             </span>
         </span>
@@ -79,16 +79,22 @@ export function DeliveryDriverCell({ row }: { row: DeliveryRow }) {
             });
 
     return (
-        <span className="flex flex-col items-start gap-0.5">
+        <span className="flex max-w-full min-w-0 flex-col items-start gap-0.5">
             <span
+                title={name}
                 className={cn(
-                    'font-medium text-foreground',
+                    'max-w-full truncate font-medium text-foreground',
                     waiting && 'text-warning-subtle-foreground',
                 )}
             >
                 {name}
             </span>
-            <span className="text-xs text-muted-foreground">{line}</span>
+            <span
+                title={line}
+                className="max-w-full truncate text-xs text-muted-foreground"
+            >
+                {line}
+            </span>
         </span>
     );
 }

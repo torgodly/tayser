@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { ResultDialog } from '@/components/result-dialog';
 import { SummaryList } from '@/components/summary-list';
+import { shortBranch } from '@/lib/short-branch';
 import merchant from '@/routes/merchant';
 
 import { DecisionButtons } from './decision-buttons';
 import { useDeadlinePassed } from './use-deadline-passed';
-import { shortBranch } from './use-order-filters';
 import type { OrderDetails } from './types';
 
 /**

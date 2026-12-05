@@ -1,7 +1,11 @@
 import { Form } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
-import { ResultDialog } from '@/components/result-dialog';
+import {
+    ResultDialog,
+    ResultDialogActions,
+    resultDialogActions,
+} from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { SummaryList } from '@/components/summary-list';
 import { Button } from '@/components/ui/button';
@@ -62,7 +66,7 @@ export function DeliveryResultDialog({
                 <Form
                     {...merchant.delivery.text.store.form(result.delivery)}
                     options={{ preserveScroll: true }}
-                    className="flex flex-col gap-2.5 pt-3 pb-8.5"
+                    className={resultDialogActions()}
                 >
                     {({ processing }) => (
                         <>
@@ -78,14 +82,14 @@ export function DeliveryResultDialog({
                     )}
                 </Form>
             ) : (
-                <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+                <ResultDialogActions>
                     {cashNext && (
                         <Button type="button" size="xl" onClick={onCash}>
                             {t('results.delivered.cash')}
                         </Button>
                     )}
                     {close}
-                </div>
+                </ResultDialogActions>
             )}
         </ResultDialog>
     );

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
 import { Button } from '@/components/ui/button';
 
 import { scanCodes } from './scan-codes';
@@ -57,11 +58,11 @@ export function HandoverCamera({
                 aria-label={t('camera.preview')}
                 className="aspect-square w-full rounded-2xl bg-foreground object-cover"
             />
-            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+            <ResultDialogActions>
                 <Button size="xl" variant="ghost" onClick={onManual}>
                     {t('camera.manual')}
                 </Button>
-            </div>
+            </ResultDialogActions>
         </div>
     );
 }

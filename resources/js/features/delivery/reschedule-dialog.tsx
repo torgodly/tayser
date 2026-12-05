@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ChoiceList } from '@/components/choice-list';
 import { FormMessage } from '@/components/form-message';
-import { ResultDialog } from '@/components/result-dialog';
+import { ResultDialog, resultDialogActions } from '@/components/result-dialog';
 import merchant from '@/routes/merchant';
 
 type Slot =
@@ -69,7 +69,7 @@ export function RescheduleDialog({
             onOpenChange={(open) => !open && onClose()}
         >
             <ChoiceList
-                className="pb-8.5"
+                className={resultDialogActions({ spacing: 'end' })}
                 label={t('reschedule.title')}
                 chosen={chosen}
                 onChoose={(slot) => {

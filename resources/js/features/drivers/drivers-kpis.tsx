@@ -42,6 +42,7 @@ export function DriversKpis({
                 value={number(counts.active)}
                 sub={t('kpis.active_sub')}
                 selected={status === 'active'}
+                frameOnly
                 onSelect={toggle('active')}
             />
             <FocusCard
@@ -57,6 +58,7 @@ export function DriversKpis({
                 value={number(counts.suspended)}
                 sub={t('kpis.suspended_sub')}
                 selected={status === 'suspended'}
+                frameOnly
                 onSelect={toggle('suspended')}
             />
             <FocusCard

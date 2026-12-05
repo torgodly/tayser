@@ -7,7 +7,6 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { FocusCard } from '@/components/focus-card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber } from '@/lib/format';
 
 import type { DeliveryCounts, DeliveryTab } from './types';
@@ -25,14 +24,15 @@ const cards = [
 
 /**
  * The MW-4.0 KPI strip (4158:66982): four focus cards that double as the board's tabs; pressing the selected card
- * shows every order again. The counts are deferred; skeleton cards hold their place (4234:79389).
+ * shows every order again. The counts are deferred: the screen shows its skeleton until they come (4234:79389).
+ * A selected card keeps its Text/Secondary label (4158:67473), as on MW-3.0.
  */
 export function DeliveryKpis({
     counts,
     tab,
     onTab,
 }: {
-    counts: DeliveryCounts | undefined;
+    counts: DeliveryCounts;
     tab: DeliveryTab | null;
     onTab: (tab: DeliveryTab | null) => void;
 }) {
@@ -44,24 +44,19 @@ export function DeliveryKpis({
             aria-label={t('kpis.label')}
             className="grid grid-cols-2 gap-3 xl:grid-cols-4"
         >
-            {cards.map((card) =>
-                counts === undefined ? (
-                    <Skeleton key={card.tab} className="h-28 rounded-[14px]" />
-                ) : (
-                    <FocusCard
-                        key={card.tab}
-                        icon={card.icon}
-                        tone={card.tone}
-                        label={t(`kpis.${card.tab}`)}
-                        value={formatNumber(counts[card.tab], i18n.language)}
-                        sub={t(`kpis.${card.tab}_sub`)}
-                        selected={tab === card.tab}
-                        onSelect={() =>
-                            onTab(tab === card.tab ? null : card.tab)
-                        }
-                    />
-                ),
-            )}
+            {cards.map((card) => (
+                <FocusCard
+                    key={card.tab}
+                    icon={card.icon}
+                    tone={card.tone}
+                    label={t(`kpis.${card.tab}`)}
+                    value={formatNumber(counts[card.tab], i18n.language)}
+                    sub={t(`kpis.${card.tab}_sub`)}
+                    selected={tab === card.tab}
+                    frameOnly
+                    onSelect={() => onTab(tab === card.tab ? null : card.tab)}
+                />
+            ))}
         </div>
     );
 }

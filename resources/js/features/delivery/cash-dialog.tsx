@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FormMessage } from '@/components/form-message';
-import { ResultDialog } from '@/components/result-dialog';
+import { ResultDialog, ResultDialogActions } from '@/components/result-dialog';
 import { SummaryList } from '@/components/summary-list';
 import { Button } from '@/components/ui/button';
+import { focusFirstError } from '@/lib/focus-first-error';
 import { formatAmountInput, formatMoney } from '@/lib/format';
 import merchant from '@/routes/merchant';
 
@@ -37,6 +38,7 @@ export function CashDialog({
         form.transform(() => ({ received_amount: amount }));
         form.post(merchant.delivery.cash.store.url(cash.public_id), {
             preserveScroll: true,
+            onError: () => focusFirstError(),
         });
     };
 
@@ -79,7 +81,7 @@ export function CashDialog({
                     onBack={() => setDifferent(false)}
                 />
             ) : (
-                <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+                <ResultDialogActions spacing="form">
                     {form.errors.order !== undefined && (
                         <FormMessage>{form.errors.order}</FormMessage>
                     )}
@@ -101,7 +103,7 @@ export function CashDialog({
                     >
                         {t('cash.different')}
                     </Button>
-                </div>
+                </ResultDialogActions>
             )}
         </ResultDialog>
     );

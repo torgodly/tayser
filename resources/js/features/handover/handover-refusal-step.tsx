@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { formatNumber } from '@/lib/format';
@@ -22,7 +23,7 @@ type HandoverRefusalStepProps = {
 };
 
 function Actions({ children }: { children: ReactNode }) {
-    return <div className="flex flex-col gap-2.5 pt-3 pb-8.5">{children}</div>;
+    return <ResultDialogActions>{children}</ResultDialogActions>;
 }
 
 /**

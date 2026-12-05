@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ChoiceList } from '@/components/choice-list';
 import { FormMessage } from '@/components/form-message';
-import { ResultDialog } from '@/components/result-dialog';
+import { ResultDialog, ResultDialogActions } from '@/components/result-dialog';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/format';
 import merchant from '@/routes/merchant';
@@ -77,7 +77,7 @@ export function SettleDialog({
                                 {errors.method ?? errors.order}
                             </FormMessage>
                         )}
-                        <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+                        <ResultDialogActions spacing="form">
                             <Button
                                 type="submit"
                                 size="xl"
@@ -93,7 +93,7 @@ export function SettleDialog({
                             >
                                 {t('settle.back')}
                             </Button>
-                        </div>
+                        </ResultDialogActions>
                     </>
                 )}
             </Form>

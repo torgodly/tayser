@@ -16,7 +16,7 @@ export function DriverNameCell({
     const { t } = useTranslation('drivers');
 
     return (
-        <span className="flex flex-col items-start gap-0.5">
+        <span className="flex max-w-full min-w-0 flex-col items-start gap-0.5">
             <button
                 type="button"
                 onClick={onOpen}
@@ -26,7 +26,7 @@ export function DriverNameCell({
             >
                 {driver.short_name}
             </button>
-            <span className="text-xs text-muted-foreground">
+            <span className="max-w-full truncate text-xs text-muted-foreground">
                 <bdi dir="ltr">{driver.phone_masked}</bdi>
                 {driver.vehicle === null ? '' : ` · ${driver.vehicle}`}
             </span>
@@ -44,8 +44,8 @@ export function DriverTodayCell({ driver }: { driver: DriverRow }) {
 
     if (driver.status === 'suspended') {
         return (
-            <span className="flex flex-col items-start gap-0.5">
-                <span className="font-medium">
+            <span className="flex max-w-full min-w-0 flex-col items-start gap-0.5">
+                <span className="max-w-full truncate font-medium">
                     {t('table.today.suspended', {
                         date:
                             driver.suspended_at === null
@@ -61,7 +61,7 @@ export function DriverTodayCell({ driver }: { driver: DriverRow }) {
                     })}
                 </span>
                 {driver.suspended_by !== null && (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="max-w-full truncate text-xs text-muted-foreground">
                         {t('table.today.by', { name: driver.suspended_by })}
                     </span>
                 )}
@@ -70,15 +70,19 @@ export function DriverTodayCell({ driver }: { driver: DriverRow }) {
     }
 
     if (driver.load_count === 0 && driver.delivered_today_count === 0) {
-        return <span className="font-medium">{t('table.today.none')}</span>;
+        return (
+            <span className="max-w-full truncate font-medium">
+                {t('table.today.none')}
+            </span>
+        );
     }
 
     return (
-        <span className="flex flex-col items-start gap-0.5">
-            <span className="font-medium">
+        <span className="flex max-w-full min-w-0 flex-col items-start gap-0.5">
+            <span className="max-w-full truncate font-medium">
                 {t('table.today.with', { count: number(driver.load_count) })}
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="max-w-full truncate text-xs text-muted-foreground">
                 {t('table.today.delivered', {
                     count: number(driver.delivered_today_count),
                 })}

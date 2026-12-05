@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Field,
@@ -50,6 +51,7 @@ export function CashAmountForm({
                     id={id}
                     autoFocus
                     inputMode="decimal"
+                    aria-invalid={error !== undefined || undefined}
                     dir="ltr"
                     value={value}
                     placeholder={placeholder}
@@ -60,7 +62,7 @@ export function CashAmountForm({
                 </FieldDescription>
                 <FieldError>{error}</FieldError>
             </Field>
-            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+            <ResultDialogActions spacing="form">
                 <Button type="submit" size="xl" loading={processing}>
                     {t('cash.record')}
                 </Button>
@@ -72,7 +74,7 @@ export function CashAmountForm({
                 >
                     {t('cash.back')}
                 </Button>
-            </div>
+            </ResultDialogActions>
         </form>
     );
 }

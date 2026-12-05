@@ -42,8 +42,9 @@ export function useDriversUrl() {
 
     return {
         adding: params.get('add') === '1',
-        openDriver: (publicId: string) =>
-            visit({ driver: publicId, add: null }, ['driver']),
+        /** Opens a driver's panel; `then` runs once it has loaded (a window over it). */
+        openDriver: (publicId: string, then?: () => void) =>
+            visit({ driver: publicId, add: null }, ['driver'], then),
         closeDriver: (publicId: string) =>
             visit({ driver: null }, ['driver'], () =>
                 document

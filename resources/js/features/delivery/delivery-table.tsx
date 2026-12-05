@@ -60,6 +60,7 @@ export function DeliveryTable({
                 })}
             />
             <DataTable
+                fixed
                 data={rows}
                 columns={deliveryColumns(t, onStep)}
                 getRowId={(row) => row.public_id}
@@ -71,11 +72,15 @@ export function DeliveryTable({
                     narrowed ? (
                         <EmptyStatePreset
                             preset="no_results"
+                            size="page"
+                            className="max-w-none px-6"
                             title={t('empty.no_results_title')}
                             description={t('empty.no_results_description')}
                         />
                     ) : (
                         <EmptyState
+                            size="page"
+                            className="max-w-none px-6"
                             icon={PackageIcon}
                             title={t('empty.title')}
                             description={t('empty.description')}
@@ -90,7 +95,7 @@ export function DeliveryTable({
                         url={merchant.delivery.url()}
                         query={filters.query}
                         only={LIST_PROPS}
-                        noun={t('table.noun')}
+                        noun=""
                     />
                 </div>
             )}

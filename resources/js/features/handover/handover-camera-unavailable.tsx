@@ -1,6 +1,7 @@
 import { Camera01Icon } from '@hugeicons/core-free-icons';
 import { useTranslation } from 'react-i18next';
 
+import { ResultDialogActions } from '@/components/result-dialog';
 import { ResultPanel } from '@/components/result-panel';
 import { Button } from '@/components/ui/button';
 import { formatNumber } from '@/lib/format';
@@ -31,14 +32,14 @@ export function HandoverCameraUnavailable({
             })}
             className="pt-4"
         >
-            <div className="flex flex-col gap-2.5 pt-3 pb-8.5">
+            <ResultDialogActions>
                 <Button size="xl" onClick={onRetry}>
                     {t('camera.settings')}
                 </Button>
                 <Button size="xl" variant="ghost" onClick={onManual}>
                     {t('camera.manual')}
                 </Button>
-            </div>
+            </ResultDialogActions>
         </ResultPanel>
     );
 }

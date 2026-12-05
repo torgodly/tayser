@@ -18,7 +18,7 @@ type FilterBarProps = {
     only?: string[];
     searchPlaceholder: string;
     filters?: FilterDefinition[];
-    /** Filters behind the leading «+» chip; one shows as a chip once added or while it has a value in the URL. */
+    /** Filters behind the trailing «+» chip; one shows as a chip once added or while it has a value in the URL. */
     moreFilters?: FilterDefinition[];
     /** The period chip («الفترة»), kept as `from` / `to` (YYYY-MM-DD) in the URL. */
     period?: { label: string; allLabel: string };
@@ -41,7 +41,8 @@ function rangeFrom(query: UrlQuery): DateRange | undefined {
 /**
  * The list screens' table toolbar (B-1.1 4277:124522; canonical over Data Table/Toolbar 2110:646, owner decision): a
  * search row (px20, py14, gap12, Body/LG placeholder, 20 px search-01, Border/Subtle below) and a filter row (px20,
- * py10, gap8, Border/Subtle below) with the «+» add-filter chip, filter chips, the period chip, export and a summary.
+ * py10, gap8, Border/Subtle below) with, in reading order, the filter chips, the period chip, the «+» add-filter chip
+ * (last, as drawn in MW-3.0 4147:60952 and MW-4.0 4158:67531–34), then export and a summary.
  * Every change goes to the URL (`router.get` with preserved state); search waits 300 ms after typing stops.
  */
 export function FilterBar({
@@ -107,15 +108,6 @@ export function FilterBar({
                 />
             </div>
             <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-5 py-2.5">
-                {addable.length > 0 && (
-                    <AddFilterChip
-                        filters={addable}
-                        onAdd={(key) => {
-                            setAdded([...added, key]);
-                            setRemoved(removed.filter((gone) => gone !== key));
-                        }}
-                    />
-                )}
                 {[...kept, ...shown].map((filter) => (
                     <FilterChip
                         key={filter.key}
@@ -145,6 +137,15 @@ export function FilterBar({
                                         : isoDay(next.to),
                             })
                         }
+                    />
+                )}
+                {addable.length > 0 && (
+                    <AddFilterChip
+                        filters={addable}
+                        onAdd={(key) => {
+                            setAdded([...added, key]);
+                            setRemoved(removed.filter((gone) => gone !== key));
+                        }}
                     />
                 )}
                 <span className="flex-1" />
