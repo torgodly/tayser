@@ -17,7 +17,6 @@ use App\Models\User;
 use App\Support\Fulfilment\DeliveryOutcome;
 use App\Support\Fulfilment\FulfilmentAudit;
 use App\Support\Ledger\LedgerPostings;
-use App\Support\Money\Lyd;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -28,10 +27,11 @@ use Lorisleiva\Actions\ActionRequest;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
- * Settles a cash difference recorded against a driver (MW-4.4 «تسوية فرق الكاش»): handed over
- * later, or deducted by agreement. Recorded once, append-only, posted to the store's book in the
- * same transaction (LedgerPostings::driverCashSettled) and audited with the actor's name
- * («يُسجَّل في السجل باسمك»).
+ * Settles a cash difference recorded against a driver, a shortfall or a surplus (MW-4.4 «تسوية فرق الكاش», 4160:69136):
+ * handed over in cash, deducted by agreement, or a counting error (no money moves; the note says why). Recorded once,
+ * append-only, for the size of the difference (≥ 0), posted to the store's book in the same transaction
+ * (LedgerPostings::driverCashSettled: a counting error corrects cash on hand, as a cash handover does) and audited
+ * with the actor's name («يُسجَّل في السجل باسمك»).
  */
 class SettleDriverCashDifference
 {
@@ -41,6 +41,10 @@ class SettleDriverCashDifference
     {
         Gate::forUser($actor)->authorize('settle', $collection);
         $note = $note === null || trim($note) === '' ? null : mb_substr(trim($note), 0, 500);
+
+        if ($note === null && $method->needsNote()) {
+            throw new FulfilmentRefusal(FulfilmentRefusalReason::NoteRequired);
+        }
 
         try {
             return DB::transaction(function () use ($actor, $collection, $method, $note): DriverCashSettlement {
@@ -54,21 +58,14 @@ class SettleDriverCashDifference
                     throw new FulfilmentRefusal(FulfilmentRefusalReason::AlreadySettled);
                 }
 
-                $settlement = new DriverCashSettlement;
-                $settlement->forceFill([
-                    'cash_collection_id' => $locked->id,
-                    'driver_id' => $locked->driver->id,
-                    'amount' => (int) $locked->difference_amount,
-                    'method' => $method,
-                    'note' => $note,
-                    'settled_by_id' => $actor->id,
-                ])->save();
+                $settlement = $this->record($actor, $locked, $method, $note);
                 PostLedgerEvent::run(LedgerPostings::driverCashSettled(
-                    $locked->merchant, $settlement, $locked->driver, Lyd::ofDirham($settlement->amount), $method === CashSettlementMethod::HandedOver, CarbonImmutable::now(),
+                    $locked->merchant, $settlement, $locked->driver, $locked->signedDifference(), $method !== CashSettlementMethod::DeductedByAgreement, CarbonImmutable::now(),
                 ));
 
                 FulfilmentAudit::record(AuditEvent::DriverCashSettled, $actor, $locked->merchant, $locked, [], [
                     'driver' => $locked->driver->public_id, 'amount' => $settlement->amount, 'method' => $method->value,
+                    'cash_shortfall' => (int) $locked->shortfall_amount, 'cash_surplus' => (int) $locked->surplus_amount,
                 ], $note);
 
                 return $settlement;
@@ -79,13 +76,44 @@ class SettleDriverCashDifference
     }
 
     /**
+     * The append-only settlement row, for the size of the difference (≥ 0).
+     */
+    private function record(User $actor, CashCollection $locked, CashSettlementMethod $method, ?string $note): DriverCashSettlement
+    {
+        $settlement = new DriverCashSettlement;
+        $settlement->forceFill([
+            'cash_collection_id' => $locked->id,
+            'driver_id' => $locked->driver_id,
+            'amount' => $locked->differenceAmount(),
+            'method' => $method,
+            'note' => $note,
+            'settled_by_id' => $actor->id,
+        ])->save();
+
+        return $settlement;
+    }
+
+    /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
             'method' => ['required', 'string', Rule::enum(CashSettlementMethod::class)],
-            'note' => ['nullable', 'string', 'max:500'],
+            'note' => ['nullable', 'required_if:method,'.CashSettlementMethod::CountingError->value, 'string', 'max:500'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getValidationMessages(): array
+    {
+        return [
+            'method.required' => __('fulfilment.validation.method.required'),
+            'method.enum' => __('fulfilment.validation.method.required'),
+            'note.required_if' => __('fulfilment.validation.note.counting_error'),
+            'note.max' => __('fulfilment.validation.note.max'),
         ];
     }
 
@@ -106,6 +134,11 @@ class SettleDriverCashDifference
         $note = $request->validated('note');
         $settlement = $this->handle($actor, $cashCollection, CashSettlementMethod::from($request->string('method')->toString()), is_string($note) ? $note : null);
 
-        return DeliveryOutcome::flash('settled', null, ['method' => $settlement->method->value, 'amount' => $settlement->amount]);
+        return DeliveryOutcome::flash('settled', null, [
+            'method' => $settlement->method->value,
+            'amount' => $settlement->amount,
+            'cash_shortfall' => (int) $cashCollection->shortfall_amount,
+            'cash_surplus' => (int) $cashCollection->surplus_amount,
+        ]);
     }
 }

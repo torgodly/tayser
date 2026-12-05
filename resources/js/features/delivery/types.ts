@@ -38,6 +38,8 @@ export type Attempt = {
     status_label: string;
     driver: DriverRef | null;
     sms_status: 'pending' | 'sent' | 'failed' | null;
+    /** Whether the driver got the order's text; false while pending or after it failed («سأتصل به»). */
+    driver_sms_sent: boolean;
     scheduled_for: string | null;
     assigned_at: string | null;
     dispatched_at: string | null;
@@ -104,7 +106,10 @@ export type CashRecord = {
     driver: DriverRef | null;
     expected_amount: number;
     received_amount: number | null;
-    difference_amount: number | null;
+    /** Received less than expected, owed by the driver (dirham, ≥ 0); null until counted. */
+    cash_shortfall: number | null;
+    /** Handed over in excess (dirham, ≥ 0), never netted against a shortfall; null until counted. */
+    cash_surplus: number | null;
     collected_at: string;
     received_at: string | null;
 };
@@ -177,6 +182,8 @@ export type DeliveryResult = {
     delivery?: string;
     driver?: DriverRef | null;
     sms_status?: 'pending' | 'sent' | 'failed' | null;
+    /** On `assigned` and `dispatched`: whether the driver got the order's text. */
+    driver_sms_sent?: boolean;
     customer?: string;
     cash?: string | null;
     cash_amount?: number | null;
@@ -187,5 +194,9 @@ export type DeliveryResult = {
     scheduled_for?: string | null;
     expected_amount?: number;
     received_amount?: number | null;
-    difference_amount?: number | null;
+    /** On `cash_received` / `cash_discrepancy`: dirham, ≥ 0; at most one of them is above 0. */
+    cash_shortfall?: number;
+    cash_surplus?: number;
+    /** On `rescheduled`: why the previous attempt failed (DeliveryFailureReason) and its note. */
+    reason_note?: string | null;
 };

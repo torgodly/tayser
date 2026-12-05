@@ -21,9 +21,15 @@ final class FulfilmentRefusal extends DomainRefusal
         parent::__construct($reason->value);
     }
 
+    /**
+     * With a count of attempts left, the Arabic dual and plural forms («بقيت محاولتان», «بقيت 3 محاولات»).
+     */
     public function userMessage(): string
     {
-        return (string) __("fulfilment.refusals.{$this->reason->value}", $this->details);
+        $key = "fulfilment.refusals.{$this->reason->value}";
+        $attempts = $this->details['attempts'] ?? null;
+
+        return is_int($attempts) ? trans_choice($key, $attempts, $this->details) : (string) __($key, $this->details);
     }
 
     public function field(): string

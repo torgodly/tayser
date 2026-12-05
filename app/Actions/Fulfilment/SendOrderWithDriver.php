@@ -16,6 +16,7 @@ use App\States\Fulfilment\DeliveryStatus\WithDriver as DeliveryWithDriver;
 use App\States\Orders\OrderStatus\Ready;
 use App\States\Orders\OrderStatus\WithDriver;
 use App\Support\Fulfilment\DeliveryOutcome;
+use App\Support\Fulfilment\FulfilmentPresenter;
 use App\Support\Orders\OrderLifecycle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +62,13 @@ class SendOrderWithDriver
         [$actor] = PortalContext::merchantStaff($request);
         $attempt = $this->handle($actor, $delivery);
 
-        return DeliveryOutcome::flash('dispatched', $attempt->order);
+        $driver = $attempt->loadMissing('driver')->driver;
+
+        return DeliveryOutcome::flash('dispatched', $attempt->order, [
+            'delivery' => $attempt->public_id,
+            'driver' => $driver === null ? null : FulfilmentPresenter::driverRef($driver),
+            'sms_status' => $attempt->sms_status?->value,
+            'driver_sms_sent' => $attempt->driverSmsSent(),
+        ]);
     }
 }

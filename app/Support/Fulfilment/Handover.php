@@ -82,7 +82,8 @@ final class Handover
             'status' => $driver === null ? CashCollectionStatus::Received : CashCollectionStatus::AwaitingCash,
             'collected_at' => now(),
             'received_amount' => $driver === null ? $order->total_amount : null,
-            'difference_amount' => $driver === null ? 0 : null,
+            'shortfall_amount' => $driver === null ? 0 : null,
+            'surplus_amount' => $driver === null ? 0 : null,
             'received_at' => $driver === null ? now() : null,
             'received_by_id' => $driver === null ? $actor->id : null,
         ])->save();

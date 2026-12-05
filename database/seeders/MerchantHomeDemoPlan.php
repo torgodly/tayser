@@ -65,6 +65,18 @@ final class MerchantHomeDemoPlan
     }
 
     /**
+     * A moment of today's working day, as a share of the time from 08:00 to now (from midnight when the demo is seeded
+     * before 09:00), so the branch's steps today read like a shift («خرج 10:12 ص») and never lie ahead.
+     */
+    public static function workday(float $share): CarbonImmutable
+    {
+        $opening = self::now()->startOfDay()->setTime(8, 0);
+        $start = self::now()->greaterThan($opening->addHour()) ? $opening : self::now()->startOfDay();
+
+        return $start->addSeconds((int) ($share * $start->diffInSeconds(self::now())));
+    }
+
+    /**
      * A moment yesterday after this time of day, so an order placed then is still within its 24 hours to answer and
      * was not yet waiting this time yesterday («+2 من أمس» counts the orders waiting now against then).
      */

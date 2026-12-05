@@ -86,7 +86,7 @@ export function driverColumns(
                 const steps: DriverStep[] = [
                     'open',
                     'edit',
-                    ...(driver.unsettled_difference_amount !== 0
+                    ...(driver.cash_shortfall > 0 || driver.cash_surplus > 0
                         ? (['settle'] as const)
                         : []),
                     driver.status === 'active' ? 'suspend' : 'reactivate',

@@ -26,7 +26,8 @@ return [
             'load' => 'معه الآن',
             'delivered_today' => 'سلّم اليوم',
             'cash' => 'كاش بعهدته',
-            'difference' => 'فرق غير مسوّى',
+            'shortfall' => 'عجز غير مسوّى',
+            'surplus' => 'زيادة غير مسوّاة',
         ],
     ],
     'attributes' => [
@@ -42,8 +43,22 @@ return [
         'vehicle' => 'المركبة',
         'code' => 'رمز الاستلام',
     ],
+    'validation' => [
+        'received_amount' => [
+            'required' => 'أدخل المبلغ المستلم.',
+            'format' => 'أدخل المبلغ المستلم بالأرقام فقط، مثل 330 أو 330.500.',
+            'max' => 'المبلغ المستلم أكبر من المسموح.',
+        ],
+        'method' => [
+            'required' => 'اختر كيف سُوّي الفرق.',
+        ],
+        'note' => [
+            'counting_error' => 'اكتب ما حدث في العدّ في الملاحظة.',
+            'max' => 'الملاحظة أطول من 500 حرف.',
+        ],
+    ],
     'refusals' => [
-        'code_invalid' => 'الرمز غير مطابق. بقيت :attempts محاولات.',
+        'code_invalid' => '{0} الرمز غير مطابق.|{1} الرمز غير مطابق. بقيت محاولة واحدة.|{2} الرمز غير مطابق. بقيت محاولتان.|[3,10] الرمز غير مطابق. بقيت :attempts محاولات.|[11,*] الرمز غير مطابق. بقيت :attempts محاولة.',
         'code_locked' => 'الرمز مقفول بعد 3 محاولات خاطئة. حاول بعد :minutes دقيقة.',
         'other_branch' => 'هذا الرمز لطلب في :branch. حوّله إلى فرعك ثم سلّمه.',
         'other_branch_unnamed' => 'هذا الرمز لطلب في فرع آخر. سلّمه من فرعه.',
@@ -99,7 +114,7 @@ return [
         ],
         'delivery_alternative' => ['second_attempt' => 'محاولة توصيل ثانية', 'branch_pickup' => 'الاستلام من الفرع'],
         'cash_collection_status' => ['awaiting_cash' => 'بانتظار الكاش', 'received' => 'تم استلام الكاش', 'discrepancy' => 'فرق في الكاش'],
-        'cash_settlement_method' => ['handed_over' => 'سلّمه السائق', 'deducted_by_agreement' => 'خُصم بالاتفاق'],
+        'cash_settlement_method' => ['handed_over' => 'سلّمه السائق', 'deducted_by_agreement' => 'خُصم بالاتفاق', 'counting_error' => 'خطأ في العدّ · لا فرق'],
         'delivery_board_tab' => [
             'in_branch' => 'في الفرع',
             'awaiting_driver' => 'بانتظار سائق',

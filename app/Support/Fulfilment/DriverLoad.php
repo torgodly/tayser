@@ -18,8 +18,9 @@ use Illuminate\Support\Facades\Date;
  * What a driver carries now, as aggregate columns on a drivers query (no N+1): orders assigned or
  * out with them (`load_count`, `out_count`), orders they handed over today, Tripoli time
  * (`delivered_today_count`, MW-4.4 «سلّمت اليوم»), cash collected and not handed over
- * (`cash_in_custody_amount`), differences recorded against them and not settled
- * (`unsettled_difference_amount`), and who suspended them (`suspended_by_name`, from the audit log).
+ * (`cash_in_custody_amount`), differences recorded against them and not settled, kept apart and never netted
+ * (`cash_shortfall` owed to the branch, `cash_surplus` handed over in excess; MW4 QA M2), and who suspended them
+ * (`suspended_by_name`, from the audit log).
  */
 final class DriverLoad
 {
@@ -39,7 +40,8 @@ final class DriverLoad
             ])
             ->addSelect(['suspended_by_name' => self::suspendedBy()])
             ->withSum(['cashCollections as cash_in_custody_amount' => fn (Builder $cash) => $cash->where('status', CashCollectionStatus::AwaitingCash)], 'expected_amount')
-            ->withSum(['cashCollections as unsettled_difference_amount' => fn (Builder $cash) => $cash->where('status', CashCollectionStatus::Discrepancy)->whereDoesntHave('settlement')], 'difference_amount');
+            ->withSum(['cashCollections as cash_shortfall' => fn (Builder $cash) => $cash->where('status', CashCollectionStatus::Discrepancy)->whereDoesntHave('settlement')], 'shortfall_amount')
+            ->withSum(['cashCollections as cash_surplus' => fn (Builder $cash) => $cash->where('status', CashCollectionStatus::Discrepancy)->whereDoesntHave('settlement')], 'surplus_amount');
     }
 
     /**
@@ -56,7 +58,8 @@ final class DriverLoad
             'suspended_by' => $driver->isActive() ? null : $driver->getAttribute('suspended_by_name'),
             'out_count' => (int) $driver->getAttribute('out_count'),
             'cash_in_custody_amount' => (int) $driver->getAttribute('cash_in_custody_amount'),
-            'unsettled_difference_amount' => (int) $driver->getAttribute('unsettled_difference_amount'),
+            'cash_shortfall' => (int) $driver->getAttribute('cash_shortfall'),
+            'cash_surplus' => (int) $driver->getAttribute('cash_surplus'),
         ];
     }
 

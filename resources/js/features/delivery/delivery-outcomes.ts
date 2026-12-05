@@ -213,7 +213,10 @@ export function outcome(
                 ],
             };
         default: {
-            const short = (result.difference_amount ?? 0) > 0;
+            const short = (result.cash_shortfall ?? 0) > 0;
+            const difference = short
+                ? (result.cash_shortfall ?? 0)
+                : (result.cash_surplus ?? 0);
 
             return {
                 ...base,
@@ -221,7 +224,7 @@ export function outcome(
                     short
                         ? 'results.cash_discrepancy.short'
                         : 'results.cash_discrepancy.over',
-                    { amount: money(Math.abs(result.difference_amount ?? 0)) },
+                    { amount: money(difference) },
                 ),
                 icon: AlertCircleIcon,
                 tone: 'danger',
@@ -242,7 +245,7 @@ export function outcome(
                     {
                         id: 'difference',
                         label: t('results.rows.difference'),
-                        value: money(Math.abs(result.difference_amount ?? 0)),
+                        value: money(difference),
                         emphasis: true,
                     },
                 ],

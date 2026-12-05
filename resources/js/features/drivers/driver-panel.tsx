@@ -51,7 +51,7 @@ export function DriverPanel({
             footerClassName="flex-col items-stretch gap-2.5 border-t-0 pt-3 pb-6"
             actions={
                 <>
-                    {driver.unsettled_difference_amount !== 0 && (
+                    {(driver.cash_shortfall > 0 || driver.cash_surplus > 0) && (
                         <Button size="xl" onClick={() => onStep('settle')}>
                             {t('panel.settle')}
                         </Button>

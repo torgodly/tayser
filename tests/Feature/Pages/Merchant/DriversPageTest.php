@@ -108,7 +108,7 @@ it('settles a cash difference by agreement once, saved with the actor', function
     $cash = ConfirmCashHandover::run($this->manager, CashCollection::query()->whereBelongsTo($order)->sole(), Lyd::ofDirham($order->total_amount - 50_000));
     $this->actingAs($this->manager);
 
-    $this->get(route('merchant.delivery.drivers'))->assertInertia(fn (Assert $page): Assert => $page->where('drivers.data.0.unsettled_difference_amount', 50_000));
+    $this->get(route('merchant.delivery.drivers'))->assertInertia(fn (Assert $page): Assert => $page->where('drivers.data.0.cash_shortfall', 50_000)->where('drivers.data.0.cash_surplus', 0));
     $this->post(route('merchant.delivery.cash.settlement.store', $cash), ['method' => 'forgiven'])->assertSessionHasErrors('method');
     $this->post(route('merchant.delivery.cash.settlement.store', $cash), ['method' => 'deducted_by_agreement'])
         ->assertInertiaFlash('delivery_result.kind', 'settled')->assertInertiaFlash('delivery_result.amount', 50_000);

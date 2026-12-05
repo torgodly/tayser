@@ -26,7 +26,8 @@ return [
             'load' => 'With them now',
             'delivered_today' => 'Delivered today',
             'cash' => 'Cash in custody',
-            'difference' => 'Unsettled difference',
+            'shortfall' => 'Unsettled shortfall',
+            'surplus' => 'Unsettled surplus',
         ],
     ],
     'attributes' => [
@@ -42,8 +43,22 @@ return [
         'vehicle' => 'vehicle',
         'code' => 'pickup code',
     ],
+    'validation' => [
+        'received_amount' => [
+            'required' => 'Enter the amount received.',
+            'format' => 'Enter the amount received in digits only, like 330 or 330.500.',
+            'max' => 'The amount received is larger than allowed.',
+        ],
+        'method' => [
+            'required' => 'Choose how the difference was settled.',
+        ],
+        'note' => [
+            'counting_error' => 'Say in the note what went wrong in the count.',
+            'max' => 'The note is longer than 500 characters.',
+        ],
+    ],
     'refusals' => [
-        'code_invalid' => 'The code does not match. :attempts attempt(s) left.',
+        'code_invalid' => '{0} The code does not match.|{1} The code does not match. 1 attempt left.|[2,*] The code does not match. :attempts attempts left.',
         'code_locked' => 'The code is locked after 3 wrong attempts. Try again in :minutes minute(s).',
         'other_branch' => 'This code belongs to an order at :branch. Transfer the order or hand it over there.',
         'other_branch_unnamed' => 'This code belongs to an order at another branch. Hand it over there.',
@@ -99,7 +114,7 @@ return [
         ],
         'delivery_alternative' => ['second_attempt' => 'Second delivery attempt', 'branch_pickup' => 'Pickup at the branch'],
         'cash_collection_status' => ['awaiting_cash' => 'Awaiting cash', 'received' => 'Cash received', 'discrepancy' => 'Cash difference'],
-        'cash_settlement_method' => ['handed_over' => 'Handed over by the driver', 'deducted_by_agreement' => 'Deducted by agreement'],
+        'cash_settlement_method' => ['handed_over' => 'Handed over by the driver', 'deducted_by_agreement' => 'Deducted by agreement', 'counting_error' => 'Counting error, no difference'],
         'delivery_board_tab' => [
             'in_branch' => 'At the branch',
             'awaiting_driver' => 'Awaiting driver',

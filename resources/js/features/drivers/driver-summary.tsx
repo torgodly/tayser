@@ -5,11 +5,9 @@ import { formatMoney, formatNumber } from '@/lib/format';
 
 import type { DriverDetails } from './types';
 
-/** The orders out with the driver or assigned to them now. */
+/** The orders out with the driver or assigned to them now, whatever day they were assigned. */
 export function currentOrders(driver: DriverDetails) {
-    return driver.today.filter((attempt) =>
-        ['assigned', 'with_driver'].includes(attempt.status),
-    );
+    return driver.open_orders;
 }
 
 /**
@@ -23,7 +21,7 @@ export function driverSummary(
 ): SummaryEntry[] {
     const current = currentOrders(driver);
     const number = (value: number) => formatNumber(value, locale);
-    const difference = Math.abs(driver.unsettled_difference_amount);
+    const difference = driver.cash_shortfall;
 
     return [
         {

@@ -35,6 +35,19 @@ it('seeds Tayser, مصرف الجمهورية and two merchants with a user per 
         ->and(Hash::check('demo-password-2026', (string) User::query()->firstOrFail()->password))->toBeTrue();
 });
 
+it('names the demo staff as Figma personas, with realistic names for the other roles (MW4 QA 3)', function (): void {
+    $this->seed(DatabaseSeeder::class);
+    $name = fn (string $phone): ?string => User::query()->where('phone', $phone)->value('name');
+
+    expect($name('+218941000020'))->toBe('هدى القماطي')
+        ->and(User::query()->where('phone', '+218941000020')->sole()->staffRole())->toBe(MerchantRole::BranchManager)
+        ->and($name('+218941000030'))->toBe('نبيل الككلي')
+        ->and($name('+218941000001'))->toBe('مصطفى الدرسي')
+        ->and($name('+218921000001'))->toBe('فاطمة الزوي')
+        ->and($name('+218921000002'))->toBe('محمد الحاسي')
+        ->and(User::query()->where('name', 'like', 'مدير %')->orWhere('name', 'like', 'بائع %')->orWhere('name', 'like', 'مالك %')->exists())->toBeFalse();
+});
+
 it('is idempotent', function (): void {
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);

@@ -167,7 +167,7 @@ it('confirms the cash a driver hands over, in full or with a difference on the d
     $this->post(route('merchant.delivery.cash.store', $full), ['received_amount' => number_format($full->expected_amount / 1000, 2, '.', '')])
         ->assertInertiaFlash('delivery_result.kind', 'cash_received');
     $this->post(route('merchant.delivery.cash.store', $short), ['received_amount' => number_format(($short->expected_amount - 110_000) / 1000, 2, '.', '')])
-        ->assertInertiaFlash('delivery_result.kind', 'cash_discrepancy')->assertInertiaFlash('delivery_result.difference_amount', 110_000);
+        ->assertInertiaFlash('delivery_result.kind', 'cash_discrepancy')->assertInertiaFlash('delivery_result.cash_shortfall', 110_000)->assertInertiaFlash('delivery_result.cash_surplus', 0);
     expect($full->refresh()->status)->toBe(CashCollectionStatus::Received)->and($short->refresh()->status)->toBe(CashCollectionStatus::Discrepancy);
 });
 

@@ -37,6 +37,9 @@ use Illuminate\Database\Seeder;
  */
 class OnboardingDemoSeeder extends Seeder
 {
+    /** The applicants, realistic Libyan names (MW4 QA 3: never «مالك <store>»), one per store by its name. */
+    private const array OWNERS = ['عبد الرزاق الشتيوي', 'منى الصويعي', 'إبراهيم القرقني', 'خديجة الغناي', 'يوسف المريمي', 'سعاد الكوني'];
+
     private Bank $bank;
 
     private User $operations;
@@ -149,12 +152,13 @@ class OnboardingDemoSeeder extends Seeder
     private function steps(string $trade, string $legal, string $cr, ApplicationStep $upTo): array
     {
         $complete = $upTo === ApplicationStep::Review;
+        $owner = self::OWNERS[crc32($trade) % count(self::OWNERS)];
 
         return [
-            'step' => $upTo, 'cr_number' => $cr, 'owner_name' => 'مالك '.$trade,
-            'commercial_register' => ['cr_number' => $cr, 'expires_on' => now()->addYear()->toDateString(), 'tax_number' => null, 'owner_name' => 'مالك '.$trade, 'legal_name' => $legal],
+            'step' => $upTo, 'cr_number' => $cr, 'owner_name' => $owner,
+            'commercial_register' => ['cr_number' => $cr, 'expires_on' => now()->addYear()->toDateString(), 'tax_number' => null, 'owner_name' => $owner, 'legal_name' => $legal],
             'business' => ['trade_name' => $trade, 'trade_name_en' => 'Demo Store '.substr($cr, 3), 'category' => 'تجارة عامة', 'city' => 'طرابلس', 'store_phone' => '+218213348812', 'description' => null],
-            'passport' => $complete ? ['full_name' => 'مالك '.$trade, 'passport_number' => 'LY'.substr($cr, 3), 'nationality' => 'LBY', 'birth_date' => '1984-05-12', 'expires_on' => now()->addYears(4)->toDateString()] : null,
+            'passport' => $complete ? ['full_name' => $owner, 'passport_number' => 'LY'.substr($cr, 3), 'nationality' => 'LBY', 'birth_date' => '1984-05-12', 'expires_on' => now()->addYears(4)->toDateString()] : null,
             'branches' => $complete ? [['name' => 'الفرع الرئيسي', 'address' => 'شارع عمر المختار', 'city' => 'طرابلس']] : null,
             'transfer_iban' => $complete ? Iban::fromBasicAccount('0020010000000'.substr($cr, 3).'000') : null,
             'transfer_holder_name' => $complete ? $legal : null,

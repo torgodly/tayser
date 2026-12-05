@@ -51,6 +51,7 @@ class ResendDriverText
             'delivery' => $attempt->public_id,
             'driver' => $driver === null ? null : FulfilmentPresenter::driverRef($driver),
             'sms_status' => $attempt->sms_status?->value,
+            'driver_sms_sent' => $attempt->driverSmsSent(),
         ]);
     }
 }

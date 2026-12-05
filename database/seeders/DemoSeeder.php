@@ -70,33 +70,46 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /**
+     * One user per bank role, named as Figma's personas: «فاطمة الزوي · مديرة الفرع», «محمد الحاسي · موظف التفعيل»
+     * and «علي الشريف · موظف التحصيل» (B-1.0); the system admin has no persona.
+     */
     private function seedBank(string $password): void
     {
         $bank = Bank::query()->firstOrCreate(['code' => 'JMH'], ['name' => 'مصرف الجمهورية']);
-        $names = ['هدى القماطي', 'سالم الورفلي', 'فاطمة الزوي', 'عمر الشريف'];
+        $names = ['فاطمة الزوي', 'محمد الحاسي', 'علي الشريف', 'عمر البوسيفي'];
 
         foreach (BankRole::cases() as $index => $role) {
             $this->staff($bank, $role, $names[$index], '+21892100000'.($index + 1), $password);
         }
     }
 
+    /**
+     * Each store's owner, then per branch its manager and seller. Figma's persona is «هدى القماطي · مديرة فرع قرجي»
+     * and its seller «نبيل الككلي · بائع · فرع قرجي» (merchant-web §1.1); the others are realistic Libyan names.
+     */
+    private const array MERCHANTS = [
+        ['الريادة للإلكترونيات', 'شركة الريادة للإلكترونيات', 2000, '+2189410000', 'مصطفى الدرسي', [
+            ['فرع قرجي', 'هدى القماطي', 'نبيل الككلي'],
+            ['فرع الظهرة', 'أيمن المصراتي', 'مروة الغرياني'],
+        ]],
+        ['دار الأناقة', 'شركة دار الأناقة للأزياء', 1500, '+2189510000', 'ليلى بن عمران', [
+            ['فرع بنغازي', 'طارق العقوري', 'سارة المغربي'],
+        ]],
+    ];
+
     private function seedMerchants(string $password): void
     {
-        $merchants = [
-            ['الريادة للإلكترونيات', 'شركة الريادة للإلكترونيات', 2000, ['فرع قرجي', 'فرع الظهرة'], '+2189410000'],
-            ['دار الأناقة', 'شركة دار الأناقة للأزياء', 1500, ['فرع بنغازي'], '+2189510000'],
-        ];
-
-        foreach ($merchants as [$tradeName, $legalName, $rate, $branchNames, $phonePrefix]) {
+        foreach (self::MERCHANTS as [$tradeName, $legalName, $rate, $phonePrefix, $ownerName, $branches]) {
             $merchant = Merchant::query()->firstOrCreate(['trade_name' => $tradeName], [
                 'legal_name' => $legalName, 'rate_bps' => $rate, 'status' => MerchantStatus::Active,
             ]);
-            $this->staff($merchant, MerchantRole::Owner, "مالك {$tradeName}", "{$phonePrefix}01", $password);
+            $this->staff($merchant, MerchantRole::Owner, $ownerName, "{$phonePrefix}01", $password);
 
-            foreach ($branchNames as $index => $branchName) {
+            foreach ($branches as $index => [$branchName, $managerName, $sellerName]) {
                 $branch = $merchant->branches()->firstOrCreate(['name' => $branchName], ['status' => BranchStatus::Active]);
-                $this->staff($merchant, MerchantRole::BranchManager, "مدير {$branchName}", $phonePrefix.(2 + $index * 2).'0', $password, $branch);
-                $this->staff($merchant, MerchantRole::Seller, "بائع {$branchName}", $phonePrefix.(3 + $index * 2).'0', $password, $branch);
+                $this->staff($merchant, MerchantRole::BranchManager, $managerName, $phonePrefix.(2 + $index * 2).'0', $password, $branch);
+                $this->staff($merchant, MerchantRole::Seller, $sellerName, $phonePrefix.(3 + $index * 2).'0', $password, $branch);
             }
         }
     }

@@ -95,7 +95,8 @@ it('confirms the full amount from the driver: received and handed to the branch 
     $collection = ConfirmCashHandover::run($this->seller, deliverCashByDriver($this), Lyd::ofDirham(3_960_000));
 
     expect($collection->status)->toBe(CashCollectionStatus::Received)
-        ->and($collection->difference_amount)->toBe(0)
+        ->and($collection->shortfall_amount)->toBe(0)
+        ->and($collection->surplus_amount)->toBe(0)
         ->and($collection->received_by_id)->toBe($this->seller->id)
         ->and(cashEntryLines($collection, LedgerEventType::CashHandedToBranch))->toBe([
             LedgerAccountCode::MerchantCashOnHand->value => 3_960_000,
@@ -109,7 +110,8 @@ it('records a shortage against the driver, posts it to driver cash differences a
     $collection = ConfirmCashHandover::run($this->seller, deliverCashByDriver($this), Lyd::ofDirham(3_900_000));
 
     expect($collection->status)->toBe(CashCollectionStatus::Discrepancy)
-        ->and($collection->difference_amount)->toBe(60_000)
+        ->and($collection->shortfall_amount)->toBe(60_000)
+        ->and($collection->surplus_amount)->toBe(0)
         ->and(cashEntryLines($collection, LedgerEventType::CashHandedToBranch))->toBe([
             LedgerAccountCode::MerchantCashOnHand->value => 3_900_000,
             LedgerAccountCode::DriverCashDifferences->value => 60_000,
@@ -161,7 +163,7 @@ it('mirrors a surplus: handed back to the driver from the till', function (): vo
 
     $settlement = SettleDriverCashDifference::run($this->manager, $collection, CashSettlementMethod::HandedOver);
 
-    expect($settlement->amount)->toBe(-40_000)
+    expect($settlement->amount)->toBe(40_000)
         ->and(cashEntryLines($settlement, LedgerEventType::DriverCashSettled))->toBe([
             LedgerAccountCode::MerchantCashOnHand->value => -40_000,
             LedgerAccountCode::DriverCashDifferences->value => 40_000,

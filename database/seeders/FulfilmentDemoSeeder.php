@@ -31,6 +31,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\States\Customers\Active;
 use App\Support\Money\Lyd;
+use Database\Seeders\Concerns\DatesDemoDeliveries;
 use Database\Seeders\Concerns\PlacesDemoOrders;
 use Illuminate\Database\Seeder;
 
@@ -41,13 +42,14 @@ use Illuminate\Database\Seeder;
  * back at the branch, delivered with the cash still with فرج, delivered with a 50.00 shortage
  * recorded against مراد, and a delivered pickup rated 5 stars. Cash orders are placed with the
  * cash switch on for a moment (open cash orders continue when it is off, R6.4). Moved through
- * the real actions and dated over the two days before today (made ready then, out or delivered today; the order out with فرج came in today,
- * among MW-1.0's «طلبات اليوم»); idempotent:
+ * the real actions and dated over the two days before today (made ready then; assigned, out, failed, returned or
+ * delivered during today's shift, each step at its own time; the order out with فرج came in today, among MW-1.0's
+ * «طلبات اليوم»); idempotent:
  * skipped once the store has drivers.
  */
 class FulfilmentDemoSeeder extends Seeder
 {
-    use PlacesDemoOrders;
+    use DatesDemoDeliveries, PlacesDemoOrders;
 
     private const string DAHRA = 'طرابلس، الظهرة، شارع الجمهورية';
 
@@ -86,15 +88,17 @@ class FulfilmentDemoSeeder extends Seeder
             $this->dated($order, MerchantHomeDemoPlan::at(1 + $index % 2, sprintf('%02d:20', 9 + $index)));
         }
 
-        $this->dated($cash['with_driver'], MerchantHomeDemoPlan::today(0.55), ['accepted_at' => MerchantHomeDemoPlan::today(0.58), 'ready_at' => MerchantHomeDemoPlan::today(0.6)]);
+        $shift = MerchantHomeDemoPlan::workday(...);
+        $this->dated($cash['with_driver'], $shift(0.5), ['accepted_at' => $shift(0.53), 'ready_at' => $shift(0.56)]);
+        $this->datedDeliveries($cash, $delivered);
         $this->figmaBoard($owner, $branch, $farag, $ali);
     }
 
     /**
      * MW-4.0's rows at Figma's magnitudes (4158:66976): خالد's TCL 55 waiting for a driver to الظهرة, أسامة's cash
      * fridge out with فرج to جنزور, and سالم's cash washer handed over by علي with its cash still with him (وليد's air
-     * conditioner, ready at the branch, is OrderDemoSeeder's). Cash orders accepted on the last day of last month,
-     * so this month's home figures (MW-1.0, accepted installment sales and best sellers) stay as Figma draws them.
+     * conditioner, ready at the branch, is OrderDemoSeeder's). Placed and accepted yesterday evening, ready and on the
+     * road during today's shift (MerchantHomeDemoSeeder then tops this month's best sellers up to Figma's figures).
      */
     private function figmaBoard(User $owner, Branch $branch, Driver $farag, Driver $ali): void
     {
@@ -112,11 +116,34 @@ class FulfilmentDemoSeeder extends Seeder
         ]));
         SendOrderWithDriver::run($owner, AssignDriver::run($owner, $fridge, $farag));
         $this->deliverWith($owner, $branch, $washer, $ali);
-        $lastMonth = MerchantHomeDemoPlan::now()->startOfMonth()->subDay()->setTime(17, 30);
+        $shift = MerchantHomeDemoPlan::workday(...);
 
-        foreach ([[$tv, 0.7], [$fridge, 0.62], [$washer, 0.45]] as [$order, $ready]) {
-            $this->dated($order, $lastMonth, ['accepted_at' => $lastMonth->addMinutes(20), 'ready_at' => MerchantHomeDemoPlan::today($ready)]);
+        foreach ([[$tv, 0.7, 30], [$fridge, 0.6, 50], [$washer, 0.3, 70]] as [$order, $ready, $minutesEarlier]) {
+            $placed = MerchantHomeDemoPlan::at(1, '18:40')->subMinutes($minutesEarlier);
+            $this->dated($order, $placed, ['accepted_at' => $placed->addMinutes(20), 'ready_at' => $shift($ready)]);
         }
+
+        $this->datedDelivery($fridge, ['assigned_at' => $shift(0.64), 'dispatched_at' => $shift(0.68)]);
+        $this->datedDelivery($washer, ['assigned_at' => $shift(0.34), 'dispatched_at' => $shift(0.38), 'delivered_at' => $shift(0.52)]);
+    }
+
+    /**
+     * Today's shift at فرع قرجي, in order: what was assigned, went out, failed, came back and was delivered, and when
+     * the branch counted مراد's cash (MW-4.0 «عُيّن/خرج/تعذّر/سُلّم 9:40 ص»).
+     *
+     * @param  array<string, Order>  $cash
+     */
+    private function datedDeliveries(array $cash, Order $pickup): void
+    {
+        $shift = MerchantHomeDemoPlan::workday(...);
+
+        $this->datedDelivery($cash['discrepancy'], ['assigned_at' => $shift(0.05), 'dispatched_at' => $shift(0.08), 'delivered_at' => $shift(0.22), 'received_at' => $shift(0.46)]);
+        $this->datedDelivery($cash['cash_with_driver'], ['assigned_at' => $shift(0.1), 'dispatched_at' => $shift(0.14), 'delivered_at' => $shift(0.3)]);
+        $this->datedDelivery($cash['failed'], ['assigned_at' => $shift(0.12), 'dispatched_at' => $shift(0.18), 'failed_at' => $shift(0.36)]);
+        $this->datedDelivery($cash['returned'], ['returned_at' => $shift(0.26)]);
+        $this->datedDelivery($pickup, ['delivered_at' => $shift(0.4)]);
+        $this->datedDelivery($cash['assigned'], ['assigned_at' => $shift(0.44)]);
+        $this->datedDelivery($cash['with_driver'], ['assigned_at' => $shift(0.6), 'dispatched_at' => $shift(0.66)]);
     }
 
     /**

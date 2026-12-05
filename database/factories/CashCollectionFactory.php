@@ -39,7 +39,19 @@ class CashCollectionFactory extends Factory
         return $this->state([
             'status' => CashCollectionStatus::Discrepancy,
             'received_amount' => fn (array $attributes): int => (int) $attributes['expected_amount'] - $shortAmount,
-            'difference_amount' => $shortAmount,
+            'shortfall_amount' => $shortAmount,
+            'surplus_amount' => 0,
+            'received_at' => now(),
+        ]);
+    }
+
+    public function surplus(int $overAmount = 70_000): static
+    {
+        return $this->state([
+            'status' => CashCollectionStatus::Discrepancy,
+            'received_amount' => fn (array $attributes): int => (int) $attributes['expected_amount'] + $overAmount,
+            'shortfall_amount' => 0,
+            'surplus_amount' => $overAmount,
             'received_at' => now(),
         ]);
     }

@@ -64,6 +64,13 @@ class RescheduleDelivery
         $slot = $request->validated('scheduled_for');
         $next = $this->handle($actor, $delivery, is_string($slot) ? Date::parse($slot)->toImmutable() : null);
 
-        return DeliveryOutcome::flash('rescheduled', $next->order, ['attempt_no' => $next->attempt_no, 'scheduled_for' => $next->scheduled_for?->toIso8601String()]);
+        $delivery->refresh();
+
+        return DeliveryOutcome::flash('rescheduled', $next->order, [
+            'attempt_no' => $next->attempt_no,
+            'scheduled_for' => $next->scheduled_for?->toIso8601String(),
+            'reason' => $delivery->failure_reason?->value,
+            'reason_note' => $delivery->failure_note,
+        ]);
     }
 }

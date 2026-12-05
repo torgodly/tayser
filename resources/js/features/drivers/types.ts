@@ -25,7 +25,10 @@ export type DriverRow = {
     out_count: number;
     delivered_today_count: number;
     cash_in_custody_amount: number;
-    unsettled_difference_amount: number;
+    /** Unsettled cash owed to the branch (dirham, ≥ 0). */
+    cash_shortfall: number;
+    /** Unsettled cash handed over in excess (dirham, ≥ 0); never netted against the shortfall. */
+    cash_surplus: number;
 };
 
 /** An open cash record of the driver: cash still with them, or a difference not settled. */
@@ -34,9 +37,33 @@ export type DriverCash = {
     status: 'awaiting_cash' | 'received' | 'discrepancy';
     expected_amount: number;
     received_amount: number | null;
-    difference_amount: number | null;
+    cash_shortfall: number | null;
+    cash_surplus: number | null;
     order: { public_id: string; reference: string };
-    settlement: unknown;
+    settlement: {
+        method: SettlementMethod;
+        amount: number;
+        note: string | null;
+        at: string;
+    } | null;
+};
+
+/** «سلّم السائق المبلغ نقداً», «خُصم من مستحقاته بالاتفاق», «خطأ في العدّ · لا فرق» (needs a note). */
+export type SettlementMethod =
+    | 'handed_over'
+    | 'deducted_by_agreement'
+    | 'counting_error';
+
+/** An order the driver carries now (assigned or out with them), whatever day it was assigned. */
+export type DriverOpenOrder = {
+    public_id: string;
+    status: string;
+    order: {
+        public_id: string;
+        reference: string;
+        customer: string;
+        item: string | null;
+    };
 };
 
 /** The `?driver=` panel (ShowDriver): their orders today and their open cash. */
@@ -51,6 +78,7 @@ export type DriverDetails = DriverRow & {
             item: string | null;
         };
     }[];
+    open_orders: DriverOpenOrder[];
     cash: DriverCash[];
 };
 
@@ -81,6 +109,8 @@ export type DriverResult = {
         | 'driver_reactivated'
         | 'settled';
     driver?: { public_id: string; short_name: string };
-    method?: 'handed_over' | 'deducted_by_agreement';
+    method?: SettlementMethod;
     amount?: number;
+    cash_shortfall?: number;
+    cash_surplus?: number;
 };

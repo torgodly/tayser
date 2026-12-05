@@ -50,6 +50,7 @@ final class FulfilmentPresenter
             'status_label' => $delivery->status->label(),
             'driver' => $delivery->driver === null ? null : self::driverRef($delivery->driver),
             'sms_status' => $delivery->sms_status?->value,
+            'driver_sms_sent' => $delivery->driverSmsSent(),
             'scheduled_for' => $delivery->scheduled_for?->toIso8601String(),
             'assigned_at' => $delivery->assigned_at?->toIso8601String(),
             'dispatched_at' => $delivery->dispatched_at?->toIso8601String(),
@@ -76,7 +77,8 @@ final class FulfilmentPresenter
             'driver' => $collection->driver === null ? null : self::driverRef($collection->driver),
             'expected_amount' => $collection->expected_amount,
             'received_amount' => $collection->received_amount,
-            'difference_amount' => $collection->difference_amount,
+            'cash_shortfall' => $collection->shortfall_amount,
+            'cash_surplus' => $collection->surplus_amount,
             'collected_at' => $collection->collected_at->toIso8601String(),
             'received_at' => $collection->received_at?->toIso8601String(),
             'settlement' => $collection->settlement === null ? null : [

@@ -20,7 +20,8 @@ use Illuminate\Support\Carbon;
 /**
  * The cash of a delivered cash order (R7.5, MW-4.3): collected by the driver, who hands it to
  * the branch (a difference is recorded against the driver), or paid at the branch itself.
- * `difference_amount` is expected − received: positive for a shortage.
+ * A difference is a shortfall (received less than expected, owed to the branch) or a surplus
+ * (handed over in excess), both ≥ 0 and never netted against each other (MW4 QA M2).
  *
  * @property int $id
  * @property string $public_id
@@ -30,7 +31,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $driver_id
  * @property int $expected_amount
  * @property int|null $received_amount
- * @property int|null $difference_amount
+ * @property int|null $shortfall_amount
+ * @property int|null $surplus_amount
  * @property CashCollectionStatus $status
  * @property Carbon $collected_at
  * @property Carbon|null $received_at
@@ -56,7 +58,8 @@ class CashCollection extends Model
     protected $attributes = [
         'driver_id' => null,
         'received_amount' => null,
-        'difference_amount' => null,
+        'shortfall_amount' => null,
+        'surplus_amount' => null,
         'received_at' => null,
         'received_by_id' => null,
     ];
@@ -69,7 +72,8 @@ class CashCollection extends Model
         return [
             'expected_amount' => 'integer',
             'received_amount' => 'integer',
-            'difference_amount' => 'integer',
+            'shortfall_amount' => 'integer',
+            'surplus_amount' => 'integer',
             'status' => CashCollectionStatus::class,
             'collected_at' => 'datetime',
             'received_at' => 'datetime',
@@ -127,6 +131,22 @@ class CashCollection extends Model
     public function expected(): Lyd
     {
         return Lyd::ofDirham($this->expected_amount);
+    }
+
+    /**
+     * The recorded difference as the ledger signs it: positive for a shortfall, negative for a surplus.
+     */
+    public function signedDifference(): Lyd
+    {
+        return Lyd::ofDirham((int) $this->shortfall_amount)->minus(Lyd::ofDirham((int) $this->surplus_amount));
+    }
+
+    /**
+     * The size of the recorded difference (≥ 0), whichever side it is on.
+     */
+    public function differenceAmount(): int
+    {
+        return (int) $this->shortfall_amount + (int) $this->surplus_amount;
     }
 
     /**

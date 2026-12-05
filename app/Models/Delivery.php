@@ -131,4 +131,12 @@ class Delivery extends Model
     {
         return $this->attempt_no >= self::MAX_ATTEMPTS;
     }
+
+    /**
+     * Whether the driver got the order's text (MW-4.1): false while it is pending or after it failed, so staff call them.
+     */
+    public function driverSmsSent(): bool
+    {
+        return $this->sms_status === DeliverySmsStatus::Sent;
+    }
 }

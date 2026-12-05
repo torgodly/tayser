@@ -96,6 +96,6 @@ class AssignDriver
         $driver = $merchant->drivers()->where('public_id', $request->string('driver')->toString())->firstOrFail();
         $attempt = $this->handle($actor, $order, $driver);
 
-        return DeliveryOutcome::flash('assigned', $order, ['delivery' => $attempt->public_id, 'driver' => FulfilmentPresenter::driverRef($driver), 'sms_status' => $attempt->sms_status?->value]);
+        return DeliveryOutcome::flash('assigned', $order, ['delivery' => $attempt->public_id, 'driver' => FulfilmentPresenter::driverRef($driver), 'sms_status' => $attempt->sms_status?->value, 'driver_sms_sent' => $attempt->driverSmsSent()]);
     }
 }

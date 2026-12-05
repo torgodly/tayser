@@ -29,7 +29,7 @@ export function SettleDialog({
     const { t, i18n } = useTranslation('drivers');
     const [method, setMethod] = useState<Method>('handed_over');
     const amount = formatMoney(
-        Math.abs(cash.difference_amount ?? 0),
+        (cash.cash_shortfall ?? 0) + (cash.cash_surplus ?? 0),
         i18n.language,
     );
 

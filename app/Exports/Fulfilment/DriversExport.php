@@ -23,7 +23,7 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 
 /**
  * The driver registry as an Excel sheet («تصدير», MW-4.4): name, phone, branch, vehicle, status, orders with them
- * now, handed over today, cash in custody and differences not settled. Read in chunks.
+ * now, handed over today, cash in custody and the shortfall and surplus not settled (apart, never netted). Read in chunks.
  */
 final class DriversExport implements FromGenerator, ShouldAutoSize, WithEvents, WithHeadings, WithTitle
 {
@@ -37,7 +37,7 @@ final class DriversExport implements FromGenerator, ShouldAutoSize, WithEvents, 
     public function headings(): array
     {
         return array_map(fn (string $key): string => __("fulfilment.export.drivers.{$key}", locale: 'ar'), [
-            'name', 'phone', 'branch', 'vehicle', 'status', 'load', 'delivered_today', 'cash', 'difference',
+            'name', 'phone', 'branch', 'vehicle', 'status', 'load', 'delivered_today', 'cash', 'shortfall', 'surplus',
         ]);
     }
 
@@ -66,7 +66,8 @@ final class DriversExport implements FromGenerator, ShouldAutoSize, WithEvents, 
                 (int) $driver->getAttribute('load_count'),
                 (int) $driver->getAttribute('delivered_today_count'),
                 Lyd::ofDirham((int) $driver->getAttribute('cash_in_custody_amount'))->toDecimalString(),
-                Lyd::ofDirham((int) $driver->getAttribute('unsettled_difference_amount'))->toDecimalString(),
+                Lyd::ofDirham((int) $driver->getAttribute('cash_shortfall'))->toDecimalString(),
+                Lyd::ofDirham((int) $driver->getAttribute('cash_surplus'))->toDecimalString(),
             ];
         }
     }

@@ -25,7 +25,7 @@ class DriverCashSettlementFactory extends Factory
         return [
             'cash_collection_id' => CashCollection::factory()->discrepancy(),
             'driver_id' => fn (array $attributes): int => (int) CashCollection::query()->findOrFail((int) $attributes['cash_collection_id'])->driver_id,
-            'amount' => fn (array $attributes): int => (int) CashCollection::query()->findOrFail((int) $attributes['cash_collection_id'])->difference_amount,
+            'amount' => fn (array $attributes): int => (int) CashCollection::query()->findOrFail((int) $attributes['cash_collection_id'])->differenceAmount(),
             'method' => CashSettlementMethod::HandedOver,
             'settled_by_id' => User::factory(),
         ];
