@@ -9,7 +9,7 @@ import { useHandover } from './use-handover';
 type HandoverDialogProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    /** Digits of the pickup code (config `fulfilment.pickup_code_length`). */
+    /** Digits of the pickup code (operations setting `pickup_code_length`). */
     codeLength: number;
 };
 

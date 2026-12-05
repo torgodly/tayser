@@ -7,6 +7,7 @@ use App\Actions\Governance\DecideApproval;
 use App\Actions\Governance\EmergencyStopCash;
 use App\Actions\Governance\ProposeCashSwitchChange;
 use App\Actions\Governance\ProposeDunningDurations;
+use App\Actions\Governance\UpdateOperationsSettings;
 use App\Actions\Identity\KeepSessionAlive;
 use App\Actions\Identity\ShowDashboard;
 use App\Enums\Identity\Portal;
@@ -37,6 +38,7 @@ Route::prefix('admin')->name('admin.')->middleware('portal.context:admin')->grou
             Route::post('approvals/{approval}/decision', DecideApproval::class)->name('approvals.decision.store');
             Route::post('approvals/{approval}/cancellation', CancelApproval::class)->name('approvals.cancellation.store');
             Route::post('cash/emergency-stop', EmergencyStopCash::class)->name('cash.emergency-stop.store');
+            Route::put('settings/operations', UpdateOperationsSettings::class)->name('settings.operations.update');
         });
     });
 });

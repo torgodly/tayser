@@ -105,7 +105,7 @@ class HandleInertiaRequests extends Middleware
                 'feed_url' => route("{$portal->value}.notifications.feed", [], false),
                 'page_url' => route("{$portal->value}.notifications.index", [], false),
             ] : null,
-            // The pickup-code window's digits (MW-1.4, config `fulfilment.pickup_code_length`), for merchant staff.
+            // The pickup-code window's digits (MW-1.4, the operations setting `pickup_code_length`), for merchant staff.
             'pickup_code_length' => $portal === Portal::Merchant ? PickupCode::length() : null,
         ];
     }

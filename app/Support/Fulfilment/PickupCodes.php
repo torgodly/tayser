@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Issues an order's handover code (R7.4, `fulfilment.pickup_code_length` digits): random, and unique among the store's unused
+ * Issues an order's handover code (R7.4, the operations setting `pickup_code_length` digits): random, and unique among the store's unused
  * codes so staff can enter the code alone (MW-1.4). One code per order; refreshing replaces it
  * and keeps a running lock. Each insert runs in a savepoint, so a collision just draws again.
  */
@@ -52,8 +52,10 @@ final class PickupCodes
 
     private static function draw(Order $order, ?PickupCode $existing): PickupCode
     {
+        $length = PickupCode::length();
+
         for ($draw = 0; $draw < self::DRAWS; $draw++) {
-            $code = str_pad((string) random_int(0, 10 ** PickupCode::length() - 1), PickupCode::length(), '0', STR_PAD_LEFT);
+            $code = str_pad((string) random_int(0, 10 ** $length - 1), $length, '0', STR_PAD_LEFT);
 
             try {
                 return DB::transaction(fn (): PickupCode => self::store($order, $existing, $code));

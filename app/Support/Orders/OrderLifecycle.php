@@ -60,7 +60,7 @@ final class OrderLifecycle
 
     /**
      * A partly accepted order the customer has not answered yet: still partially rejected, or in
-     * preparation with the decision pending (`orders.prepare_before_customer_confirms`).
+     * preparation with the decision pending (the operations setting `prepare_before_customer_confirms`).
      */
     public static function ensureAwaitingCustomer(Order $order): void
     {

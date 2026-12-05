@@ -18,6 +18,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * One bundle in the MW-2.4 panel: its products, the merchant's own price, what the customer pays
  * (from QuoteBundlePrice), its status and, for an auto-stopped bundle, the product that sold out,
  * its own images and the open orders that keep their price when it stops («الطلبات القائمة»).
+ * Without prices (a seller while `sellers_see_product_prices` is off) no price or quote is sent.
  */
 final class MerchantBundlePresenter
 {
@@ -27,7 +28,7 @@ final class MerchantBundlePresenter
      *
      * @return array<string, mixed>
      */
-    public static function row(Bundle $bundle): array
+    public static function row(Bundle $bundle, bool $withPrices): array
     {
         $stoppedBy = $bundle->status === BundleStatus::AutoStopped
             ? $bundle->products->map(fn (Product $product): array => ['product' => $product, 'reason' => self::unavailability($product)])->first(fn (array $item): bool => $item['reason'] !== null)
@@ -37,13 +38,12 @@ final class MerchantBundlePresenter
             'public_id' => $bundle->public_id,
             'name' => $bundle->name,
             'status' => $bundle->status->value,
-            'products' => array_values($bundle->products->map(fn (Product $product): array => self::product($product))->all()),
+            'products' => array_values($bundle->products->map(fn (Product $product): array => self::product($product, $withPrices))->all()),
             'images' => self::images($bundle),
             'image' => self::images($bundle)[0]['url'] ?? $bundle->products->map(fn (Product $product): ?string => MerchantProductPresenter::images($product)[0]['url'] ?? null)->filter()->first(),
             'open_orders' => (int) $bundle->open_orders_count,
-            'price' => $bundle->merchant_installment_amount,
+            ...($withPrices ? ['price' => $bundle->merchant_installment_amount, 'quote' => ProductEditorPresenter::quote(QuoteBundlePrice::run($bundle))] : []),
             'plan_months' => array_map(fn (PlanDuration $months): int => $months->value, $bundle->planDurations()),
-            'quote' => ProductEditorPresenter::quote(QuoteBundlePrice::run($bundle)),
             'stopped_at' => $bundle->status === BundleStatus::Active ? null : ($bundle->auto_stopped_at ?? $bundle->updated_at)->toIso8601String(),
             'sold_out' => $stoppedBy === null ? null : $stoppedBy['product']->name,
             'stop_reason' => $stoppedBy['reason'] ?? null,
@@ -69,11 +69,11 @@ final class MerchantBundlePresenter
     /**
      * A product the bundle picker offers, with why it would stop the bundle (shown disabled).
      *
-     * @return array{public_id: string, name: string, price: int|null, image: string|null, unavailable: string|null}
+     * @return array{public_id: string, name: string, price?: int|null, image: string|null, unavailable: string|null}
      */
-    public static function candidate(Product $product): array
+    public static function candidate(Product $product, bool $withPrices): array
     {
-        return [...self::product($product), 'unavailable' => self::unavailability($product)];
+        return [...self::product($product, $withPrices), 'unavailable' => self::unavailability($product)];
     }
 
     /**
@@ -94,14 +94,14 @@ final class MerchantBundlePresenter
     /**
      * A product as the bundle picker and the bundle form list it: its name, merchant price and image.
      *
-     * @return array{public_id: string, name: string, price: int|null, image: string|null}
+     * @return array{public_id: string, name: string, price?: int|null, image: string|null}
      */
-    public static function product(Product $product): array
+    public static function product(Product $product, bool $withPrices): array
     {
         return [
             'public_id' => $product->public_id,
             'name' => $product->name,
-            'price' => $product->category->installments_allowed ? $product->merchant_installment_amount : $product->merchant_cash_amount,
+            ...($withPrices ? ['price' => MerchantProductPresenter::price($product)] : []),
             'image' => MerchantProductPresenter::images($product)[0]['url'] ?? null,
         ];
     }

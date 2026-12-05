@@ -12,6 +12,7 @@ use App\Models\Branch;
 use App\Models\Order;
 use App\Models\PickupCode;
 use App\Models\User;
+use App\Settings\OperationsSettings;
 use App\Support\Orders\OrderTimeline;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -29,9 +30,13 @@ final class PickupCodeCheck
 {
     public const int STORE_MAX_UNKNOWN = 10;
 
+    /**
+     * Whether an entry could be a code of any allowed length (4 to 8 digits), not only the current
+     * one, so codes issued before the length setting changed are still found.
+     */
     public static function isWellFormed(string $code): bool
     {
-        return preg_match('/^\d{'.PickupCode::length().'}$/', $code) === 1;
+        return preg_match('/^\d{'.OperationsSettings::PICKUP_CODE_MIN_LENGTH.','.OperationsSettings::PICKUP_CODE_MAX_LENGTH.'}$/', $code) === 1;
     }
 
     /**

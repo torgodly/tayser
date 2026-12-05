@@ -148,7 +148,7 @@ export type OrdersPageProps = {
         financials: boolean;
         handover: boolean;
         acceptance_settings: boolean;
-        /** «بدء التجهيز» right after a partial acceptance (`orders.prepare_before_customer_confirms`). */
+        /** «بدء التجهيز» right after a partial acceptance (operations setting `prepare_before_customer_confirms`). */
         prepare_partial: boolean;
     };
     filters: OrderFilters;

@@ -29,7 +29,7 @@ it('lists the products with explicit fields, the deferred KPI counts and the man
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('merchant/products')
-            ->where('can', ['manage' => true, 'stock' => true])
+            ->where('can', ['manage' => true, 'stock' => true, 'prices' => true])
             ->where('products.meta.total', 1)
             ->has('products.data.0', fn (Assert $row): Assert => $row
                 ->where('public_id', $this->product->public_id)

@@ -16,7 +16,7 @@ use Spatie\ModelStates\State;
  * window (accept, partly accept, reject, or the system auto-rejects), prepares it and marks it
  * ready; Fulfilment hands it over. A change before acceptance puts it on hold (GS5-06), and
  * resuming returns it to the status it was held from. Preparing a partly accepted order before the
- * customer confirms it is behind `orders.prepare_before_customer_confirms` (MW-3.2, owner decision).
+ * customer confirms it is behind the operations setting `prepare_before_customer_confirms` (MW-3.2, owner decision).
  *
  * @extends State<Order>
  */

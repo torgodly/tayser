@@ -8,7 +8,7 @@ import merchant from '@/routes/merchant';
 /**
  * «بدء التجهيز» (MW-3.2 «تم القبول» 4148:57413, «تم الرفض الجزئي» 4148:58392): starts preparing the order, then the
  * rest of the window's actions (`children`, «العودة إلى الطلبات»). After a partial acceptance it waits for the customer
- * to confirm the remainder unless the owner allowed preparing first (`orders.prepare_before_customer_confirms`): the
+ * to confirm the remainder unless the owner allowed preparing first (operations setting `prepare_before_customer_confirms`): the
  * button stays, turned off, with «بانتظار تأكيد الزبون للباقي».
  */
 export function PrepareActions({

@@ -13,7 +13,7 @@ export type PanelStep = 'accept' | 'reasons' | 'ready' | 'handover';
  * «قبول الطلب» and «رفض أو رفض جزئي» (just «رفض الطلب» for one product), with «يُبلَّغ الزبون بقرارك فوراً» (cash:
  * «لا تسلّم قبل تحصيل المبلغ كاملاً»); once the deadline passed both are off and the note says why. In preparation:
  * «جاهز للتسليم»; ready: «تسليم برمز الاستلام»; partly accepted, «بدء التجهيز» once the owner allows preparing before
- * the customer confirms (`orders.prepare_before_customer_confirms`). Sellers, who may not answer, only read the order.
+ * the customer confirms (operations setting `prepare_before_customer_confirms`). Staff without `can.respond` (sellers while `sellers_respond_to_orders` is off) only read the order.
  */
 export function OrderPanelActions({
     stage,

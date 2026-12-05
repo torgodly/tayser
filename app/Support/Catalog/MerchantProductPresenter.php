@@ -16,7 +16,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 /**
  * The MW-2.0 product table rows: what a merchant sees of each product, in explicit fields. The
  * price is the merchant's own (the installment price, or the cash price in a cash-only category);
- * stock is the available quantity after reservations, in the branch scope the list loaded.
+ * stock is the available quantity after reservations, in the branch scope the list loaded. Without
+ * prices (a seller while `sellers_see_product_prices` is off) the row has no price fields at all.
  */
 final class MerchantProductPresenter
 {
@@ -25,7 +26,7 @@ final class MerchantProductPresenter
      *
      * @return array<string, mixed>
      */
-    public static function row(Product $product, bool $storeActive): array
+    public static function row(Product $product, bool $storeActive, bool $withPrices): array
     {
         $stocks = self::stocks($product);
         $first = $product->variants->first();
@@ -38,8 +39,7 @@ final class MerchantProductPresenter
             'variants_count' => $product->variants->count(),
             'image' => self::images($product)[0]['url'] ?? null,
             'category' => ['public_id' => $product->category->public_id, 'name' => $product->category->name()],
-            'price' => $product->category->installments_allowed ? $product->merchant_installment_amount : $product->merchant_cash_amount,
-            'price_change' => self::priceChange($product),
+            ...($withPrices ? ['price' => self::price($product), 'price_change' => self::priceChange($product)] : []),
             'status' => $product->status->getValue(),
             'hidden_by_store' => $product->isHiddenByMerchant(),
             'visibility' => self::visibility($product, $storeActive, $stocks),
@@ -76,6 +76,14 @@ final class MerchantProductPresenter
             'branch' => $low['stock']->branch->name,
             'variant' => $product->variants->count() > 1 && $low['variant']->options !== [] ? $low['variant']->optionsLabel() : null,
         ];
+    }
+
+    /**
+     * The store's own price the lists show: the installment price, or the cash price in a cash-only category.
+     */
+    public static function price(Product $product): ?int
+    {
+        return $product->category->installments_allowed ? $product->merchant_installment_amount : $product->merchant_cash_amount;
     }
 
     /**

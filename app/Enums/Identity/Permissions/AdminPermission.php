@@ -47,6 +47,7 @@ enum AdminPermission: string
     case DunningApprove = 'admin.dunning.approve';
     case PoliciesPropose = 'admin.policies.propose';
     case PoliciesApprove = 'admin.policies.approve';
+    case OperationsSettingsManage = 'admin.operations_settings.manage';
     case UsersManage = 'admin.users.manage';
     case AuditView = 'admin.audit.view';
 }

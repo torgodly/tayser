@@ -34,7 +34,9 @@ use Lorisleiva\Actions\Concerns\AsAction;
  * The «المنتجات» page (MW-2.0): the KPI tabs (deferred), search, category and (for the owner) branch
  * filters, and the paginated product table. The open panels come from the URL: a product's quick
  * edit or edit panels (`?product=`), the pre-publish review (`?review=`) and an Excel import
- * (`?import=`); the bundles panel and its product picker load only when asked.
+ * (`?import=`); the bundles panel and its product picker load only when asked. A seller while the
+ * operations setting `sellers_see_product_prices` is off gets no price fields and cannot sort by price
+ * (`can.prices` false).
  */
 class ShowMerchantProducts
 {
@@ -47,12 +49,14 @@ class ShowMerchantProducts
     {
         $page = ListMerchantProducts::run($actor, $merchant, $filter);
         $storeActive = $merchant->isActive();
+        $withPrices = $this->seesPrices($actor, $merchant);
 
         return [
             'store' => ['status' => $merchant->status->value],
             'can' => [
                 'manage' => $actor->hasPermissionTo(Can::ProductsManage),
                 'stock' => $actor->hasPermissionTo(Can::StockManage),
+                'prices' => $withPrices,
             ],
             'filters' => [
                 'tab' => $filter->tab,
@@ -65,7 +69,7 @@ class ShowMerchantProducts
             'categories' => $this->categories(),
             'offered_months' => array_map(fn (PlanDuration $months): int => $months->value, $merchant->offeredPlanDurations()),
             'products' => [
-                'data' => array_values($page->getCollection()->map(fn (Product $product): array => MerchantProductPresenter::row($product, $storeActive))->all()),
+                'data' => array_values($page->getCollection()->map(fn (Product $product): array => MerchantProductPresenter::row($product, $storeActive, $withPrices))->all()),
                 'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
             ],
         ];
@@ -107,13 +111,14 @@ class ShowMerchantProducts
     private function bundles(User $actor, Merchant $merchant): array
     {
         $bundles = OpenOrders::countOnBundles(ListMerchantBundles::run($actor, $merchant)->load(['media', 'merchant', 'products.category', 'products.media', 'products.variants.stocks']));
+        $withPrices = $this->seesPrices($actor, $merchant);
         $candidates = $merchant->products()->whereNotState('status', Archived::class)->with(['category', 'media', 'variants.stocks'])->orderBy('name')->get();
 
         return [
-            'list' => array_values($bundles->map(fn (Bundle $bundle): array => MerchantBundlePresenter::row($bundle))->all()),
+            'list' => array_values($bundles->map(fn (Bundle $bundle): array => MerchantBundlePresenter::row($bundle, $withPrices))->all()),
             'active' => $bundles->filter(fn (Bundle $bundle): bool => $bundle->isActive())->count(),
             'max' => Bundle::MAX_ACTIVE_PER_MERCHANT,
-            'candidates' => array_values($candidates->map(fn (Product $product): array => MerchantBundlePresenter::candidate($product))->all()),
+            'candidates' => array_values($candidates->map(fn (Product $product): array => MerchantBundlePresenter::candidate($product, $withPrices))->all()),
         ];
     }
 
@@ -130,8 +135,13 @@ class ShowMerchantProducts
             perPage: 8,
             category: is_string($category) ? Category::query()->where('public_id', $category)->firstOrFail() : null,
             branch: $actor->branch_id === null && is_string($branch) ? $merchant->branches()->where('public_id', $branch)->firstOrFail() : null,
-            sort: is_string($sort) && in_array($sort, ProductFilter::SORTS, true) ? $sort : null,
+            sort: is_string($sort) && in_array($sort, ProductFilter::SORTS, true) && $this->seesPrices($actor, $merchant) ? $sort : null,
         );
+    }
+
+    private function seesPrices(User $actor, Merchant $merchant): bool
+    {
+        return Gate::forUser($actor)->allows('viewPrices', [Product::class, $merchant]);
     }
 
     /**

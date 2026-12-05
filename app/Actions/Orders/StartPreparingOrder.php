@@ -22,7 +22,7 @@ use Lorisleiva\Actions\Concerns\AsAction;
 /**
  * The merchant starts preparing an accepted order («قيد التجهيز», MW-3.0). Optional: an accepted
  * order may also be marked ready directly. A partly accepted order only while
- * `orders.prepare_before_customer_confirms` is on (the state machine's guarded transition).
+ * the operations setting `prepare_before_customer_confirms` is on (the state machine's guarded transition).
  */
 class StartPreparingOrder
 {

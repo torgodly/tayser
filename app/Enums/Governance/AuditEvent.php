@@ -25,6 +25,7 @@ enum AuditEvent: string
     case CashPurchaseModeChanged = 'governance.cash_purchase_mode_changed';
     case DunningDurationsChanged = 'governance.dunning_durations_changed';
     case CashEmergencyStopped = 'governance.cash_emergency_stopped';
+    case OperationsSettingsChanged = 'governance.operations_settings_changed';
     case SensitiveFieldRevealed = 'governance.sensitive_field_revealed';
     case LedgerAdjustmentPosted = 'ledger.adjustment_posted';
     case JournalEntryReversed = 'ledger.journal_entry_reversed';

@@ -21,7 +21,7 @@ use Lorisleiva\Actions\Concerns\AsAction;
 /**
  * Customer step: cancels an order before the merchant accepted it, while it is on hold, or after
  * a partial acceptance (GS5-03, MW-3.4 «ألغاه الزبون»), also when the store already started
- * preparing it (`orders.prepare_before_customer_confirms`). Stock and capacity come back and the
+ * preparing it (the operations setting `prepare_before_customer_confirms`). Stock and capacity come back and the
  * merchant is told. An accepted order can no longer be cancelled here.
  */
 class CancelOrderByCustomer

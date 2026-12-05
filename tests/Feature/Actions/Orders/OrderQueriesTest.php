@@ -17,6 +17,7 @@ use App\Enums\Orders\PaymentType;
 use App\Models\Branch;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Settings\OperationsSettings;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -134,6 +135,7 @@ it('lets Tayser monitor every order with the rate and its share, and nothing mor
 });
 
 it('hides orders from other stores, other branches and banks', function (): void {
+    OperationsSettings::fake(['sellers_respond_to_orders' => false]);
     $order = Order::factory()->for($this->branch)->create();
     $otherBranchManager = staffMember(MerchantRole::BranchManager, branch: Branch::factory()->for($this->merchant)->create());
     $seller = staffMember(MerchantRole::Seller, branch: $this->branch);

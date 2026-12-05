@@ -15,14 +15,16 @@ use App\Enums\Orders\OrderRejectionReason;
 use App\Exceptions\Orders\OrderRefusal;
 use App\Models\JournalEntry;
 use App\Models\Order;
+use App\Settings\OperationsSettings;
 use App\States\Orders\OrderStatus\CancelledByCustomer;
 use App\States\Orders\OrderStatus\PartiallyRejected;
 use App\States\Orders\OrderStatus\Preparing;
 use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\Orders;
 
 /**
- * MW-3.2 «بدء التجهيز» after a partial acceptance, behind `orders.prepare_before_customer_confirms` (owner decision).
+ * MW-3.2 «بدء التجهيز» after a partial acceptance, behind the operations setting `prepare_before_customer_confirms` (owner decision 2026-12-05).
  */
 beforeEach(function (): void {
     Notification::fake();
@@ -42,7 +44,7 @@ it('waits for the customer by default: a partly accepted order cannot start prep
 });
 
 it('prepares before the customer confirms when the flag is on, and posts the sale once they continue', function (): void {
-    config(['orders.prepare_before_customer_confirms' => true]);
+    OperationsSettings::fake(['prepare_before_customer_confirms' => true]);
 
     $preparing = StartPreparingOrder::run($this->manager, $this->order);
 
@@ -58,7 +60,7 @@ it('prepares before the customer confirms when the flag is on, and posts the sal
 });
 
 it('still lets the customer cancel an order prepared early, or continues it after 24 hours of silence', function (): void {
-    config(['orders.prepare_before_customer_confirms' => true]);
+    OperationsSettings::fake(['prepare_before_customer_confirms' => true]);
     $preparing = StartPreparingOrder::run($this->manager, $this->order);
 
     expect(CancelOrderByCustomer::run($this->customer, $preparing)->status)->toBeInstanceOf(CancelledByCustomer::class);
@@ -75,8 +77,25 @@ it('still lets the customer cancel an order prepared early, or continues it afte
 });
 
 it('never lets the customer cancel an order in preparation they already confirmed', function (): void {
-    config(['orders.prepare_before_customer_confirms' => true]);
+    OperationsSettings::fake(['prepare_before_customer_confirms' => true]);
     $order = ContinuePartialOrder::run($this->customer, StartPreparingOrder::run($this->manager, $this->order));
 
     expect(fn () => CancelOrderByCustomer::run($this->customer, $order))->toThrow(OrderRefusal::class);
+});
+
+it('tells the orders page whether «بدء التجهيز» is offered after a partial acceptance', function (bool $enabled): void {
+    OperationsSettings::fake(['prepare_before_customer_confirms' => $enabled]);
+
+    $this->actingAs($this->manager)->get(route('merchant.orders'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('can.prepare_partial', $enabled));
+})->with([true, false]);
+
+it('leaves an order prepared early cancellable once the setting is turned off again', function (): void {
+    OperationsSettings::fake(['prepare_before_customer_confirms' => true]);
+    $preparing = StartPreparingOrder::run($this->manager, $this->order);
+
+    OperationsSettings::fake(['prepare_before_customer_confirms' => false]);
+
+    expect(fn () => MarkOrderReady::run($this->manager, $preparing))->toThrow(OrderRefusal::class)
+        ->and(CancelOrderByCustomer::run($this->customer, $preparing)->status)->toBeInstanceOf(CancelledByCustomer::class);
 });

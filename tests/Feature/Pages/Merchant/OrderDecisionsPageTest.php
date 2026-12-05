@@ -8,6 +8,7 @@ use App\Enums\Orders\OrderHoldReason;
 use App\Enums\Orders\OrderRejectionReason;
 use App\Models\Branch;
 use App\Models\BranchStock;
+use App\Settings\OperationsSettings;
 use App\States\Orders\OrderStatus\Accepted;
 use App\States\Orders\OrderStatus\NewOrder;
 use App\States\Orders\OrderStatus\OnHold;
@@ -118,6 +119,7 @@ it('retries a plan the bank could not pin: the order is new again', function ():
 });
 
 it('keeps decisions to the order\'s own store and to those who may answer', function (): void {
+    OperationsSettings::fake(['sellers_respond_to_orders' => false]);
     $this->actingAs(staffMember(MerchantRole::Owner, Orders::branch()->merchant))
         ->post(route('merchant.orders.acceptance.store', $this->order))->assertNotFound();
     $this->actingAs(staffMember(MerchantRole::Seller, branch: $this->branch))

@@ -149,7 +149,11 @@ export type ProductSort = 'price' | '-price';
 
 export type ProductsPageProps = {
     store: { status: 'pending_activation' | 'active' | 'suspended' };
-    can: { manage: boolean; stock: boolean };
+    /**
+     * `prices` false (a seller while the operations setting `sellers_see_product_prices` is off): product
+     * rows, bundles and bundle products arrive without `price`, `price_change` and `quote`.
+     */
+    can: { manage: boolean; stock: boolean; prices: boolean };
     filters: {
         tab: ProductTab;
         search: string | null;

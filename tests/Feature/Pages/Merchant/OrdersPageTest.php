@@ -9,6 +9,7 @@ use App\Enums\Orders\OrderHoldReason;
 use App\Models\Branch;
 use App\Models\BranchStock;
 use App\Models\Order;
+use App\Settings\OperationsSettings;
 use App\Support\Orders\OrderHolds;
 use App\Support\Orders\OrderLifecycle;
 use Illuminate\Support\Facades\DB;
@@ -102,6 +103,7 @@ it('opens the side panel with locked prices, stock, the plan and the store\'s ne
 });
 
 it('shows sellers their branch without the net or Tayser\'s share and without decisions', function (): void {
+    OperationsSettings::fake(['sellers_respond_to_orders' => false]);
     $order = Orders::place($this->customer, $this->branch, $this->phone);
     $elsewhere = Branch::factory()->for($this->merchant)->create();
     Order::factory()->for($elsewhere)->create();

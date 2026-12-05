@@ -11,6 +11,7 @@ use App\Models\Branch;
 use App\Models\BranchStock;
 use App\Models\OrderEvent;
 use App\Models\PickupCode;
+use App\Settings\OperationsSettings;
 use App\States\Orders\OrderStatus\Delivered;
 use Illuminate\Support\Facades\Notification;
 use Tests\Support\Fulfilment;
@@ -108,7 +109,7 @@ it('starts the staff member\'s wrong-entry count over after a handover (QA 37)',
 });
 
 it('issues codes of the configured length and shares it with merchant pages (M08)', function (): void {
-    config(['fulfilment.pickup_code_length' => 6]);
+    OperationsSettings::fake(['pickup_code_length' => 6]);
     $order = Fulfilment::readyOrder($this->dahraManager, $this->dahra, fulfilment: FulfilmentMethod::Pickup);
 
     expect(Fulfilment::code($order))->toMatch('/^\d{6}$/');

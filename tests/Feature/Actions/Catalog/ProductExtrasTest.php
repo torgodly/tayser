@@ -54,7 +54,7 @@ it('remembers the last price change with the previous price for the «تم تح�
     expect($product->merchant_installment_amount)->toBe(4_125_000)
         ->and([$product->previous_installment_amount, $product->previous_cash_amount])->toBe([3_750_000, 3_600_000])
         ->and(MerchantProductPresenter::priceChange($product))->toBe(['at' => now()->toIso8601String(), 'previous_price' => 3_750_000])
-        ->and(MerchantProductPresenter::row($product->load(['media', 'variants.stocks']), true)['price_change']['previous_price'])->toBe(3_750_000);
+        ->and(MerchantProductPresenter::row($product->load(['media', 'variants.stocks']), true, true)['price_change']['previous_price'])->toBe(3_750_000);
 });
 
 it('remembers a variant\'s previous price when the quick edit changes it', function (): void {

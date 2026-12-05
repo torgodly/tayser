@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use App\Settings\OperationsSettings;
 use Carbon\CarbonInterface;
 use Database\Factories\PickupCodeFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * The customer's handover code for an order (R7.4, MW-1.4), `fulfilment.pickup_code_length` digits. Staff find it by its keyed
+ * The customer's handover code for an order (R7.4, MW-1.4), the operations setting `pickup_code_length` digits. Staff find it by its keyed
  * hash, unique among the store's unused codes; the code itself is encrypted so the customer app
  * can show it again. Three wrong attempts lock it for 15 minutes.
  *
@@ -43,11 +44,12 @@ class PickupCode extends Model
     public const int LOCK_MINUTES = 15;
 
     /**
-     * Digits of a code (config `fulfilment.pickup_code_length`, 4 by default; the owner may pick 6).
+     * Digits of a newly issued code (the operations setting `pickup_code_length`, 4 to 8, 4 by
+     * default). Codes issued under another length keep theirs and stay valid (PickupCodeCheck::isWellFormed).
      */
     public static function length(): int
     {
-        return max(4, min(8, (int) config('fulfilment.pickup_code_length', 4)));
+        return max(OperationsSettings::PICKUP_CODE_MIN_LENGTH, min(OperationsSettings::PICKUP_CODE_MAX_LENGTH, app(OperationsSettings::class)->pickup_code_length));
     }
 
     /**

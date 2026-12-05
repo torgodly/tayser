@@ -19,7 +19,7 @@ import { onlyLatinDigits } from '@/lib/digits';
 
 type HandoverEntryProps = {
     code: string;
-    /** Digits of a pickup code (config `fulfilment.pickup_code_length`; the owner may pick 4 or 6). */
+    /** Digits of a pickup code (operations setting `pickup_code_length`, 4 to 8). */
     length: number;
     error?: string;
     processing: boolean;

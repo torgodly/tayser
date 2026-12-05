@@ -53,7 +53,7 @@ class ShowMerchantOrders
 
         return [
             'can' => [
-                'respond' => $actor->hasPermissionTo(Can::OrdersRespond),
+                'respond' => Gate::forUser($actor)->allows('respondAny', [Order::class, $merchant]),
                 'financials' => $actor->hasPermissionTo(Can::OrdersViewFinancials),
                 'handover' => $actor->hasPermissionTo(Can::FulfilmentHandover),
                 'acceptance_settings' => $actor->hasPermissionTo(Can::BranchesManage),
