@@ -28,7 +28,8 @@ use Illuminate\Database\Seeder;
  * 1 November: 40 × 1,170.00 = 46,800.00 each, Tayser's share 40 × 195.00 = 7,800.00 each (rules.md
  * §5; BillingDemoSeeder invoices the September deductions transferred in October). Each share is a
  * whole dirham amount, so the invoice line is exactly the rules' figure (ADR 0002 §6). November has
- * failures: two retried and collected on the 28th, one paid at the branch (RC-7781) and one moved to the end of its plan (CollectionDemoCycle).
+ * failures: one retried and collected on the 28th, one paid at the branch (RC-7781) and two moved to the end of their plans,
+ * one of a customer who moved his salary to another bank (CollectionDemoCycle).
  * Replayed on fixed 2026 dates, only once the seeding clock has passed the last one. Idempotent:
  * skipped once the bank has a deduction batch.
  */

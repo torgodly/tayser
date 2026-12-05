@@ -1,0 +1,207 @@
+{
+    "title": "Installments",
+    "description": "{{month}} · the bank transfers them on {{day}}",
+    "description_no_transfer": "{{month}}",
+    "actions": {
+        "transfers": "Bank transfers",
+        "installments": "Installments",
+        "export": "Export"
+    },
+    "count_zero": "No installments",
+    "count_one": "1 installment",
+    "count_other": "{{formatted}} installments",
+    "kpis": {
+        "label": "This month's installments",
+        "expected": "Expected",
+        "second_attempt": "Second attempt",
+        "collected": "Collected",
+        "moved_to_end": "Moved to the end"
+    },
+    "notice": {
+        "stale": "Couldn't refresh the bank's data · last updated {{time}} · retrying automatically",
+        "stale_unknown": "Couldn't refresh the bank's data · retrying automatically",
+        "awaiting_zero": "No installments awaiting {{bank}}'s results",
+        "awaiting_one": "1 installment awaiting {{bank}}'s results",
+        "awaiting_other": "{{formatted}} installments awaiting {{bank}}'s results"
+    },
+    "table": {
+        "label": "This month's installments",
+        "search": "Search by order number or customer name…",
+        "noun": "installments",
+        "order": "Order and installment",
+        "customer": "Customer",
+        "amount": "Installment",
+        "details": "Details",
+        "state": "Status",
+        "actions": "Actions",
+        "open": "Open the installments of {{reference}}",
+        "sequence": "{{product}} · {{sequence}} of {{of}}",
+        "sequence_only": "{{sequence}} of {{of}}"
+    },
+    "filters": {
+        "branch": "Branch",
+        "all_branches": "All branches",
+        "fulfilment": "Fulfilment",
+        "all": "All",
+        "pickup": "Pickup",
+        "delivery": "Delivery",
+        "period": "Period"
+    },
+    "state": {
+        "failed": "Failed",
+        "salary_moved": "Salary moved",
+        "moved": "Moved",
+        "collected": "Collected",
+        "awaiting": "Awaiting bank",
+        "expected": "Expected"
+    },
+    "details": {
+        "second_attempt": "Second attempt",
+        "salary_moved": "Salary moved",
+        "bank_follows": "The bank is following up",
+        "installment_n": "Installment {{sequence}}",
+        "awaiting": "Awaiting the bank's result",
+        "deduction_day": "Deduction day"
+    },
+    "row_menu": {
+        "plan": "View the customer's installments",
+        "failure": "Failure details",
+        "awaiting": "Awaiting the bank"
+    },
+    "empty": {
+        "title": "No installments yet",
+        "description": "The first installment starts a month after your first installment delivery, and the bank transfers it to your account at the start of the following month.",
+        "no_results_title": "No results",
+        "no_results_description": "No installments match the search or filters. Try another word or clear the filters."
+    },
+    "plan": {
+        "title": "{{customer}} · {{reference}}",
+        "meta": "Monthly installment · {{reference}} · {{product}}",
+        "meta_no_product": "Monthly installment · {{reference}}",
+        "tag": {
+            "failed": "Second attempt {{day}}",
+            "salary_moved": "Salary moved to another bank",
+            "moved": "Moved to the end of the plan",
+            "collected": "Collected · {{day}}",
+            "awaiting": "Awaiting the bank's result",
+            "expected": "Upcoming · {{day}}"
+        },
+        "order_total": "Order value",
+        "paid": "Collected",
+        "remaining": "Remaining",
+        "last": "Last installment",
+        "last_moved": "{{month}} · instead of {{original}}",
+        "status": "Status",
+        "status_salary_moved": "Barred from buying · the bank is following up",
+        "schedule": "Installment schedule · {{count}}",
+        "line": "{{month}} · {{sequence}} of {{of}}",
+        "line_moved_in": "{{month}} · installment {{sequence}}",
+        "line_sub": {
+            "collected": "Collected · {{day}}",
+            "moved": "Both attempts failed · moved to {{month}}",
+            "failed": "Deduction failed · second attempt {{day}}",
+            "awaiting": "Awaiting the bank's result",
+            "expected": "Upcoming · {{day}}",
+            "salary_moved": "Upcoming · bank follow-up",
+            "moved_in": "Upcoming · moved to the end of the plan"
+        }
+    },
+    "failure": {
+        "title": "Installment deduction failed",
+        "heading": "Couldn't deduct {{name}}'s installment",
+        "description": "The bank couldn't deduct the installment this month. We told the customer and will retry automatically. If it fails, the installment moves to the end of the plan. You don't need to do anything.",
+        "installment": "Installment",
+        "installment_value": "{{sequence}} of {{of}} · {{amount}}",
+        "second_attempt": "Second attempt",
+        "if_fails": "If it fails",
+        "moves_to": "Moves to {{month}}",
+        "action": "View the customer's installments"
+    },
+    "awaiting": {
+        "title": "Awaiting the bank",
+        "heading": "The bank is recording the deduction results",
+        "description": "{{bank}} works in manual mode: the installment is deducted, then the bank records the result within 3 working days. Results show here as soon as they're recorded.",
+        "bank": "Bank",
+        "pending": "Installments awaiting results",
+        "pending_value": "{{count}} · {{amount}}",
+        "expected_by": "Expected by",
+        "action": "Back to installments"
+    },
+    "transfers": {
+        "title": "Bank transfers",
+        "description": "{{bank}} ···· {{last4}} · Tayser Shop's share is invoiced separately",
+        "description_no_account": "Tayser Shop's share is invoiced separately",
+        "late": "The {{month}} transfer is {{days}} late · we followed up with {{bank}}; it usually arrives within a working day",
+        "days_one": "1 day",
+        "days_other": "{{formatted}} days",
+        "kpis": {
+            "label": "Transfers summary",
+            "next": "Next transfer",
+            "next_sub": "Expected {{day}}",
+            "next_sub_unknown": "No collected installments awaiting transfer",
+            "this_year": "This year",
+            "this_year_sub": "Since the start of the year",
+            "last": "Last transfer",
+            "last_none": "No transfers yet",
+            "average": "Monthly average",
+            "average_sub": "Last 3 months"
+        },
+        "table": {
+            "label": "Bank transfers",
+            "noun": "transfers",
+            "transfer": "Transfer",
+            "amount": "Amount",
+            "arrival": "Arrival",
+            "state": "Status",
+            "actions": "Actions",
+            "name": "{{month}} transfer",
+            "open": "Open the {{month}} transfer",
+            "forecast_sub": "Expected · {{count}} so far",
+            "pending_sub": "Not arrived yet · {{count}}",
+            "received_sub": "{{reference}} · {{count}}",
+            "late_days": "{{days}} late",
+            "followed_up": "We followed up with the bank",
+            "expected_on": "Expected {{day}}",
+            "count_zero": "No transfers",
+            "count_one": "1 transfer",
+            "count_other": "{{formatted}} transfers"
+        },
+        "state": {
+            "expected": "Expected",
+            "scheduled": "Expected",
+            "paused": "Paused",
+            "late": "Late",
+            "failed": "Failed",
+            "sent": "Sent",
+            "received": "Arrived"
+        },
+        "row_menu": {
+            "open": "Transfer details",
+            "statement": "Download the transfer statement"
+        },
+        "empty": {
+            "title": "No transfers yet",
+            "description": "The bank transfers each month's installments to your account at the start of the following month."
+        },
+        "panel": {
+            "meta_received": "Arrived in {{bank}} account ···· {{last4}} · {{day}}",
+            "meta_pending": "Expected in {{bank}} account · {{day}}",
+            "collected": "Installments collected",
+            "second_attempt": "Of which after a second attempt",
+            "reference": "Transfer reference",
+            "share": "Tayser Shop's share",
+            "share_value": "Invoiced separately · M7",
+            "installments": "Installments · {{count}}",
+            "line_title": "{{customer}} · {{reference}}",
+            "line_sub": "{{sequence}} of {{of}}",
+            "more": "Showing {{shown}} of {{total}} · all in the statement",
+            "statement": "Download the transfer statement · Excel"
+        }
+    },
+    "offline": {
+        "title": "Offline",
+        "heading": "No connection",
+        "description": "Showing the last saved figures. Deduction and transfer statuses update when the connection returns.",
+        "retry": "Try again"
+    }
+}

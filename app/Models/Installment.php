@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Data\Plans\InstallmentListFilter;
 use App\Enums\Deductions\DeductionMethod;
 use App\Enums\Orders\OrderItemStatus;
 use App\Models\Concerns\HasPublicId;
@@ -11,6 +12,8 @@ use App\Models\Contracts\CollectedInstallment;
 use App\States\Plans\InstallmentStatus\InstallmentStatus;
 use App\States\Plans\InstallmentStatus\PendingBankConfirmation;
 use App\States\Plans\InstallmentStatus\Retrying;
+use App\Support\Database\ContainsText;
+use App\Support\Deductions\DeductionCalendar;
 use App\Support\Money\Lyd;
 use Database\Factories\InstallmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -168,6 +171,37 @@ class Installment extends Model implements CollectedInstallment
     public function scopeOfMerchant(Builder $query, Merchant $merchant): void
     {
         $query->whereHas('plan', fn (Builder $plan) => $plan->whereBelongsTo($merchant));
+    }
+
+    /**
+     * The merchant's installments of the filter's month (MW-6.0), of the staff member's branch when they are bound to one,
+     * then of the chosen branch and pickup or delivery.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeOfMerchantMonth(Builder $query, Merchant $merchant, InstallmentListFilter $filter, ?int $staffBranchId): void
+    {
+        $query->whereDate('due_month', DeductionCalendar::month($filter->month)->toDateString())
+            ->whereHas('plan', fn (Builder $plan) => $plan->whereBelongsTo($merchant)
+                ->whereHas('order', fn (Builder $order) => $order
+                    ->when($staffBranchId !== null, fn (Builder $scoped) => $scoped->where('branch_id', $staffBranchId))
+                    ->when($filter->branch !== null, fn (Builder $scoped) => $scoped->whereBelongsTo($filter->branch))
+                    ->when($filter->fulfilment !== null, fn (Builder $scoped) => $scoped->where('fulfilment', $filter->fulfilment))));
+    }
+
+    /**
+     * Installments whose order number or customer name contains the search (none when it is blank).
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeMatching(Builder $query, ?string $search): void
+    {
+        $term = trim((string) $search);
+
+        $query->when($term !== '', fn (Builder $matched) => $matched->whereHas('plan', fn (Builder $plan) => $plan
+            ->where(fn (Builder $match) => $match
+                ->whereHas('order', fn (Builder $order) => ContainsText::where($order, 'reference', $term))
+                ->orWhereHas('customer', fn (Builder $customer) => ContainsText::where($customer, 'name', $term)))));
     }
 
     public function amount(): Lyd

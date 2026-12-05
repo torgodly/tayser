@@ -15,7 +15,8 @@ use Lorisleiva\Actions\Concerns\AsAction;
 
 /**
  * One monthly transfer (B-6.1 drawer, MW-6.3 «تفاصيل تحويل»): its amount, status (a paused one with
- * its reason, GS8-02), the bank's reference, and a page of the installments it pays. The store sees
+ * its reason, GS8-02), the bank's reference, how many of its installments were collected on the
+ * second attempt («منها بعد محاولة ثانية»), and a page of the installments it pays. The store sees
  * its customers by abbreviated name only.
  */
 class ShowMerchantTransfer
@@ -32,6 +33,9 @@ class ShowMerchantTransfer
             ->paginate(min(max($perPage, 1), 100))
             ->through(fn (Installment $installment): array => CollectionPresenter::installment($installment, $forBank));
 
-        return new CollectionPage(['transfer' => CollectionPresenter::transfer($transfer, $forBank)], $items);
+        return new CollectionPage([
+            'transfer' => CollectionPresenter::transfer($transfer, $forBank),
+            'second_attempt_count' => $transfer->installments()->where('attempts', '>', 1)->count(),
+        ], $items);
     }
 }
