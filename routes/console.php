@@ -38,3 +38,4 @@ Schedule::command('plans:create-missing')->hourly()->withoutOverlapping()->onOne
 Schedule::command('deductions:run-days')->dailyAt('06:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
 Schedule::command('deductions:remind-batches')->dailyAt('09:20')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
 Schedule::command('transfers:run-transfer-day')->dailyAt('07:10')->timezone('Africa/Tripoli')->withoutOverlapping()->onOneServer();
+Schedule::command('replacements:escalate-overdue')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();

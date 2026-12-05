@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\Organizations\BranchAcceptanceMode;
 use App\Enums\Organizations\BranchStatus;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\HasReplacementRequests;
 use Database\Factories\BranchFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
@@ -39,7 +40,7 @@ use Illuminate\Support\Carbon;
 class Branch extends Model
 {
     /** @use HasFactory<BranchFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, HasReplacementRequests;
 
     /**
      * @var array<string, mixed>
@@ -141,5 +142,15 @@ class Branch extends Model
     public function cashCollections(): HasMany
     {
         return $this->hasMany(CashCollection::class);
+    }
+
+    /**
+     * Replacement pieces reserved from this branch's stock, for its own requests or another branch's (MW-5.4).
+     *
+     * @return HasMany<ReplacementRequest, $this>
+     */
+    public function replacementsFromStock(): HasMany
+    {
+        return $this->hasMany(ReplacementRequest::class, 'replacement_branch_id');
     }
 }

@@ -14,6 +14,7 @@ use App\Notifications\Identity\SecurityEventNotification;
 use App\Notifications\LimitIncrease\LimitIncreaseNotification;
 use App\Notifications\Orders\OrderNotification;
 use App\Notifications\Organizations\OnboardingNotification;
+use App\Notifications\Replacements\ReplacementNotification;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,7 @@ final class NotificationPresenter
     private const array DOMAINS = [
         OrderNotification::class => ['orders', 'notice'],
         FulfilmentNotification::class => ['fulfilment', 'notice'],
+        ReplacementNotification::class => ['replacements', 'notice'],
         CatalogNotification::class => ['catalog', 'notice'],
         LimitIncreaseNotification::class => ['limit_increase', 'alert'],
         BillingNotification::class => ['billing', 'alert'],
@@ -43,6 +45,7 @@ final class NotificationPresenter
     private const array MERCHANT_TARGETS = [
         'orders' => 'orders',
         'fulfilment' => 'delivery',
+        'replacements' => 'exchanges',
         'catalog' => 'products',
         'limit_increase' => 'limit-requests',
         'billing' => 'tayser-dues',
@@ -104,6 +107,11 @@ final class NotificationPresenter
 
         if ($portal === 'merchant' && is_string($subject['sale_session'] ?? null)) {
             return route('merchant.sales.new', ['session' => $subject['sale_session']], false);
+        }
+
+        // A replacement notice opens its request's side panel (MW-5.1).
+        if ($portal === 'merchant' && $domain === 'replacements' && is_string($subject['replacement'] ?? null)) {
+            return route('merchant.exchanges', ['request' => $subject['replacement']], false);
         }
 
         // «انتهى الاستيراد» opens the import's own page (MW-2.3 4103:41515), with its rows and errors file.

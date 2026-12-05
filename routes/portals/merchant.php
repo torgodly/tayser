@@ -52,6 +52,16 @@ use App\Actions\Orders\ResumeHeldOrder;
 use App\Actions\Orders\ShowMerchantOrders;
 use App\Actions\Orders\StartPreparingOrder;
 use App\Actions\Orders\TransferOrderToBranch;
+use App\Actions\Replacements\AcceptReplacementForInspection;
+use App\Actions\Replacements\AddDisputeEvidence;
+use App\Actions\Replacements\ConfirmReplacement;
+use App\Actions\Replacements\ExportMerchantReplacements;
+use App\Actions\Replacements\HandOverReplacement;
+use App\Actions\Replacements\MarkNoReplacement;
+use App\Actions\Replacements\MarkReplacementReceived;
+use App\Actions\Replacements\RejectReplacement;
+use App\Actions\Replacements\ShowMerchantReplacements;
+use App\Actions\Replacements\ShowReplacementPhoto;
 use App\Actions\Sales\CancelSaleSession;
 use App\Actions\Sales\IssueSaleSessionLinkCode;
 use App\Actions\Sales\LinkSaleSessionCustomer;
@@ -120,6 +130,21 @@ Route::prefix('merchant')->name('merchant.')->middleware('portal.context:merchan
             Route::post('orders/{order}/ready', MarkOrderReady::class)->name('orders.ready.store');
             Route::post('orders/{order}/transfer', TransferOrderToBranch::class)->name('orders.transfer.store');
             Route::post('orders/{order}/resumption', ResumeHeldOrder::class)->name('orders.resumption.store');
+        });
+
+        // MW-5 replacements: the list with its side panel; each decision is authorized per request by the domain
+        // actions (other store 404, another branch 404). Owners and branch managers only.
+        Route::middleware('can:'.MerchantPermission::ReplacementsManage->value)->group(function (): void {
+            Route::get('exchanges', ShowMerchantReplacements::class)->name('exchanges');
+            Route::get('exchanges/export', ExportMerchantReplacements::class)->name('exchanges.export');
+            Route::get('exchanges/{replacement}/photos/{media}', ShowReplacementPhoto::class)->whereUuid('media')->name('exchanges.photos.show');
+            Route::post('exchanges/{replacement}/acceptance', AcceptReplacementForInspection::class)->name('exchanges.acceptance.store');
+            Route::post('exchanges/{replacement}/arrival', MarkReplacementReceived::class)->name('exchanges.arrival.store');
+            Route::post('exchanges/{replacement}/rejection', RejectReplacement::class)->name('exchanges.rejection.store');
+            Route::post('exchanges/{replacement}/replacement', ConfirmReplacement::class)->name('exchanges.replacement.store');
+            Route::post('exchanges/{replacement}/supplier-order', MarkNoReplacement::class)->name('exchanges.supplier-order.store');
+            Route::post('exchanges/{replacement}/handover', HandOverReplacement::class)->name('exchanges.handover.store');
+            Route::post('exchanges/{replacement}/evidence', AddDisputeEvidence::class)->name('exchanges.evidence.store');
         });
 
         // MW-2 products and bundles: the list with its panels; every change below needs «products.manage»,

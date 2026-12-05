@@ -8,6 +8,7 @@ use App\Enums\Orders\OrderItemStatus;
 use App\Enums\Orders\OrderRejectionReason;
 use App\Enums\Plans\PlanDuration;
 use App\Models\Concerns\HasPublicId;
+use App\Models\Concerns\HasReplacementRequests;
 use App\Support\Money\Lyd;
 use Database\Factories\OrderItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -65,7 +66,7 @@ use Illuminate\Support\Carbon;
 class OrderItem extends Model
 {
     /** @use HasFactory<OrderItemFactory> */
-    use HasFactory, HasPublicId;
+    use HasFactory, HasPublicId, HasReplacementRequests;
 
     /**
      * @var array<string, mixed>

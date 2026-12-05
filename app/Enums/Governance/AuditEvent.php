@@ -112,6 +112,16 @@ enum AuditEvent: string
     case DeliveryFailed = 'fulfilment.delivery_failed';
     case CashHandoverConfirmed = 'fulfilment.cash_handover_confirmed';
     case DriverCashSettled = 'fulfilment.driver_cash_settled';
+    case ReplacementAcceptedForInspection = 'replacements.accepted_for_inspection';
+    case ReplacementReceived = 'replacements.received';
+    case ReplacementRejected = 'replacements.rejected';
+    case ReplacementReserved = 'replacements.reserved';
+    case ReplacementAwaitingSupplier = 'replacements.awaiting_supplier';
+    case ReplacementHandedOver = 'replacements.handed_over';
+    case ReplacementCodeLocked = 'replacements.code_locked';
+    case ReplacementEscalated = 'replacements.escalated';
+    case ReplacementDisputeEvidenceAdded = 'replacements.dispute_evidence_added';
+    case ReplacementArbitrated = 'replacements.arbitrated';
     case ShareInvoiceIssued = 'billing.invoice_issued';
     case ShareInvoiceReminderSent = 'billing.invoice_reminder_sent';
     case MerchantPaymentRecorded = 'billing.payment_recorded';

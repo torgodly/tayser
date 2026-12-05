@@ -39,6 +39,12 @@
             "customer_chose_alternative_female": "{{customer}} chose a delivery alternative",
             "pickup_window_lapsed_female": "{{customer}} has not picked up yet"
         },
+        "replacements": {
+            "requested": "Replacement request from {{customer}}",
+            "escalated": "{{customer}}'s replacement request went to support",
+            "disputed": "{{customer}} disputed the replacement rejection",
+            "arbitrated": "Support decided on {{customer}}'s replacement"
+        },
         "catalog": {
             "product_hidden": "Tayser Shop hid a product",
             "product_unhidden": "A product is visible again",

@@ -39,6 +39,12 @@
             "customer_chose_alternative_female": "اختارت {{customer}} بديل التوصيل",
             "pickup_window_lapsed_female": "لم تستلم {{customer}} طلبها بعد"
         },
+        "replacements": {
+            "requested": "طلب استبدال من {{customer}}",
+            "escalated": "أُحيل طلب استبدال {{customer}} للدعم",
+            "disputed": "اعترض {{customer}} على رفض الاستبدال",
+            "arbitrated": "قرار الدعم في استبدال {{customer}}"
+        },
         "catalog": {
             "product_hidden": "أخفت تيسير شوب منتجاً",
             "product_unhidden": "عاد منتج للظهور",
